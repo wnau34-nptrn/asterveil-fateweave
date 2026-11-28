@@ -5,7 +5,7 @@ import { veilSiege } from '../../../src/content/encounters/veil-siege';
 import { heroes } from '../../../src/content/heroes/team';
 import { BattleScene } from '../../../src/game/scenes/BattleScene';
 import { BattleUI } from '../../../src/ui/battle-ui';
-import { withPet } from '../../../src/core/battle/engine';
+import { beginBattle, currentHeroId, resolveCommand, withPet } from '../../../src/core/battle/engine';
 import { fitViewport } from '../../../src/platform/viewport';
 import type { EncounterDefinition, PetAssist } from '../../../src/core/battle/types';
 import '../../../src/ui/styles.css';
@@ -33,7 +33,10 @@ const scene = new BattleScene(data, id => ui.choose(id, 'canvas'), () => ui.scen
 ui.attach(scene);
 new Phaser.Game({ type: Phaser.AUTO, parent: 'game', transparent: true, scale: { mode: Phaser.Scale.NONE, width: 320, height: 240 }, scene: [scene], fps: { target: 60 }, audio: { noAudio: true } });
 const entry = { hp: Object.fromEntries(data.heroes.map((h, i) => [h.id, [100, 55, 30, 70][i]!])) };
-ui.open({ kind: 'random', data, entry, commands: [], commit: () => true, leaveLabel: () => '', leave: () => {} });
+// `warm=1` (hasten): the first hero already used its third skill on f1 this round, so a cooldown is running for the pet to shorten.
+const initial = beginBattle(data, entry).state, hero = currentHeroId(initial, data)!;
+const commands = params.has('warm') ? resolveCommand(initial, data, { beat: initial.beat, heroId: hero, action: data.heroes.find(h => h.id === hero)!.actions.find(a => a !== 'attack' && a !== 'guard')!, targetId: 'f1' }).state.commands : [];
+ui.open({ kind: 'random', data, entry, commands, commit: () => true, leaveLabel: () => '', leave: () => {} });
 new ResizeObserver(() => scene.refreshLayout()).observe(document.querySelector('#game')!);
 void document.fonts.ready.then(() => scene.refreshLayout());
 const painted = () => { const out: string[] = []; const visit = (list: Phaser.GameObjects.GameObject[]) => { for (const item of list) { if (item instanceof Phaser.GameObjects.Container) visit(item.list); if (item instanceof Phaser.GameObjects.Image && item.texture.key === 'pet-assist-fx') out.push(item.frame.name); } }; visit(scene.children.getChildren()); return out; };

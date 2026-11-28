@@ -8,7 +8,8 @@ test.use({ viewport: { width: 390, height: 844 } });
 
 async function open(page: Page, pet: string, assist: string, extra = ''): Promise<void> {
   await page.goto(`tests/browser/fixtures/pet-assist.html?pet=${pet}&assist=${assist}${extra}`);
-  await page.locator('#start').click();
+  // A battle that resumes with commands (`warm`) has no start card.
+  if (!extra.includes('warm')) await page.locator('#start').click();
 }
 // One hero command: attack the first foe the field offers; resolves once the stage presentation ends.
 async function attack(page: Page): Promise<void> {
@@ -36,7 +37,7 @@ test('a battle with no pet shows neither the pet nor the chip', async ({ page })
 for (const [pet, assist] of [['meadow_fox', 'strike'], ['rift_crystal_moth', 'expose'], ['thicket_piglet', 'heal'], ['fort_gargoyle_pup', 'shield'], ['forest_lantern_owl', 'hasten'], ['gate_starveil_slime', 'groupHeal']] as const) {
   test(`${pet} (${assist}): assist pose and painted effect only with the real pet event`, async ({ page }) => {
     test.setTimeout(90_000);
-    await open(page, pet, assist, assist === 'hasten' ? '&every=2' : '');
+    await open(page, pet, assist, assist === 'hasten' ? '&every=1&warm=1' : '');
     let seen = false, pose = false; const total = assist === 'hasten' ? 14 : 12;
     for (let i = 0; i < total && !(seen && pose); i++) {
       await attack(page);
@@ -46,8 +47,7 @@ for (const [pet, assist] of [['meadow_fox', 'strike'], ['rift_crystal_moth', 'ex
         await page.waitForTimeout(100);
       }
     }
-    // The hasten assist needs a cooling skill; a plain-attack battle may have none, so only the others must show.
-    if (assist !== 'hasten') { expect(seen).toBe(true); expect(pose).toBe(true); }
+    expect(seen).toBe(true); expect(pose).toBe(true);
   });
 }
 
@@ -59,7 +59,7 @@ for (const [pet, assist, mode] of [['meadow_fox', 'strike', 'motion'], ['rift_cr
     test.skip(!clips, 'owner clips only'); test.setTimeout(240_000);
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: mode === 'reduced' ? 'reduce' : 'no-preference' }), page = await context.newPage();
     try {
-      await open(page, pet, assist, assist === 'hasten' ? '&every=2' : '');
+      await open(page, pet, assist, assist === 'hasten' ? '&every=1&warm=1' : '');
       const dir = `${process.env.PET_FRAMES ?? '/tmp'}/pet5-${pet}-${mode}`; mkdirSync(dir, { recursive: true });
       for (let i = 0; i < 16; i++) {
         const frames: { file: string; at: number }[] = []; let seen = false, seenAt = 0;
