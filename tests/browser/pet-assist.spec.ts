@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 
 // PET-5: the pet stands in the battle, its round chip counts to the assist, and the painted effect appears on the real
 // recipient only when the resolver's pet event happens. Clips for the owner only with PET_CLIPS=1.
+test.skip(process.env.PLAYWRIGHT_PAGES === 'true', 'source fixture');
 test.use({ viewport: { width: 390, height: 844 } });
 
 async function open(page: Page, pet: string, assist: string, extra = ''): Promise<void> {
