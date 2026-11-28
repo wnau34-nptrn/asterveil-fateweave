@@ -1,11 +1,11 @@
-# Current state — updated 2026-11-28 (PET-3 pet UI in camp/map, save v71)
+# Current state — updated 2026-11-28 (PET-4 pet battle assist, save v72)
 
 Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` and `docs/handoffs/archive/`.
 
 ## Game
 
 - Working branch `feature/fateweave-initial-prototype` (not `main`); Pages https://wnau34-nptrn.github.io/asterveil-fateweave/ via `pages.yml` (runs the Chromium suite before deploy).
-- Save **v71** (PET-1 pet book + run pet; v70 mine ore-merchant counter; v69 mine progress; v68 map 4 tide/notes/journal, camp cap; v67 first fate weave; v66 gacha). Phaser/TypeScript/Vite, 1–5 field units, camp Lv/EXP, reserve 3→4→5, carry≤10, fatigue, presets. 15 classes×1 active character; thiran/wila parked. P09 server authority + ledger (`?server=off` for local).
+- Save **v72** (PET-4 pet assist in battle; v71 PET-1 pet book + run pet; v70 mine ore-merchant counter; v69 mine progress; v68 map 4 tide/notes/journal, camp cap; v67 first fate weave; v66 gacha). Phaser/TypeScript/Vite, 1–5 field units, camp Lv/EXP, reserve 3→4→5, carry≤10, fatigue, presets. 15 classes×1 active character; thiran/wila parked. P09 server authority + ledger (`?server=off` for local).
 - Maps: 1 ซากชายแดน, 2 เส้นทางป่าทึบ, 3 แนวรอยแยก, 4 ทะเลสาบเงาจันทร์, **5 เหมืองผลึกร้าง** (concepts for 4–10: [CHAPTER1_MAPS_TH](docs/design/CHAPTER1_MAPS_TH.md)).
 - **Map 4 (OD-60)**: in game (#336–#345), owner approved 2026-11-23. [390px review](docs/validation/map4-lake/README_TH.md).
 - Camp level cap = 10 + 3 per first clear past map 2 (≤30); tree points still stop at Lv10.
@@ -28,20 +28,21 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 
 ## Open items
 
-- Pets OD-63 (2026-11-28 “ตามคำแนะนำ”): plan [PET_SYSTEM_ANALYSIS_TH](docs/design/PET_SYSTEM_ANALYSIS_TH.md); food bought with gold. PET-1 eggs/hatch/choose (save v71), PET-2 six map blessings, **PET-3/3b/3c done**: ART-PET-002 + ART-PET-003 (owner chose the R1 egg) in game: camp den with basket + pet page, real-egg hatch animation, follower with walk loop, blessing icons/chip, lantern markers; no rule/save change. ART-PET-004 (assist FX, Codex PR #398) waits for PET-4/5 ([390px review](docs/validation/pets/pet3/README_TH.md); the owner still has to review the motion clips). Next PET-4 (battle assist in the resolver).
+- Pets OD-63 (2026-11-28 “ตามคำแนะนำ”): plan [PET_SYSTEM_ANALYSIS_TH](docs/design/PET_SYSTEM_ANALYSIS_TH.md); food bought with gold. PET-1 eggs/hatch/choose, PET-2 six map blessings, PET-3/3b/3c (PRs #394, #396, #400) camp den, hatch animation, follower, blessing chip. Owner 2026-11-28: “เลือก R1” (ART-PET-003 gold egg), then “อนุมัติ” after the hatch/walk/den clips and the den move to the staff row (agent reads it as approving PET-3c visuals). #399 closed (files came with #400); **#398 (ART-PET-004) open until PET-5**.
+- **PET-4 done** (save v72): round-end assist in the resolver (rounds 3, 6, 9 …; Lv1→Lv10 values from `gameRules.pets`; no Lv5/Lv10 special steps; no World Boss pet until PET-6) + forecast line. [PET4_SIM](docs/validation/pets/PET4_SIM.md): casual boss/elite win 95.2% → +0…+3.0, below the 3–5% goal; drafts kept for PET-6. Next PET-5.
 - Hero life: code breath/barrier/turn light/sparkles/slump (#376). Drawn victory cheers (LIFE-001): Aegis R3, Eira R3b, Seren R3 (#380) and Lyra R4 (#382), owner “อนุมัติ” 2026-11-27; small optional `<sheet>_victory` atlases. Aegis idle loop warped from the seed (W1b, #381, owner “อนุมัติ”); Lyra/Eira/Seren idle by the same tool next. LIFE-002 (victory for the other 11; Odran/Isolde parked) prompt sent to Codex. [Validation](docs/validation/hero-life-2026-11-27/README_TH.md), [brief](docs/handoffs/CODEX-HERO-LIFE-TH.md).
 - Auto battle (OD-62): random battles + World Boss, device stop-HP/skill settings; numbers draft. [Validation](docs/validation/auto-battle/README_TH.md).
 
 - Map 5 (OD-60): complete in game (save v70, giant tuned, art #357–#371, side events #366; owner approved). [Validation](docs/validation/map5-mine/README_TH.md).
 
-- Game Feel Draft PR #353 (weapon-matched contact sound/visuals, 15 roles) still open. [ผลตรวจ](docs/validation/roster-contact-2026-11-24/README_TH.md).
-- Mobile performance still needs on-device measurements for walking, fog, and battle entry. [ผลตรวจท่าคืนตัว](docs/validation/recovery-continuity-2026-11-24/README_TH.md).
+- Game Feel Draft PR #353 still open.
+- Mobile performance still needs on-device measurements (walking, fog, battle entry).
 
 - Lake sweep/contract pay map 3's values until a P04 economy pass; P04-05/06 numbers.
 - Map 3 Briar Lord first-try gate; no real Safari/iPhone/Android or human usability validation. Pending intake #262, #169.
 
 ## Opening prompt for next chat
 
-PET-4 (OD-63, Opus): read CLAUDE.md, CURRENT_STATE.md, `docs/design/PET_SYSTEM_ANALYSIS_TH.md` §5.1, §5.4, §6, §7, `docs/design/SYSTEMS_REFERENCE.md` §Pets and the `fateweave-rules-and-sim` skill. Add the end-of-round pet assist (rounds 3, 6, 9…; fixed numbers from `gameRules.pets` and the pet level, deterministic targets) to the resolver with preview/replay/forecast, bump `EncounterDefinition.version`, and an ablation sim (3–5% win-rate help, spread ≤ 2 points, campaign gates unchanged). The pet art for the assist pose (`assist` column) is already in `public/assets/pets/`; VFX and the round chip are PET-5. PR into `feature/fateweave-initial-prototype`, merge when quality + browser pass. Report in Thai.
+PET-5 (OD-63, Sonnet): read CLAUDE.md, CURRENT_STATE.md, `docs/design/PET_SYSTEM_ANALYSIS_TH.md` §5.4–§5.5, `docs/design/SYSTEMS_REFERENCE.md` §Pets (PET-4 line) and the `fateweave-art-intake` skill. Integrate the assist effect layers from `incoming/ART-PET-004/` (Codex PR #398; verify hashes, lossless atlas, budget) and show the pet in battle: assist pose (`assist` column of `public/assets/pets/pets.webp`) + effect routed only from real resolver events with `sourceId` `PET_SOURCE` ('pet') — counter (mark strike), mark (expose), heal, barrier, cooldown (hasten); reduced motion = still image. Add the DOM round chip “สัตว์ 2/3” (from `nextPetRound`, no new arithmetic). No rule/save/timing change. Capture 390px clips for the owner (motion approval is the owner's own words). Close #398 once its files are in. PR into `feature/fateweave-initial-prototype`, merge when quality + browser pass. Report in Thai.
 
-(Previous next task, still open: hero life art — merge PR #381, review Codex PR #384 LIFE-002, write the fix + Lyra/Eira/Seren warp-idle prompts; see the hero-life validation README.)
+(Also open: hero life art — PR #381, Codex #384 LIFE-002, Lyra/Eira/Seren warp-idle prompts.)
