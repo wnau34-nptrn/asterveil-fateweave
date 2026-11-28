@@ -1,3 +1,4 @@
+import { PET_SOURCE } from '../../core/battle/engine';
 import type { BattleEvent, EncounterDefinition, TurnStage } from '../../core/battle/types';
 import type { SfxName } from '../../platform/sfx';
 import { artOf } from './assets';
@@ -28,6 +29,8 @@ export function effectFamily(turn: TurnStage): EffectFamily {
 export const hitLift = (energy: boolean, quiet: boolean): number => energy ? quiet ? 0x1c1430 : 0x382860 : quiet ? 0x221a10 : 0x44341f;
 // All captions come from actual resolver events. A synth recipe named crit is not a rule.
 export function effectCaption(event: BattleEvent): string {
+  // PET-5: the pet's own events say so (a strike is not a hero's counter; an expose is not a Mark).
+  if (event.sourceId === PET_SOURCE) { if (event.type === 'counter') return `สัตว์งับ −${event.amount ?? 0}`; if (event.type === 'weaken') return 'สัตว์เปิดจุดอ่อน'; }
   switch (event.type) {
     case 'damage': return event.amount ? `−${event.amount}${event.absorbed ? ` · โล่รับ ${event.absorbed}` : ''}` : event.absorbed ? `โล่รับ ${event.absorbed}` : 'ป้องกันได้';
     case 'counter': return event.text === 'Falling star.' ? `ดาวตก −${event.amount ?? 0}` : `สวนกลับ −${event.amount ?? 0}`;

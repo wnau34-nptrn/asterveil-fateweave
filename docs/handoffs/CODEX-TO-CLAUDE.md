@@ -1,3 +1,9 @@
+## 2026-11-28 — PET-5 สัตว์เลี้ยงในศึก: ท่า, เอฟเฟกต์ ART-PET-004, ชิปนับรอบ (Claude · `feature/pet-5-battle-assist`)
+
+- สัตว์ยืนในสนาม (idle / ท่า `assist` ตอน event ของสัตว์เล่น) + ชิป “สัตว์ n/3” จาก `nextPetRound` · นำเข้า ART-PET-004 (#398, SHA-256 ตรง; atlas lossless คัดลอกตรง `public/assets/fx/pet_assist_fx.*`, โหลดเฉพาะศึกที่มีสัตว์) · `game/visuals/pet-assist-fx.ts` วาดจาก event `sourceId` `pet` เท่านั้น (counter/weaken/heal/barrier/cooldown) · ลดการเคลื่อนไหว = ภาพ peak นิ่ง · ป้ายจิ้งจอก “สัตว์งับ”, สัตว์ไม่ได้ท่า counter
+- ไม่เปลี่ยนกฎ/เซฟ (v72) · ยังเปิด: เจ้าของต้องดูคลิป [pet5](../validation/pets/pet5/README_TH.md) และพูดอนุมัติเอง; **คำถามค้าง: เก็บหรือเปลี่ยนท่าเร่งคูลดาวน์ของนกฮูก** (ไม่ได้แก้)
+- เทสต์: `tests/pet-assist-fx.test.ts` 6 ผ่าน, `tests/browser/pet-assist.spec.ts` (เบราว์เซอร์ 8 + คลิป 7), vitest ทั้งชุด, typecheck, lint, build · ถัดไป PET-6 (Opus)
+
 ## 2026-11-28 — PET-4 สัตว์เลี้ยงช่วยในศึก (Claude · `feature/pet-4-battle-assist`)
 
 - เจ้าของ “ไม่อยากให้สกิลของสัตว์เลี้ยงไปผูกติดกันสกิลของตัวละคร”: หมาจิ้งจอกตีศัตรู HP น้อยสุด (`strike`, ไม่ต้อง Mark/ไม่รับโบนัสกรด-เพลง), ผีเสื้อเปิดจุดอ่อนไม่ติด Mark (+1→+3)

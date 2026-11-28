@@ -142,3 +142,11 @@
   background: var(--isheet) calc(var(--bi) * var(--bs) * -1) 0 / calc(var(--bs) * 6) var(--bs) no-repeat; }
 .hud-pet .blessing-icon { --bs: 24px; margin-right: 0; vertical-align: middle; }
 @media (prefers-reduced-motion: reduce) { .pet-follower .follow-walk { animation: none; } }
+
+/* PET-5: the run's pet in battle, at the team's feet and outside the touch targets; assist pose while its assist plays. The
+   round chip sits beside the round chip in the battle header. */
+#battle-view .battle-pet { position: absolute; left: 0; bottom: 0; z-index: 3; pointer-events: none; }
+#battle-view .battle-pet[hidden] { display: none; }
+#battle-view .battle-pet .pet-sprite { --pet-size: 56px; filter: drop-shadow(0 3px 4px #08121fb0); }
+#battle-view .battle-pet .pet-sprite[data-pose="assist"] { animation: none; }
+#battle-view #beat-status .pet-chip { color: #d9f2c8; }

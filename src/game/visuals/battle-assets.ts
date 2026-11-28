@@ -15,6 +15,7 @@ import { EARTH_ATLAS, earthAtlasUrls, isEarthSkill } from './earth-fx';
 import { ALCHEMY_ATLAS, alchemyAtlasUrls, isAlchemySkill } from './alchemy-fx';
 import { SEAL_ATLAS, sealAtlasUrls, isSealFx } from './arcane-seal-fx';
 import { COMMAND_ATLAS, commandAtlasUrls, isCommandSkill } from './command-fx';
+import { PET_FX_ATLAS, petFxAtlasUrls } from './pet-assist-fx';
 import { SONG_ATLAS, songAtlasUrls, isSongSkill } from './song-fx';
 
 export interface AtlasRequest { key: string; urls: [string, string] }
@@ -45,7 +46,8 @@ export function atlasesForActions(actions: Iterable<string>): AtlasRequest[] {
   const list = [...actions];
   return [...core(), ...families().filter(([, uses]) => list.some(uses)).map(([r]) => r)];
 }
-export function encounterAtlases(data: EncounterDefinition): AtlasRequest[] { return atlasesForActions(data.heroes.flatMap(h => h.actions)); }
+// The pet's assist layer loads only for a battle that has a pet (PET-5).
+export function encounterAtlases(data: EncounterDefinition): AtlasRequest[] { return [...atlasesForActions(data.heroes.flatMap(h => h.actions)), ...(data.pet ? [{ key: PET_FX_ATLAS, urls: petFxAtlasUrls() }] : [])]; }
 
 export const ALL_SHEETS: readonly ArtSheet[] = ['units', 'mercs', 'foes', 'foes2', 'foes3', 'foes4', 'worldboss'];
 export const sheetKey = (sheet: ArtSheet): string => `battle-${sheet}`;
