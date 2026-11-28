@@ -19,10 +19,10 @@ import { claimBoard, weekOf } from '../world/board';
 import { gachaExchange, gachaPull, pullReason } from '../world/gacha';
 import { claimWorldBoss, craftBossItem, worldBossAttempt, type WorldBossShared } from '../world/world-boss';
 import { raiseSkill, tradeTomes } from '../world/tomes';
-import { choosePet, hatchEgg } from '../world/pets';
+import { choosePet, feedPet, hatchEgg } from '../world/pets';
 import {
   EVENT_CHOICE_IDS, GEAR_SLOTS, PET_IDS, POTION_IDS, SET_IDS, SHOP_ITEMS, TOME_LINES, TOME_SIZES, WB_BOSSES, type GearStat, type SetId, type WbBossId,
-  type BoardTab, type Commander, type Direction, type EventChoice, type ExpeditionState, type GearSlot, type Lane, type MapDefinition, type PetKind, type Point,
+  type BoardTab, type Commander, type Direction, type EventChoice, type ExpeditionState, type GearSlot, type Lane, type MapDefinition, type PetFood, type PetKind, type Point,
   type PotionId, type Profile, type ProfileEvent, type ProfileResult, type RunOutcome, type ShopItemId, type TalentNode, type TomeLine,
   type TomeSize, type WorldEvent, type WorldResult,
 } from '../world/types';
@@ -97,6 +97,8 @@ export type CampCommand =
   // PET-1 (OD-63): hatch a choice egg into the named kind, and choose the pet for the next expedition (missing = none).
   | { kind: 'hatchEgg'; pet: PetKind }
   | { kind: 'choosePet'; pet?: PetKind }
+  // PET-6: feed `bags` bags of food (bought with gold, or spare egg shards) to a hatched pet at the camp.
+  | { kind: 'feedPet'; pet: PetKind; bags: number; food: PetFood }
   // `day` (P05-06): the device's calendar day, for the run's quest-board progress (missing = the run counts nowhere;
   // online the server's day is used and a device day is refused).
   | { kind: 'depart'; mapId?: string; hard: boolean; day?: number };
@@ -163,7 +165,7 @@ const SPECS: Record<CommandKind, Spec> = {
   brew: { potion: POTION_IDS }, claimQuest: { questId: 'str' }, sweep: { mapId: 'str', hard: 'bool', day: opt('int'), serial: 'int' }, claimBoard: { tab: ['daily', 'weekly', 'contract'], id: 'str', period: 'int', day: opt('int') },
   worldBoss: { attempt: 'int', commands: 'commands', day: opt('int'), boss: opt(WB_BOSSES) }, claimWorldBoss: { id: 'str', week: 'int', day: opt('int') },
   gachaPull: { count: 'int', config: 'int' }, gachaExchange: { heroId: 'str', config: 'int' },
-  hatchEgg: { pet: PET_IDS }, choosePet: { pet: opt(PET_IDS) },
+  hatchEgg: { pet: PET_IDS }, choosePet: { pet: opt(PET_IDS) }, feedPet: { pet: PET_IDS, bags: 'int', food: ['gold', 'shards'] },
   depart: { mapId: opt('str'), hard: 'bool', day: opt('int') },
   move: { dir: DIRECTIONS }, mine: { action: MINE_ACTIONS }, travel: { to: 'point' }, rest: {}, waitTide: {}, revive: { heroId: 'str' }, swapMembers: { a: 'str', b: 'str' },
   setLane: { heroId: 'str', lane: LANES, other: opt('str') }, moveMember: { heroId: 'str' }, runPreset: { slot: 'int' }, withdraw: {}, openChest: {},
@@ -229,6 +231,9 @@ function onRun(game: Game, result: WorldResult, expect?: WorldEvent['type']): Co
 function settled(profile: Profile, run: ExpeditionState, outcome: RunOutcome, map: MapDefinition, events: CommandEvent[]): CommandResult {
   const home = settle(profile, run, outcome, map);
   const eggs: CommandEvent[] = (home.pets?.from ?? []).filter(id => !profile.pets?.from.includes(id)).map(mapId => ({ type: 'petEgg', mapId }));
+  // PET-6: egg shards elites paid (settling is the only change to shards in this command).
+  const shards = (home.pets?.shards ?? 0) - (profile.pets?.shards ?? 0);
+  if (shards > 0) eggs.push({ type: 'petShards', shards, serial: home.expeditions });
   return { game: { profile: home, run: null }, events: [...events, ...eggs, { type: 'settled', outcome, run }] };
 }
 const sameCommand = (a: Command, b: Command) => COMMAND_KEYS.every(k => a[k] === b[k]);
@@ -298,6 +303,7 @@ function applyCampCommand(game: Game | null, cmd: CampCommand, ctx: CommandConte
     case 'gachaExchange': return camp(gachaExchange(p, maps, map, cmd.heroId, cmd.config), 'gacha');
     case 'hatchEgg': return camp(hatchEgg(p, maps, map, cmd.pet), 'hatched');
     case 'choosePet': return camp(choosePet(p, maps, cmd.pet), 'petChosen');
+    case 'feedPet': return camp(feedPet(p, maps, map, cmd.pet, cmd.bags, cmd.food), 'petFed');
     case 'depart': {
       if (departureBlocked(p)) return reject('storage');
       // The prologue always starts on the first map; otherwise the named open map (default: the furthest open one).

@@ -29,7 +29,7 @@ const chargeNext = (heroId: string) => (s: BattleState) => currentHeroId(s, wbVa
 
 describe('World Boss trio v1 content', () => {
   it('three valid encounters with the World Boss HP that existing encounters do not share', () => {
-    expect(WORLD_BOSS_TRIO.map(d => [d.id, d.version])).toEqual([['wb-kragmor', 1], ['wb-valdrakk', 2], ['wb-morvane', 2]]);
+    expect(WORLD_BOSS_TRIO.map(d => [d.id, d.version])).toEqual([['wb-kragmor', 2], ['wb-valdrakk', 3], ['wb-morvane', 3]]);
     for (const d of WORLD_BOSS_TRIO) {
       expect(encounterProblems(d)).toEqual([]);
       expect(d.enemies.find(e => e.boss)!.maxHp).toBe(WORLD_BOSS_HP);

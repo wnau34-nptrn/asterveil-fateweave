@@ -21,7 +21,7 @@ import { campPresetPlan, matchesPreset, presetOf, presetSlots } from '../core/wo
 import { LANE_SLOTS, PARTY_SLOTS, POTION_IDS, SHOP_ITEMS, type GearStat, type SetId, type WbBossId, type BoardTab, type GearSlot, type GuideKind, type Lane, type LobbyFeature, type ShopItemId, type MapDefinition, type PotionId, type Profile, type ProfileEvent, type TalentNode } from '../core/world/types';
 import { levelOf, recommendedLane, starred, type EncounterLookup } from '../core/world/world';
 import { emptyTomes, raiseSkill, tradeTomes, levelableSkills, skillLevelReason, tradeReason } from '../core/world/tomes';
-import type { PetKind, TomeLine, TomeSize } from '../core/world/types';
+import type { PetFood, PetKind, TomeLine, TomeSize } from '../core/world/types';
 import { formation } from '../core/world/formation';
 import type { HireSlot } from '../core/command/client-view';
 import { formationGrid, formationTap, laneName } from './formation-grid';
@@ -52,7 +52,7 @@ export interface LobbyHost { archive(id: string, archived: boolean): void; autoT
   // World Boss leaderboard (owner 2026-11-28): asks the server for the rank tab's board; the answer comes back in `LobbyView.wbBoard`.
   worldBossBoard?(rank: WbRank): void;
   // PET-3: hatch a choice egg into a kind; choose the pet for the next expedition (no kind = none).
-  hatchEgg(kind: PetKind): void; choosePet(kind?: PetKind): void;
+  hatchEgg(kind: PetKind): void; choosePet(kind?: PetKind): void; feedPet(kind: PetKind, bags: number, food: PetFood): void;
   enhance(uid: number, target: number): void; lock(uid:number):void; fuse(uid: number, donors:number[]): void; level(uid:number,target:number):void; reroll(uid: number, index: number): void; brew(potion: PotionId): void; claim(questId: string): void; claimBoard(tab: BoardTab, id: string, period: number): void; depart(mapId?: string, hard?: boolean): void; sweep(mapId: string, hard: boolean): void; startWorldBoss(boss?: WbBossId): void; claimWorldBoss(id: string, week: number): void; craftBossItem(boss: WbBossId, affixes: GearStat[], set?: SetId): void; worldBossStatus(): void; gachaPull(count: number): void; gachaExchange(heroId: string): void; home(): void }
 // `npcCheer`: the camp NPC whose service just succeeded (plays its cheer once).
 // `board`: the hiring board from the seed-free client view (`core/command/client-view.ts`), never worked out here.
@@ -257,6 +257,7 @@ export class LobbyUI {
         case 'pets': this.forgeStorageReturn = false; this.huntUI.cancel(); this.preview = undefined; this.confirmDismiss = false; this.sheet = 'pets'; this.draw(); this.focus('#lobby-sheet-title'); break;
         case 'pet-hatch': this.hatchPending = b.dataset.pet as PetKind; this.host.hatchEgg(b.dataset.pet as PetKind); this.focus(`#pet-${b.dataset.pet}`); break;
         case 'pet-hatch-ok': { const kind = this.hatchShow?.kind; this.hatchShow = undefined; this.draw(); this.focus(kind ? `#pet-${kind}` : '#lobby-sheet-title'); break; }
+        case 'pet-feed': this.host.feedPet(b.dataset.pet as PetKind, Number(b.dataset.bags), b.dataset.food as PetFood); this.focus(`#pet-${b.dataset.pet}`); break;
         case 'pet-choose': this.host.choosePet((b.dataset.pet || undefined) as PetKind | undefined); this.focus(b.dataset.pet ? `#pet-${b.dataset.pet}` : '#lobby-sheet-title'); break;
         case 'wboss': this.forgeStorageReturn = false; this.huntUI.cancel(); this.preview = undefined; this.confirmDismiss = false; this.sheet = 'wboss'; this.host.worldBossStatus(); this.draw(); this.focus('#lobby-sheet-title'); break;
         case 'wb-tab': this.wbTab = b.dataset.tab as WbTab; this.wbCraft = undefined; if (this.wbTab !== 'bosses') this.host.worldBossStatus(); if (this.wbTab === 'rank') this.host.worldBossBoard?.(this.wbRank); this.draw(); this.focus(`#wb-tab-${this.wbTab}`); break;

@@ -707,7 +707,7 @@ function petAssist(state: BattleState, data: EncounterDefinition, events: Battle
     const amount = plan.amounts[i]!;
     switch (plan.assist) {
       case 'strike': {
-        const foe = state.enemies.find(e => e.id === id)!; foe.hp -= amount;
+        const foe = state.enemies.find(e => e.id === id)!; foe.hp -= amount; foe.petDealt = (foe.petDealt ?? 0) + amount;
         events.push({ type: 'counter', sourceId: PET_SOURCE, targetId: id, amount, text: 'Pet strike.' });
         if (!foe.hp) { events.push({ type: 'down', targetId: id, text: 'Enemy falls.' }); chainReaction(state, data, foe, events); }
         break;

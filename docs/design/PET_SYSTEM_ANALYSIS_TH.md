@@ -179,8 +179,8 @@
 | PET-2 | พรแผนที่ 6 อย่าง ใน `core/world` + sim แผนที่ + เทสต์ | Opus | ✅ 2026-11-28 (`core/world/pet-blessings.ts`, ไม่เปลี่ยนเซฟ, [PET2_SIM](../validation/pets/PET2_SIM.md)) · พรทำงานบนแผนที่ |
 | PET-3 | นำเข้า ART-PET-002 (เจ้าของอนุมัติภาพ 2026-11-28 “อนุมัติภาพสัตว์ทั้ง 6 ตัว”) + หน้า/hotspot ค่าย + สัตว์เดินตาม + คลิป 390px | Sonnet | ✅ 2026-11-28 ([ผลตรวจ](../validation/pets/pet3/README_TH.md)) · รอเจ้าของดูคลิป motion |
 | PET-4 | ท่าศึกจบรอบใน resolver + preview/replay/forecast + `EncounterDefinition.version` + sim ablation 3–5% | Opus | ✅ 2026-11-28 (save v72, ไม่รวมขั้นพิเศษ Lv5/Lv10, [PET4_SIM](../validation/pets/PET4_SIM.md)) · ช่วยในศึก |
-| PET-5 | VFX ช่วย 4 แบบ + ชิปนับรอบ + คลิป 390px ให้เจ้าของดู | Sonnet | ภาพการช่วย |
-| PET-6 | อัปเลเวลด้วยอาหารซื้อด้วยทอง + เศษไข่จากอีลิท + ledger เซิร์ฟเวอร์ + บอสโลก | Opus | ครบระบบ |
+| PET-5 | VFX ช่วย 4 แบบ + ชิปนับรอบ + คลิป 390px ให้เจ้าของดู | Sonnet | ✅ 2026-11-28 ([pet5](../validation/pets/pet5/README_TH.md)) · ภาพการช่วย |
+| PET-6 | อัปเลเวลด้วยอาหารซื้อด้วยทอง + เศษไข่จากอีลิท + ledger เซิร์ฟเวอร์ + บอสโลก | Opus | ✅ 2026-11-28 (เซฟยัง v72, บอสโลก encounter +1, [PET6_SIM](../validation/pets/PET6_SIM.md), [pet6](../validation/pets/pet6/README_TH.md)) · ครบระบบ (ยังไม่มีขั้นพิเศษ Lv5/Lv10) |
 | ART | Codex: ไข่ 6 + ไข่เลือกได้ + ฟัก + เดิน 4 เฟรม + VFX ช่วย (brief ตาม skill `fateweave-codex-art-brief`) | — | ขนานกับ PET-1/2 |
 
 ---
