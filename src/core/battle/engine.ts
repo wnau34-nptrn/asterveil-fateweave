@@ -1,4 +1,4 @@
-import type { SongId, BossPhase, IntentDefinition, EnemyTrait, HeroGear, TrioPower, ActionId, BattleEntry, GearSpecial, HeroDefinition, PassiveId, TalentCap, TalentRule, HeroState, EnemyState, BattleEvent, BattleState, Command, EncounterDefinition, Intent, Resolution, TargetOption, TurnSlot, TurnStage } from './types';
+import type { BattlePet, PetAssist, SongId, BossPhase, IntentDefinition, EnemyTrait, HeroGear, TrioPower, ActionId, BattleEntry, GearSpecial, HeroDefinition, PassiveId, TalentCap, TalentRule, HeroState, EnemyState, BattleEvent, BattleState, Command, EncounterDefinition, Intent, Resolution, TargetOption, TurnSlot, TurnStage } from './types';
 import { SUPPORT_ROLES } from './types';
 import { foeLine, foeLineRows } from './foe-lines';
 
@@ -77,8 +77,12 @@ export const corrodeBonusOf = (data: EncounterDefinition, heroId: string | undef
   Math.round(data.rules.corrodeBonus * (100 + (data.heroes.find(h => h.id === heroId)?.skillBonus ?? 0)) / 100) + talentRule(data, heroId, 'corrodeBonus');
 export const ambushBonusOf = (data: EncounterDefinition, heroId: string | undefined): number => data.rules.ambushBonus + talentRule(data, heroId, 'ambushBonus');
 // Every hero hit adds the target's corrosion and the bard's song of valor while it plays.
+// PET-4: a foe the moth exposed adds its amount while that mark lasts.
 export const hitBonus = (state: BattleState, data: EncounterDefinition, enemyId: string): number =>
-  corrodeBonus(state, data, enemyId) + (state.song?.action === 'valor' ? songPower(data, state.song.heroId, 'valor') : 0);
+  corrodeBonus(state, data, enemyId) + (state.song?.action === 'valor' ? songPower(data, state.song.heroId, 'valor') : 0) + exposedBonus(state, enemyId);
+const exposedBonus = (state: BattleState, enemyId: string): number => {
+  const x = state.enemies.find(e => e.id === enemyId)?.exposed; return x && x.until > state.round ? x.amount : 0;
+};
 // ★5 passives are read from the deployed hero definition (world `starred`).
 export const hasPassive = (data: EncounterDefinition, heroId: string | undefined, passive: PassiveId): boolean =>
   !!heroId && data.heroes.find(h => h.id === heroId)?.passive === passive;
@@ -635,6 +639,95 @@ function fallingStars(state: BattleState, data: EncounterDefinition, events: Bat
     }
   }
 }
+// ---- PET-4 pet assist (OD-63, docs/design/PET_SYSTEM_ANALYSIS_TH.md §5.1/§5.2b/§5.4; numbers are drafts) ----
+// The pet is not an actor: events carry `sourceId` PET_SOURCE, it never enters `order`, has no HP and is never a target.
+// Its value is a fixed number from content and the pet's level (`withPet`): no Attack, fatigue, crit or randomness.
+// It acts after venom, as every `every`-th round ends, so a heal or shield is there for the next round. Targets are
+// deterministic: heroes by HP% (ties: lane/party order), foes by HP (ties: slot order). No assist depends on a hero's skills. The Lv5/Lv10 special steps of
+// §5.2b are not part of PET-4. A battle without a pet ends every round exactly as before.
+export const PET_SOURCE = 'pet';
+export function withPet(data: EncounterDefinition, pet: BattlePet | undefined): EncounterDefinition {
+  if (!pet) return data;
+  if (!Number.isInteger(pet.power) || pet.power < 0 || !Number.isInteger(pet.every) || pet.every < 1) throw new Error('Invalid pet.');
+  return { ...data, pet };
+}
+// The round whose end brings the next assist (this round's end if it is one); undefined without a pet or once settled.
+export function nextPetRound(state: BattleState, data: EncounterDefinition): number | undefined {
+  return data.pet && state.outcome === 'active' ? Math.ceil(state.round / data.pet.every) * data.pet.every : undefined;
+}
+// `targets`/`amounts` pair up (the amount each target would get now); `action` is the skill a hasten shortens.
+export interface PetPlan { assist: PetAssist; round: number; targets: string[]; amounts: number[]; action?: ActionId }
+const slotIndex = (id: string): number => (ENEMY_SLOTS as readonly string[]).indexOf(id);
+// What the pet does as `round` ends, read from this state (the assist itself and the forecast both use it). An assist
+// with nothing to do (no marked foe, nobody hurt, no skill cooling) has no targets.
+export function petPlan(state: BattleState, data: EncounterDefinition, round = nextPetRound(state, data)): PetPlan | undefined {
+  const pet = data.pet; if (!pet || round === undefined) return undefined;
+  const plan: PetPlan = { assist: pet.assist, round, targets: [], amounts: [] };
+  const maxOf = (id: string) => data.heroes.find(d => d.id === id)!.maxHp;
+  const heroes = state.heroes.filter(h => h.hp > 0).map(h => ({ h, i: data.heroes.findIndex(d => d.id === h.id) }))
+    .sort((a, b) => a.h.hp * maxOf(b.h.id) - b.h.hp * maxOf(a.h.id) || a.i - b.i).map(x => x.h);
+  const foes = state.enemies.filter(e => e.hp > 0 && !e.absent);
+  const add = (id: string, amount: number) => { if (amount > 0) { plan.targets.push(id); plan.amounts.push(amount); } };
+  switch (pet.assist) {
+    // Owner 2026-11-28 “ไม่อยากให้สกิลของสัตว์เลี้ยงไปผูกติดกันสกิลของตัวละคร”: no assist needs or uses a hero's skill
+    // (no Mark, corrosion or song bonus); the strike is its own fixed number, cut only by the foe's veilguard trait.
+    case 'strike': {
+      const foe = [...foes].sort((a, b) => a.hp - b.hp || slotIndex(a.id) - slotIndex(b.id))[0];
+      if (foe) add(foe.id, Math.min(foe.hp, veiled({ ...state, round }, data, foe, pet.power)));
+      break;
+    }
+    case 'expose': {
+      const foe = [...foes].sort((a, b) => b.hp - a.hp || slotIndex(a.id) - slotIndex(b.id))[0];
+      if (foe) add(foe.id, pet.power);
+      break;
+    }
+    case 'heal': { const h = heroes[0]; if (h) add(h.id, Math.min(pet.power, maxOf(h.id) - h.hp)); break; }
+    case 'groupHeal': for (const h of data.heroes.map(d => state.heroes.find(x => x.id === d.id)!)) if (h.hp > 0) add(h.id, Math.min(pet.power, maxOf(h.id) - h.hp)); break;
+    case 'shield': { const h = heroes[0]; if (h) add(h.id, pet.power); break; }
+    case 'hasten': {
+      // The hero whose skill waits longest past the next round (ties: lane order) has its first cooling skill (loadout
+      // order) shortened by one round. Basic attack and revive are never hastened.
+      const waits = data.heroes.map(d => {
+        const h = state.heroes.find(x => x.id === d.id)!;
+        const cooling = d.actions.filter(a => a !== 'attack' && a !== 'revive' && (h.cooldowns[a] ?? 0) > round + 1);
+        return { h, cooling, wait: Math.max(0, ...cooling.map(a => h.cooldowns[a]! - round - 1)) };
+      }).filter(w => w.h.hp > 0 && w.cooling.length);
+      const best = waits.reduce<typeof waits[number] | undefined>((m, w) => !m || w.wait > m.wait ? w : m, undefined);
+      const action = best?.cooling[0];
+      if (best && action) { plan.action = action; add(best.h.id, Math.min(pet.power, best.h.cooldowns[action]! - round - 1)); }
+      break;
+    }
+  }
+  return plan;
+}
+function petAssist(state: BattleState, data: EncounterDefinition, events: BattleEvent[]): void {
+  const pet = data.pet; if (!pet || state.round % pet.every) return;
+  const plan = petPlan(state, data, state.round)!;
+  plan.targets.forEach((id, i) => {
+    const amount = plan.amounts[i]!;
+    switch (plan.assist) {
+      case 'strike': {
+        const foe = state.enemies.find(e => e.id === id)!; foe.hp -= amount;
+        events.push({ type: 'counter', sourceId: PET_SOURCE, targetId: id, amount, text: 'Pet strike.' });
+        if (!foe.hp) { events.push({ type: 'down', targetId: id, text: 'Enemy falls.' }); chainReaction(state, data, foe, events); }
+        break;
+      }
+      case 'expose': {
+        // Not a Mark: only the pet's own bonus on hero hits for the next round (no Mark bonus, no veilguard bypass).
+        state.enemies.find(e => e.id === id)!.exposed = { amount, until: state.round + 2 };
+        events.push({ type: 'weaken', sourceId: PET_SOURCE, targetId: id, amount, text: 'Pet expose.' });
+        break;
+      }
+      case 'heal': case 'groupHeal':
+        state.heroes.find(h => h.id === id)!.hp += amount; events.push({ type: 'heal', sourceId: PET_SOURCE, targetId: id, amount, text: 'Pet heal.' }); break;
+      case 'shield':
+        state.heroes.find(h => h.id === id)!.barrier += amount; events.push({ type: 'barrier', sourceId: PET_SOURCE, targetId: id, amount, text: 'Pet shield.' }); break;
+      case 'hasten':
+        for (let n = 0; n < amount; n++) shorten(state.heroes.find(h => h.id === id), plan.action!, state.round + 1);
+        events.push({ type: 'cooldown', sourceId: PET_SOURCE, targetId: id, action: plan.action, amount, text: 'Pet hasten.' }); break;
+    }
+  });
+}
 function finishOrAdvance(state: BattleState, data: EncounterDefinition, events: BattleEvent[]): void {
   if (settled(state, data, events)) return;
   state.beat++;
@@ -645,6 +738,7 @@ function finishOrAdvance(state: BattleState, data: EncounterDefinition, events: 
       fallingStars(state, data, events); if (settled(state, data, events)) return;
       hexTicks(state, data, events); if (settled(state, data, events)) return;
       venomTicks(state, data, events); if (settled(state, data, events)) return;
+      petAssist(state, data, events); if (settled(state, data, events)) return;
       state.round++; state.order = roundOrder(state, data); state.turnIndex = 0;
       // A priest's long prayer (or dawn) heals every standing ally again as its round begins.
       const echo = state.prayerEcho;
@@ -663,7 +757,7 @@ function finishOrAdvance(state: BattleState, data: EncounterDefinition, events: 
         }
         if (renew.until <= state.round || h.hp <= 0 || !living(state, renew.heroId)) delete h.renew;
       }
-      for (const e of state.enemies) if (e.markedUntil <= state.round) e.markedUntil = 0;
+      for (const e of state.enemies) { if (e.markedUntil <= state.round) e.markedUntil = 0; if (e.exposed && e.exposed.until <= state.round) delete e.exposed; }
       // A song of mending heals every standing ally as each new round begins.
       if (state.song?.action === 'mend' && living(state, state.song.heroId)) {
         const power = songPower(data, state.song.heroId, 'mend');
