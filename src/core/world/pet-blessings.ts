@@ -1,4 +1,5 @@
-import type { ChestTier, ExpeditionState, MapDefinition, PetBlessing, Point } from './types';
+import type { BattlePet } from '../battle/types';
+import type { ChestTier, ExpeditionState, MapDefinition, PetBlessing, PetDefinition, Point } from './types';
 
 // PET-2 (OD-63, docs/design/PET_SYSTEM_ANALYSIS_TH.md §5.1/§5.2b): the map blessing of the pet the run brought
 // (`run.pet`, fixed at departure). The value is the blessing's Lv1 step below `blessingLevel`, its Lv6 step from it.
@@ -35,4 +36,14 @@ export function petSightings(state: ExpeditionState, map: MapDefinition): { ches
     chests: map.chests.filter(c => !state.openedChests.includes(c.id) && seen(c)).map(c => c.id),
     events: map.events.filter(e => !state.eventsDone.includes(e.id) && seen(e)).map(e => e.id),
   };
+}
+// PET-4: the run's pet as it fights (`withPet`): its assist value runs evenly from `at1` at Lv1 to `at10` at the top
+// level (rounded down between), never from hero stats or fatigue. Missing pet or kind = no pet in battle.
+export function petAssistPower(def: PetDefinition, level: number, maxLevel: number): number {
+  const step = maxLevel > 1 ? (Math.min(Math.max(level, 1), maxLevel) - 1) / (maxLevel - 1) : 1;
+  return def.assist.at1 + Math.floor((def.assist.at10 - def.assist.at1) * step);
+}
+export function battlePet(state: Pick<ExpeditionState, 'pet'>, map: MapDefinition): BattlePet | undefined {
+  const pet = state.pet; const def = pet && map.pets.kinds.find(k => k.id === pet.kind);
+  return pet && def ? { kind: pet.kind, assist: def.assist.kind, power: petAssistPower(def, pet.level, map.pets.maxLevel), every: map.pets.assistEvery } : undefined;
 }

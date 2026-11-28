@@ -1,5 +1,5 @@
 import type { MineAction, MineDefinition, MineProgress } from './mine';
-import type { ActionId, BossPower, CharmPower, Command, TrioPower, GearSpecial, HeroDefinition, Outcome, PassiveId, TalentCap, TalentRule } from '../battle/types';
+import type { ActionId, PetAssist, BossPower, CharmPower, Command, TrioPower, GearSpecial, HeroDefinition, Outcome, PassiveId, TalentCap, TalentRule } from '../battle/types';
 
 export type Direction = 'up' | 'down' | 'left' | 'right';
 export interface Point { x: number; y: number }
@@ -441,13 +441,14 @@ export interface MapTomes { boss: { medium: number; small: number }; first: { la
 export const PET_IDS = ['meadow_fox', 'thicket_piglet', 'rift_crystal_moth', 'fort_gargoyle_pup', 'forest_lantern_owl', 'gate_starveil_slime'] as const;
 export type PetKind = (typeof PET_IDS)[number];
 export type PetBlessing = 'luck' | 'forage' | 'farsight' | 'ward' | 'lantern' | 'renewal';
-export type PetAssist = 'markStrike' | 'heal' | 'expose' | 'shield' | 'hasten' | 'groupHeal';
+export type { PetAssist };
 // `assist.at1`/`at10`: the assist's value at Lv1 and Lv10 (§5.2b); `blessing.at1`/`at6`: the blessing's two steps.
 export interface PetDefinition { id: PetKind; name: string; blessing: { kind: PetBlessing; at1: number; at6: number }; assist: { kind: PetAssist; at1: number; at10: number } }
 // `firstClearEggs`: maps whose first normal clear pays one choice egg (in map order). `eggShards` egg shards hatch like
 // one egg. `eggCap`/`shardCap` bound the stored counts.
 // `blessingLevel`: the pet level whose map blessing uses `at6` (PET-2); `renewalSteps`: steps between renewal heals.
-export interface PetRules { kinds: readonly PetDefinition[]; maxLevel: number; firstClearEggs: readonly string[]; eggShards: number; eggCap: number; shardCap: number; blessingLevel: number; renewalSteps: number }
+// `assistEvery` (PET-4): the pet assists as every such round ends (3 → rounds 3, 6, 9 …).
+export interface PetRules { kinds: readonly PetDefinition[]; maxLevel: number; firstClearEggs: readonly string[]; eggShards: number; eggCap: number; shardCap: number; blessingLevel: number; renewalSteps: number; assistEvery: number }
 // `exp`: food toward the next level (below `level`; 0 at the top level).
 export interface PetProgress { kind: PetKind; level: number; exp: number }
 // `owned` in hatch order (one of each kind); `chosen` goes on the next expedition; `from` the maps whose first clear has

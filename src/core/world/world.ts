@@ -2,7 +2,7 @@ import { applyMineAction, deliverMineWorkers, type MineAction, minePressureStep,
 import {bossReward} from './boss-equipment';
 import { clampRun, RUN_CAP } from './caps';
 import {huntedReward} from './targeted-loot';
-import { replay, withLevel, withParty, withStrength } from '../battle/engine';
+import { replay, withLevel, withParty, withPet, withStrength } from '../battle/engine';
 import { boulderAt, leverPuzzleAt, openPit, passableWall, runePuzzleAt, secretAt } from './puzzles';
 import { lowTide, stepsToTurn, sweptBack, tideBlock, waterAt } from './tide';
 import type { EnemyDefinition, EnemyTrait, BattleEntry, BattleState, Command, EncounterDefinition, HeroDefinition, HeroTalents, ActionId, PassiveId } from '../battle/types';
@@ -13,7 +13,7 @@ import { battleTomes, chestTomes } from './tomes';
 import type { TalentNode } from './types';
 import { LEGACY_RESERVE, PARTY_SLOTS, POTION_IDS, SET_IDS, type Lane, type Roster } from './types';
 import { formation, laneReason, placed, withLane } from './formation';
-import { luckyTier, petBlessing, sightRadius, wardedChance } from './pet-blessings';
+import { battlePet, luckyTier, petBlessing, sightRadius, wardedChance } from './pet-blessings';
 
 // Pure expedition rules: no DOM, Phaser, clocks or Math.random. Every roll is
 // derived from (seed, rolls) so a reload can never re-roll an outcome.
@@ -848,7 +848,9 @@ export function battleData(state: ExpeditionState, map: MapDefinition, lookup: E
   // Fatigue (P02) only changes between battles, so the battle replays with the cut it started with.
   const party = state.roster.deployed.map(id => { const def = memberDef(lookup, map, state, id); const cut = fatigueCut(map, fatigueOf(state, id));
     return def && cut ? { ...def, fatigue: cut } : def; });
-  return data && party.every(Boolean) ? withParty(data, placed(party as HeroDefinition[], battleLanes(state, map, lookup))) : undefined;
+  // PET-4: the run's pet assists in every battle but the prologue (save v72; an older save's battle restarts from its entry).
+  const pet = state.battle!.kind === 'tutorial' ? undefined : battlePet(state, map);
+  return data && party.every(Boolean) ? withPet(withParty(data, placed(party as HeroDefinition[], battleLanes(state, map, lookup))), pet) : undefined;
 }
 // The battle's committed commands are replayed from the recorded entry; the world
 // never trusts a supplied HP snapshot.

@@ -181,7 +181,9 @@ const REWORKED_V55: readonly ActionId[] = ['disengage', 'track', 'aegis', 'dispe
 // v71 (PET-1, OD-63): the profile may carry the pet book `pets` (choice eggs, egg shards, hatched pets with level and
 // food, the pet chosen for the next run and the maps whose first clear paid an egg) and a run the pet it brought (`pet`,
 // fixed at departure). A v70 save that already cleared an egg map (map 4, map 5) gets those eggs from its history.
-export const SAVE_VERSION = 71;
+// v72 (PET-4): the run's pet assists in battle as every third round ends. A v71 run that brought a pet restarts its
+// battle in progress from the recorded entry (its commands were chosen without the assist), so replay never diverges.
+export const SAVE_VERSION = 72;
 // Trees refunded by older migrations were legal under star points (at most ★5 = 4 extra).
 const LEGACY_STAR_POINTS = 4;
 const REWORKED_V58: readonly ActionId[] = ['evade'];
@@ -708,6 +710,7 @@ function parseRun(v: unknown, version: number, map: MapDefinition, lookup: Encou
     if (version < 55 && Array.isArray(b.commands) && b.commands.some(c => REWORKED_V55.includes(obj(c).action as ActionId))) b.commands = [];
     if (version < 57 && Array.isArray(b.commands) && b.commands.some(c => REWORKED_V57.includes(obj(c).action as ActionId))) b.commands = [];
     if (version < 58 && Array.isArray(b.commands) && b.commands.some(c => REWORKED_V58.includes(obj(c).action as ActionId))) b.commands = [];
+    if (version < 72 && s.pet !== undefined && Array.isArray(b.commands) && b.commands.length && b.kind !== 'tutorial') b.commands = [];
     if (!Array.isArray(b.commands) || b.commands.length > 5000) throw new Error('Invalid battle');
     const entry = hpRecord(b.entry, lookup, map, roster.deployed, party);
     // Validate against the encounter as fought by this run's deployed party (stars and camp level included).
@@ -1112,7 +1115,7 @@ export function parseGame(raw: string, map: MapDefinition, lookup: EncounterLook
   if (version < 42) refundAuditTrees(envelope, maps.length ? maps : [map]);
   const legacy = version < 44 ? migrateCampLevels(envelope, map) : undefined;
   if (version < 60 && version >= 5) { const p = obj(envelope.profile ?? {}); migrateTreePoints(envelope, map, maps.length ? maps : [map], version < 28 ? legacyCleared(p.tutorialDone === true, (p.completes as number) > 0, map, maps).length : undefined); }
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, SAVE_VERSION].includes(version)) throw new Error('Unsupported save version');
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, SAVE_VERSION].includes(version)) throw new Error('Unsupported save version');
   const summary = (game: Game): Game => legacy ? { ...game, migrated: { from: version, level: campLevel(map, game.profile.campXp), campXp: game.profile.campXp, ...(legacy.best ? { best: legacy.best } : {}), ...(legacy.battle ? { battle: true } : {}) } } : game;
   const runMap = (v: unknown): MapDefinition => maps.find(m => m.id === obj(v).mapId) ?? map;
   if (version < 5) {

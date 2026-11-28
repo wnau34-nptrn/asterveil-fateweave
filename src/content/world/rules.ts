@@ -76,7 +76,8 @@ export const gameRules: GameRules = {
     ],
     maxLevel: 10, firstClearEggs: ['moon-lake', 'crystal-mine'], eggShards: 10, eggCap: 9, shardCap: 999,
     // PET-2: map blessings use `at6` from this pet level; renewal heals every `renewalSteps` steps.
-    blessingLevel: 6, renewalSteps: 10,
+    // PET-4: the battle assist acts as every `assistEvery`-th round ends; its value runs from `at1` (Lv1) to `at10` (Lv10).
+    blessingLevel: 6, renewalSteps: 10, assistEvery: 3,
   },
   gacha: {
     version: 1,
