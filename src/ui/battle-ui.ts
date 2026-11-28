@@ -1,6 +1,6 @@
 import { savePlace } from './save-place';
 import { setHtml } from './dom-cheap';
-import { BEAT_MAX, deflectReason, chiOf, releasePower, skillCooldown, actionReason, beginBattle, createBattle, currentHeroId, enemyIntent, plannedIntents, replay, resolveCommand, targetOptions, targetKind, upcomingTurns, skillPower, guardReductionOf } from '../core/battle/engine';
+import { BEAT_MAX, PET_SOURCE, nextPetRound, deflectReason, chiOf, releasePower, skillCooldown, actionReason, beginBattle, createBattle, currentHeroId, enemyIntent, plannedIntents, replay, resolveCommand, targetOptions, targetKind, upcomingTurns, skillPower, guardReductionOf } from '../core/battle/engine';
 import type { ActionId, BattleEntry, BattleState, Command, EncounterDefinition, Outcome, Resolution, TargetOption, TurnStage } from '../core/battle/types';
 import { gameBounds, shortcutBlocked } from '../platform/keyboard';
 import { sfx } from '../platform/sfx';
@@ -12,6 +12,8 @@ import type { BattleScene } from '../game/scenes/BattleScene';
 import { fatigueDot, fatigueSection } from './fatigue';
 import { actorName, eventThai, heroText, intentDelayThai, intentName, intentRuleThai, intentTargetThai, petForecastThai, reasonThai, skillDescription } from './th';
 import { portrait } from './portraits';
+import { petSprite } from './pet-art';
+import type { PetKind } from '../core/world/types';
 import { artOf } from '../game/visuals/assets';
 import { riftBackdropFrame } from '../game/visuals/rift-backdrop';
 import { icon, lineIcon } from './icons';
@@ -105,7 +107,7 @@ export class BattleUI {
         <div class="battle-layout">
           <section class="battle-board" aria-label="สถานการณ์การต่อสู้">
             <section class="arena" aria-label="สนามต่อสู้ แตะเป้าหมายเพื่อใช้สกิล">
-              <div id="game"></div><div id="field-statuses" aria-label="บัฟและดีบัฟในสนาม"></div><div id="field-targets" aria-label="แตะตัวละครในสนามเพื่อใช้สกิล"></div><div id="field-banner" role="status" aria-live="polite" hidden></div><p id="auto-status" class="auto-status" role="status" aria-live="polite" hidden></p>
+              <div id="game"></div><div id="battle-pet" class="battle-pet" aria-hidden="true" hidden></div><div id="field-statuses" aria-label="บัฟและดีบัฟในสนาม"></div><div id="field-targets" aria-label="แตะตัวละครในสนามเพื่อใช้สกิล"></div><div id="field-banner" role="status" aria-live="polite" hidden></div><p id="auto-status" class="auto-status" role="status" aria-live="polite" hidden></p>
               <div class="formation-labels" aria-hidden="true"><span class="back-label">แนวหลัง</span><span class="front-label">แนวหน้า</span></div>
               <div id="start-screen"></div>
             </section>
@@ -472,6 +474,7 @@ export class BattleUI {
         if (this.presentation !== playback) return;
         stopPrepare();
         playback.frame = turn.after!; playback.revealed = true;
+        this.petAct = turn.events.some(e => e.sourceId === PET_SOURCE);
         this.render(false); this.scene?.play(turn, timing.end - timing.contact, stop); this.stageSound(turn);
       } },
       { at: stop + Math.min(timing.end - 40, timing.contact + (this.combatPrefs.speed === 'fast' ? 140 : 220)), run: () => {
@@ -479,7 +482,7 @@ export class BattleUI {
       } },
       { at: timing.end + stop, run: () => {
         if (this.presentation !== playback) return;
-        this.scene?.stopEffects();
+        this.scene?.stopEffects(); this.petAct = false;
         if (++playback.index < playback.resolution.turns.length) this.showStage();
         else this.finishPresentation();
       } },
@@ -500,7 +503,7 @@ export class BattleUI {
     if (!this.presentation) return;
     this.playback.cancel(); this.scene?.stopEffects();
     if (audible && !document.hidden && !this.live()) this.playback.own(sfx.play(this.state.outcome === 'victory' ? 'victory' : this.timeUp ? 'claim' : 'defeat'));
-    this.presentation = undefined; this.busy = false;
+    this.presentation = undefined; this.busy = false; this.petAct = false;
     const nextHero = currentHeroId(this.state, this.data);
     this.heroId = nextHero ?? this.heroId;
     this.fieldInspectedActorId = nextHero ?? this.fieldInspectedActorId;
@@ -617,7 +620,7 @@ export class BattleUI {
       return `<div class="enemy-card ${enemy.hp <= 0 ? 'fallen' : ''} ${this.actingActor === e.id ? 'active-actor' : ''}" data-enemy="${e.id}">${this.portrait(e.id)}<div><strong>${actorName(e.id, d)}</strong><span class="enemy-hp">HP <b>${enemy.hp} / ${e.maxHp}</b>${enemy.markedUntil > s.round ? ' · ติดตรา' : enemy.hp <= 0 ? ' · กำจัดแล้ว' : ''}</span><span class="hp-track"><span style="width:${enemy.hp / e.maxHp * 100}%"></span></span></div></div>`;
     }).join(''));
     const living = s.heroes.filter(h => h.hp > 0);
-    this.set('beat-status', `<span class="beat-chip">${this.busy ? 'กำลังแสดงผล…' : this.live(s) ? `รอบ ${s.round}${this.session?.roundLimit ? `/${this.session.roundLimit}` : ''}` : s.outcome === 'victory' ? 'ชนะแล้ว' : s.outcome === 'active' ? 'ครบรอบ' : 'แพ้แล้ว'}</span><span class="turn-title" aria-hidden="true">${escapeHtml(this.turnTitle)}</span><span class="formation-chip">หน้า ${living.filter(h => d.heroes.find(v => v.id === h.id)!.lane === 'front').length} · หลัง ${living.filter(h => d.heroes.find(v => v.id === h.id)!.lane === 'back').length}</span>`);
+    this.set('beat-status', `<span class="beat-chip">${this.busy ? 'กำลังแสดงผล…' : this.live(s) ? `รอบ ${s.round}${this.session?.roundLimit ? `/${this.session.roundLimit}` : ''}` : s.outcome === 'victory' ? 'ชนะแล้ว' : s.outcome === 'active' ? 'ครบรอบ' : 'แพ้แล้ว'}</span>${this.petChip(s)}<span class="turn-title" aria-hidden="true">${escapeHtml(this.turnTitle)}</span><span class="formation-chip">หน้า ${living.filter(h => d.heroes.find(v => v.id === h.id)!.lane === 'front').length} · หลัง ${living.filter(h => d.heroes.find(v => v.id === h.id)!.lane === 'back').length}</span>`);
     if (intent && (this.live(s) || this.presentation)) {
       const response = this.presentation?.phase === 'enemy';
       const hit = response ? this.stage?.events.find(e => e.type === 'damage') : undefined;
@@ -770,9 +773,23 @@ export class BattleUI {
       + `<p>${m.kind === 'energy' ? 'พลังงาน' : 'กายภาพ'} · พลัง ${m.damage} · เล็ง ${escapeHtml(m.target)}</p></li>`).join('')}</ol></section>`;
   }
 
+  // PET-5: the run's pet stands at the team's feet (idle, or its assist pose while an assist plays) and a round chip counts
+  // down to its next assist, read from `nextPetRound` (the assist comes as every `every`-th round ends).
+  private petAct = false;
+  private petChip(s: BattleState): string {
+    const pet = this.data.pet, next = pet && this.live(s) ? nextPetRound(s, this.data) : undefined;
+    return pet && next !== undefined ? `<span class="beat-chip pet-chip" data-ui="pet-chip">สัตว์ ${pet.every - (next - s.round)}/${pet.every}</span>` : '';
+  }
+  private syncPet(): void {
+    const el = this.root.querySelector<HTMLElement>('#battle-pet'), pet = this.data.pet; if (!el) return;
+    el.hidden = !pet; if (!pet) { delete el.dataset.pet; return; }
+    const pose = this.petAct ? 'assist' : 'idle', key = `${pet.kind}:${pose}`;
+    if (el.dataset.pet !== key) { el.dataset.pet = key; el.innerHTML = petSprite(pet.kind as PetKind, pose); }
+  }
   private render(repaint = true): void {
     const focus = document.activeElement instanceof HTMLElement ? document.activeElement.id : '';
     const s = this.state; const d = this.data; const disabled = !this.scene?.fieldReady || !this.started || this.busy || !this.live(s);
+    this.syncPet();
     this.set('encounter-title', escapeHtml(d.name));
     this.set('encounter-kind', kindLabel[this.session?.kind ?? 'random']);
     this.root.classList.add('mobile-layout');

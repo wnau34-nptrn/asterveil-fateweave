@@ -17,6 +17,7 @@ import { effectFamily, effectCaption, hitLift, type CombatPrefs } from '../visua
 import { thaiFont } from '../../ui/th';
 import { palette } from '../visuals/palette';
 import { boltCast, boltImpact, type FxContext } from '../visuals/bolt-fx';
+import { PET_FX_ATLAS, petAssistPlay, petCues, petFxAtlasUrls } from '../visuals/pet-assist-fx';
 import { executeCast, executeImpact, wardCast, wardSettle } from '../visuals/exec-ward-fx';
 import { bladeCast, bladeImpact, bladeStance, bladeCues, bladePalettes, isBladeSkill } from '../visuals/blade-fx';
 import { DEFENSE_ATLAS, defenseCast, defenseContact, defenseCues, isDefenseSkill } from '../visuals/defense-fx';
@@ -127,6 +128,7 @@ export class BattleScene extends Phaser.Scene {
     this.actorTargets.clear(); this.actorPanels.clear();
     this.optionalUnits.setEncounter(data);
     this.optionalRequest = true; this.assetsSettled = false;
+    if (!this.lazyAssets && this.ready && data.pet && this.queueAssets([{ key: PET_FX_ATLAS, urls: petFxAtlasUrls() }]) && !this.load.isLoading()) this.load.start();
     // Lazy mode: start the encounter's own artwork at once, even while the battle view is still hidden.
     if (this.ready && this.queueAssets(this.missingAssets()) && !this.load.isLoading()) this.load.start();
   }
@@ -164,6 +166,7 @@ export class BattleScene extends Phaser.Scene {
     this.textures.on('addtexture', () => this.checkField());
     if (this.lazyAssets) return;
     for (const r of allBattleAtlases()) this.load.atlas(r.key, ...r.urls);
+    if (this.encounter.pet) this.load.atlas(PET_FX_ATLAS, ...petFxAtlasUrls());
     for (const sheet of ALL_SHEETS) this.load.spritesheet(sheetKey(sheet), unitsUrl(sheet), { frameWidth: artCellSize(sheet), frameHeight: artCellSize(sheet) });
   }
   create(): void {
@@ -1028,6 +1031,9 @@ export class BattleScene extends Phaser.Scene {
     this.resolvedActor = turn.actorId; this.paintHolds();
     this.paintReworkMarks(turn.after ?? turn.state);
     const events = turn.events, life = Math.max(100, remainingMs - 20), family = effectFamily(turn);
+    // PET-5: the pet's assist, drawn on each real recipient of an event it emitted (sourceId PET_SOURCE).
+    const pet = this.encounter.pet;
+    if (pet && this.textures.exists(PET_FX_ATLAS)) for (const cue of petCues(turn)) { const at = this.anchor(cue.targetId), slot = this.actorPanels.get(cue.targetId); if (at && slot) petAssistPlay(this.fx(cue.targetId), pet.kind, at, slot.size, life); }
     // Sanctuary at 1 HP can prevent HP loss without absorbing a barrier point.
     const savedWithoutDamage = (event:BattleEvent) => event.type==='damage'&&!event.amount&&!event.absorbed&&events.some(e=>e.type==='sanctuary'&&e.targetId===event.targetId);
     const paintedBasic:BasicCue[] = basicCues(turn,this.encounter), basicEvents = new Set(paintedBasic.map(c=>c.event));
