@@ -29,7 +29,7 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 ## Open items
 
 - Pets OD-63 (2026-11-28 “ตามคำแนะนำ”): plan [PET_SYSTEM_ANALYSIS_TH](docs/design/PET_SYSTEM_ANALYSIS_TH.md); food bought with gold. PET-1 eggs/hatch/choose, PET-2 six map blessings, PET-3/3b/3c (PRs #394, #396, #400) camp den, hatch animation, follower, blessing chip. Owner 2026-11-28: “เลือก R1” (ART-PET-003 gold egg), then “อนุมัติ” after the hatch/walk/den clips and the den move to the staff row (agent reads it as approving PET-3c visuals). #399 closed (files came with #400); **#398 (ART-PET-004) open until PET-5**.
-- **PET-4 done** (save v72): round-end assist in the resolver (rounds 3, 6, 9 …; Lv1→Lv10 values from `gameRules.pets`; no Lv5/Lv10 special steps; no World Boss pet until PET-6) + forecast line. [PET4_SIM](docs/validation/pets/PET4_SIM.md): casual boss/elite win 95.2% → +0…+3.0, below the 3–5% goal; drafts kept for PET-6. Next PET-5.
+- **PET-4 done** (save v72): round-end assist in the resolver (rounds 3, 6, 9 …; Lv1→Lv10 values from `gameRules.pets`; no hero-skill links (owner “ไม่อยากให้สกิลของสัตว์เลี้ยงไปผูกติดกันสกิลของตัวละคร”); no Lv5/Lv10 steps; no World Boss pet until PET-6) + forecast line. [PET4_SIM](docs/validation/pets/PET4_SIM.md): casual boss/elite win 95.2% → −0.2…+0.9, spread ≤1.1 OK, help below the 3–5% goal; drafts kept for PET-6. Next PET-5.
 - Hero life: code breath/barrier/turn light/sparkles/slump (#376). Drawn victory cheers (LIFE-001): Aegis R3, Eira R3b, Seren R3 (#380) and Lyra R4 (#382), owner “อนุมัติ” 2026-11-27; small optional `<sheet>_victory` atlases. Aegis idle loop warped from the seed (W1b, #381, owner “อนุมัติ”); Lyra/Eira/Seren idle by the same tool next. LIFE-002 (victory for the other 11; Odran/Isolde parked) prompt sent to Codex. [Validation](docs/validation/hero-life-2026-11-27/README_TH.md), [brief](docs/handoffs/CODEX-HERO-LIFE-TH.md).
 - Auto battle (OD-62): random battles + World Boss, device stop-HP/skill settings; numbers draft. [Validation](docs/validation/auto-battle/README_TH.md).
 
@@ -38,7 +38,7 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 - Game Feel Draft PR #353 still open.
 - Mobile performance still needs on-device measurements (walking, fog, battle entry).
 
-- Lake sweep/contract pay map 3's values until a P04 economy pass; P04-05/06 numbers.
+- Lake sweep/contract pay map 3 values until P04.
 - Map 3 Briar Lord first-try gate; no real Safari/iPhone/Android or human usability validation. Pending intake #262, #169.
 
 ## Opening prompt for next chat

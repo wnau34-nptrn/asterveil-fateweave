@@ -209,7 +209,7 @@ export interface HeroState { id: string; hp: number; barrier: number; cooldowns:
 // PET-4 (OD-63, docs/design/PET_SYSTEM_ANALYSIS_TH.md §5.1/§5.2b/§5.4): one pet per expedition assists as every
 // `every`-th round ends (3, 6, 9 …) with a fixed `power` (content value at the pet's level, already resolved by the world).
 // It is never in the SPD queue, has no HP, is never a target, and never takes fatigue, crits or randomness.
-export type PetAssist = 'markStrike' | 'heal' | 'expose' | 'shield' | 'hasten' | 'groupHeal';
+export type PetAssist = 'strike' | 'heal' | 'expose' | 'shield' | 'hasten' | 'groupHeal';
 export interface BattlePet { kind: string; assist: PetAssist; power: number; every: number }
 // `exposed` (PET-4 moth): every hero hit on this foe adds `amount` while `until` > the round (its mark lasts as long).
 export interface EnemyState { id: string; hp: number; markedUntil: number; absent?: boolean; staggerRound?: number; summonedRound?: number; phase?: number; phaseRound?: number; interruptedRound?: number; interruptedBy?: string; steadyRound?: number; delayedRound?: number; corrodedUntil?: number; corrodeBonus?: number;

@@ -77,23 +77,24 @@ describe('PET-4 the six assists', () => {
     const ev = petEvents(play(d, 4, hurt).events).map(x => x.e);
     expect(ev).toEqual([{ type: 'barrier', sourceId: PET_SOURCE, targetId: target, amount: 8, text: 'Pet shield.' }]);
   });
-  it('mark strike: skips without a marked foe, else hits the marked foe with the least HP (fixed number, no fatigue)', () => {
-    const d = withPet(base, pet('markStrike', 6));
-    expect(petEvents(play(d, 4).events)).toEqual([]);
-    const markBoth = (s: BattleState) => { s.enemies[0]!.markedUntil = 99; s.enemies[0]!.hp = 900; s.enemies[1]!.markedUntil = 99; s.enemies[1]!.hp = 500; };
+  // Owner 2026-11-28: pet assists never depend on a hero's skills (no Mark, corrosion or song).
+  it('strike: hits the foe with the least HP for its fixed number, whatever marks, corrosion, song or fatigue there are', () => {
+    const d = withPet(base, pet('strike', 6));
+    const low = (s: BattleState) => { s.enemies[0]!.hp = 900; s.enemies[1]!.hp = 500; };
+    const boosted = (s: BattleState) => { low(s); s.enemies[1]!.markedUntil = 99; s.enemies[1]!.corrodedUntil = 99; s.enemies[1]!.corrodeBonus = 6; };
     const tired = { ...d, heroes: d.heroes.map(h => ({ ...h, fatigue: 50 })) };
-    for (const dd of [d, tired]) {
-      const at3 = play(dd, 3, markBoth).s; const foe = at3.enemies[1]!;
-      const ev = petEvents(play(dd, 4, markBoth).events).map(x => x.e);
-      expect(ev).toEqual([{ type: 'counter', sourceId: PET_SOURCE, targetId: foe.id, amount: 6 + hitBonus({ ...at3 }, dd, foe.id), text: 'Pet strike.' }]);
+    for (const [dd, tweak] of [[d, low], [tired, low], [d, boosted]] as const) {
+      const foe = play(dd, 3, tweak).s.enemies[1]!;
+      const ev = petEvents(play(dd, 4, tweak).events).map(x => x.e);
+      expect(ev).toEqual([{ type: 'counter', sourceId: PET_SOURCE, targetId: foe.id, amount: 6, text: 'Pet strike.' }]);
     }
   });
-  it('expose: marks the foe with the most HP for the next round and adds its bonus to hero hits', () => {
+  it('expose: no Mark, only its own bonus on hero hits on the foe with the most HP for the next round', () => {
     const d = withPet(base, pet('expose', 3));
     const out = play(d, 4); const ev = petEvents(out.events).map(x => x.e);
-    expect(ev).toHaveLength(1); const id = ev[0]!.targetId!;
+    expect(ev).toHaveLength(1); expect(ev[0]!.type).toBe('weaken'); const id = ev[0]!.targetId!;
     const foe = out.s.enemies.find(e => e.id === id)!;
-    expect(foe.markedUntil).toBe(5); expect(foe.exposed).toEqual({ amount: 3, until: 5 });
+    expect(foe.markedUntil).toBe(0); expect(foe.exposed).toEqual({ amount: 3, until: 5 });
     const plainState = structuredClone(out.s); delete plainState.enemies.find(e => e.id === id)!.exposed;
     expect(hitBonus(out.s, d, id) - hitBonus(plainState, d, id)).toBe(3);
     const after = play(d, 6).s.enemies.find(e => e.id === id)!;
@@ -110,11 +111,10 @@ describe('PET-4 the six assists', () => {
 });
 
 describe('PET-4 preview, replay, forecast and auto battle', () => {
-  for (const assist of ['markStrike', 'heal', 'expose', 'shield', 'hasten', 'groupHeal'] as const) {
+  for (const assist of ['strike', 'heal', 'expose', 'shield', 'hasten', 'groupHeal'] as const) {
     it(`${assist}: preview equals the committed turn, and replay rebuilds the state`, () => {
       const d = withPet(base, pet(assist, 5));
-      // The marked foe has less HP, so the plain attacks (on the foe with the most HP) never spend its mark.
-      const mark = (s: BattleState) => { s.enemies[0]!.markedUntil = 99; s.enemies[0]!.hp = 1000; s.heroes[0]!.hp -= 20; };
+      const mark = (s: BattleState) => { s.heroes[0]!.hp -= 20; };
       let s = play(d, 3, mark).s; let assisted = false;
       while (s.round === 3 && s.outcome === 'active') {
         const c = order(s, d); const preview = previewCommand(s, d, c); const real = resolveCommand(s, d, c);
@@ -135,7 +135,7 @@ describe('PET-4 preview, replay, forecast and auto battle', () => {
     expect(ev).toEqual(plan.targets.map((t, i) => [t, plan.amounts[i]]));
   });
   it('auto battle with a pet is deterministic and replays to the same state', () => {
-    for (const assist of ['markStrike', 'heal', 'shield', 'groupHeal'] as const) {
+    for (const assist of ['strike', 'expose', 'heal', 'shield', 'groupHeal'] as const) {
       const d = withPet({ ...fighting, enemies: openField(veilSiege).enemies }, pet(assist, 6));
       let s = createBattle(d); const commands: Command[] = [];
       for (let i = 0; i < 400 && s.outcome === 'active'; i++) { const c = autoCommand(s, d); if (!c) break; commands.push(c); s = resolveCommand(s, d, c).state; }

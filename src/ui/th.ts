@@ -420,7 +420,7 @@ export function reasonThai(reason: string): string {
 function petEventThai(event: BattleEvent, target: string, data: EncounterDefinition): string {
   switch (event.type) {
     case 'counter': return `สัตว์เลี้ยงงับ${target} ${event.amount ?? 0}`;
-    case 'mark': return `สัตว์เลี้ยงติดตรา${target} 1 รอบ${event.amount ? ` · ทุกการตีแรงขึ้น ${event.amount}` : ''}`;
+    case 'weaken': return `สัตว์เลี้ยงเปิดจุดอ่อน${target} 1 รอบ · ทุกการตีแรงขึ้น ${event.amount ?? 0}`;
     case 'heal': return `สัตว์เลี้ยงฮีล${target} ${event.amount ?? 0}`;
     case 'barrier': return `สัตว์เลี้ยงให้โล่${target} ${event.amount ?? 0}`;
     case 'cooldown': return `สัตว์เลี้ยงเร่ง${target} · ${event.action ? data.skills[event.action].name : 'สกิล'} พร้อมเร็วขึ้น ${event.amount ?? 0} รอบ`;
@@ -428,7 +428,7 @@ function petEventThai(event: BattleEvent, target: string, data: EncounterDefinit
   }
 }
 const PET_ASSIST_THAI: Record<NonNullable<EncounterDefinition['pet']>['assist'], string> = {
-  markStrike: 'งับศัตรูที่ติดตรา HP น้อยสุด', heal: 'ฮีลฮีโร่ HP% น้อยสุด', expose: 'ติดตราศัตรู HP มากสุด 1 รอบ',
+  strike: 'งับศัตรู HP น้อยสุด', heal: 'ฮีลฮีโร่ HP% น้อยสุด', expose: 'เปิดจุดอ่อนศัตรู HP มากสุด 1 รอบ',
   shield: 'โล่ให้ฮีโร่ HP% น้อยสุด', hasten: 'ลดคูลดาวน์ฮีโร่ที่สกิลรอนานสุด', groupHeal: 'ฮีลทุกคนที่ยังยืน',
 };
 // The forecast line: which round's end brings the next assist and, from the current state, whom it would touch.

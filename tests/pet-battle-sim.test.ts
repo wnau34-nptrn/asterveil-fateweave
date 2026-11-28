@@ -31,7 +31,7 @@ setCapture(false);
 
 const variants: { label: string; kind?: PetKind; level: number }[] = [{ label: 'none', level: 1 },
   ...lakeMap.pets.kinds.flatMap(k => [1, 10].map(level => ({ label: `${k.id} (${k.assist.kind}) Lv${level}`, kind: k.id, level })))]
-  .filter(v => full || ['none', 'fort_gargoyle_pup (shield) Lv10', 'meadow_fox (markStrike) Lv1'].includes(v.label));
+  .filter(v => full || ['none', 'fort_gargoyle_pup (shield) Lv10', 'meadow_fox (strike) Lv1'].includes(v.label));
 interface Row { fought: number; won: number; hp: number; rounds: number; assists: number }
 const blank = (): Row => ({ fought: 0, won: 0, hp: 0, rounds: 0, assists: 0 });
 const group = (label: string) => label === 'boss' ? 'boss' : label.startsWith('elite') || label === 'mini' ? 'elite' : 'other';

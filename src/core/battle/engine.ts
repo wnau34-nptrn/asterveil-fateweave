@@ -643,7 +643,7 @@ function fallingStars(state: BattleState, data: EncounterDefinition, events: Bat
 // The pet is not an actor: events carry `sourceId` PET_SOURCE, it never enters `order`, has no HP and is never a target.
 // Its value is a fixed number from content and the pet's level (`withPet`): no Attack, fatigue, crit or randomness.
 // It acts after venom, as every `every`-th round ends, so a heal or shield is there for the next round. Targets are
-// deterministic: heroes by HP% (ties: lane/party order), foes by HP (ties: slot order). The Lv5/Lv10 special steps of
+// deterministic: heroes by HP% (ties: lane/party order), foes by HP (ties: slot order). No assist depends on a hero's skills. The Lv5/Lv10 special steps of
 // §5.2b are not part of PET-4. A battle without a pet ends every round exactly as before.
 export const PET_SOURCE = 'pet';
 export function withPet(data: EncounterDefinition, pet: BattlePet | undefined): EncounterDefinition {
@@ -667,11 +667,13 @@ export function petPlan(state: BattleState, data: EncounterDefinition, round = n
   const heroes = state.heroes.filter(h => h.hp > 0).map(h => ({ h, i: data.heroes.findIndex(d => d.id === h.id) }))
     .sort((a, b) => a.h.hp * maxOf(b.h.id) - b.h.hp * maxOf(a.h.id) || a.i - b.i).map(x => x.h);
   const foes = state.enemies.filter(e => e.hp > 0 && !e.absent);
-  const add = (id: string, amount: number) => { if (amount > 0 || pet.assist === 'expose') { plan.targets.push(id); plan.amounts.push(amount); } };
+  const add = (id: string, amount: number) => { if (amount > 0) { plan.targets.push(id); plan.amounts.push(amount); } };
   switch (pet.assist) {
-    case 'markStrike': {
-      const foe = foes.filter(e => e.markedUntil > round).sort((a, b) => a.hp - b.hp || slotIndex(a.id) - slotIndex(b.id))[0];
-      if (foe) add(foe.id, Math.min(foe.hp, veiled({ ...state, round }, data, foe, pet.power + hitBonus({ ...state, round }, data, foe.id))));
+    // Owner 2026-11-28 “ไม่อยากให้สกิลของสัตว์เลี้ยงไปผูกติดกันสกิลของตัวละคร”: no assist needs or uses a hero's skill
+    // (no Mark, corrosion or song bonus); the strike is its own fixed number, cut only by the foe's veilguard trait.
+    case 'strike': {
+      const foe = [...foes].sort((a, b) => a.hp - b.hp || slotIndex(a.id) - slotIndex(b.id))[0];
+      if (foe) add(foe.id, Math.min(foe.hp, veiled({ ...state, round }, data, foe, pet.power)));
       break;
     }
     case 'expose': {
@@ -704,16 +706,16 @@ function petAssist(state: BattleState, data: EncounterDefinition, events: Battle
   plan.targets.forEach((id, i) => {
     const amount = plan.amounts[i]!;
     switch (plan.assist) {
-      case 'markStrike': {
+      case 'strike': {
         const foe = state.enemies.find(e => e.id === id)!; foe.hp -= amount;
         events.push({ type: 'counter', sourceId: PET_SOURCE, targetId: id, amount, text: 'Pet strike.' });
         if (!foe.hp) { events.push({ type: 'down', targetId: id, text: 'Enemy falls.' }); chainReaction(state, data, foe, events); }
         break;
       }
       case 'expose': {
-        const foe = state.enemies.find(e => e.id === id)!; foe.markedUntil = Math.max(foe.markedUntil, state.round + 2);
-        if (amount) foe.exposed = { amount, until: state.round + 2 };
-        events.push({ type: 'mark', sourceId: PET_SOURCE, targetId: id, amount, text: 'Pet mark.' });
+        // Not a Mark: only the pet's own bonus on hero hits for the next round (no Mark bonus, no veilguard bypass).
+        state.enemies.find(e => e.id === id)!.exposed = { amount, until: state.round + 2 };
+        events.push({ type: 'weaken', sourceId: PET_SOURCE, targetId: id, amount, text: 'Pet expose.' });
         break;
       }
       case 'heal': case 'groupHeal':

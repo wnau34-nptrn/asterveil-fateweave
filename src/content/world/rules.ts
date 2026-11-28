@@ -67,9 +67,9 @@ export const gameRules: GameRules = {
   // egg, map 5 the next (maps 6–9 join this list as they are built). Not in the gacha, no rarity, no hunger.
   pets: {
     kinds: [
-      { id: 'meadow_fox', name: 'หมาจิ้งจอกทุ่ง', blessing: { kind: 'luck', at1: 5, at6: 10 }, assist: { kind: 'markStrike', at1: 6, at10: 10 } },
+      { id: 'meadow_fox', name: 'หมาจิ้งจอกทุ่ง', blessing: { kind: 'luck', at1: 5, at6: 10 }, assist: { kind: 'strike', at1: 6, at10: 10 } },
       { id: 'thicket_piglet', name: 'หมูมอส', blessing: { kind: 'forage', at1: 1, at6: 2 }, assist: { kind: 'heal', at1: 6, at10: 10 } },
-      { id: 'rift_crystal_moth', name: 'ผีเสื้อคริสตัล', blessing: { kind: 'farsight', at1: 1, at6: 1 }, assist: { kind: 'expose', at1: 0, at10: 3 } },
+      { id: 'rift_crystal_moth', name: 'ผีเสื้อคริสตัล', blessing: { kind: 'farsight', at1: 1, at6: 1 }, assist: { kind: 'expose', at1: 1, at10: 3 } },
       { id: 'fort_gargoyle_pup', name: 'ลูกการ์กอยล์', blessing: { kind: 'ward', at1: 10, at6: 15 }, assist: { kind: 'shield', at1: 8, at10: 14 } },
       { id: 'forest_lantern_owl', name: 'นกฮูกตะเกียง', blessing: { kind: 'lantern', at1: 2, at6: 3 }, assist: { kind: 'hasten', at1: 1, at10: 1 } },
       { id: 'gate_starveil_slime', name: 'สไลม์ผ้าคลุมดาว', blessing: { kind: 'renewal', at1: 2, at6: 3 }, assist: { kind: 'groupHeal', at1: 2, at10: 4 } },
