@@ -1,3 +1,12 @@
+## 2026-11-29 — PET-7 ขั้นพิเศษสัตว์เลี้ยง Lv5/Lv10 (Codex)
+
+- Squash merge PR #404 จาก `codex/pet-7` เข้า `feature/fateweave-initial-prototype` ที่ `09cc49da`. [PR #404](https://github.com/wnau34-nptrn/asterveil-fateweave/pull/404)
+- เจ้าของอนุมัติให้หมาจิ้งจอกเพิ่มดาเมจ 2 เมื่อเป้าเหลือ HP ≤30% ที่ Lv5 และงับต่อหนึ่งครั้งหลังโค่นเป้าที่ Lv10. นกฮูกคงท่าเร่งคูลดาวน์.
+- ครบขั้นของสัตว์หกตัว. Lv10 การ์กอยล์ยืดอายุโล่ใบที่สองอีกหนึ่งรอบ. เพิ่ม encounter version เมื่อมีสัตว์ รวมบอสโลก.
+- เซฟ v73 ให้ศึกค้างจาก v72 ที่พาสัตว์ Lv5 ขึ้นไปเริ่มใหม่จากจุดเข้าศึก เพื่อให้ replay ใช้กฎชุดเดียวกัน.
+- Typecheck, lint, build, preview/replay และ Chromium เฉพาะส่วนผ่าน. CI ผ่าน quality, validate และ browser ทั้ง 4 shard.
+- `npm run sim` ผ่าน 15 ไฟล์ 40 เทสต์. จำลอง 1,170 ศึก และหมาจิ้งจอก Lv10 เพิ่มอัตราชนะ casual 0.6 จุดเปอร์เซ็นต์เทียบกับทีมไม่มีสัตว์. [PET7_SIM](../validation/pets/PET7_SIM.md)
+
 ## 2026-11-29 — เจ้าของอนุมัติคลิป PET-5 และยืนยันเรื่องนกฮูก (Codex)
 
 - เจ้าของ “อนุมัติ [คลิป PET-5](../validation/pets/pet5/README_TH.md)” และ “นกฮูกจะเก็บท่าเร่งคูลดาวน์ไว้”
