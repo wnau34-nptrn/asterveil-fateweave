@@ -112,8 +112,8 @@ describe('PET-4 the six assists', () => {
 
 describe('PET-4 preview, replay, forecast and auto battle', () => {
   for (const assist of ['strike', 'heal', 'expose', 'shield', 'hasten', 'groupHeal'] as const) {
-    it(`${assist}: preview equals the committed turn, and replay rebuilds the state`, () => {
-      const d = withPet(base, pet(assist, 5));
+    it.each([1, 10])(`${assist} Lv%i: preview equals the committed turn, and replay rebuilds the state`, level => {
+      const d = withPet(base, { ...pet(assist, 5), level });
       const mark = (s: BattleState) => { s.heroes[0]!.hp -= 20; };
       let s = play(d, 3, mark).s; let assisted = false;
       while (s.round === 3 && s.outcome === 'active') {
@@ -152,16 +152,18 @@ describe('PET-4 world and save', () => {
       for (let l = 2; l <= 10; l++) expect(petAssistPower(def, l, 10)).toBeGreaterThanOrEqual(petAssistPower(def, l - 1, 10));
     }
     expect(petAssistPower(map.pets.kinds[0]!, 5, 10)).toBe(6 + Math.floor(4 * 4 / 9));
-    expect(battlePet({ pet: { kind: 'thicket_piglet', level: 10 } }, map)).toEqual({ kind: 'thicket_piglet', assist: 'heal', power: 10, every: 3 });
+    expect(battlePet({ pet: { kind: 'thicket_piglet', level: 10 } }, map)).toEqual({ kind: 'thicket_piglet', assist: 'heal', power: 10, every: 3, level: 10 });
     expect(battlePet({}, map)).toBeUndefined();
     const run = newExpedition(map, lookup, 5, undefined, true); run.pet = { kind: 'fort_gargoyle_pup', level: 1 };
     run.battle = { kind: 'random', encounterId: map.tutorialEncounterId, entry: { ...run.hp }, commands: [] };
-    expect(battleData(run, map, lookup)!.pet).toEqual({ kind: 'fort_gargoyle_pup', assist: 'shield', power: 8, every: 3 });
+    expect(battleData(run, map, lookup)!.pet).toEqual({ kind: 'fort_gargoyle_pup', assist: 'shield', power: 8, every: 3, level: 1 });
+    const withGargoyle = battleData(run, map, lookup)!;
     run.battle = { ...run.battle, kind: 'tutorial' };
     expect(battleData(run, map, lookup)!.pet).toBeUndefined();
+    expect(withGargoyle.version).toBe(lookup(map.tutorialEncounterId)!.version + 1);
   });
   it('save v72: a v71 battle in progress with a pet restarts from its entry; without a pet it keeps its commands', () => {
-    expect(SAVE_VERSION).toBe(72);
+    expect(SAVE_VERSION).toBe(73);
     const profile = newProfile(map, 1); const run = newExpedition(map, lookup, 9, undefined, true);
     run.battle = { kind: 'random', encounterId: map.tutorialEncounterId, entry: { ...run.hp }, commands: [] };
     const d = battleData(run, map, lookup)!; const s = createBattle(d);
@@ -171,5 +173,104 @@ describe('PET-4 world and save', () => {
     const withPetRun = { ...structuredClone(run), pet: { kind: 'meadow_fox' as const, level: 1 } };
     expect(parseGame(old(withPetRun), map, lookup)!.run!.battle!.commands).toEqual([]);
     expect(parseGame(JSON.stringify({ version: 72, profile, run: withPetRun }), map, lookup)!.run!.battle!.commands).toHaveLength(1);
+    withPetRun.pet.level = 5;
+    expect(parseGame(JSON.stringify({ version: 72, profile, run: withPetRun }), map, lookup)!.run!.battle!.commands).toEqual([]);
+    expect(parseGame(JSON.stringify({ version: SAVE_VERSION, profile, run: withPetRun }), map, lookup)!.run!.battle!.commands).toHaveLength(1);
+  });
+});
+
+describe('PET-7 special assist steps', () => {
+  const atLevel = (assist: PetAssist, level: number, power = 10) => withPet(base, { ...pet(assist, power), level });
+
+  it('fox boosts the first bite at exactly 30% and uses only base power for a single follow-up', () => {
+    const d = atLevel('strike', 10, 9);
+    const initial = createBattle(d);
+    const [first, second] = initial.enemies;
+    first!.hp = 600;
+    expect(petPlan(initial, d)!.amounts).toEqual([11]);
+    first!.hp = 601;
+    expect(petPlan(initial, d)!.amounts).toEqual([9]);
+    first!.hp = 11;
+    second!.hp = 100;
+    const forecast = petPlan(initial, d)!;
+    expect(forecast.targets).toEqual([first!.id, second!.id]);
+    expect(forecast.amounts).toEqual([11, 4]);
+    expect(petPlan(initial, atLevel('strike', 5, 9))!.targets).toEqual([first!.id]);
+    expect(petPlan(initial, atLevel('strike', 4, 9))!.amounts).toEqual([9]);
+  });
+
+  it('fox follow-up commits in preview, replays, and records only actual pet damage on both targets', () => {
+    const d = { ...atLevel('strike', 10), enemies: base.enemies.map((e, i) => ({ ...e, maxHp: i === 0 ? 10 : e.maxHp })) };
+    let state = createBattle(d);
+    const commands: Command[] = [];
+    let bites: [string | undefined, number | undefined][] = [];
+    while (state.round < 4 && state.outcome === 'active') {
+      const command = order(state, d);
+      const result = resolveCommand(state, d, command);
+      expect(previewCommand(state, d, command)).toEqual(result);
+      const hits = result.events.filter(e => e.sourceId === PET_SOURCE && e.type === 'counter');
+      if (hits.length) bites = hits.map(e => [e.targetId, e.amount]);
+      commands.push(command);
+      state = result.state;
+    }
+    expect(bites).toHaveLength(2);
+    expect(bites[0]).toEqual([d.enemies[0]!.id, 10]);
+    expect(bites[1]![1]).toBe(5);
+    for (const [id, amount] of bites) expect(state.enemies.find(e => e.id === id)!.petDealt).toBe(amount);
+    expect(replay(d, commands)).toEqual(state);
+  });
+
+  it('piglet multiplies critical healing and turns overflow into a capped shield', () => {
+    const d = atLevel('heal', 10);
+    const critical = play(d, 4, s => { s.heroes[0]!.hp = 1; });
+    expect(petEvents(critical.events).map(({ e }) => [e.type, e.amount])).toEqual([['heal', 15]]);
+    const nearlyFull = play(d, 4, s => { s.heroes[0]!.hp -= 2; });
+    expect(petEvents(nearlyFull.events).map(({ e }) => [e.type, e.amount])).toEqual([['heal', 2], ['barrier', 5]]);
+    expect(petEvents(play(atLevel('heal', 5), 4).events)).toEqual([]);
+  });
+
+  it('moth exposes two enemies for the next two rounds without applying Mark', () => {
+    const d = atLevel('expose', 10, 3);
+    const out = play(d, 5);
+    const exposed = out.s.enemies.filter(e => e.exposed);
+    expect(exposed).toHaveLength(2);
+    expect(exposed.every(e => e.markedUntil === 0 && e.exposed?.until === 6)).toBe(true);
+    expect(play(d, 6).s.enemies.every(e => !e.exposed)).toBe(true);
+    expect(replay(d, out.commands)).toEqual(out.s);
+  });
+
+  it('gargoyle shields the second-lowest ally and extends only that extra shield at Lv10', () => {
+    const check = (level: number, until: number) => play(atLevel('shield', level), until).s.heroes.slice(0, 2);
+    expect(check(5, 4).map(h => h.barrier)).toEqual([10, 5]);
+    expect(check(5, 5).map(h => h.barrier)).toEqual([10, 0]);
+    expect(check(10, 5).map(h => h.barrier)).toEqual([10, 5]);
+    expect(check(10, 6).map(h => h.barrier)).toEqual([10, 0]);
+  });
+
+  it('owl shortens each of two targets’ longest cooling skills', () => {
+    const d = atLevel('hasten', 10, 1);
+    const picks = d.heroes.filter(h => h.actions.filter(a => a !== 'attack' && a !== 'revive').length >= 2).slice(0, 2);
+    expect(picks).toHaveLength(2);
+    const setup = (s: BattleState) => {
+      for (const h of picks) {
+        const [first, longest] = h.actions.filter(a => a !== 'attack' && a !== 'revive');
+        s.heroes.find(a => a.id === h.id)!.cooldowns = { [first!]: 7, [longest!]: 9 };
+      }
+    };
+    const result = play(d, 4, setup);
+    expect(petEvents(result.events).map(({ e }) => [e.targetId, e.action, e.amount])).toEqual(
+      picks.map(h => [h.id, h.actions.filter(a => a !== 'attack' && a !== 'revive')[1], 1]),
+    );
+  });
+
+  it('slime doubles critical healing and echoes its half-power heal at the next round start', () => {
+    const d = atLevel('groupHeal', 10, 4);
+    const result = play(d, 4, s => { s.heroes[0]!.hp = 1; });
+    expect(petEvents(result.events).map(({ e }) => [e.targetId, e.amount])).toEqual([
+      [d.heroes[0]!.id, 8], [d.heroes[0]!.id, 2],
+    ]);
+    const downed = result.s.heroes[1]!;
+    downed.hp = 0;
+    expect(petPlan(result.s, d)!.targets).not.toContain(downed.id);
   });
 });

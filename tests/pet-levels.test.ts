@@ -150,9 +150,11 @@ describe('PET-6 World Boss pet (OD-63 Q5: usable, its own damage not counted)', 
   it('the chosen pet comes along at its level; none chosen = no pet', () => {
     const p = team(ok(feedPet(base(30), maps, home, 'meadow_fox', 45, 'gold')).profile);
     const data = wbEncounter(p, home, lookup)!;
-    expect(data.pet).toEqual({ kind: 'meadow_fox', assist: 'strike', power: 10, every: 3 });
+    expect(data.pet).toEqual({ kind: 'meadow_fox', assist: 'strike', power: 10, every: 3, level: 10 });
     const none = structuredClone(p); delete none.pets!.chosen;
-    expect(wbEncounter(none, home, lookup)!.pet).toBeUndefined();
+    const petless = wbEncounter(none, home, lookup)!;
+    expect(petless.pet).toBeUndefined();
+    expect(data.version).toBe(petless.version + 1);
   });
   it("the fox's strikes on the boss are left out of the attempt's damage", () => {
     const p = ok(feedPet(base(30), maps, home, 'meadow_fox', 45, 'gold')).profile;

@@ -420,7 +420,7 @@ export function reasonThai(reason: string): string {
 function petEventThai(event: BattleEvent, target: string, data: EncounterDefinition): string {
   switch (event.type) {
     case 'counter': return `สัตว์เลี้ยงงับ${target} ${event.amount ?? 0}`;
-    case 'weaken': return `สัตว์เลี้ยงเปิดจุดอ่อน${target} 1 รอบ · ทุกการตีแรงขึ้น ${event.amount ?? 0}`;
+    case 'weaken': return `สัตว์เลี้ยงเปิดจุดอ่อน${target} ${event.duration ?? 1} รอบ · ทุกการตีแรงขึ้น ${event.amount ?? 0}`;
     case 'heal': return `สัตว์เลี้ยงฮีล${target} ${event.amount ?? 0}`;
     case 'barrier': return `สัตว์เลี้ยงให้โล่${target} ${event.amount ?? 0}`;
     case 'cooldown': return `สัตว์เลี้ยงเร่ง${target} · ${event.action ? data.skills[event.action].name : 'สกิล'} พร้อมเร็วขึ้น ${event.amount ?? 0} รอบ`;
@@ -434,9 +434,12 @@ const PET_ASSIST_THAI: Record<NonNullable<EncounterDefinition['pet']>['assist'],
 // The forecast line: which round's end brings the next assist and, from the current state, whom it would touch.
 export function petForecastThai(state: BattleState, data: EncounterDefinition): string {
   const plan = petPlan(state, data); const pet = data.pet; if (!plan || !pet) return '';
-  const who = plan.targets.length ? plan.targets.map((id, i) => `${actorName(id, data)}${plan.amounts[i] ? ` ${plan.amounts[i]}` : ''}`).join(', ') : 'ยังไม่มีเป้า (ข้าม)';
+  const who = plan.targets.length ? plan.targets.map((id, i) => {
+    const action = plan.actions[i], barrier = plan.barriers[i];
+    return `${actorName(id, data)}${action ? ` (${data.skills[action].name})` : ''}${plan.amounts[i] ? ` ${plan.amounts[i]}` : ''}${barrier ? ` + โล่ ${barrier}` : ''}`;
+  }).join(', ') : 'ยังไม่มีเป้า (ข้าม)';
   const when = plan.round === state.round ? 'จบรอบนี้' : `จบรอบ ${plan.round}`;
-  return `สัตว์เลี้ยง ${when} · ${PET_ASSIST_THAI[pet.assist]} (${pet.power}) · ตอนนี้: ${who}`;
+  return `สัตว์เลี้ยง ${when} · ${pet.assist === 'expose' && plan.duration === 2 ? 'เปิดจุดอ่อนศัตรู HP มากสุด 2 รอบ' : PET_ASSIST_THAI[pet.assist]} (${pet.power}) · ตอนนี้: ${who}`;
 }
 export function eventThai(event: BattleEvent, after: BattleState, data: EncounterDefinition): string {
   const target = actorName(event.targetId, data); const source = actorName(event.sourceId, data);
