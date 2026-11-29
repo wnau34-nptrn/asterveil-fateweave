@@ -29,6 +29,9 @@ export interface ServerClock { day: number; next: number; now: number }
 // `exchange:<heroId>`, the reward empty and the whole entry (cost, points, every result in order) in `gacha`.
 // PET-1 (OD-63): a choice egg paid by a map's first clear, receipt `pet:egg:<map>` (`ref` the map), and a hatched pet,
 // receipt `pet:hatch:<kind>` (`ref` the kind; one of each kind per account). Both rows carry an empty reward.
+// PET-6: a feeding, receipt `pet:feed:<kind>:<fed>` (`fed` the kind's total bags eaten after it, so each feeding is its
+// own row), `ref` `<kind>:<bags>:<food>`, the gold spent as a negative `reward.gold` and the egg shards eaten as negative
+// `shards`; egg shards elites paid at settling, receipt `pet:shards:<serial>` (the expedition count), `shards` paid.
 // Board and trio rows already carry the tickets they paid in `reward.tickets`.
 export interface LedgerRow { receipt: string; seq: number; kind: 'sweep' | 'board' | 'worldBoss' | 'gacha' | 'pet'; period: string; ref: string; reward: SweepReward; day: number; at: number; boss?: WbBossId; shards?: number; gacha?: GachaEntry }
 const bossPart = (boss: WbBossId | undefined, shards: number | undefined): Pick<LedgerRow, 'boss' | 'shards'> => boss ? { boss, ...(shards ? { shards } : {}) } : {};
@@ -54,6 +57,10 @@ export function ledgerRows(events: readonly ClientEvent[], sweepCount: number, d
       rows.push({ receipt: `pet:egg:${e.mapId}`, seq, kind: 'pet', period: `d${day}`, ref: e.mapId, reward: { ore: 0, gold: 0 }, day, at });
     } else if (e.type === 'hatched') {
       rows.push({ receipt: `pet:hatch:${e.kind}`, seq, kind: 'pet', period: `d${day}`, ref: e.kind, reward: { ore: 0, gold: 0 }, day, at });
+    } else if (e.type === 'petFed') {
+      rows.push({ receipt: `pet:feed:${e.kind}:${e.fed}`, seq, kind: 'pet', period: `d${day}`, ref: `${e.kind}:${e.bags}:${e.gold ? 'gold' : 'shards'}`, reward: { ore: 0, gold: -e.gold }, day, at, ...(e.shards ? { shards: -e.shards } : {}) });
+    } else if (e.type === 'petShards') {
+      rows.push({ receipt: `pet:shards:${e.serial}`, seq, kind: 'pet', period: `d${day}`, ref: 'elite', reward: { ore: 0, gold: 0 }, day, at, shards: e.shards });
     } else if (e.type === 'wbClaimed') {
       rows.push({ receipt: `wb:w${e.week}:${e.id}`, seq, kind: 'worldBoss', period: `w${e.week}`, ref: e.id, reward: e.reward, day, at, ...bossPart(e.boss, e.shards) });
     }

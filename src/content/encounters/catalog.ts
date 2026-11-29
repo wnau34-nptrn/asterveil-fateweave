@@ -292,7 +292,7 @@ export const riftLegion: EncounterDefinition = { ...veilSiege, heroes: fiveHeroe
 // P11-04 World Boss (draft): the rift warden's field with a warden that cannot fall inside an attempt's eight rounds, so
 // every attempt counts the damage it lands (the warden's own phases still come at 70% / 35% of this copy's HP).
 export const worldBossWarden: EncounterDefinition = {
-  ...riftWarden, id: 'world-boss-warden', version: 2, name: 'บอสโลก: ผู้คุมรอยแยก',
+  ...riftWarden, id: 'world-boss-warden', version: 3, name: 'บอสโลก: ผู้คุมรอยแยก',
   enemies: riftWarden.enemies.map(e => e.id === 'f1' ? { ...e, maxHp: WORLD_BOSS_HP } : e),
 };
 
@@ -308,7 +308,7 @@ const mv = (name: string, slot: number, damage: number, kind: 'physical' | 'ener
 // front slot (Guard/taunt/stone/barriers or a Seer delay answer it), a quake on the whole party (healing answers it).
 const kragAdds = foes(10, [['f2', SPECIES.shardCrawler], ['b3', SPECIES.riftWisp]]);
 export const wbKragmor: EncounterDefinition = {
-  ...riftWarden, id: 'wb-kragmor', version: 1, name: 'บอสโลก: คราก์มอร์',
+  ...riftWarden, id: 'wb-kragmor', version: 2, name: 'บอสโลก: คราก์มอร์',
   phases: [{ sourceId: 'f1', below: 70, name: 'Fault Awakening' }],
   enemies: [...kragAdds.enemies, boss('Kragmor', 'คราก์มอร์', 60, { traits: ['veilguard'], art: 'foe_kragmor' })],
   intents: [...kragAdds.intents,
@@ -323,7 +323,7 @@ export const wbKragmor: EncounterDefinition = {
 // staggers the dive that follows; otherwise the dive strikes the whole party (Ward/Halo/healing answer it).
 const valdAdds = foes(10, [['b3', SPECIES.riftWisp], ['b2', SPECIES.riftWisp]]);
 export const wbValdrakk: EncounterDefinition = {
-  ...riftWarden, id: 'wb-valdrakk', version: 2, name: 'บอสโลก: วัลดรัค',
+  ...riftWarden, id: 'wb-valdrakk', version: 3, name: 'บอสโลก: วัลดรัค',
   phases: [{ sourceId: 'f1', below: 70, name: 'Sky Rend' }],
   enemies: [...valdAdds.enemies, boss('Valdrakk', 'วัลดรัค', 125, { art: 'foe_valdrakk' })],
   intents: [...valdAdds.intents,
@@ -340,7 +340,7 @@ export const wbValdrakk: EncounterDefinition = {
 const COURT = ['f2', 'f3', 'b2'] as const;
 const court = foes(10, [['f2', SPECIES.shardCrawler], ['f3', SPECIES.shardCrawler], ['b2', SPECIES.riftWisp]]);
 export const wbMorvane: EncounterDefinition = {
-  ...riftWarden, id: 'wb-morvane', version: 2, name: 'บอสโลก: มอร์เวน',
+  ...riftWarden, id: 'wb-morvane', version: 3, name: 'บอสโลก: มอร์เวน',
   phases: [{ sourceId: 'f1', below: 70, name: 'Severed Crown' }],
   enemies: [...court.enemies, boss('Morvane', 'มอร์เวน', 80, { court: { percent: 10, by: COURT }, art: 'foe_morvane' })],
   intents: [...court.intents.map(m => ({ ...m, damage: Math.round(m.damage * 0.7) })),

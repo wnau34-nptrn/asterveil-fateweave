@@ -1,4 +1,4 @@
-import { createBattle, resolveCommand, withParty } from '../battle/engine';
+import { createBattle, resolveCommand, withParty, withPet } from '../battle/engine';
 import type { BattleState, Command, EncounterDefinition } from '../battle/types';
 import { weekOf } from './board';
 import { bankFits, TOME_CAP } from './caps';
@@ -11,6 +11,8 @@ import { storageCap } from './storage';
 import type { GearStat, Item, MapDefinition, Profile, ProfileResult, SetId, SweepReward, WbBossId, WorldBossBook, WorldBossRules, WorldBossWeek } from './types';
 import { SET_IDS, WB_BOSSES } from './types';
 import { memberDef, recommendedLane, type EncounterLookup } from './world';
+import { battlePet } from './pet-blessings';
+import { runPet } from './pets';
 
 // P11-04 World Boss, part 1 (docs/design/WORLD_BOSS_P11_04_TH.md); P11-05 trio (docs/design/WORLD_BOSS_TRIO_P11_05_TH.md). Pure rules shared by the device (offline) and the
 // server: the calendar week is an argument (the device's week offline, the server's online, as for the sweep and the
@@ -47,21 +49,24 @@ export function wbBook(profile: Pick<Profile, 'worldBoss'>, week: number): World
 const newest = (profile: Pick<Profile, 'worldBoss'>): number => profile.worldBoss?.weeks.at(-1)?.week ?? -1;
 
 // The battle as fought: the boss encounter (the warden, or trio `boss`) with the camp's field team in its lanes (no
-// fatigue: the camp team is rested).
+// fatigue: the camp team is rested) and, PET-6, the camp's chosen pet at its level (OD-63 Q5: the pet may come along,
+// but its own strikes never count toward the attempt's damage, see `wbDamage`).
 export function wbEncounter(profile: Profile, map: MapDefinition, lookup: EncounterLookup, boss?: WbBossId): EncounterDefinition | undefined {
   const base = lookup(boss ? map.worldBoss.trio.bosses[boss] : map.worldBoss.encounterId); const ids = profile.party.deployed;
   if (!base || !ids.length) return undefined;
   const party = ids.map(id => memberDef(lookup, map, profile, id));
   if (!party.every(Boolean)) return undefined;
   const lanes = formation({ ...profile.party, lanes: profile.party.lanes ?? {} }, recommendedLane(lookup, map));
-  return withParty(base, placed(party as NonNullable<typeof party[number]>[], lanes));
+  return withPet(withParty(base, placed(party as NonNullable<typeof party[number]>[], lanes)), battlePet({ pet: runPet(profile) }, map));
 }
 
 export interface WorldBossPlay { state: BattleState; damage: number; rounds: number; done: boolean }
-// The boss is the encounter's `boss` foe; its damage is the HP it lost (never below 0, never above its HP).
+// The boss is the encounter's `boss` foe; its damage is the HP it lost (never below 0, never above its HP), less what
+// the pet's own strikes took (PET-6, OD-63 Q5: the pet's damage is not counted toward the boards). The moth's expose
+// adds to hero hits and stays counted as theirs.
 export function wbDamage(state: BattleState, data: EncounterDefinition): number {
   const boss = data.enemies.find(e => e.boss); const now = boss && state.enemies.find(e => e.id === boss.id);
-  return boss && now ? Math.max(0, Math.min(boss.maxHp, boss.maxHp - Math.max(0, now.hp))) : 0;
+  return boss && now ? Math.max(0, Math.min(boss.maxHp, boss.maxHp - Math.max(0, now.hp)) - (now.petDealt ?? 0)) : 0;
 }
 // Resolves the turns in order. A turn after the battle ended, or once round `maxRounds + 1` has begun, is refused like
 // any illegal turn (throws). `done`: the battle ended or the round limit was reached.

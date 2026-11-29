@@ -343,7 +343,9 @@ test('background music follows the view (title camp, lobby ruins, map meadow, ba
   const [boss] = findTiles(map, 'boss');
   await page.evaluate(([k, x, y]) => { const s = JSON.parse(localStorage.getItem(k as string)!); Object.assign(s.run, { position: { x, y: (y as number) + 1 }, elitesDefeated: ['scar-golem'], eventsDone: ['scar-rift'] }); localStorage.setItem(k as string, JSON.stringify(s)); }, [key, boss!.x, boss!.y]);
   await page.reload(); await page.locator('#continue').click(); await page.locator('#move-up').click();
-  await expect.poll(music).toBe('boss');
+  // Battle entry waits for its images before switching the view and its music together.
+  await page.locator('#battle-view:not(.view-off)').waitFor();
+  expect(await music()).toBe('boss');
   expect(issues).toEqual([]);
 });
 
@@ -884,6 +886,8 @@ test('rift shard: the boss stays sealed until 2 of 3 objectives; the goal list s
   expect(issues).toEqual([]);
 });
 test('puzzles: rune stones in order open the vault door, a boulder fills its pit, a cracked wall hides a pocket; saved v16', async ({ page }, info) => {
+  // Five reloads restore the large map and its saved puzzle state on the production build.
+  test.setTimeout(90000);
   const P = map.puzzles; const runes = P.runes[0]!; const [a, b, c] = runes.stones;
   const all = (st: ExpeditionState) => ({ ...st, revealed: '1'.repeat(st.revealed.length), repel: 10 });
   // Start one step east of the first stone; walk onto each stone in turn (teleporting between them through the save).

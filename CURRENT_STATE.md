@@ -1,4 +1,4 @@
-# Current state — updated 2026-11-28 (PET-5 pet in battle: pose, effect layers, round chip; save v72)
+# Current state — updated 2026-11-28 (PET-6 pet levels: food for gold, cap, elite shards, World Boss pet; save v72)
 
 Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` and `docs/handoffs/archive/`.
 
@@ -28,9 +28,9 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 
 ## Open items
 
-- Pets OD-63 (2026-11-28 “ตามคำแนะนำ”): plan [PET_SYSTEM_ANALYSIS_TH](docs/design/PET_SYSTEM_ANALYSIS_TH.md); food bought with gold. PET-1..3c done (eggs, blessings, den, hatch, follower); owner “เลือก R1” then “อนุมัติ” (PET-3c visuals). #398 (ART-PET-004) closed with PET-5.
-- **PET-4 done** (save v72): round-end assist in the resolver (rounds 3, 6, 9 …; no hero-skill links, owner “ไม่อยากให้สกิลของสัตว์เลี้ยงไปผูกติดกันสกิลของตัวละคร”; no Lv5/Lv10 steps; no World Boss pet until PET-6). [PET4_SIM](docs/validation/pets/PET4_SIM.md): casual boss/elite win 95.2% → −0.2…+0.9, spread ≤1.1 OK, help below the 3–5% goal; drafts kept for PET-6. 
-- **PET-5 done** (no rule/save change): pet stands in battle (idle/assist pose), effect layers from ART-PET-004 routed only from real `PET_SOURCE` events, round chip “สัตว์ n/3”; clips [pet5](docs/validation/pets/pet5/README_TH.md) wait for the owner's own words on look and motion. **Open question for the owner, still unanswered:** keep or replace the owl's hasten assist (it barely helps in the PET-4 sim); not changed.
+- Pets OD-63 (2026-11-28 “ตามคำแนะนำ”): plan [PET_SYSTEM_ANALYSIS_TH](docs/design/PET_SYSTEM_ANALYSIS_TH.md). PET-1..3c done; owner “อนุมัติ” the PET-3c visuals.
+- **PET-4/5 done** (save v72): round-end assist (rounds 3, 6, 9 …; owner “ไม่อยากให้สกิลของสัตว์เลี้ยงไปผูกติดกันสกิลของตัวละคร”), presentation; [PET4_SIM](docs/validation/pets/PET4_SIM.md) help below the 3–5% goal. PET-5 clips [pet5](docs/validation/pets/pet5/README_TH.md) still wait for the owner's own words on look and motion.
+- **PET-6 done** (no save shape change, World Boss encounters +1): food 15 gold a bag (Lv n→n+1 = n bags), spare egg shards = free food, pet level ≤ camp level ÷ 3, `feedPet` with ledger receipts `pet:feed:<kind>:<fed>`, 1 egg shard per elite on maps 4–5 (`pet:shards:<n>`), World Boss brings the chosen pet and its own strikes are not counted. [PET6_SIM](docs/validation/pets/PET6_SIM.md): feeding to the cap (Lv6 at camp Lv19) costs 225 gold, sim skills/hire gold −18%, completed runs unchanged; numbers kept as drafts. Not in: Lv5/Lv10 special steps (§5.2b). **Open question for the owner, still unanswered:** keep or replace the owl's hasten assist (it barely helps in the sim); not changed.
 - Hero life: code breath/barrier/turn light/sparkles/slump (#376). Drawn victory cheers (LIFE-001): Aegis R3, Eira R3b, Seren R3 (#380) and Lyra R4 (#382), owner “อนุมัติ” 2026-11-27; small optional `<sheet>_victory` atlases. Aegis idle loop warped from the seed (W1b, #381, owner “อนุมัติ”); Lyra/Eira/Seren idle by the same tool next. LIFE-002 (victory for the other 11; Odran/Isolde parked) prompt sent to Codex. [Validation](docs/validation/hero-life-2026-11-27/README_TH.md), [brief](docs/handoffs/CODEX-HERO-LIFE-TH.md).
 - Auto battle (OD-62): random battles + World Boss, device stop-HP/skill settings; numbers draft. [Validation](docs/validation/auto-battle/README_TH.md).
 
@@ -44,6 +44,6 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 
 ## Opening prompt for next chat
 
-PET-6 (OD-63, Opus): read CLAUDE.md, CURRENT_STATE.md, `docs/design/PET_SYSTEM_ANALYSIS_TH.md` §5.3, §6 and §7, `docs/design/SYSTEMS_REFERENCE.md` §Pets and the `fateweave-rules-and-sim` skill. Build pet levelling: food bought with gold (15 gold a bag; Lv n→n+1 costs n bags; duplicate egg shards = free food), pet level cap ≤ camp level / 3, server-authoritative `feedPet` in the ledger, elite egg shards, and the World Boss pet (none until now). Check the owner's answer on the owl's hasten assist first (keep or replace); numbers stay drafts validated by `npm run sim`; bump save/encounter versions as the rules skill says. PR into `feature/fateweave-initial-prototype`, merge when quality + browser pass. Report in Thai.
+PET-7 (OD-63, Opus): read CLAUDE.md, CURRENT_STATE.md, `docs/design/PET_SYSTEM_ANALYSIS_TH.md` §5.2b and `docs/design/SYSTEMS_REFERENCE.md` §Pets and the `fateweave-rules-and-sim` skill. First check whether the owner answered the owl question (keep or replace the hasten assist) and whether they approved the PET-5 clips; then add the Lv5/Lv10 special steps of §5.2b to the resolver (keeping the owner's rule that no pet assist depends on a hero's skills), with preview/replay tests, `EncounterDefinition.version` bumps and `npm run sim` (PET4_SIM, PET6_SIM). PR into `feature/fateweave-initial-prototype`, merge when quality + browser pass. Report in Thai.
 
 (Also open: hero life art — PR #381, Codex #384 LIFE-002, Lyra/Eira/Seren warp-idle prompts.)

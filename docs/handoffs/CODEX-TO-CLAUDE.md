@@ -1,3 +1,11 @@
+## 2026-11-28 — PET-6 เลเวลสัตว์: อาหารซื้อด้วยทอง, เพดาน, เศษไข่อีลิท, สัตว์ในบอสโลก (Claude · `claude/pet-6-levelling`)
+
+- `core/world/pets.ts`: `feedPet` (คำสั่งค่าย `feedPet { pet, bags, food }`; 15 ทอง/ถุง, Lv n→n+1 = n ถุง, เศษไข่ที่เกินจากไข่ที่ยังต้องฟัก = อาหารฟรี), `petLevelCap` = Lv ค่าย ÷ 3, `settlePetShards` อีลิทแผนที่ 4–5 ให้ 1 เศษ (นับที่เกิดใหม่ด้วย) · ledger `pet:feed:<kind>:<fed>` / `pet:shards:<n>` · หน้าในรังมีปุ่มให้อาหาร (ปิดพร้อมเหตุผล)
+- บอสโลก: `wbEncounter` พาสัตว์ที่เลือกไว้ ดาเมจจากท่าตีของสัตว์ไม่นับ (`EnemyState.petDealt`; OD-63 Q5) · encounter บอสโลก +1 · เซฟยัง v72 (รูปเซฟไม่เปลี่ยน)
+- นกฮูก: ไม่พบคำตอบเจ้าของ → คงท่าเร่งคูลดาวน์ไว้ (คำถามยังค้าง) · ขั้นพิเศษ Lv5/Lv10 ยังไม่ทำ
+- Sim [PET6_SIM](../validation/pets/PET6_SIM.md): เลี้ยงถึงเพดาน (Lv6 ที่ค่าย Lv19) ใช้ 225 ทอง, ทองที่ sim ใช้กับสกิล/จ้าง −18%, จบแมพเท่าเดิม 6/6 → คงตัวเลขร่าง · [390px](../validation/pets/pet6/README_TH.md)
+- เทสต์: `tests/pet-levels.test.ts` 14, `tests/browser/pet-feed.spec.ts` + `pets-camp-map.spec.ts` ผ่าน, vitest ทั้งชุด 2461 ผ่าน, typecheck, lint, build, coverage:presentation, `npm run sim`
+
 ## 2026-11-28 — PET-5 สัตว์เลี้ยงในศึก: ท่า, เอฟเฟกต์ ART-PET-004, ชิปนับรอบ (Claude · `feature/pet-5-battle-assist`)
 
 - สัตว์ยืนในสนาม (idle / ท่า `assist` ตอน event ของสัตว์เล่น) + ชิป “สัตว์ n/3” จาก `nextPetRound` · นำเข้า ART-PET-004 (#398, SHA-256 ตรง; atlas lossless คัดลอกตรง `public/assets/fx/pet_assist_fx.*`, โหลดเฉพาะศึกที่มีสัตว์) · `game/visuals/pet-assist-fx.ts` วาดจาก event `sourceId` `pet` เท่านั้น (counter/weaken/heal/barrier/cooldown) · ลดการเคลื่อนไหว = ภาพ peak นิ่ง · ป้ายจิ้งจอก “สัตว์งับ”, สัตว์ไม่ได้ท่า counter

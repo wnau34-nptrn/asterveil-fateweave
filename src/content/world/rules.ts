@@ -78,6 +78,11 @@ export const gameRules: GameRules = {
     // PET-2: map blessings use `at6` from this pet level; renewal heals every `renewalSteps` steps.
     // PET-4: the battle assist acts as every `assistEvery`-th round ends; its value runs from `at1` (Lv1) to `at10` (Lv10).
     blessingLevel: 6, renewalSteps: 10, assistEvery: 3,
+    // PET-6 (OD-63 §5.3, owner “อัพด้วยการเอาทองไปซื้ออาหารสัตว์ ตอนนี้ทองเฟ้อไป”; draft): a bag of food costs `foodGold`
+    // gold at the camp; Lv n → n+1 eats n bags (Lv1 → 10 = 45 bags = 675 gold). A spare egg shard is one free bag. A pet
+    // stays at or below camp level / `campLevelsPerLevel` (Lv30 camp → Lv10). Each elite won on an `eliteShardMaps` map
+    // pays `eliteShards` egg shards when the run settles.
+    foodGold: 15, campLevelsPerLevel: 3, eliteShards: 1, eliteShardMaps: ['moon-lake', 'crystal-mine'],
   },
   gacha: {
     version: 1,

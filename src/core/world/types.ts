@@ -448,7 +448,12 @@ export interface PetDefinition { id: PetKind; name: string; blessing: { kind: Pe
 // one egg. `eggCap`/`shardCap` bound the stored counts.
 // `blessingLevel`: the pet level whose map blessing uses `at6` (PET-2); `renewalSteps`: steps between renewal heals.
 // `assistEvery` (PET-4): the pet assists as every such round ends (3 → rounds 3, 6, 9 …).
-export interface PetRules { kinds: readonly PetDefinition[]; maxLevel: number; firstClearEggs: readonly string[]; eggShards: number; eggCap: number; shardCap: number; blessingLevel: number; renewalSteps: number; assistEvery: number }
+// PET-6: `foodGold` gold a bag of food; a pet's level is at most camp level / `campLevelsPerLevel` (rounded down, ≥ 1);
+// each elite won on an `eliteShardMaps` map pays `eliteShards` egg shards at settling.
+export interface PetRules { kinds: readonly PetDefinition[]; maxLevel: number; firstClearEggs: readonly string[]; eggShards: number; eggCap: number; shardCap: number; blessingLevel: number; renewalSteps: number; assistEvery: number;
+  foodGold: number; campLevelsPerLevel: number; eliteShards: number; eliteShardMaps: readonly string[] }
+// PET-6: what feeds the pet: bought food (gold) or spare egg shards (one bag each).
+export type PetFood = 'gold' | 'shards';
 // `exp`: food toward the next level (below `level`; 0 at the top level).
 export interface PetProgress { kind: PetKind; level: number; exp: number }
 // `owned` in hatch order (one of each kind); `chosen` goes on the next expedition; `from` the maps whose first clear has
@@ -613,6 +618,11 @@ export type ProfileEvent =
   | { type: 'hatched'; kind: PetKind; shards?: true }
   | { type: 'petChosen'; kind?: PetKind }
   | { type: 'petEgg'; mapId: string }
+  // PET-6: `bags` of food fed to `kind` (paid `gold` or `shards`), now at `level` with `exp`; `fed` is the kind's total
+  // bags eaten so far (the server's receipt `pet:feed:<kind>:<fed>`). `petShards`: egg shards elites paid at settling
+  // (`serial` the company's expedition count after it, receipt `pet:shards:<serial>`).
+  | { type: 'petFed'; kind: PetKind; bags: number; gold: number; shards: number; level: number; exp: number; fed: number }
+  | { type: 'petShards'; shards: number; serial: number }
   | { type: 'wbClaimed'; week: number; id: string; reward: SweepReward; boss?: WbBossId; shards?: number }
   | { type: 'bossCrafted'; uid: number; boss: WbBossId }
   | { type: 'bought'; item: ShopItemId; heroId?: string; uid?: number }

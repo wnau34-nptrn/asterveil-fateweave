@@ -2,7 +2,7 @@ import {startBossPlan} from './boss-equipment';
 import {startHunt} from './targeted-loot';
 import {storageCap,departureBlocked} from './storage';
 import { memberTalentReason, talentPoints, talentsSpent, treeClears } from './talents';
-import { runPet, settlePetEgg } from './pets';
+import { runPet, settlePetEgg, settlePetShards } from './pets';
 import type { Lane, GuideDefinition, GuideKind, LobbyFeature, Commander, ShopItemId, SideQuestKind, ExpeditionState, Gear, GearSlot, Item, MapDefinition, PotionId, Potions, Profile, ProfileResult, RunOutcome, TalentNode } from './types';
 import { rollItem, salvageValue } from './equipment';
 import { addTomes, dismissTomes, emptyTomes, firstClearTomes, tomeCount } from './tomes';
@@ -441,6 +441,8 @@ export function settle(initial: Profile, settled: ExpeditionState, outcome: RunO
   }
   // PET-1 (OD-63): an egg map's first normal clear pays one choice egg.
   settlePetEgg(profile, run, outcome, map);
+  // PET-6: elites beaten on an elite-shard map pay egg shards.
+  settlePetShards(profile, run, map);
   if (outcome === 'complete' && !profile.cleared.includes(run.mapId)) profile.cleared.push(run.mapId);
   if (outcome === 'complete' && run.hard && !profile.clearedHard?.includes(run.mapId)) {
     (profile.clearedHard ??= []).push(run.mapId); const r = map.progression.hardFirstClear; profile.bank.gold += r.gold; profile.bank.shard += r.shard;

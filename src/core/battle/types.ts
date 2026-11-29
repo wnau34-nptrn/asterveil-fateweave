@@ -223,6 +223,8 @@ export interface EnemyState { id: string; hp: number; markedUntil: number; absen
   crystalArmor?: { until: number; hits: number };
   surrendered?: true;
   exposed?: { amount: number; until: number };
+  // PET-6: HP this foe lost to the pet's own strikes (missing = none), so a World Boss attempt can leave it uncounted.
+  petDealt?: number;
   // P03 Hexer curses: stacks (1–3) per hexer, ticking as each round up to `until` ends (a pull ticks one at once). `threaded`: hexers whose first-thread
   // bonus (Wynne p1) this foe has already received.
   hexes?: { heroId: string; stacks: number; until: number }[]; threaded?: string[];
