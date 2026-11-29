@@ -1,0 +1,201 @@
+{
+  "frames": [
+    {
+      "frame": 1,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "ground_row": 752,
+      "edge_alpha": false,
+      "figure_height": 434
+    },
+    {
+      "frame": 2,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "ground_row": 752,
+      "edge_alpha": false,
+      "figure_height": 439.0
+    },
+    {
+      "frame": 3,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "ground_row": 752,
+      "edge_alpha": false,
+      "figure_height": 439.0
+    },
+    {
+      "frame": 4,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "ground_row": 752,
+      "edge_alpha": false,
+      "figure_height": 439.0
+    },
+    {
+      "frame": 5,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "ground_row": 752,
+      "edge_alpha": false,
+      "figure_height": 439.0
+    },
+    {
+      "frame": 6,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "ground_row": 752,
+      "edge_alpha": false,
+      "figure_height": 439.0
+    }
+  ],
+  "placement": [
+    {
+      "scale": 1,
+      "offset": [
+        128,
+        256
+      ],
+      "figure_height": 434
+    },
+    {
+      "scale": 1.2296918767507004,
+      "offset": [
+        169,
+        282
+      ],
+      "raw_slot": [
+        365,
+        0,
+        731,
+        724
+      ],
+      "crop_in_slot": [
+        10,
+        165,
+        360,
+        553
+      ],
+      "source_body_top": 191,
+      "figure_height": 439.0,
+      "alpha_floor": 0,
+      "sole_adjustment": null
+    },
+    {
+      "scale": 1.149214659685864,
+      "offset": [
+        187,
+        277
+      ],
+      "raw_slot": [
+        731,
+        0,
+        1091,
+        724
+      ],
+      "crop_in_slot": [
+        7,
+        134,
+        350,
+        554
+      ],
+      "source_body_top": 166,
+      "figure_height": 439.0,
+      "alpha_floor": 0,
+      "sole_adjustment": null
+    },
+    {
+      "scale": 1.1432291666666667,
+      "offset": [
+        187,
+        307
+      ],
+      "raw_slot": [
+        1091,
+        0,
+        1456,
+        724
+      ],
+      "crop_in_slot": [
+        11,
+        158,
+        355,
+        553
+      ],
+      "source_body_top": 164,
+      "figure_height": 439.0,
+      "alpha_floor": 0,
+      "sole_adjustment": null
+    },
+    {
+      "scale": 1.1462140992167102,
+      "offset": [
+        190,
+        307
+      ],
+      "raw_slot": [
+        1456,
+        0,
+        1817,
+        724
+      ],
+      "crop_in_slot": [
+        11,
+        159,
+        349,
+        553
+      ],
+      "source_body_top": 165,
+      "figure_height": 439.0,
+      "alpha_floor": 0,
+      "sole_adjustment": null
+    },
+    {
+      "scale": 1.1432291666666667,
+      "offset": [
+        191,
+        309
+      ],
+      "raw_slot": [
+        1817,
+        0,
+        2172,
+        724
+      ],
+      "crop_in_slot": [
+        13,
+        159,
+        350,
+        553
+      ],
+      "source_body_top": 164,
+      "figure_height": 439.0,
+      "alpha_floor": 0,
+      "sole_adjustment": null
+    }
+  ],
+  "anatomy_median": 0.992,
+  "anatomy_measured_frames": 5,
+  "finding": "ปลายด้ามหอกท่าค้างถึง y751 ใกล้เส้นพื้น y752 แต่ศีรษะเฟรมเตรียมกว้าง 218 px เทียบกับ seed 203 px ที่ความสูงตัว 439 px ยังตกเกณฑ์สัดส่วน",
+  "held_spear_butt_row": 751,
+  "seed_head_width_px": 203,
+  "prep_head_width_px": 218
+}

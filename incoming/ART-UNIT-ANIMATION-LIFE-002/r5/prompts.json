@@ -1,0 +1,82 @@
+{
+  "astrid-keys": {
+    "character": "astrid",
+    "reference": "../seeds/astrid-seed.png",
+    "prompt": "Edit only the attached original Fateweave seed. Draw a single transparent horizontal sprite key-pose strip with exactly THREE full-size, equally spaced drawings: left = faithful seed stance, middle = small anticipation, right = stable final victory hold. Astrid holds the exact same gold astrolabe and BOTH of its original dangling pendants throughout. The metal cage's visible long diagonal is about 100 pixels at her original 450-pixel standing height. Keep the ring angle exactly as in the supplied seed, with the lower-right edge nearer camera, and transfer it rigidly upward as a whole so it reaches shoulder height, about 35 pixels above its seed position. Do not compress or turn the ring. Her other hand remains clearly free at her side. Keep her hair 217 pixels wide at her original height. Held expression is eyes open and calmly smiling. Same stance camera and body size, true alpha zero outside each drawing, completely empty generously wide transparent gutters, opaque painted character, clean outline. Whole head, footwear, clothing, equipment and ornaments remain inside each slot. Preserve exact semi-chibi proportions and palette. Preserve shape and pixel length of every prop. No backdrop, checkerboard, text, floor, shade, glow, or effects. This is a game asset key-pose test.",
+    "generation_id": "exec-444b3191-0ed9-469d-ba72-f2fa7906e620",
+    "file": "raw/astrid-keys-r5.png",
+    "raw_size": [
+      2172,
+      724
+    ],
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "requested_transparent_background": true
+  },
+  "astrid-strip": {
+    "character": "astrid",
+    "reference": "../seeds/astrid-seed.png",
+    "prompt": "Edit only the attached original Asterveil Fateweave Astrid game art. Create ONE continuous extra-wide production sprite strip with exactly SIX complete full-body RGBA sprites in a single row, evenly spaced, same camera and body size, large empty transparent gutters. The pose sequence reads as seed stance, tiny anticipation, lift begins, high point with eyes briefly closed, small settle, and a held shoulder-height astrolabe with eyes open and a soft smile. Her original golden armillary astrolabe with BOTH original pendant ornaments moves rigidly upward in exactly one hand while her other hand remains plainly free at her own side. Keep the ring angled exactly as in the input with the lower-right edge nearer the camera. Preserve the long ring diagonal of about 100 pixels and hair width about 217 pixels at 450 pixels standing height, same proportions in every cell. Never make the ring smaller in the prep or any other frame. Match the illustrated hairstyle, face, dress colours, gold ornaments and both original boots. Keep the soles planted and no jump. True zero alpha outside the figure and existing prop. No backdrop, shadows, colors in gutters, floor, text, added effects, clipping or extra hands.",
+    "generation_id": "exec-b85ce02a-3bef-43f1-a00d-6856bf80ef72",
+    "file": "raw/astrid-strip-r5.png",
+    "raw_size": [
+      2172,
+      724
+    ],
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "requested_transparent_background": true
+  },
+  "garran-keys": {
+    "character": "garran",
+    "reference": "../seeds/garran-seed.png",
+    "prompt": "Edit only the attached original Fateweave seed. Draw a single transparent horizontal sprite key-pose strip with exactly THREE full-size, equally spaced drawings: left = faithful seed stance, middle = small anticipation, right = stable final victory hold. Garran rotates the exact original spear in the plane of the image so its butt makes visible contact with the same horizontal floor as his soles, just beside his frontmost boot. His standing body from hair crown to soles is 434 pixels, his spear from metal tip to metal butt is 436 pixels, so the tip of a planted vertical spear is at the very top of his hair, and the butt must reach his soles. Preserve length rigidly in the prep pose as well, including both pointed ends. Original shield stays on his arm. Keep the head width 201 pixels; both boots keep their contact without jumping. Held expression proud, eyes open. Same stance camera and body size, true alpha zero outside each drawing, completely empty generously wide transparent gutters, opaque painted character, clean outline. Whole head, footwear, clothing, equipment and ornaments remain inside each slot. Preserve exact semi-chibi proportions and palette. Preserve shape and pixel length of every prop. No backdrop, checkerboard, text, floor, shade, glow, or effects. This is a game asset key-pose test.",
+    "generation_id": "exec-947c8e73-a459-4453-ad63-005b30e91ebc",
+    "file": "raw/garran-keys-r5.png",
+    "raw_size": [
+      2172,
+      724
+    ],
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "requested_transparent_background": true
+  },
+  "garran-retry-keys": {
+    "character": "garran",
+    "reference": "../seeds/garran-seed.png",
+    "prompt": "Use only the attached Garran original cutout. Make a true transparent, horizontal THREE-pose full-body keyframe strip. First slot recreate the seed stance; second slot small anticipation; third slot Garran smiling proudly with shield on and his ORIGINAL spear nearly vertical, lower metal pommel touching the exact horizontal line of his boot soles. The critical correction: in the final drawing the spear point must be level with the HAIR CROWN, and never stick above the highest strand. The spear point is NOT the tallest element. Both hair crown and spear point start at the same vertical coordinate in the final slot, both sole and the spear's lower pointed tip end at the same vertical coordinate in that slot. Keep the length from upper to lower metal tips unchanged, about one standing body height, in the first two drawings as well. Keep head and body as wide and tall as the seed, keep all original armor and gold/teal palette, no jump and boots planted. All three complete figures in evenly spaced slots with wide blank transparent gutters and zero alpha outside silhouette, no matte, floor shadow, text, additional effects.",
+    "generation_id": "exec-fc01a534-3106-4f88-ae90-9d14acf5b2cf",
+    "file": "raw/garran-retry-keys-r5.png",
+    "raw_size": [
+      2172,
+      724
+    ],
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "requested_transparent_background": true
+  },
+  "garran-strip": {
+    "character": "garran",
+    "reference": "../seeds/garran-seed.png",
+    "prompt": "Edit only the attached Garran seed into ONE extra-wide true-transparent 6-frame game animation strip, exactly six complete drawings in a horizontal row with generous alpha-zero gutters. The sequence is seed stance, small anticipation, rise/rotate spear, peak planting the spear beside a boot, small settle, stable held victory. Preserve the exact original shield, spear and spear ornaments. A planted spear must obey this clear silhouette rule: its upper pointed tip is exactly as high as the highest hair strand, NEVER above it, and its lower metal pointed butt visibly touches the horizontal baseline of the boot soles, never suspended above it. Maintain a seed-to-seed-proportioned tip-to-butt length about 436 for 434 pixels of standing body height in all six slots: rotate the original prop without stretching it. Maintain full width of Garran's seed hair and face, chin rises slightly in the lean, simple proud grin with both eyes open in the held pose. Keep both boot positions and soles stable in every drawing. Match the seed style, colors and armor, no jumps, no effects, no added shadows or floor or letters. Opaque painted pixels and true zero alpha outside individual silhouettes.",
+    "generation_id": "exec-be081c3c-6912-4073-9067-f68705b0f7ce",
+    "file": "raw/garran-strip-r5.png",
+    "raw_size": [
+      2172,
+      724
+    ],
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "requested_transparent_background": true
+  }
+}

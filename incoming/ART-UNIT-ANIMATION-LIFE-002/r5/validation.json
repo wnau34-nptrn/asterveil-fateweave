@@ -1,0 +1,113 @@
+{
+  "excluded_self": "validation.json",
+  "files": {
+    "NOTES.md": {
+      "size": 2726,
+      "sha256": "a584a7f3ba8fb060ab5ddb9fccbe13cb2473ac85a80f93fb4ae958175def8cc5"
+    },
+    "astrid-victory-preview-390.png": {
+      "size": 107078,
+      "sha256": "720b59b8eb9919873fd93b5af528c215d8b379c099c4cc87682e0f1fbdf9bf67"
+    },
+    "astrid-victory-seed-vs-held.png": {
+      "size": 467599,
+      "sha256": "8656c0126f27be5e67f32c681f9e99571481597f3b356214817f1e10e26350b4"
+    },
+    "audits/astrid-anatomy.json": {
+      "size": 725,
+      "sha256": "75d1dc3caeb45480e66efad7f9aef28262177b4029dc9ee17a9a068a7c138b3f"
+    },
+    "audits/astrid-key-grid.png": {
+      "size": 943864,
+      "sha256": "33250d00896be13a8026d59a82a20b25a099c75670156a07d208c69375259534"
+    },
+    "audits/astrid-prop-landmarks.png": {
+      "size": 513372,
+      "sha256": "a3ecfd9ceab3f7e29cf7002b630256a019e55f89478bcf7faa9fa2d3227b6f4f"
+    },
+    "audits/astrid-r5.json": {
+      "size": 4558,
+      "sha256": "bf7cda029d4e291bcddb2a54fdbbec96240aace1a1bcaed20ccc6b69e2ffdf94"
+    },
+    "audits/garran-anatomy.json": {
+      "size": 721,
+      "sha256": "0e0cc3c0d02d8b10cba545c5bd6ff7766f6e958eda5d288a209c1518ac171ec3"
+    },
+    "audits/garran-key-grid.png": {
+      "size": 893358,
+      "sha256": "f6a80e722835bc4b5c740d82bf7c3538aceb80b2634beebe1f5d4e5044bcf78f"
+    },
+    "audits/garran-r5.json": {
+      "size": 3621,
+      "sha256": "c51a7dacb593a16114ad77fb85278c3322e2f47fbbc4b85ab14960a9dec0d1a0"
+    },
+    "audits/garran-retry-key-grid.png": {
+      "size": 898934,
+      "sha256": "0a460dcf58e98860d4818d576bbd781a114934ea6bffcd1c995b806588fcf461"
+    },
+    "audits/garran-victory-preview-390.png": {
+      "size": 134693,
+      "sha256": "56d00bb852c46582e74a7e48bcf3d86f4644f16b68c3007f530591445657b52e"
+    },
+    "audits/garran-victory-seed-vs-held.png": {
+      "size": 519739,
+      "sha256": "2cbd2421644ee23a0064703f22c85243124158fb1833f1f5b6634d1760a0db0a"
+    },
+    "batch-b-held-390.png": {
+      "size": 48887,
+      "sha256": "6f4e0c01434b22ae44c2abcb579c2be4619903983f0d0ee5c72db50cf91b23b8"
+    },
+    "cells/astrid-victory/000.png": {
+      "size": 282024,
+      "sha256": "537fd6a84d31895a3a6d535924149f4624301a465486d849e76b272bb470c806"
+    },
+    "cells/astrid-victory/001.png": {
+      "size": 281954,
+      "sha256": "857b19b83ece467e7f91f6fa9aaafc3943e068621848feb37ba9648d7476e670"
+    },
+    "cells/astrid-victory/002.png": {
+      "size": 282047,
+      "sha256": "d02fbb4b69ecc9dd046593aee1f8dfd146a9cd145f5fa12cc91ea30fae6d8e25"
+    },
+    "cells/astrid-victory/003.png": {
+      "size": 283831,
+      "sha256": "768fcd5a4d2dcc8c7d1b36344e0b2462a0b9b24356d5926c901d42585f92ee53"
+    },
+    "cells/astrid-victory/004.png": {
+      "size": 283779,
+      "sha256": "dded0c4879b01452e79a4941f7146bf0f8999b95cbcf8a86227c9cf74ce18239"
+    },
+    "cells/astrid-victory/005.png": {
+      "size": 282108,
+      "sha256": "578221956b11db260339e57982163b1f936194328f0329ee8fe1cf43e6fa815c"
+    },
+    "prompts.json": {
+      "size": 7969,
+      "sha256": "9f851e4ae4067f49f09a8d8a06c24dcac05c8f50d132ce42e3b376fdada3b819"
+    },
+    "raw/astrid-keys-r5.png": {
+      "size": 1885340,
+      "sha256": "24ed681076f2560e9f6c065601423a166bb69bb0dbaf019cb586d77fada9840d"
+    },
+    "raw/astrid-strip-r5.png": {
+      "size": 1604685,
+      "sha256": "c136e0ed01d070c8b63e77618896c95977ca10aff6d2772e0cb77f840aa1e97a"
+    },
+    "raw/garran-keys-r5.png": {
+      "size": 1647037,
+      "sha256": "18f6aa0971d4b713fa019385921b6ec7e56dd56207a2188fef4cffe1817d90eb"
+    },
+    "raw/garran-retry-keys-r5.png": {
+      "size": 1721255,
+      "sha256": "8bedd8551880196bbeee6c2248bf0c8da90534e3baff99a539f9b7bcbde52511"
+    },
+    "raw/garran-strip-r5.png": {
+      "size": 1725696,
+      "sha256": "ccfdd1b15145a5632bbe0cdf03e0a0ac08a6fc75acac9051ce5846c5f13c4de8"
+    },
+    "strips.json": {
+      "size": 19094,
+      "sha256": "f57c3f1ece81cb2e1e314646b357dac2ab26dd3c548af29282349d72a6b11a7b"
+    }
+  }
+}
