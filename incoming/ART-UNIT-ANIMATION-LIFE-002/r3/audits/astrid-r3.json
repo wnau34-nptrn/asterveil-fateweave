@@ -1,0 +1,7 @@
+{
+  "raw_alpha_min": 52,
+  "raw_alpha_max": 255,
+  "raw_fully_transparent_fraction": 0.0,
+  "status": "withheld",
+  "reason": "พื้นหลังเป็น matte ทั้งแถบ"
+}

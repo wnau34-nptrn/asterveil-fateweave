@@ -1,0 +1,51 @@
+{
+ "tolerance": 0.12,
+ "minInliers": 12,
+ "report": {
+  "corin": [
+   {
+    "frame": 0,
+    "height": 460,
+    "scale": 1.0,
+    "inliers": 1939,
+    "idle": true,
+    "status": "idle"
+   },
+   {
+    "frame": 1,
+    "height": 470,
+    "scale": 0.939,
+    "inliers": 126,
+    "status": "ok"
+   },
+   {
+    "frame": 2,
+    "height": 468,
+    "scale": 0.938,
+    "inliers": 149,
+    "status": "ok"
+   },
+   {
+    "frame": 3,
+    "height": 469,
+    "scale": 1.008,
+    "inliers": 50,
+    "status": "ok"
+   },
+   {
+    "frame": 4,
+    "height": 467,
+    "scale": 0.93,
+    "inliers": 98,
+    "status": "ok"
+   },
+   {
+    "frame": 5,
+    "height": 471,
+    "scale": 0.949,
+    "inliers": 211,
+    "status": "ok"
+   }
+  ]
+ }
+}

@@ -1,0 +1,231 @@
+{
+  "mira": {
+    "batch": "A",
+    "status": "missing",
+    "recommended_version": null,
+    "seed": "../seeds/mira-seed.png",
+    "canvas": [
+      768,
+      768
+    ],
+    "seed_offset": [
+      128,
+      256
+    ],
+    "ground_row": 751,
+    "expected_frames": 6,
+    "runtime_use": "one-shot, then hold frame 6",
+    "frames": [],
+    "reason": "Seed มี alpha ≥128 ถึง y752 แต่เส้นพื้นคือ y751. R2 ยังตกเกณฑ์ความกว้างฮู้ดและความยาวธนู"
+  },
+  "toma": {
+    "batch": "A",
+    "status": "missing",
+    "recommended_version": null,
+    "seed": "../seeds/toma-seed.png",
+    "canvas": [
+      768,
+      768
+    ],
+    "seed_offset": [
+      128,
+      256
+    ],
+    "ground_row": 752,
+    "expected_frames": 6,
+    "runtime_use": "one-shot, then hold frame 6",
+    "frames": [],
+    "reason": "มีพื้นหลังโปร่งแสงเป็นปื้นบนพื้นเข้มและในช่องว่างระหว่างเฟรม",
+    "raw_attempt": "raw/toma-victory-r3.png",
+    "audit": "audits/toma-r3.json"
+  },
+  "garran": {
+    "batch": "A",
+    "status": "missing",
+    "recommended_version": null,
+    "seed": "../seeds/garran-seed.png",
+    "canvas": [
+      768,
+      768
+    ],
+    "seed_offset": [
+      128,
+      256
+    ],
+    "ground_row": 752,
+    "expected_frames": 6,
+    "runtime_use": "one-shot, then hold frame 6",
+    "frames": [],
+    "reason": "เมื่อเทียบที่ความสูงตัว 434 px หอกท่าค้างยาวประมาณ 493 px เทียบกับ seed 436 px (+13%)",
+    "raw_attempt": "raw/garran-victory-r3.png",
+    "audit": "audits/garran-r3.json"
+  },
+  "brann": {
+    "batch": "A",
+    "status": "missing",
+    "recommended_version": null,
+    "seed": "../seeds/brann-seed.png",
+    "canvas": [
+      768,
+      768
+    ],
+    "seed_offset": [
+      128,
+      256
+    ],
+    "ground_row": 752,
+    "expected_frames": 6,
+    "runtime_use": "one-shot, then hold frame 6",
+    "frames": [],
+    "reason": "พื้นหลังเป็น matte ตลอดแถบ และด้ามค้อนในท่าปักดูสั้นลง",
+    "raw_attempt": "raw/brann-victory-r3.png",
+    "audit": "audits/brann-r3.json"
+  },
+  "sefa": {
+    "batch": "A",
+    "status": "missing",
+    "recommended_version": null,
+    "seed": "../seeds/sefa-seed.png",
+    "canvas": [
+      768,
+      768
+    ],
+    "seed_offset": [
+      128,
+      256
+    ],
+    "ground_row": 751,
+    "expected_frames": 6,
+    "runtime_use": "one-shot, then hold frame 6",
+    "frames": [],
+    "reason": "Seed มี alpha ≥128 ถึง y752 แต่เส้นพื้นคือ y751. R1 ยังตกเกณฑ์ความยาวใบมีดและเท้าไกลในท่าค้าง"
+  },
+  "lio": {
+    "batch": "A",
+    "status": "candidate",
+    "recommended_version": "R1",
+    "seed": "../seeds/lio-seed.png",
+    "canvas": [
+      768,
+      768
+    ],
+    "seed_offset": [
+      128,
+      256
+    ],
+    "ground_row": 752,
+    "expected_frames": 6,
+    "runtime_use": "one-shot, then hold frame 6",
+    "frames": [
+      "../cells/lio-victory/000.png",
+      "../cells/lio-victory/001.png",
+      "../cells/lio-victory/002.png",
+      "../cells/lio-victory/003.png",
+      "../cells/lio-victory/004.png",
+      "../cells/lio-victory/005.png"
+    ]
+  },
+  "corin": {
+    "batch": "B",
+    "status": "missing",
+    "recommended_version": null,
+    "seed": "../seeds/corin-seed.png",
+    "canvas": [
+      768,
+      768
+    ],
+    "seed_offset": [
+      128,
+      256
+    ],
+    "ground_row": 751,
+    "expected_frames": 6,
+    "runtime_use": "one-shot, then hold frame 6",
+    "frames": [],
+    "reason": "ช่วงลูกประคำเม็ดแรกที่เห็นถึงปลายพู่ในท่าค้างประมาณ 150 px เทียบกับ seed 126 px (+19%)",
+    "raw_attempt": "raw/corin-victory-r3.png",
+    "audit": "audits/corin-r3.json"
+  },
+  "cerise": {
+    "batch": "B",
+    "status": "missing",
+    "recommended_version": null,
+    "seed": "../seeds/cerise-seed.png",
+    "canvas": [
+      768,
+      768
+    ],
+    "seed_offset": [
+      128,
+      256
+    ],
+    "ground_row": 749,
+    "expected_frames": 6,
+    "runtime_use": "one-shot, then hold frame 6",
+    "frames": [],
+    "reason": "Seed มี alpha ≥128 ถึง y750 แต่เส้นพื้นคือ y749. รอบก่อนยังหลุดเกณฑ์ความกว้างศีรษะและความกว้างพัดเมื่อถึงท่าพีค"
+  },
+  "kael": {
+    "batch": "B",
+    "status": "missing",
+    "recommended_version": null,
+    "seed": "../seeds/kael-seed.png",
+    "canvas": [
+      768,
+      768
+    ],
+    "seed_offset": [
+      128,
+      256
+    ],
+    "ground_row": 752,
+    "expected_frames": 6,
+    "runtime_use": "one-shot, then hold frame 6",
+    "frames": [],
+    "reason": "พื้นหลังเป็น matte ทั้งแถบ และกำปั้นในท่าค้างอยู่ราวระดับหน้าอก",
+    "raw_attempt": "raw/kael-victory-r3.png",
+    "audit": "audits/kael-r3.json"
+  },
+  "wynne": {
+    "batch": "B",
+    "status": "missing",
+    "recommended_version": null,
+    "seed": "../seeds/wynne-seed.png",
+    "canvas": [
+      768,
+      768
+    ],
+    "seed_offset": [
+      128,
+      256
+    ],
+    "ground_row": 752,
+    "expected_frames": 6,
+    "runtime_use": "one-shot, then hold frame 6",
+    "frames": [],
+    "reason": "ความยาวตุ๊กตาจากยอดหัวถึงปลายเท้าในเฟรมพีคและเฟรมผ่อนประมาณ 134–136 px เทียบกับ seed 125 px (+7–9%)",
+    "raw_attempt": "raw/wynne-victory-r3.png",
+    "audit": "audits/wynne-r3.json"
+  },
+  "astrid": {
+    "batch": "B",
+    "status": "missing",
+    "recommended_version": null,
+    "seed": "../seeds/astrid-seed.png",
+    "canvas": [
+      768,
+      768
+    ],
+    "seed_offset": [
+      128,
+      256
+    ],
+    "ground_row": 752,
+    "expected_frames": 6,
+    "runtime_use": "one-shot, then hold frame 6",
+    "frames": [],
+    "reason": "พื้นหลังเป็น matte ทั้งแถบ",
+    "raw_attempt": "raw/astrid-victory-r3.png",
+    "audit": "audits/astrid-r3.json"
+  }
+}

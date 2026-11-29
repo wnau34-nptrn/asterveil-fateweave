@@ -1,0 +1,190 @@
+{
+  "raw_alpha_min": 0,
+  "raw_alpha_max": 255,
+  "raw_fully_transparent_fraction": 0.683761,
+  "status": "withheld",
+  "reason": "เมื่อเทียบที่ความสูงตัว 434 px หอกท่าค้างยาวประมาณ 493 px เทียบกับ seed 436 px (+13%)",
+  "normalized_frames": [
+    {
+      "frame": 1,
+      "ground_row": 752,
+      "edge_alpha": false,
+      "figure_height": 434,
+      "canvas": [
+        768,
+        768
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "frame": 2,
+      "ground_row": 752,
+      "edge_alpha": false,
+      "figure_height": 434,
+      "canvas": [
+        768,
+        768
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "frame": 3,
+      "ground_row": 752,
+      "edge_alpha": false,
+      "figure_height": 434,
+      "canvas": [
+        768,
+        768
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "frame": 4,
+      "ground_row": 752,
+      "edge_alpha": false,
+      "figure_height": 434,
+      "canvas": [
+        768,
+        768
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "frame": 5,
+      "ground_row": 752,
+      "edge_alpha": false,
+      "figure_height": 434,
+      "canvas": [
+        768,
+        768
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "frame": 6,
+      "ground_row": 752,
+      "edge_alpha": false,
+      "figure_height": 434,
+      "canvas": [
+        768,
+        768
+      ],
+      "mode": "RGBA"
+    }
+  ],
+  "placement": [
+    {
+      "scale": 1,
+      "offset": [
+        128,
+        256
+      ],
+      "figure_height": 434
+    },
+    {
+      "scale": 1.189041095890411,
+      "offset": [
+        178,
+        274
+      ],
+      "raw_slot": [
+        373,
+        0,
+        736,
+        724
+      ],
+      "crop_in_slot": [
+        8,
+        149,
+        354,
+        557
+      ],
+      "source_body_top": 187,
+      "figure_height": 434
+    },
+    {
+      "scale": 1.1511936339522546,
+      "offset": [
+        192,
+        256
+      ],
+      "raw_slot": [
+        736,
+        0,
+        1092,
+        724
+      ],
+      "crop_in_slot": [
+        9,
+        121,
+        343,
+        559
+      ],
+      "source_body_top": 176,
+      "figure_height": 434
+    },
+    {
+      "scale": 1.1071428571428572,
+      "offset": [
+        202,
+        260
+      ],
+      "raw_slot": [
+        1092,
+        0,
+        1452,
+        724
+      ],
+      "crop_in_slot": [
+        14,
+        107,
+        342,
+        559
+      ],
+      "source_body_top": 161,
+      "figure_height": 434
+    },
+    {
+      "scale": 1.1481481481481481,
+      "offset": [
+        195,
+        255
+      ],
+      "raw_slot": [
+        1452,
+        0,
+        1814,
+        724
+      ],
+      "crop_in_slot": [
+        17,
+        119,
+        345,
+        558
+      ],
+      "source_body_top": 175,
+      "figure_height": 434
+    },
+    {
+      "scale": 1.1451187335092348,
+      "offset": [
+        197,
+        259
+      ],
+      "raw_slot": [
+        1814,
+        0,
+        2172,
+        724
+      ],
+      "crop_in_slot": [
+        18,
+        121,
+        344,
+        558
+      ],
+      "source_body_top": 174,
+      "figure_height": 434
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "toma": {
+    "version": "R3",
+    "prompt": "Edit the attached original Asterveil Fateweave semi-chibi sprite into ONE extra-wide horizontal sprite strip with exactly SIX equally spaced complete full-body sprites. Left to right: reproduce the seed stance, small anticipation, rising into pose, strongest peak, gentle settle, readable stable held pose with eyes open. Toma raises the original round glowing flask to eye level and pushes the existing goggles onto his forehead with his other hand. Preserve both hands, flask silhouette and size. No spilled liquid. Match the seed exactly for facing, silhouette proportions, head and hair width, figure height, eyes, face, costume colors and all existing equipment. Keep the same sprite size across cells, head width and body height within 3%, held equipment length within 5%. Ground both soles on the same horizontal baseline, fixed camera, no jumping. Wide fully transparent gutters and generous margins on all sides of all six equally sized slots, true transparent background and clean antialiased edges. Every part visible inside its slot. No shadows, added effects, floor, text, borders, labels, or extra sprites. Output the entire six-sprite strip, with a landscape aspect ratio as wide as supported.",
+    "reference": "../seeds/toma-seed.png",
+    "transparent_background": true,
+    "generation_id": "exec-67a72952-d22d-4586-be65-1bf4e31e410e",
+    "file": "raw/toma-victory-r3.png",
+    "raw_size": [
+      2172,
+      724
+    ]
+  },
+  "garran": {
+    "version": "R3",
+    "prompt": "Edit the attached original Asterveil Fateweave semi-chibi sprite into ONE extra-wide horizontal sprite strip with exactly SIX equally spaced complete full-body sprites. Left to right: reproduce the seed stance, small anticipation, rising into pose, strongest peak, gentle settle, readable stable held pose with eyes open. Garran plants the spear butt beside his foot, then holds the spear upright with a proud grin, shield at his side. Preserve the entire straight spear, its original full tip-to-butt length, and the shield. Match the seed exactly for facing, silhouette proportions, head and hair width, figure height, eyes, face, costume colors and all existing equipment. Keep the same sprite size across cells, head width and body height within 3%, held equipment length within 5%. Ground both soles on the same horizontal baseline, fixed camera, no jumping. Wide fully transparent gutters and generous margins on all sides of all six equally sized slots, true transparent background and clean antialiased edges. Every part visible inside its slot. No shadows, added effects, floor, text, borders, labels, or extra sprites. Output the entire six-sprite strip, with a landscape aspect ratio as wide as supported.",
+    "reference": "../seeds/garran-seed.png",
+    "transparent_background": true,
+    "generation_id": "exec-9eb6544a-bf57-4221-b493-ce620e9fc906",
+    "file": "raw/garran-victory-r3.png",
+    "raw_size": [
+      2172,
+      724
+    ]
+  },
+  "brann": {
+    "version": "R3",
+    "prompt": "Edit the attached original Asterveil Fateweave semi-chibi sprite into ONE extra-wide horizontal sprite strip with exactly SIX equally spaced complete full-body sprites. Left to right: reproduce the seed stance, small anticipation, rising into pose, strongest peak, gentle settle, readable stable held pose with eyes open. Brann lowers his hammer head until it rests on the ground beside him, then rests both hands on its upright handle, laughs, and opens his eyes in the held pose. Preserve exact head-to-pommel length and proportions of the hammer. Match the seed exactly for facing, silhouette proportions, head and hair width, figure height, eyes, face, costume colors and all existing equipment. Keep the same sprite size across cells, head width and body height within 3%, held equipment length within 5%. Ground both soles on the same horizontal baseline, fixed camera, no jumping. Wide fully transparent gutters and generous margins on all sides of all six equally sized slots, true transparent background and clean antialiased edges. Every part visible inside its slot. No shadows, added effects, floor, text, borders, labels, or extra sprites. Output the entire six-sprite strip, with a landscape aspect ratio as wide as supported.",
+    "reference": "../seeds/brann-seed.png",
+    "transparent_background": true,
+    "generation_id": "exec-37a513a5-22ea-4feb-9d3b-17cae1f47493",
+    "file": "raw/brann-victory-r3.png",
+    "raw_size": [
+      2172,
+      724
+    ]
+  },
+  "corin": {
+    "version": "R3",
+    "prompt": "Edit the attached original Asterveil Fateweave semi-chibi sprite into ONE extra-wide horizontal sprite strip with exactly SIX equally spaced complete full-body sprites. Left to right: reproduce the seed stance, small anticipation, rising into pose, strongest peak, gentle settle, readable stable held pose with eyes open. Corin makes a martial salute by pressing one fist into the opposite open palm, bows slightly, then straightens and holds the salute. Preserve the fully visible prayer beads, the same continuous strand and tassel length in every frame. Match the seed exactly for facing, silhouette proportions, head and hair width, figure height, eyes, face, costume colors and all existing equipment. Keep the same sprite size across cells, head width and body height within 3%, held equipment length within 5%. Ground both soles on the same horizontal baseline, fixed camera, no jumping. Wide fully transparent gutters and generous margins on all sides of all six equally sized slots, true transparent background and clean antialiased edges. Every part visible inside its slot. No shadows, added effects, floor, text, borders, labels, or extra sprites. Output the entire six-sprite strip, with a landscape aspect ratio as wide as supported.",
+    "reference": "../seeds/corin-seed.png",
+    "transparent_background": true,
+    "generation_id": "exec-b270421f-0bbd-47e7-876f-2926bd002407",
+    "file": "raw/corin-victory-r3.png",
+    "raw_size": [
+      2172,
+      724
+    ]
+  },
+  "kael": {
+    "version": "R3",
+    "prompt": "Edit the attached original Asterveil Fateweave semi-chibi sprite into ONE extra-wide horizontal sprite strip with exactly SIX equally spaced complete full-body sprites. Left to right: reproduce the seed stance, small anticipation, rising into pose, strongest peak, gentle settle, readable stable held pose with eyes open. Kael exhales from his stance, then raises one fist with a grin and his other hand remains at his sash. Keep his broad hair and head silhouette exactly as wide as the seed when measured against figure height. Match the seed exactly for facing, silhouette proportions, head and hair width, figure height, eyes, face, costume colors and all existing equipment. Keep the same sprite size across cells, head width and body height within 3%, held equipment length within 5%. Ground both soles on the same horizontal baseline, fixed camera, no jumping. Wide fully transparent gutters and generous margins on all sides of all six equally sized slots, true transparent background and clean antialiased edges. Every part visible inside its slot. No shadows, added effects, floor, text, borders, labels, or extra sprites. Output the entire six-sprite strip, with a landscape aspect ratio as wide as supported.",
+    "reference": "../seeds/kael-seed.png",
+    "transparent_background": true,
+    "generation_id": "exec-a301f4c1-f122-418c-8d75-a5ee20e4a567",
+    "file": "raw/kael-victory-r3.png",
+    "raw_size": [
+      2172,
+      724
+    ]
+  },
+  "wynne": {
+    "version": "R3",
+    "prompt": "Edit the attached original Asterveil Fateweave semi-chibi sprite into ONE extra-wide horizontal sprite strip with exactly SIX equally spaced complete full-body sprites. Left to right: reproduce the seed stance, small anticipation, rising into pose, strongest peak, gentle settle, readable stable held pose with eyes open. Wynne lifts her charm doll and hugs it gently against her cheek with a shy smile. Keep the whole doll at exactly the seed crown-to-toe length relative to the figure in every pose, with original colors and talismans. Match the seed exactly for facing, silhouette proportions, head and hair width, figure height, eyes, face, costume colors and all existing equipment. Keep the same sprite size across cells, head width and body height within 3%, held equipment length within 5%. Ground both soles on the same horizontal baseline, fixed camera, no jumping. Wide fully transparent gutters and generous margins on all sides of all six equally sized slots, true transparent background and clean antialiased edges. Every part visible inside its slot. No shadows, added effects, floor, text, borders, labels, or extra sprites. Output the entire six-sprite strip, with a landscape aspect ratio as wide as supported.",
+    "reference": "../seeds/wynne-seed.png",
+    "transparent_background": true,
+    "generation_id": "exec-8950d7a0-48e8-4c63-bd80-6993671eea11",
+    "file": "raw/wynne-victory-r3.png",
+    "raw_size": [
+      2172,
+      724
+    ]
+  },
+  "astrid": {
+    "version": "R3",
+    "prompt": "Edit the attached original Asterveil Fateweave semi-chibi sprite into ONE extra-wide horizontal sprite strip with exactly SIX equally spaced complete full-body sprites. Left to right: reproduce the seed stance, small anticipation, rising into pose, strongest peak, gentle settle, readable stable held pose with eyes open. Astrid raises her astrolabe to shoulder height, closes her eyes briefly in the peak pose, then opens them in the hold. Preserve every ring detail and pendant and the head width relative to figure height. Match the seed exactly for facing, silhouette proportions, head and hair width, figure height, eyes, face, costume colors and all existing equipment. Keep the same sprite size across cells, head width and body height within 3%, held equipment length within 5%. Ground both soles on the same horizontal baseline, fixed camera, no jumping. Wide fully transparent gutters and generous margins on all sides of all six equally sized slots, true transparent background and clean antialiased edges. Every part visible inside its slot. No shadows, added effects, floor, text, borders, labels, or extra sprites. Output the entire six-sprite strip, with a landscape aspect ratio as wide as supported.",
+    "reference": "../seeds/astrid-seed.png",
+    "transparent_background": true,
+    "generation_id": "exec-04e51841-1010-44ea-a40a-77bc2c38d662",
+    "file": "raw/astrid-victory-r3.png",
+    "raw_size": [
+      2172,
+      724
+    ]
+  }
+}
