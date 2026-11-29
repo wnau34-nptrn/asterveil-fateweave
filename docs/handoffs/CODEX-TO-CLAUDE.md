@@ -1,3 +1,10 @@
+## 2026-11-29 — LIFE-002 ทดลองท่าชนะสามตัว (Codex)
+
+- เจ้าของให้ Codex รับช่วง intake ของ Kael R4b, Wynne R4 และ Astrid R5 จาก PR ภาพ #384 บนสาขา `codex/life-002-victory-trial`. รออนุมัติ motion ทีละตัว.
+- สร้าง atlas เสริมแบบ lossless และใช้จังหวะท่าชนะเดิม 5 เฟรม × 140 ms พร้อมค้างเฟรมท้าย.
+- ตรวจแฮชแพ็กต้นทาง และยืนยันจุดวางตัวเทียบ seed. Typecheck, lint, unit-victory, presentation coverage, Chromium motion preference และ unit loading ผ่าน.
+- [คลิป 390 px และผลตรวจ](../validation/hero-life-2026-11-27/life002-trial/README_TH.md).
+
 ## 2026-11-29 — PET-7 ขั้นพิเศษสัตว์เลี้ยง Lv5/Lv10 (Codex)
 
 - Squash merge PR #404 จาก `codex/pet-7` เข้า `feature/fateweave-initial-prototype` ที่ `09cc49da`. [PR #404](https://github.com/wnau34-nptrn/asterveil-fateweave/pull/404)

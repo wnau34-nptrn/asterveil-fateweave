@@ -1,0 +1,233 @@
+{
+ "checkedFiles": 145,
+ "heroes": {
+  "kael": {
+   "mapping": {
+    "scale": 0.41952,
+    "offset": [
+     149,
+     287
+    ],
+    "alphaError": 0.05
+   },
+   "added": [
+    {
+     "frame": 1,
+     "from": "kael-victory/001.png",
+     "bbox": [
+      181,
+      300,
+      331,
+      496
+     ],
+     "sole": 496
+    },
+    {
+     "frame": 2,
+     "from": "kael-victory/002.png",
+     "bbox": [
+      183,
+      302,
+      329,
+      496
+     ],
+     "sole": 496
+    },
+    {
+     "frame": 3,
+     "from": "kael-victory/003.png",
+     "bbox": [
+      182,
+      298,
+      331,
+      496
+     ],
+     "sole": 496
+    },
+    {
+     "frame": 4,
+     "from": "kael-victory/004.png",
+     "bbox": [
+      182,
+      299,
+      331,
+      496
+     ],
+     "sole": 496
+    },
+    {
+     "frame": 5,
+     "from": "kael-victory/005.png",
+     "bbox": [
+      182,
+      299,
+      331,
+      496
+     ],
+     "sole": 496
+    }
+   ],
+   "atlas": {
+    "image": "kael_victory.61fdf33e5958.webp",
+    "atlas": "kael_victory.87d2cf1bbf34.json",
+    "width": 156,
+    "height": 1014,
+    "frames": 5,
+    "decodedBytes": 632736,
+    "downloadBytes": 185380
+   }
+  },
+  "wynne": {
+   "mapping": {
+    "scale": 0.42084,
+    "offset": [
+     139,
+     287
+    ],
+    "alphaError": 0.033
+   },
+   "added": [
+    {
+     "frame": 1,
+     "from": "wynne-victory/001.png",
+     "bbox": [
+      184,
+      305,
+      309,
+      496
+     ],
+     "sole": 496
+    },
+    {
+     "frame": 2,
+     "from": "wynne-victory/002.png",
+     "bbox": [
+      183,
+      303,
+      308,
+      496
+     ],
+     "sole": 496
+    },
+    {
+     "frame": 3,
+     "from": "wynne-victory/003.png",
+     "bbox": [
+      184,
+      302,
+      309,
+      496
+     ],
+     "sole": 496
+    },
+    {
+     "frame": 4,
+     "from": "wynne-victory/004.png",
+     "bbox": [
+      183,
+      303,
+      308,
+      496
+     ],
+     "sole": 496
+    },
+    {
+     "frame": 5,
+     "from": "wynne-victory/005.png",
+     "bbox": [
+      183,
+      302,
+      309,
+      496
+     ],
+     "sole": 496
+    }
+   ],
+   "atlas": {
+    "image": "wynne_victory.43307581853d.webp",
+    "atlas": "wynne_victory.df32f3f3b4c5.json",
+    "width": 132,
+    "height": 997,
+    "frames": 5,
+    "decodedBytes": 526416,
+    "downloadBytes": 217536
+   }
+  },
+  "astrid": {
+   "mapping": {
+    "scale": 0.42001,
+    "offset": [
+     153,
+     287
+    ],
+    "alphaError": 0.036
+   },
+   "added": [
+    {
+     "frame": 1,
+     "from": "astrid-victory/001.png",
+     "bbox": [
+      195,
+      301,
+      325,
+      496
+     ],
+     "sole": 496
+    },
+    {
+     "frame": 2,
+     "from": "astrid-victory/002.png",
+     "bbox": [
+      196,
+      301,
+      325,
+      496
+     ],
+     "sole": 496
+    },
+    {
+     "frame": 3,
+     "from": "astrid-victory/003.png",
+     "bbox": [
+      194,
+      300,
+      327,
+      496
+     ],
+     "sole": 496
+    },
+    {
+     "frame": 4,
+     "from": "astrid-victory/004.png",
+     "bbox": [
+      193,
+      301,
+      326,
+      496
+     ],
+     "sole": 496
+    },
+    {
+     "frame": 5,
+     "from": "astrid-victory/005.png",
+     "bbox": [
+      193,
+      300,
+      327,
+      496
+     ],
+     "sole": 496
+    }
+   ],
+   "atlas": {
+    "image": "astrid_victory.ca7d1b4a0b39.webp",
+    "atlas": "astrid_victory.9f8e99cac541.json",
+    "width": 692,
+    "height": 203,
+    "frames": 5,
+    "decodedBytes": 561904,
+    "downloadBytes": 216077
+   }
+  }
+ }
+}

@@ -118,6 +118,38 @@ test('drawn cheers play once from the real victory and hold their last frame; re
   }
 });
 
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`LIFE-002 trial cheers respect motion preference: ${reducedMotion}`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion });
+    const page = await ctx.newPage();
+    const heroes = ['kael', 'wynne', 'astrid'] as const;
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    try {
+      await open(page, '?end=victory&cast=trial');
+      for (const id of heroes)
+        await expect.poll(async () => (await life(page)).heroes[id]?.texture).toBe(`unit-pilot-${id}`);
+      await page.locator('#target-f1').click();
+      await expect.poll(async () => (await life(page)).finale, { timeout: 8000 }).toBe('victory');
+      for (const id of heroes) {
+        const expected = reducedMotion === 'reduce' ? `unit-pilot-${id}#0` : `unit-victory-${id}#5`;
+        const shown = async () => {
+          const hero = (await life(page)).heroes[id]!;
+          return `${hero.texture}#${hero.frame}`;
+        };
+        await expect.poll(shown, { timeout: 5000 }).toBe(expected);
+      }
+      await page.waitForTimeout(800);
+      for (const id of heroes) {
+        const hero = (await life(page)).heroes[id]!;
+        expect(hero.bodyY, id).toBe(0);
+        expect(hero.frame, id).toBe(reducedMotion === 'reduce' ? '0' : '5');
+      }
+      expect(errors).toEqual([]);
+    } finally { await ctx.close(); }
+  });
+}
+
 test('Aegis W1 idle loop plays its warped frames (code breath steps aside) and stays on frame 0 under reduced motion', async ({ browser }) => {
   for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion });

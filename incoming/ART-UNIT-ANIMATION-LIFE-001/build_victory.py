@@ -9,15 +9,21 @@ separate atlas public/assets/units/<sheet>_victory.<hash>.{webp,json}, listed in
 The main unit atlases are untouched: the cheer is optional art fetched in the background, so the battle-start download
 budget per hero does not grow.
 
-  python3 -I incoming/ART-UNIT-ANIMATION-LIFE-001/build_victory.py <repo root> [--write]
+  python3 -I incoming/ART-UNIT-ANIMATION-LIFE-001/build_victory.py <repo root> [--write] [--life002-trial ART_PACKAGE]
 Prints a JSON report (mapping, check error, new frame names, budget before/after). Writes only with --write.
 """
-import hashlib, importlib.util, io, json, pathlib, sys
+import argparse, hashlib, importlib.util, io, json, pathlib
 import numpy as np
 from PIL import Image
 
-ROOT = pathlib.Path(sys.argv[1]).resolve()
-WRITE = '--write' in sys.argv
+parser = argparse.ArgumentParser()
+parser.add_argument('repo', type=pathlib.Path)
+parser.add_argument('--write', action='store_true')
+parser.add_argument('--life002-trial', type=pathlib.Path, metavar='ART_PACKAGE',
+                    help='Pack only the three LIFE-002 trial heroes from the verified art checkout')
+args = parser.parse_args()
+ROOT = args.repo.resolve()
+WRITE = args.write
 PKG = ROOT / 'incoming/ART-UNIT-ANIMATION-LIFE-001'
 PICKS = {  # sheet -> (seed, chosen review cells)
     'aegis': ('seeds/aegis-seed.png', 'r3/review/cells/aegis-victory-r3'),
@@ -28,6 +34,7 @@ PICKS = {  # sheet -> (seed, chosen review cells)
     # LIFE-002 (Codex PR #384): only Lio R1 met every gate. Paths are relative to incoming/ART-UNIT-ANIMATION-LIFE-001.
     'lio': ('../ART-UNIT-ANIMATION-LIFE-002/seeds/lio-seed.png', '../ART-UNIT-ANIMATION-LIFE-002/cells/lio-victory'),
 }
+TRIAL_PICKS = {'kael': ('r4', 'R4b'), 'wynne': ('r4', 'R4'), 'astrid': ('r5', 'R5')}
 SEED_AT = (128, 256)
 
 spec = importlib.util.spec_from_file_location('repack', ROOT / 'scripts/repack-atlas-lossless.py')
@@ -62,6 +69,35 @@ def verify_package2():
         assert hashlib.sha256(data).hexdigest() == meta['sha256'] and len(data) == meta['size'], f'LIFE-002 mismatch: {rel}'
         n += 1
     return n
+
+
+def verified_trial_picks(root):
+    root = root.resolve()
+    manifests = {}
+    for folder in ('', 'r4', 'r5'):
+        directory = root / folder
+        entries = json.loads((directory / 'validation.json').read_text())['files']
+        for rel, meta in entries.items():
+            path = directory / rel
+            data = path.read_bytes()
+            assert hashlib.sha256(data).hexdigest() == meta['sha256'] and len(data) == meta['size'], path
+            if path.suffix == '.png':
+                with Image.open(io.BytesIO(data)) as image:
+                    image.load()
+        manifests[folder] = entries
+    picks = {}
+    for hero, (round_name, version) in TRIAL_PICKS.items():
+        folder = root / round_name
+        strip = json.loads((folder / 'strips.json').read_text())[hero]
+        assert strip['status'] == 'candidate' and strip['recommended_version'] == version, hero
+        seed = (folder / strip['seed']).resolve().relative_to(root)
+        assert manifests[''][seed.as_posix()]['sha256'] == strip['seed_sha256'], hero
+        frame_paths = strip['frames']
+        assert len(frame_paths) == 6 and all(path in manifests[round_name] for path in frame_paths), hero
+        cells = (folder / frame_paths[0]).parent
+        assert sorted(cells.glob('*.png')) == [folder / path for path in frame_paths], hero
+        picks[hero] = (root / seed, cells)
+    return picks, sum(map(len, manifests.values()))
 
 
 def premul_resize(img, size):
@@ -103,11 +139,16 @@ def mapping(seed, frame0):
 
 
 def main():
-    report = {'checkedFiles': verify_package() + verify_package('r4-lyra') + verify_package2(), 'heroes': {}}
+    if args.life002_trial:
+        picks, checked = verified_trial_picks(args.life002_trial)
+    else:
+        picks, checked = PICKS, verify_package() + verify_package('r4-lyra') + verify_package2()
+    report = {'checkedFiles': checked, 'heroes': {}}
     manifest_path = ROOT / 'src/game/visuals/unit-atlases.json'; manifest = json.loads(manifest_path.read_text())
-    victory = {}
+    victory_path = ROOT / 'src/game/visuals/victory-atlases.json'
+    victory = json.loads(victory_path.read_text())
     base = ROOT / 'public/assets/units'
-    for sheet, (seed_rel, cells_rel) in PICKS.items():
+    for sheet, (seed_rel, cells_rel) in picks.items():
         entry = manifest[sheet]
         data = json.loads((base / entry['atlas']).read_text()); img = Image.open(base / entry['image']).convert('RGBA')
         names = [n for n, _ in repack_mod.frames_of(data)]
@@ -133,7 +174,7 @@ def main():
             name = str(start + i)
             data['frames'][name] = {'frame': {'x': 0, 'y': 0, 'w': 512, 'h': 512}, 'rotated': False, 'trimmed': False,
                                     'spriteSourceSize': {'x': 0, 'y': 0, 'w': 512, 'h': 512}, 'sourceSize': {'w': 512, 'h': 512}, '_new': cell}
-            added.append({'frame': int(name), 'from': f'{cells_rel}/{path.name}', 'bbox': bbox(cell), 'sole': bbox(cell)[3]})
+            added.append({'frame': int(name), 'from': f'{cells_rel.name if isinstance(cells_rel, pathlib.Path) else cells_rel}/{path.name}', 'bbox': bbox(cell), 'sole': bbox(cell)[3]})
         new = [(n, f.pop('_new')) for n, f in data['frames'].items() if '_new' in f]
         vdata = {'frames': {}, 'meta': {'scale': '1'}}
         tmp = Image.new('RGBA', (512 * len(new), 512))
@@ -159,7 +200,10 @@ def main():
             for old in base.glob(f'{stem}.*'): old.unlink()
             (base / image_name).write_bytes(webp); (base / json_name).write_bytes(raw)
             victory[sheet] = after
-    if WRITE: (ROOT / 'src/game/visuals/victory-atlases.json').write_text(json.dumps(victory, indent=2) + '\n'); (PKG / 'integration-victory.json').write_text(json.dumps(report, indent=2, default=list) + '\n')
+    if WRITE:
+        victory_path.write_text(json.dumps(victory, indent=2) + '\n')
+        if not args.life002_trial:
+            (PKG / 'integration-victory.json').write_text(json.dumps(report, indent=2, default=list) + '\n')
     print(json.dumps(report, indent=1, default=list))
 
 

@@ -6,6 +6,7 @@ import { veilSiege } from '../../../src/content/encounters/veil-siege';
 import { heroes } from '../../../src/content/heroes/team';
 import { mercenaries } from '../../../src/content/heroes/mercenaries';
 import { rosterBatch1, rosterBatch1Skills } from '../../../src/content/heroes/roster-batch1';
+import { rosterP03, rosterP03Skills } from '../../../src/content/heroes/roster-p03';
 import { BattleScene } from '../../../src/game/scenes/BattleScene';
 import { BattleUI } from '../../../src/ui/battle-ui';
 import { fitViewport } from '../../../src/platform/viewport';
@@ -20,16 +21,24 @@ import '../../../src/ui/portrait.css';
 import '../../../src/ui/components.css';
 
 const end = new URLSearchParams(location.search).get('end');
-const pool: HeroDefinition[] = [...heroes, ...mercenaries, ...rosterBatch1];
+const pool: HeroDefinition[] = [...heroes, ...mercenaries, ...rosterBatch1, ...rosterP03];
 const pick = (id: string) => pool.find(h => h.id === id)!;
 // `?cast=cheer`: four heroes with drawn victory cheers (Aegis, Eira, Seren, Lyra) plus one without.
-const cheerCast = new URLSearchParams(location.search).get('cast') === 'cheer';
-const lioCast = new URLSearchParams(location.search).get('cast') === 'lio';   // Lio's cheer (LIFE-002 R1) beside two heroes without one
-const cast = end === 'defeat' ? ['guardian'] : lioCast ? ['guardian', 'lio', 'mira', 'lalin'] : cheerCast ? ['guardian', 'weaver', 'healer', 'tracer', 'lalin'] : ['guardian', 'weaver', 'lalin', 'mira', 'lio'];
+const requestedCast = new URLSearchParams(location.search).get('cast');
+const clipCasts: Record<string, string[]> = {
+  cheer: ['guardian', 'weaver', 'healer', 'tracer', 'lalin'],
+  lio: ['guardian', 'lio', 'mira', 'lalin'],
+  trial: ['guardian', 'kael', 'wynne', 'astrid'],
+  kael: ['guardian', 'kael'],
+  wynne: ['guardian', 'wynne'],
+  astrid: ['guardian', 'astrid'],
+};
+const cast = end === 'defeat' ? ['guardian'] :
+  clipCasts[requestedCast ?? ''] ?? ['guardian', 'weaver', 'lalin', 'mira', 'lio'];
 const data: EncounterDefinition = { ...structuredClone(veilSiege), id: 'hero-life-qa', level: 4,
   heroes: cast.map((id, i) => ({ ...pick(id), maxHp: 100, speed: 200 - i * 10, ...(id === 'lalin' ? { gear: { barrier: 20 } } : {}) })),
   enemies: [{ id: 'f1', row: 'front', name: 'ด้วงหนาม', art: 'foe_thorn_beetle', maxHp: end === 'victory' ? 1 : 500, speed: end === 'defeat' ? 250 : 50, color: 0x77ff77 }],
-  phases: [], skills: { ...veilSiege.skills, ...rosterBatch1Skills },
+  phases: [], skills: { ...veilSiege.skills, ...rosterBatch1Skills, ...rosterP03Skills },
   intents: [{ sourceId: 'f1', targetSlot: 0, name: 'Raking Slash', damage: end === 'defeat' ? 50 : 2, kind: 'physical' as const }],
 };
 localStorage.setItem('asterveil.fateweave.tutorial.v1', 'off');
