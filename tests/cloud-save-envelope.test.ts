@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { encounterById as lookup } from '../src/content/encounters/catalog';
 import { chapterOne as map } from '../src/content/world/chapter1';
 import { checkUpload, CLOUD_FORMAT, decideCommand, decideUpload, MAX_PAYLOAD_BYTES, utf8Bytes, type CloudSaveUpload, type CommandEnvelope, type CommandLog } from '../src/core/cloud/cloud-save';
-import { expeditionKey, parseGame, saveGame, type StoragePort } from '../src/core/save/expedition-save';
+import { expeditionKey, parseGame, saveGame, SAVE_VERSION, type StoragePort } from '../src/core/save/expedition-save';
 import { newProfile } from '../src/core/world/profile';
 import { newExpedition } from '../src/core/world/world';
 
@@ -20,9 +20,9 @@ const localSave = (): string => {
   return s.data.get(expeditionKey)!;
 };
 const upload = (payload: string, patch: Partial<CloudSaveUpload> = {}): CloudSaveUpload => ({
-  format: CLOUD_FORMAT, requestId: 'req_0123456789abcdef', baseRevision: 0, saveVersion: 72, payload, payloadBytes: utf8Bytes(payload), payloadSha256: sha(payload), ...patch,
+  format: CLOUD_FORMAT, requestId: 'req_0123456789abcdef', baseRevision: 0, saveVersion: SAVE_VERSION, payload, payloadBytes: utf8Bytes(payload), payloadSha256: sha(payload), ...patch,
 });
-const currentVersion = (n: number): boolean => n === 72;
+const currentVersion = (n: number): boolean => n === SAVE_VERSION;
 
 describe('cloud save envelope checks', () => {
   it('accepts the exact local save string, and the same payload still passes replay validation', () => {
@@ -42,7 +42,7 @@ describe('cloud save envelope checks', () => {
       [upload(raw, { format: 2 as typeof CLOUD_FORMAT }), 'format'],
       [upload(raw, { requestId: 'short' }), 'requestId'],
       [upload(raw, { baseRevision: -1 }), 'baseRevision'],
-      [upload(raw, { saveVersion: 73 }), 'saveVersion'],
+      [upload(raw, { saveVersion: SAVE_VERSION + 1 }), 'saveVersion'],
       [upload(raw, { payloadBytes: utf8Bytes(raw) + 1 }), 'bytes'],
       [upload(raw, { payloadSha256: 'ABC' }), 'digestFormat'],
       [upload(raw, { payloadSha256: sha(raw + ' ') }), 'digestMismatch'],
