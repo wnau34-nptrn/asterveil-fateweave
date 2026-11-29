@@ -1,0 +1,8 @@
+{
+  "accepted": false,
+  "finding": "แถบแรกมีหมอกตามขอบตัวและใบมีดจนตัดเฟรมสะอาดไม่ได้ รอบแก้ขอบคมขึ้นแต่เฟรม 3 เห็นกริชเพียงเล่มเดียว และเฟรม 5 ตรวจความยาวใบมีดอีกเล่มไม่ได้",
+  "first_strip_failure": "Opaque overlap in x projection across the first four cells with a visible gray halo on the dark composite.",
+  "retry_failure": "Second dagger absent in frame 3 and its blade is obscured in frame 5. The first two poses overlap in x projection.",
+  "frame_1_ground_exception": 752,
+  "target_ground_row_for_frames_2_through_6": 751
+}

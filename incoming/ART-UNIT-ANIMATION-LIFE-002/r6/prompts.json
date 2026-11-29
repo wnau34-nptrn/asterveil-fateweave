@@ -1,0 +1,98 @@
+{
+  "garran-keys": {
+    "character": "garran",
+    "reference": "../seeds/garran-seed.png",
+    "prompt": "Edit only the attached original Asterveil Fateweave garran seed into one horizontal THREE-pose keyframe strip for a game victory animation. Exactly three drawings with wide transparent gaps: original standing stance, a small anticipation, a stable held victory. The original spear rotates in the image plane as a rigid 436-pixel spear for a 434-pixel body height. At the last pose, both boots stay flat and the pointed spear butt touches their exact baseline, beside the forward boot. The spear tip is exactly level with the top of the hair. The head, including hair, must have the same silhouette width in all three poses, 203 pixels at that body height. A tiny preparatory chin dip is enough and does not change head size or camera. Final pose proud with both eyes open and his original shield still worn. Exact original semi-chibi design and proportions at consistent scale and camera, same colors, eyes open in the hold, no jumps or clipped equipment. True transparent background with alpha zero in every empty area. No floor, backdrop, shadow, lettering or effects.",
+    "generation_id": "exec-d0e6085f-f668-44f6-aea9-45b66e3f9835",
+    "file": "raw/garran-keys-r6.png",
+    "raw_size": [
+      2172,
+      724
+    ],
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "requested_transparent_background": true
+  },
+  "garran-retry-strip": {
+    "character": "garran",
+    "reference": "../seeds/garran-seed.png",
+    "prompt": "Edit only the attached Fateweave hero seed into ONE horizontal strip of precisely SIX complete equally spaced victory animation poses: seed, small anticipation, rise, peak, settle, held. Garran is strongly chibi, with his hair silhouette and head unusually broad, almost HALF his entire standing height, unchanged through all six poses. Keep this original wide head, full face and brown hair intact. Keep the shield on his same arm, without obscuring his face. He prepares gently, then sets the exact original spear nearly vertical with its metal butt directly on the same row as both boot soles, open-eyed proud smile. The spear tip is level with hair, exact original total spear length. Shield stays attached, original colors and kit. Match seed size exactly. Fixed camera, all assets within frame, body/head within 3%, props within 5%, clean original crisp outlines and true RGBA zero-alpha background. Wide transparent gutters, no text, no matte, no floor, no effects or added equipment.",
+    "generation_id": "exec-ddaededa-0e01-46f1-be37-90e79e97d174",
+    "file": "raw/garran-retry-strip-r6.png",
+    "raw_size": [
+      2172,
+      724
+    ],
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "requested_transparent_background": true
+  },
+  "garran-strip": {
+    "character": "garran",
+    "reference": "../seeds/garran-seed.png",
+    "prompt": "Edit only the attached original Asterveil Fateweave garran sprite. Make ONE extra-wide horizontal single row with SIX evenly spaced complete full-body game poses at the same scale. Timing: original seed stance, tiny anticipation, lift/transition, readable peak, settle, final stable held victory. Garran tilts the same spear toward vertical, plants the pointed pommel visibly on the very same row as both boot soles beside one boot, and holds with both eyes open, shield on arm, chin proud. Physically rigid original spear, tip and pommel intact, tip-to-butt span exactly 436 relative to 434 body height; the planted upper tip level with the hair crown. Preserve exact head width 203 relative to height 434 in every pose including the slight anticipation. Keep both boots still. Head and body size within 3 percent of seed. Equipment length within 5 percent. Keep exact costume colors and identity. Feet do not jump, all equipment inside each cell. Completely transparent zero-alpha gutters and exterior, no shadow, background, matte, effects, floor, characters or lettering beyond the one attached hero.",
+    "generation_id": "exec-f9725fca-7fb4-445c-bff5-1f7c251f3e7c",
+    "file": "raw/garran-strip-r6.png",
+    "raw_size": [
+      2172,
+      724
+    ],
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "requested_transparent_background": true
+  },
+  "sefa-keys": {
+    "character": "sefa",
+    "reference": "../seeds/sefa-seed.png",
+    "prompt": "Edit only the attached original Asterveil Fateweave sefa seed into one horizontal THREE-pose keyframe strip for a game victory animation. Exactly three drawings with wide transparent gaps: original standing stance, a small anticipation, a stable held victory. The original two daggers are distinct. At his 463-pixel figure height, the original near blade measures 104 pixels and the far blade 94 pixels from guard to tip. Preserve those exact lengths and show both complete blades in profile, with very clear guards and tips. Held pose crosses the two original daggers in reverse grip in front of the chest. Both boots visibly touch one horizontal baseline in all three key poses; far boot must drop to that line too. Preserve his original face, full 181-pixel hair width, blue scarf, dark armor, grounded seed stance, and a cool restrained smile. Exact original semi-chibi design and proportions at consistent scale and camera, same colors, eyes open in the hold, no jumps or clipped equipment. True transparent background with alpha zero in every empty area. No floor, backdrop, shadow, lettering or effects.",
+    "generation_id": "exec-f528bb20-3e2d-4f9d-82e7-d8e8c84e76ed",
+    "file": "raw/sefa-keys-r6.png",
+    "raw_size": [
+      2172,
+      724
+    ],
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "requested_transparent_background": true
+  },
+  "sefa-retry-strip": {
+    "character": "sefa",
+    "reference": "../seeds/sefa-seed.png",
+    "prompt": "Edit only the attached Fateweave hero seed into ONE horizontal strip of precisely SIX complete equally spaced victory animation poses: seed, small anticipation, rise, peak, settle, held. Both FLAT boot soles share the same horizontal baseline. In the six poses he anticipates, flips one original dagger, then holds BOTH original daggers crossed in reverse grip in front of chest with their full metallic blades visible. Near blade 104px, far 94px relative to 463px body height, preserve full size/shape. Save striking opaque cutouts with absolutely empty gutters and gaps. Avoid the silver halo especially around hair and weapon edges; there is no cast shadow, aura, glow, blur, fog, or exterior highlights. Wider margins between figures than between his legs. Keep navy blue scarf, dark kit and original colors. Match seed size exactly. Fixed camera, all assets within frame, body/head within 3%, props within 5%, clean original crisp outlines and true RGBA zero-alpha background. Wide transparent gutters, no text, no matte, no floor, no effects or added equipment.",
+    "generation_id": "exec-4677d80c-499e-4743-9b2e-69510b3b164d",
+    "file": "raw/sefa-retry-strip-r6.png",
+    "raw_size": [
+      2172,
+      724
+    ],
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "requested_transparent_background": true
+  },
+  "sefa-strip": {
+    "character": "sefa",
+    "reference": "../seeds/sefa-seed.png",
+    "prompt": "Edit only the attached original Asterveil Fateweave sefa sprite. Make ONE extra-wide horizontal single row with SIX evenly spaced complete full-body game poses at the same scale. Timing: original seed stance, tiny anticipation, lift/transition, readable peak, settle, final stable held victory. Sefa keeps both boot soles visibly flat on one shared horizontal baseline throughout the new poses. The far boot must sit on that same floor. He performs a small wrist-flip with one original dagger and then crosses exactly his original two daggers in reverse grip in front of the chest. Both complete original blades should be seen in profile with clear guards and tips. The near blade is 104 px, far blade 94 px for a 463-pixel figure. Do not foreshorten them or swap the two. Preserve exact original 181-pixel hair silhouette, cool restrained smile with eyes open, and blue scarf which follows through gently. Head and body size within 3 percent of seed. Equipment length within 5 percent. Keep exact costume colors and identity. Feet do not jump, all equipment inside each cell. Completely transparent zero-alpha gutters and exterior, no shadow, background, matte, effects, floor, characters or lettering beyond the one attached hero.",
+    "generation_id": "exec-03987857-d564-4086-91b4-0c4631e59b7d",
+    "file": "raw/sefa-strip-r6.png",
+    "raw_size": [
+      2172,
+      724
+    ],
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "requested_transparent_background": true
+  }
+}

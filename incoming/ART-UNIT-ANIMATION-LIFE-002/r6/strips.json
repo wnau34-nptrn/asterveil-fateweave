@@ -1,0 +1,757 @@
+{
+  "mira": {
+    "batch": "A",
+    "seed": "../seeds/mira-seed.png",
+    "seed_sha256": "c0dfe376ceb6d507e915322c26a2f353b0c48e1c89a4ccadc1a67178d3d1451a",
+    "seed_offset": [
+      128,
+      256
+    ],
+    "canvas": [
+      768,
+      768
+    ],
+    "ground_row": 751,
+    "expected_frames": 6,
+    "runtime_use": "one-shot, then hold frame 6",
+    "status": "missing",
+    "frames": [],
+    "recommended_version": null,
+    "frame_1_ground_exception": {
+      "only_frame": 1,
+      "last_opaque_row": 752
+    },
+    "raw_attempt": "../r5/../r4/raw/mira-victory-r4.png",
+    "reason": "เฟรมแรกใช้ข้อยกเว้น y752 และเฟรม 2–6 อยู่ที่ y751 ธนูในเฟรมเตรียมสั้นลงหลังเทียบที่ความสูงตัวเท่ากัน",
+    "audit": "../r5/../r4/audits/mira-r4.json"
+  },
+  "toma": {
+    "batch": "A",
+    "seed": "../seeds/toma-seed.png",
+    "seed_sha256": "39edb773bacfd7a2e5335b8a204ad2157b8007b1b8655883860b8ccbd82cdc8e",
+    "seed_offset": [
+      128,
+      256
+    ],
+    "canvas": [
+      768,
+      768
+    ],
+    "ground_row": 752,
+    "expected_frames": 6,
+    "runtime_use": "one-shot, then hold frame 6",
+    "status": "missing",
+    "frames": [],
+    "recommended_version": null,
+    "raw_attempt": "../r5/../r4/raw/toma-victory-r4.png",
+    "reason": "พื้นโปร่งใสขึ้น แต่ขวดยาในท่าค้างยาวประมาณ 108 px เทียบกับ seed 120 px และยกขึ้นจากท่ายืนเพียงเล็กน้อย",
+    "audit": "../r5/../r4/audits/toma-r4.json"
+  },
+  "garran": {
+    "batch": "A",
+    "seed": "../seeds/garran-seed.png",
+    "seed_sha256": "653fb5efb1f4b1bc4529300a9686f80577361c9f73ba294b301fe90e1b25107b",
+    "seed_offset": [
+      128,
+      256
+    ],
+    "canvas": [
+      768,
+      768
+    ],
+    "ground_row": 752,
+    "expected_frames": 6,
+    "runtime_use": "one-shot, then hold frame 6",
+    "status": "missing",
+    "frames": [],
+    "recommended_version": null,
+    "raw_attempt": "raw/garran-strip-r6.png",
+    "reason": "ปลายด้ามท่าค้างแตะ y752 ได้แล้ว แต่ความกว้างศีรษะในเฟรมเตรียมยังคลาดจาก seed ที่สเกลเท่ากัน และรองเท้าด้านซ้ายของภาพในท่าค้างอยู่ที่ y750",
+    "audit": "audits/garran-r6.json",
+    "attempts": [
+      "raw/garran-keys-r6.png",
+      "raw/garran-retry-strip-r6.png",
+      "raw/garran-strip-r6.png"
+    ]
+  },
+  "brann": {
+    "batch": "A",
+    "seed": "../seeds/brann-seed.png",
+    "seed_sha256": "35f1aeb0f99c4d86d2b2427592ae846657d4cf413c5c217e063eaf3067bb29de",
+    "seed_offset": [
+      128,
+      256
+    ],
+    "canvas": [
+      768,
+      768
+    ],
+    "ground_row": 752,
+    "expected_frames": 6,
+    "runtime_use": "one-shot, then hold frame 6",
+    "status": "missing",
+    "frames": [],
+    "recommended_version": null,
+    "raw_attempt": "../r5/../r4/raw/brann-victory-r4.png",
+    "reason": "แถบโปร่งใสและวางหัวค้อนถึงพื้น แต่ค้อนจากหัวถึงปลายด้ามสั้นลงมากในท่าค้าง anatomy audit วัดเฟรมพีคไม่ได้",
+    "audit": "../r5/../r4/audits/brann-r4.json"
+  },
+  "sefa": {
+    "batch": "A",
+    "seed": "../seeds/sefa-seed.png",
+    "seed_sha256": "6cb511ce3ac8badd15e28fafecd44f8f940a718eff6a4c15adccc10a241584bc",
+    "seed_offset": [
+      128,
+      256
+    ],
+    "canvas": [
+      768,
+      768
+    ],
+    "ground_row": 751,
+    "expected_frames": 6,
+    "runtime_use": "one-shot, then hold frame 6",
+    "status": "missing",
+    "frames": [],
+    "recommended_version": null,
+    "frame_1_ground_exception": {
+      "only_frame": 1,
+      "last_opaque_row": 752
+    },
+    "raw_attempt": "raw/sefa-strip-r6.png",
+    "reason": "แถบแรกมีหมอกตามขอบตัวและใบมีดจนตัดเฟรมสะอาดไม่ได้ รอบแก้ขอบคมขึ้นแต่เฟรม 3 เห็นกริชเพียงเล่มเดียว และเฟรม 5 ตรวจความยาวใบมีดอีกเล่มไม่ได้",
+    "audit": "audits/sefa-r6.json",
+    "attempts": [
+      "raw/sefa-keys-r6.png",
+      "raw/sefa-retry-strip-r6.png",
+      "raw/sefa-strip-r6.png"
+    ]
+  },
+  "lio": {
+    "batch": "A",
+    "seed": "../seeds/lio-seed.png",
+    "seed_sha256": "e6760e48b0403e13318830df87fd5891d50c9e57a972c5e9e8f3f6d729298a47",
+    "seed_offset": [
+      128,
+      256
+    ],
+    "canvas": [
+      768,
+      768
+    ],
+    "ground_row": 752,
+    "expected_frames": 6,
+    "runtime_use": "one-shot, then hold frame 6",
+    "status": "candidate",
+    "frames": [
+      "../r5/../r4/../cells/lio-victory/000.png",
+      "../r5/../r4/../cells/lio-victory/001.png",
+      "../r5/../r4/../cells/lio-victory/002.png",
+      "../r5/../r4/../cells/lio-victory/003.png",
+      "../r5/../r4/../cells/lio-victory/004.png",
+      "../r5/../r4/../cells/lio-victory/005.png"
+    ],
+    "recommended_version": "R1",
+    "placement": [
+      {
+        "index": 0,
+        "scale": 1,
+        "offset": [
+          128,
+          256
+        ],
+        "figure_height": 459
+      },
+      {
+        "index": 1,
+        "scale": 1.1984334203655354,
+        "offset": [
+          164,
+          95
+        ],
+        "raw_slot": [
+          360,
+          0,
+          720,
+          724
+        ],
+        "figure_height": 453,
+        "sole_adjustment": "Far boot extended 3–4 px below y=725 to match near boot at y=752."
+      },
+      {
+        "index": 2,
+        "scale": 1.1984334203655354,
+        "offset": [
+          162,
+          95
+        ],
+        "raw_slot": [
+          720,
+          0,
+          1085,
+          724
+        ],
+        "figure_height": 453,
+        "sole_adjustment": "Far boot extended 3–4 px below y=725 to match near boot at y=752."
+      },
+      {
+        "index": 3,
+        "scale": 1.1953125,
+        "offset": [
+          164,
+          97
+        ],
+        "raw_slot": [
+          1085,
+          0,
+          1445,
+          724
+        ],
+        "figure_height": 453,
+        "sole_adjustment": "Far boot extended 3–4 px below y=725 to match near boot at y=752."
+      },
+      {
+        "index": 4,
+        "scale": 1.1984334203655354,
+        "offset": [
+          161,
+          95
+        ],
+        "raw_slot": [
+          1445,
+          0,
+          1807,
+          724
+        ],
+        "figure_height": 454,
+        "sole_adjustment": "Far boot extended 3–4 px below y=725 to match near boot at y=752."
+      },
+      {
+        "index": 5,
+        "scale": 1.204724409448819,
+        "offset": [
+          163,
+          92
+        ],
+        "raw_slot": [
+          1807,
+          0,
+          2172,
+          724
+        ],
+        "figure_height": 453,
+        "sole_adjustment": "Far boot extended 3–4 px below y=725 to match near boot at y=752."
+      }
+    ]
+  },
+  "corin": {
+    "batch": "B",
+    "seed": "../seeds/corin-seed.png",
+    "seed_sha256": "62126d7f84767d640e41a96515df67774fd153221fc43ad16c75e410f6b26fd2",
+    "seed_offset": [
+      128,
+      256
+    ],
+    "canvas": [
+      768,
+      768
+    ],
+    "ground_row": 751,
+    "expected_frames": 6,
+    "runtime_use": "one-shot, then hold frame 6",
+    "status": "missing",
+    "frames": [],
+    "recommended_version": null,
+    "raw_attempt": "../r5/../r4/raw/corin-victory-r4.png",
+    "reason": "ท่าคารวะอ่านออก แต่ทรงผมและศีรษะแคบลงจาก seed และลูกประคำถูกกำมือบังบางส่วน",
+    "audit": "../r5/../r4/audits/corin-r4.json"
+  },
+  "cerise": {
+    "batch": "B",
+    "seed": "../seeds/cerise-seed.png",
+    "seed_sha256": "3fc6f8259ca286dc11d2952c05a19518896d9cb56ea4a361d4c11c9fffccbeb6",
+    "seed_offset": [
+      128,
+      256
+    ],
+    "canvas": [
+      768,
+      768
+    ],
+    "ground_row": 749,
+    "expected_frames": 6,
+    "runtime_use": "one-shot, then hold frame 6",
+    "status": "missing",
+    "frames": [],
+    "recommended_version": null,
+    "frame_1_ground_exception": {
+      "only_frame": 1,
+      "last_opaque_row": 750
+    },
+    "raw_attempt": "../r5/../r4/raw/cerise-victory-r4.png",
+    "reason": "ทิศหน้าต่อเนื่อง แต่ขอบพัดของเฟรม 3–4 ไม่มีช่องว่างโปร่งใสเต็มแนวสำหรับตัดตรง และท่าหมุนไหล่แทบอ่านไม่ออก",
+    "audit": "../r5/../r4/audits/cerise-r4.json"
+  },
+  "kael": {
+    "batch": "B",
+    "seed": "../seeds/kael-seed.png",
+    "seed_sha256": "5d9f344d4d44cad32c169e74780c2ff10bed401fd9f9dd43ea27f4c2171dde1c",
+    "seed_offset": [
+      128,
+      256
+    ],
+    "canvas": [
+      768,
+      768
+    ],
+    "ground_row": 752,
+    "expected_frames": 6,
+    "runtime_use": "one-shot, then hold frame 6",
+    "status": "candidate",
+    "frames": [
+      "../r5/../r4/cells/kael-victory/000.png",
+      "../r5/../r4/cells/kael-victory/001.png",
+      "../r5/../r4/cells/kael-victory/002.png",
+      "../r5/../r4/cells/kael-victory/003.png",
+      "../r5/../r4/cells/kael-victory/004.png",
+      "../r5/../r4/cells/kael-victory/005.png"
+    ],
+    "recommended_version": "R4b",
+    "raw_attempt": "../r5/../r4/raw/kael-victory-r4b.png",
+    "reason": "รอบ R4b ยกกำปั้นถึงข้างศีรษะพร้อมยิ้ม ค้างท่าได้ชัด สัดส่วนและเส้นพื้นผ่าน ค่า anatomy median 1.012 ตัด matte ที่ alpha ≤30 จากแถบต้นฉบับแล้วตรวจขอบบนพื้นสว่างและเข้ม",
+    "placement": [
+      {
+        "scale": 1,
+        "offset": [
+          128,
+          256
+        ],
+        "figure_height": 465
+      },
+      {
+        "scale": 1.088992974238876,
+        "offset": [
+          202,
+          282
+        ],
+        "raw_slot": [
+          363,
+          0,
+          725,
+          724
+        ],
+        "crop_in_slot": [
+          13,
+          140,
+          348,
+          577
+        ],
+        "source_body_top": 145,
+        "figure_height": 465,
+        "alpha_floor": 30,
+        "sole_adjustment": "Extended existing right sole by one pixel at alpha >= 128."
+      },
+      {
+        "scale": 1.06993006993007,
+        "offset": [
+          205,
+          288
+        ],
+        "raw_slot": [
+          725,
+          0,
+          1086,
+          724
+        ],
+        "crop_in_slot": [
+          13,
+          138,
+          348,
+          577
+        ],
+        "source_body_top": 143,
+        "figure_height": 459,
+        "alpha_floor": 30,
+        "sole_adjustment": "Extended existing right sole by one pixel at alpha >= 128."
+      },
+      {
+        "scale": 1.0804597701149425,
+        "offset": [
+          203,
+          277
+        ],
+        "raw_slot": [
+          1086,
+          0,
+          1449,
+          724
+        ],
+        "crop_in_slot": [
+          14,
+          133,
+          350,
+          578
+        ],
+        "source_body_top": 138,
+        "figure_height": 470,
+        "alpha_floor": 30,
+        "sole_adjustment": "Extended existing right sole by one pixel at alpha >= 128."
+      },
+      {
+        "scale": 1.0833333333333333,
+        "offset": [
+          202,
+          279
+        ],
+        "raw_slot": [
+          1449,
+          0,
+          1812,
+          724
+        ],
+        "crop_in_slot": [
+          13,
+          135,
+          350,
+          578
+        ],
+        "source_body_top": 141,
+        "figure_height": 468,
+        "alpha_floor": 30,
+        "sole_adjustment": "Extended existing right sole by one pixel at alpha >= 128."
+      },
+      {
+        "scale": 1.0833333333333333,
+        "offset": [
+          203,
+          280
+        ],
+        "raw_slot": [
+          1812,
+          0,
+          2172,
+          724
+        ],
+        "crop_in_slot": [
+          14,
+          136,
+          348,
+          578
+        ],
+        "source_body_top": 141,
+        "figure_height": 468,
+        "alpha_floor": 30,
+        "sole_adjustment": null
+      }
+    ],
+    "audit": "../r5/../r4/audits/kael-r4.json"
+  },
+  "wynne": {
+    "batch": "B",
+    "seed": "../seeds/wynne-seed.png",
+    "seed_sha256": "b2888ab61fcb39fc5e4fc508c0a6695efae1c74224c5460d32f724a24fa091e6",
+    "seed_offset": [
+      128,
+      256
+    ],
+    "canvas": [
+      768,
+      768
+    ],
+    "ground_row": 752,
+    "expected_frames": 6,
+    "runtime_use": "one-shot, then hold frame 6",
+    "status": "candidate",
+    "frames": [
+      "../r5/../r4/cells/wynne-victory/000.png",
+      "../r5/../r4/cells/wynne-victory/001.png",
+      "../r5/../r4/cells/wynne-victory/002.png",
+      "../r5/../r4/cells/wynne-victory/003.png",
+      "../r5/../r4/cells/wynne-victory/004.png",
+      "../r5/../r4/cells/wynne-victory/005.png"
+    ],
+    "recommended_version": "R4",
+    "raw_attempt": "../r5/../r4/raw/wynne-victory-r4.png",
+    "reason": "ยกตุ๊กตาแนบแก้มและค้างท่า ค่า anatomy median 0.964 ความยาววัดจากยอดหัวตุ๊กตาถึงปลายเท้าเปลี่ยนสูงสุดประมาณ 3.1% จาก seed",
+    "placement": [
+      {
+        "scale": 1,
+        "offset": [
+          128,
+          256
+        ],
+        "figure_height": 459
+      },
+      {
+        "scale": 0.9720430107526882,
+        "offset": [
+          230,
+          296
+        ],
+        "raw_slot": [
+          362,
+          0,
+          724,
+          724
+        ],
+        "crop_in_slot": [
+          23,
+          127,
+          339,
+          602
+        ],
+        "source_body_top": 132,
+        "figure_height": 452,
+        "alpha_floor": 0,
+        "sole_adjustment": null
+      },
+      {
+        "scale": 0.98068669527897,
+        "offset": [
+          229,
+          291
+        ],
+        "raw_slot": [
+          724,
+          0,
+          1086,
+          724
+        ],
+        "crop_in_slot": [
+          25,
+          126,
+          339,
+          604
+        ],
+        "source_body_top": 131,
+        "figure_height": 457,
+        "alpha_floor": 0,
+        "sole_adjustment": "Extended existing right sole by one pixel at alpha >= 128."
+      },
+      {
+        "scale": 0.9849785407725322,
+        "offset": [
+          229,
+          289
+        ],
+        "raw_slot": [
+          1086,
+          0,
+          1448,
+          724
+        ],
+        "crop_in_slot": [
+          24,
+          126,
+          338,
+          602
+        ],
+        "source_body_top": 131,
+        "figure_height": 459,
+        "alpha_floor": 0,
+        "sole_adjustment": "Extended existing right sole by one pixel at alpha >= 128."
+      },
+      {
+        "scale": 0.9806451612903225,
+        "offset": [
+          229,
+          291
+        ],
+        "raw_slot": [
+          1448,
+          0,
+          1810,
+          724
+        ],
+        "crop_in_slot": [
+          25,
+          126,
+          339,
+          603
+        ],
+        "source_body_top": 132,
+        "figure_height": 456,
+        "alpha_floor": 0,
+        "sole_adjustment": "Extended existing right sole by one pixel at alpha >= 128."
+      },
+      {
+        "scale": 0.9849462365591398,
+        "offset": [
+          229,
+          289
+        ],
+        "raw_slot": [
+          1810,
+          0,
+          2172,
+          724
+        ],
+        "crop_in_slot": [
+          25,
+          126,
+          338,
+          604
+        ],
+        "source_body_top": 132,
+        "figure_height": 458,
+        "alpha_floor": 0,
+        "sole_adjustment": "Extended existing right sole by one pixel at alpha >= 128."
+      }
+    ],
+    "audit": "../r5/../r4/audits/wynne-r4.json"
+  },
+  "astrid": {
+    "batch": "B",
+    "seed": "../seeds/astrid-seed.png",
+    "seed_sha256": "a2d2ac7833818ff62cc877ecd0e90e87f24d8f56365f57e6c32d9321b36f1b29",
+    "seed_offset": [
+      128,
+      256
+    ],
+    "canvas": [
+      768,
+      768
+    ],
+    "ground_row": 752,
+    "expected_frames": 6,
+    "runtime_use": "one-shot, then hold frame 6",
+    "status": "candidate",
+    "frames": [
+      "../r5/cells/astrid-victory/000.png",
+      "../r5/cells/astrid-victory/001.png",
+      "../r5/cells/astrid-victory/002.png",
+      "../r5/cells/astrid-victory/003.png",
+      "../r5/cells/astrid-victory/004.png",
+      "../r5/cells/astrid-victory/005.png"
+    ],
+    "recommended_version": "R5",
+    "raw_attempt": "../r5/raw/astrid-strip-r5.png",
+    "reason": "ยก astrolabe ด้วยมือเดียวที่ระดับไหล่ จี้ครบสองชิ้น และผ่านเกณฑ์รายเฟรม",
+    "audit": "../r5/audits/astrid-r5.json",
+    "placement": [
+      {
+        "scale": 1,
+        "offset": [
+          128,
+          256
+        ],
+        "figure_height": 450
+      },
+      {
+        "scale": 1.0767441860465117,
+        "offset": [
+          222,
+          285
+        ],
+        "raw_slot": [
+          380,
+          0,
+          740,
+          724
+        ],
+        "crop_in_slot": [
+          30,
+          134,
+          329,
+          576
+        ],
+        "source_body_top": 139,
+        "figure_height": 463.0,
+        "alpha_floor": 0,
+        "sole_adjustment": null
+      },
+      {
+        "scale": 1.0744186046511628,
+        "offset": [
+          224,
+          286
+        ],
+        "raw_slot": [
+          740,
+          0,
+          1102,
+          724
+        ],
+        "crop_in_slot": [
+          33,
+          134,
+          330,
+          574
+        ],
+        "source_body_top": 139,
+        "figure_height": 462.0,
+        "alpha_floor": 0,
+        "sole_adjustment": null
+      },
+      {
+        "scale": 1.0767441860465117,
+        "offset": [
+          219,
+          283
+        ],
+        "raw_slot": [
+          1102,
+          0,
+          1468,
+          724
+        ],
+        "crop_in_slot": [
+          32,
+          132,
+          338,
+          574
+        ],
+        "source_body_top": 139,
+        "figure_height": 463.0,
+        "alpha_floor": 0,
+        "sole_adjustment": null
+      },
+      {
+        "scale": 1.0744186046511628,
+        "offset": [
+          219,
+          286
+        ],
+        "raw_slot": [
+          1468,
+          0,
+          1830,
+          724
+        ],
+        "crop_in_slot": [
+          29,
+          134,
+          334,
+          574
+        ],
+        "source_body_top": 139,
+        "figure_height": 462.0,
+        "alpha_floor": 0,
+        "sole_adjustment": null
+      },
+      {
+        "scale": 1.0776744186046512,
+        "offset": [
+          218,
+          285
+        ],
+        "raw_slot": [
+          1830,
+          0,
+          2172,
+          724
+        ],
+        "crop_in_slot": [
+          29,
+          134,
+          335,
+          576
+        ],
+        "source_body_top": 139,
+        "figure_height": 463.4,
+        "alpha_floor": 0,
+        "sole_adjustment": null
+      }
+    ]
+  }
+}

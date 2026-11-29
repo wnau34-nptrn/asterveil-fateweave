@@ -1,0 +1,101 @@
+{
+  "excluded_self": "validation.json",
+  "files": {
+    "NOTES.md": {
+      "sha256": "358b8b5ceb25395194a03619ba15bd9e1b05917b00da0756b1d8e8b23999df9f",
+      "size": 2153
+    },
+    "audits/garran-anatomy.json": {
+      "sha256": "779bd03485a4854958cc71a44cc18ffed06a149137ef308d1835f1432e7a5471",
+      "size": 724
+    },
+    "audits/garran-first-anatomy.json": {
+      "sha256": "cf1a6109a10a2693ad1b8c067e1dd9c59b922db085c9007d50cd6b87e40abd96",
+      "size": 724
+    },
+    "audits/garran-frame-measure.png": {
+      "sha256": "8a61870dbfc81ce416bbe2f448d3ce1506f575b38e2cfdcdf175168d86257f44",
+      "size": 1126198
+    },
+    "audits/garran-key-grid.png": {
+      "sha256": "1ca41fb2de41970fece15d974055f16d25d7491ac93a9474dbde4e11c714ed18",
+      "size": 898153
+    },
+    "audits/garran-key-overview.png": {
+      "sha256": "a5d7f360f745bd9cf989cc7390974b951bed02cdee310fa78411d825a30dcfb4",
+      "size": 731421
+    },
+    "audits/garran-r6.json": {
+      "sha256": "9f509a76c22a9a326834156005fd74087ffeaa98362570d0b08de548168bb00d",
+      "size": 4498
+    },
+    "audits/garran-retry-strip-raw-grid.jpg": {
+      "sha256": "f4ea9e8c15dda17671546b71f9d2496620f075b48813d1492ee31a18592fdc30",
+      "size": 342777
+    },
+    "audits/garran-strip-raw-grid.jpg": {
+      "sha256": "09b4e193bee48f2f578d70f50adc58da6d9b57a8eb0a658896e9cd12655ab52d",
+      "size": 306917
+    },
+    "audits/garran-victory-preview-390.png": {
+      "sha256": "9424cd869a4a327e6f79e0b41e7be310f8a275be382efb204f4b1d6025e9e7cf",
+      "size": 126777
+    },
+    "audits/garran-victory-seed-vs-held.png": {
+      "sha256": "2fb491d8d701f2e8799c663be02495f659988e4829085d2c465bea83284d6a21",
+      "size": 504441
+    },
+    "audits/sefa-key-grid.png": {
+      "sha256": "4fb985f7145a91c2304c562ecff792ef80355655003552378e5bc2d43ea7df40",
+      "size": 723784
+    },
+    "audits/sefa-key-overview.png": {
+      "sha256": "9352441abc5da01fc7c6470d8b7db469525ed48ee3c6cd1b26802102ff8da476",
+      "size": 665143
+    },
+    "audits/sefa-r6.json": {
+      "sha256": "79945ae757239d49d9787a4969ae1f5bb7fba2df234f9b390d76fa0f7f7bf5c9",
+      "size": 794
+    },
+    "audits/sefa-retry-strip-alpha-390.png": {
+      "sha256": "99a10d07ced8d4820cf5b12d7c4ea697ab126adae833422b328ef8145e0c4240",
+      "size": 627689
+    },
+    "audits/sefa-strip-alpha-390.png": {
+      "sha256": "31702140f1b91b8872501cf8dba5bcc120018df88687662bec93aa471626d5f9",
+      "size": 799795
+    },
+    "prompts.json": {
+      "sha256": "33fc805904eb326ced855e660d7b928155ba2c09874575291a81e742116b5ebe",
+      "size": 8739
+    },
+    "raw/garran-keys-r6.png": {
+      "sha256": "cb863e42988824e31c2250d1e85118aad930ea2a9ca3b9b93c99502775f8248a",
+      "size": 1748311
+    },
+    "raw/garran-retry-strip-r6.png": {
+      "sha256": "41cfc9b821b9fe5e6c1387806ca53d24467b9aaad9f1c3cbfe19094dedfed9f8",
+      "size": 1666309
+    },
+    "raw/garran-strip-r6.png": {
+      "sha256": "6d52ed41d9b62fe4e206dcd6441088c1507e03c8054459a171bbadb767759b88",
+      "size": 1680017
+    },
+    "raw/sefa-keys-r6.png": {
+      "sha256": "84e9b0c23c7b550561764345dafccf2865b97ec780f9c8761b5199347c34fd5f",
+      "size": 1565580
+    },
+    "raw/sefa-retry-strip-r6.png": {
+      "sha256": "a841aed43215ab729f73cb1533f4f03ab52e5baa65b5a0d3c9aefd80d29e8957",
+      "size": 1584539
+    },
+    "raw/sefa-strip-r6.png": {
+      "sha256": "a859451b82c81eff53c250834bcf077747bd95ae28f0cc45154b96652b2dec52",
+      "size": 2443467
+    },
+    "strips.json": {
+      "sha256": "ed929c4d335cd257e8e678ec5142857d7fc52388fa9eaf9d6594fb7550537194",
+      "size": 19719
+    }
+  }
+}
