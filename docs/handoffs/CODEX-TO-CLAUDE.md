@@ -1,3 +1,8 @@
+## 2026-11-29 — เจ้าของอนุมัติคลิป PET-5 และยืนยันเรื่องนกฮูก (Codex)
+
+- เจ้าของ “อนุมัติ [คลิป PET-5](../validation/pets/pet5/README_TH.md)” และ “นกฮูกจะเก็บท่าเร่งคูลดาวน์ไว้”
+- PET-7 รอคำสั่งเริ่มจากเจ้าของและการพิจารณาท่าหมาจิ้งจอกแทน Mark
+
 ## 2026-11-29 — ปิด PET-6 และเตรียม PET-7 (Codex)
 
 - Squash merge [#403](https://github.com/wnau34-nptrn/asterveil-fateweave/pull/403) จาก `claude/pet-6-levelling` เข้า `feature/fateweave-initial-prototype` ที่ `de53d3ed`
