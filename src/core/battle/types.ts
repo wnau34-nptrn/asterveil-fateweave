@@ -170,6 +170,7 @@ export interface EncounterDefinition {
 // `empowered` = the alchemist fury tonic adds a percent to hits until the end of `round`;
 // `baton` = the alchemist's haste (save v52): this hero's next action deals/heals/shields this percent more, then it is spent.
 export interface HeroState { id: string; hp: number; barrier: number; cooldowns: Partial<Record<ActionId, number>>; bossUsedRound?:number; hastedRound?: number; evading?: boolean; evadeExtra?: number; evadePhysical?: boolean; reflect?: { heroId: string; amount: number };
+  petBarrier?: { amount: number; through: number };
   fell?: boolean; revivedRound?: number; empowered?: { percent: number; round: number }; baton?: number;
   // Knight challenge (save v53): damage `enemyId` dealt this knight since; added to his next hit (capped), then spent.
   grudge?: { enemyId: string; amount: number };
@@ -210,8 +211,8 @@ export interface HeroState { id: string; hp: number; barrier: number; cooldowns:
 // `every`-th round ends (3, 6, 9 …) with a fixed `power` (content value at the pet's level, already resolved by the world).
 // It is never in the SPD queue, has no HP, is never a target, and never takes fatigue, crits or randomness.
 export type PetAssist = 'strike' | 'heal' | 'expose' | 'shield' | 'hasten' | 'groupHeal';
-export interface BattlePet { kind: string; assist: PetAssist; power: number; every: number }
-// `exposed` (PET-4 moth): every hero hit on this foe adds `amount` while `until` > the round (its mark lasts as long).
+export interface BattlePet { kind: string; assist: PetAssist; power: number; every: number; level?: number }
+// `exposed` (PET-4 moth): every hero hit on this foe adds `amount` while `until` > the round.
 export interface EnemyState { id: string; hp: number; markedUntil: number; absent?: boolean; staggerRound?: number; summonedRound?: number; phase?: number; phaseRound?: number; interruptedRound?: number; interruptedBy?: string; steadyRound?: number; delayedRound?: number; corrodedUntil?: number; corrodeBonus?: number;
   // `clash`: a martial stored fist (save v54) takes `amount` off this foe's next hit on that hero.
   clash?: { heroId: string; amount: number };
@@ -312,7 +313,7 @@ export type SongId = 'valor' | 'mend' | 'dread';
 export interface BattleEvent {
   type: 'damage' | 'guard' | 'mark' | 'barrier' | 'heal' | 'interrupt' | 'cancel' | 'down' | 'outcome' | 'brace' | 'counter' | 'delay' | 'corrode' | 'haste' | 'evade' | 'dodge' | 'taunt' | 'song' | 'rally' | 'sigil' | 'sanctuary' | 'stand' | 'finale' | 'resist' | 'phase' | 'summon' | 'charge'
     | 'parry' | 'revive' | 'buff' | 'shove' | 'pin' | 'dispel' | 'weaken' | 'cooldown' | 'chi' | 'hex' | 'deflect' | 'dial' | 'meteor' | 'beat' | 'clash' | 'arcane' | 'venom' | 'stagger';
-  text: string; sourceId?: string; targetId?: string; action?: ActionId; amount?: number; absorbed?: number; cause?: 'defeated' | 'interrupted' | 'sealed';
+  text: string; sourceId?: string; targetId?: string; action?: ActionId; amount?: number; absorbed?: number; duration?: number; cause?: 'defeated' | 'interrupted' | 'sealed';
 }
 // One frame per real actor turn. Only Resolution.state is committed/saved.
 export interface TurnStage {

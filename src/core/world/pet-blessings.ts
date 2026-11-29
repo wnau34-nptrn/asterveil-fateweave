@@ -45,5 +45,5 @@ export function petAssistPower(def: PetDefinition, level: number, maxLevel: numb
 }
 export function battlePet(state: Pick<ExpeditionState, 'pet'>, map: MapDefinition): BattlePet | undefined {
   const pet = state.pet; const def = pet && map.pets.kinds.find(k => k.id === pet.kind);
-  return pet && def ? { kind: pet.kind, assist: def.assist.kind, power: petAssistPower(def, pet.level, map.pets.maxLevel), every: map.pets.assistEvery } : undefined;
+  return pet && def ? { kind: pet.kind, level: pet.level, assist: def.assist.kind, power: petAssistPower(def, pet.level, map.pets.maxLevel), every: map.pets.assistEvery } : undefined;
 }

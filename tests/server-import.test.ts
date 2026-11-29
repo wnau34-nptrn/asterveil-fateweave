@@ -63,7 +63,7 @@ describe('P09-02e one-time import of a local save (D11)', () => {
     const first = await importSave(s, b.token, body);
     expect(first.status).toBe(201);
     const out = await first.json() as { lastSeq: number; view: { run: { battle: unknown } | null } | null; from: number };
-    expect(out.from).toBe(72); expect(out.lastSeq).toBe(0); expect(out.view?.run?.battle).toBeTruthy();
+    expect(out.from).toBe(73); expect(out.lastSeq).toBe(0); expect(out.view?.run?.battle).toBeTruthy();
     // The stored game is the save as `parseGame` read it; the raw save and its fingerprint are kept.
     expect(canonicalJson(JSON.parse(currentSave(storedGame(s, b.accountId)!)))).toBe(canonicalJson(JSON.parse(raw)));
     expect(fingerprint(s, b.accountId)).toBe(body.payloadSha256);
