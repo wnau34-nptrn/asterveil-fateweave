@@ -1,0 +1,191 @@
+{
+  "finding": "ท่าคารวะอ่านออก แต่ทรงผมและศีรษะแคบลงจาก seed และลูกประคำถูกกำมือบังบางส่วน",
+  "raw_alpha_min": 0,
+  "raw_alpha_max": 255,
+  "raw_zero_alpha_fraction": 0.675449976089456,
+  "frames": [
+    {
+      "frame": 1,
+      "ground_row": 751,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 459
+    },
+    {
+      "frame": 2,
+      "ground_row": 751,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 459
+    },
+    {
+      "frame": 3,
+      "ground_row": 751,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 459
+    },
+    {
+      "frame": 4,
+      "ground_row": 751,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 459
+    },
+    {
+      "frame": 5,
+      "ground_row": 751,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 459
+    },
+    {
+      "frame": 6,
+      "ground_row": 751,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 459
+    }
+  ],
+  "placement": [
+    {
+      "scale": 1,
+      "offset": [
+        128,
+        256
+      ],
+      "figure_height": 459
+    },
+    {
+      "scale": 1.036117381489842,
+      "offset": [
+        229,
+        288
+      ],
+      "raw_slot": [
+        363,
+        0,
+        716,
+        724
+      ],
+      "crop_in_slot": [
+        22,
+        133,
+        319,
+        587
+      ],
+      "source_body_top": 139,
+      "figure_height": 459
+    },
+    {
+      "scale": 1.0268456375838926,
+      "offset": [
+        235,
+        286
+      ],
+      "raw_slot": [
+        716,
+        0,
+        1077,
+        724
+      ],
+      "crop_in_slot": [
+        36,
+        128,
+        325,
+        587
+      ],
+      "source_body_top": 135,
+      "figure_height": 459
+    },
+    {
+      "scale": 1.0825471698113207,
+      "offset": [
+        227,
+        286
+      ],
+      "raw_slot": [
+        1077,
+        0,
+        1442,
+        724
+      ],
+      "crop_in_slot": [
+        37,
+        151,
+        326,
+        587
+      ],
+      "source_body_top": 158,
+      "figure_height": 459
+    },
+    {
+      "scale": 1.0337837837837838,
+      "offset": [
+        236,
+        287
+      ],
+      "raw_slot": [
+        1442,
+        0,
+        1805,
+        724
+      ],
+      "crop_in_slot": [
+        39,
+        131,
+        323,
+        587
+      ],
+      "source_body_top": 138,
+      "figure_height": 459
+    },
+    {
+      "scale": 1.0268456375838926,
+      "offset": [
+        238,
+        286
+      ],
+      "raw_slot": [
+        1805,
+        0,
+        2172,
+        724
+      ],
+      "crop_in_slot": [
+        41,
+        128,
+        323,
+        587
+      ],
+      "source_body_top": 135,
+      "figure_height": 459
+    }
+  ],
+  "anatomy_measured_frames": 5,
+  "anatomy_median": 0.922
+}

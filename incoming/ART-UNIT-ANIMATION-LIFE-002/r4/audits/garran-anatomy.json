@@ -1,0 +1,51 @@
+{
+ "tolerance": 0.12,
+ "minInliers": 12,
+ "report": {
+  "garran": [
+   {
+    "frame": 0,
+    "height": 460,
+    "scale": 1.0,
+    "inliers": 1659,
+    "idle": true,
+    "status": "idle"
+   },
+   {
+    "frame": 1,
+    "height": 450,
+    "scale": 0.966,
+    "inliers": 49,
+    "status": "ok"
+   },
+   {
+    "frame": 2,
+    "height": 450,
+    "scale": 0.964,
+    "inliers": 59,
+    "status": "ok"
+   },
+   {
+    "frame": 3,
+    "height": 457,
+    "scale": 0.948,
+    "inliers": 44,
+    "status": "ok"
+   },
+   {
+    "frame": 4,
+    "height": 450,
+    "scale": 0.952,
+    "inliers": 54,
+    "status": "ok"
+   },
+   {
+    "frame": 5,
+    "height": 451,
+    "scale": 0.963,
+    "inliers": 61,
+    "status": "ok"
+   }
+  ]
+ }
+}

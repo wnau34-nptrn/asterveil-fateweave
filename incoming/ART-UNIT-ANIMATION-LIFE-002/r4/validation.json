@@ -1,0 +1,277 @@
+{
+  "excluded_self": "validation.json",
+  "files": {
+    "NOTES.md": {
+      "size": 4857,
+      "sha256": "69c81068e693a9c57d1251f77e6a2414f2e051611bfa223ce6e2e86c62098d6f"
+    },
+    "audits/astrid-anatomy.json": {
+      "size": 723,
+      "sha256": "48e7db10b72d34c31fbaf2f6dd1283483e213f580f2574db6dcfb8b19d494965"
+    },
+    "audits/astrid-r4.json": {
+      "size": 3899,
+      "sha256": "913b8116e2d5ec07bc6700b8d760f77536731eaf50715e1d886875ea3beabd98"
+    },
+    "audits/astrid-victory-preview-390.png": {
+      "size": 106835,
+      "sha256": "8e2868f39126701c3a5d46b8d3356ae0200d9198202e43fadeacb0ec0760e0e2"
+    },
+    "audits/astrid-victory-seed-vs-held.png": {
+      "size": 464879,
+      "sha256": "e780adf37e05c208b13efb5233a36a95f2876ad4a02ddd2a6debc8f165c28c9e"
+    },
+    "audits/brann-anatomy.json": {
+      "size": 730,
+      "sha256": "3d5f882be5028ba4b908c35e4d8f8857c6fcdffcb3d47aba919b42b129903867"
+    },
+    "audits/brann-r4.json": {
+      "size": 3554,
+      "sha256": "a140af5b1068b5d6a54cb067bea6abf9dbe4fb40248c99e3c2518cf8c791b6af"
+    },
+    "audits/brann-victory-preview-390.png": {
+      "size": 122125,
+      "sha256": "5df024b2acc7bd79f3039dbfabae0a0e8439e9f32e775b1f424aa38388cdd0a7"
+    },
+    "audits/brann-victory-seed-vs-held.png": {
+      "size": 600878,
+      "sha256": "f4c9858129e906e89c9d49076ccd63fef63e2167d0f0270cfae27715c48b8a9e"
+    },
+    "audits/cerise-alpha-390.png": {
+      "size": 106133,
+      "sha256": "81f1653faa5f18cae2572dfb93ec1bfd9b4899ac9e745476115d119290c02573"
+    },
+    "audits/cerise-r4.json": {
+      "size": 418,
+      "sha256": "42405530fc6e06228651d196670ecca77fac840cb21dfed269ba3d92831c5554"
+    },
+    "audits/corin-anatomy.json": {
+      "size": 720,
+      "sha256": "f8710901e1785f402040fe37f94e98ad4c495dd56f838551c5b7677674013047"
+    },
+    "audits/corin-r4.json": {
+      "size": 3209,
+      "sha256": "bf71d2e56c111f13ce885c47e80ed1a808a977f7a669e7289ec6dffa61326906"
+    },
+    "audits/corin-victory-preview-390.png": {
+      "size": 94649,
+      "sha256": "073f206895aa609f32bf3e22bd16a57ade777972990f5cc48a6f9fe581bb35b0"
+    },
+    "audits/corin-victory-seed-vs-held.png": {
+      "size": 435697,
+      "sha256": "241aef571fce6ee9080223e411d267267fc68a5dd50ef64771fdba32b2272d7b"
+    },
+    "audits/garran-anatomy.json": {
+      "size": 720,
+      "sha256": "f47019bdd4b0b0dce39d51e7b3541220e2160e3b9bb3521bc5fee3c138500712"
+    },
+    "audits/garran-r4.json": {
+      "size": 3236,
+      "sha256": "89c729abb45cbadbab044b61dbd740230fe1efb03102570fcbc5c9e3cc3de90a"
+    },
+    "audits/garran-victory-preview-390.png": {
+      "size": 124031,
+      "sha256": "10bab6e566e95d30e6b0dc50bb487a31795c2d9fef4d7a0faa920244fbe488f0"
+    },
+    "audits/garran-victory-seed-vs-held.png": {
+      "size": 495425,
+      "sha256": "f7a3a31370c3d57d5e8c1c15cd08e554a6ac3edc31187eb592398450c957289e"
+    },
+    "audits/kael-anatomy.json": {
+      "size": 719,
+      "sha256": "a99407cdbd4a502f7e4762029567e02c1da0831d8df0844e4dc319618e33a93d"
+    },
+    "audits/kael-r4.json": {
+      "size": 4434,
+      "sha256": "303474be1f08e7371924f9ce8f02c4ecad2f679e439529e026b32987c71da6ae"
+    },
+    "audits/mira-anatomy.json": {
+      "size": 720,
+      "sha256": "f3b9cbecfc7a8108de1d701873da5042e9d2c9c5177d09c2dc485378bcfc8129"
+    },
+    "audits/mira-r4.json": {
+      "size": 3258,
+      "sha256": "c80cdf32d6f10ffa054737e9729a79b051c62c578083007932023679c3dc3383"
+    },
+    "audits/mira-victory-preview-390.png": {
+      "size": 132431,
+      "sha256": "4d26ab0c89d238ea0201e3e61f728a2318e298117d2a962d8290f3dcd8a53af7"
+    },
+    "audits/mira-victory-seed-vs-held.png": {
+      "size": 565261,
+      "sha256": "85de38295dbd96446ff6074a0a840b46456a2728bd3f29115e2de1c6bf69f080"
+    },
+    "audits/sefa-anatomy.json": {
+      "size": 719,
+      "sha256": "1d97100e28fa96e55d9dd2991ec36c65b3baa7ef01647eb031e248ea4a8259da"
+    },
+    "audits/sefa-r4.json": {
+      "size": 3570,
+      "sha256": "1339e249ff055ae2d31c09b95c32d80e4a8f368f921aaa85ac1505118f7142b8"
+    },
+    "audits/sefa-victory-preview-390.png": {
+      "size": 101487,
+      "sha256": "d03151e28a7567a907c0db000bb0f8093760fc4517b4d4806695a606bdc0231e"
+    },
+    "audits/sefa-victory-seed-vs-held.png": {
+      "size": 428283,
+      "sha256": "4cc914f552c889c1bf33d0658eab708f80b72f92628e65115ccdcd30a93aca21"
+    },
+    "audits/toma-anatomy.json": {
+      "size": 721,
+      "sha256": "99e100a297776338f31078b3960c51ab069b1a302e2839d6add5d6b56c2daed2"
+    },
+    "audits/toma-r4.json": {
+      "size": 3262,
+      "sha256": "8d5a6d79535b44fef9a2cd9bd5e42a8c8759be26d5fe10990439bb71427945b5"
+    },
+    "audits/toma-victory-preview-390.png": {
+      "size": 93220,
+      "sha256": "69fac749a13677318453e908534f9272a2c65f7e39a622d30a6fa313c2b2d7e7"
+    },
+    "audits/toma-victory-seed-vs-held.png": {
+      "size": 411475,
+      "sha256": "bc7d9d69730506912476fb78a6fd76f40ccbbea0f28d50fe579bae90861af8b0"
+    },
+    "audits/wynne-anatomy.json": {
+      "size": 723,
+      "sha256": "096aa41a269fe89bbaa837d84ddccfd0214484091e8e0e694d4bb5b7abac09bb"
+    },
+    "audits/wynne-prop-landmarks.png": {
+      "size": 694973,
+      "sha256": "60f57904293093275597921d14c56e385a141d0d07a738bc233b1a857cd79b86"
+    },
+    "audits/wynne-r4.json": {
+      "size": 5260,
+      "sha256": "c92b58184de56f950b4b0f846a9a5ac98d92eb82cd931061fe0f42a9ee70662f"
+    },
+    "batch-a-held-390.png": {
+      "size": 20468,
+      "sha256": "eb99fca8a31c1211c57df207c9bc6c5e6a33aba22facd23cd57ba06b374061ab"
+    },
+    "batch-b-held-390.png": {
+      "size": 32087,
+      "sha256": "8a9a7689b9f567dffa9844b36e418ea8c9951a57c456cd302d814e942b9a6495"
+    },
+    "cells/kael-victory/000.png": {
+      "size": 241048,
+      "sha256": "28959b14e578190204c5bda4158cbe8b9b4b701cfa2367bff8797af77ecd2309"
+    },
+    "cells/kael-victory/001.png": {
+      "size": 243739,
+      "sha256": "f9bb90bdadb4363e1a09157c3052bc3291bc571701d2d7dcf951e5c2e375c9b2"
+    },
+    "cells/kael-victory/002.png": {
+      "size": 241783,
+      "sha256": "cc51f9a16f432d3f1ced8c14d7697e9021fa41a7623bd1917679b573818b5a08"
+    },
+    "cells/kael-victory/003.png": {
+      "size": 247151,
+      "sha256": "d7cf0195f8fd95be09dca4d006a7a24ec15a5489c6271a198c61514444530548"
+    },
+    "cells/kael-victory/004.png": {
+      "size": 242384,
+      "sha256": "743594a5e0a12e131b7ded9a81c05814a04d0df166b2c0f3b1b8fe83616e51bb"
+    },
+    "cells/kael-victory/005.png": {
+      "size": 239260,
+      "sha256": "f6e217f173d52c3d7db0c313e6ac6edb9b54991e19b1fc7a30a3069ec8d9a91d"
+    },
+    "cells/wynne-victory/000.png": {
+      "size": 293457,
+      "sha256": "2a2b8085af9ea21efef0ddfc8eb7148ab44cdcba36b308c27e698214c3791368"
+    },
+    "cells/wynne-victory/001.png": {
+      "size": 290277,
+      "sha256": "54a2698944d460a4dd05bbda0baf75ed1d5464ac020d59c031222bf0a89b88f9"
+    },
+    "cells/wynne-victory/002.png": {
+      "size": 291761,
+      "sha256": "1d53826353bcc247331994a28574105c9a2a1fcc11dc25d485d3aaa7e2367b52"
+    },
+    "cells/wynne-victory/003.png": {
+      "size": 291934,
+      "sha256": "bb3b172ac253720510f6fb0c5936867626de67914dc4b6e05964100791ea82ab"
+    },
+    "cells/wynne-victory/004.png": {
+      "size": 291094,
+      "sha256": "2d0ccbb1b52a0efa2be78f46631ea38a8ae25cd865503c5f8aac40cc25f834e4"
+    },
+    "cells/wynne-victory/005.png": {
+      "size": 291298,
+      "sha256": "f25782507d121d0ead4d6cf7a7c654cc08d1560097ddd84c281b53b1163eb002"
+    },
+    "kael-victory-preview-390.png": {
+      "size": 92071,
+      "sha256": "bc0348bfb4e570028590da54637c7bfc9f62f688432f917032c77420649cc2a3"
+    },
+    "kael-victory-seed-vs-held.png": {
+      "size": 393292,
+      "sha256": "a6e9f858eae66978bace00b2a1be6319a393c1783181269fff690ad16b2b312c"
+    },
+    "prompts.json": {
+      "size": 19867,
+      "sha256": "20e05bcec74b889470314315fb767b0487d1e053fe5b4004b4bf1f3f5c8207ed"
+    },
+    "raw/astrid-victory-r4.png": {
+      "size": 1489562,
+      "sha256": "328263114485d6a28c9009762ec75eb76f84834db0ace9171970b20215f29780"
+    },
+    "raw/astrid-victory-r4b.png": {
+      "size": 1644540,
+      "sha256": "bb59f40a97351a1914a670f0f83bacd146da1371664966b65223988e322e4dea"
+    },
+    "raw/brann-victory-r4.png": {
+      "size": 1464455,
+      "sha256": "0dc43e3760453e816ab7fbe89ded8eebd883f2d6e7fc202f45821aff100fcfe1"
+    },
+    "raw/cerise-victory-r4.png": {
+      "size": 1755162,
+      "sha256": "ba4fbc1b37fe9276b37f2a958286362284eb90f361c664a058974d1617b988b8"
+    },
+    "raw/corin-victory-r4.png": {
+      "size": 1496249,
+      "sha256": "b1e8cca5e262036c31388ae5a17d75511315b58811c334ed4f9fb5fd2d7b8c5a"
+    },
+    "raw/garran-victory-r4.png": {
+      "size": 1445485,
+      "sha256": "55e5e58ad93b47b02be965ecd8c7368ce19376479f305469b24c996a4a1cae78"
+    },
+    "raw/kael-victory-r4.png": {
+      "size": 1280362,
+      "sha256": "8358454cedcdb4bcfb9a51021427b04af0148f4a49ed02f0c0d41ee7e9c02ce2"
+    },
+    "raw/kael-victory-r4b.png": {
+      "size": 3355058,
+      "sha256": "6a8fc4cea5ff76b24ed8ef5ebdc1e2ca637c0550f4e43582b8c64ad3191639ff"
+    },
+    "raw/mira-victory-r4.png": {
+      "size": 1972616,
+      "sha256": "f8270d6a57ee9bf7d25248d9359285425d57d0bf6ec3305b48cc96f302d4b0a7"
+    },
+    "raw/sefa-victory-r4.png": {
+      "size": 1228955,
+      "sha256": "a2b2ddec0d94cdacd8c5cb642abd7212bbae0e5d2871d2869e4a2822adf13c43"
+    },
+    "raw/toma-victory-r4.png": {
+      "size": 1521661,
+      "sha256": "ec5f27c328930a4f00bd91fe956a4f706d0db6f92c5e4f780e57fdffc030d660"
+    },
+    "raw/wynne-victory-r4.png": {
+      "size": 1872812,
+      "sha256": "8316745493f5ecbef9abac6848077203798a03f1304d46e956a508c499ed6156"
+    },
+    "strips.json": {
+      "size": 16483,
+      "sha256": "9c790f4a8bbf80a56657f57e0ec98f17d98fc3b39f98dae260a62d36cf8df4d8"
+    },
+    "wynne-victory-preview-390.png": {
+      "size": 109502,
+      "sha256": "2ae44d9cd68c9c2b662cbc1c03afab3e114cac8b892c35243dc7dfa3128b79f4"
+    },
+    "wynne-victory-seed-vs-held.png": {
+      "size": 492415,
+      "sha256": "1926530ee6eee1d4c8ce7448c9deaba118841661c5c50cedf7c21e74157fbb1b"
+    }
+  }
+}

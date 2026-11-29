@@ -1,0 +1,201 @@
+{
+  "finding": "เฟรมแรกใช้ข้อยกเว้น y752 และเฟรม 2–6 อยู่ที่ y751 เท้าด้านไกลยังสูงจากพื้นในท่าค้าง และใบมีดคู่สั้นลงเมื่อไขว้",
+  "raw_alpha_min": 0,
+  "raw_alpha_max": 255,
+  "raw_zero_alpha_fraction": 0.7422239858368181,
+  "frames": [
+    {
+      "frame": 1,
+      "ground_row": 752,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 463
+    },
+    {
+      "frame": 2,
+      "ground_row": 751,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 463
+    },
+    {
+      "frame": 3,
+      "ground_row": 751,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 463
+    },
+    {
+      "frame": 4,
+      "ground_row": 751,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 463
+    },
+    {
+      "frame": 5,
+      "ground_row": 751,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 463
+    },
+    {
+      "frame": 6,
+      "ground_row": 751,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 463
+    }
+  ],
+  "placement": [
+    {
+      "scale": 1,
+      "offset": [
+        128,
+        256
+      ],
+      "figure_height": 463
+    },
+    {
+      "scale": 1.2861111111111112,
+      "offset": [
+        176,
+        280
+      ],
+      "raw_slot": [
+        382,
+        0,
+        733,
+        724
+      ],
+      "crop_in_slot": [
+        6,
+        181,
+        328,
+        553
+      ],
+      "source_body_top": 188,
+      "figure_height": 463,
+      "alpha_floor": 0,
+      "sole_adjustment": null
+    },
+    {
+      "scale": 1.2446236559139785,
+      "offset": [
+        193,
+        280
+      ],
+      "raw_slot": [
+        733,
+        0,
+        1089,
+        724
+      ],
+      "crop_in_slot": [
+        23,
+        169,
+        328,
+        553
+      ],
+      "source_body_top": 176,
+      "figure_height": 463,
+      "alpha_floor": 0,
+      "sole_adjustment": null
+    },
+    {
+      "scale": 1.2216358839050132,
+      "offset": [
+        196,
+        280
+      ],
+      "raw_slot": [
+        1089,
+        0,
+        1451,
+        724
+      ],
+      "crop_in_slot": [
+        29,
+        162,
+        335,
+        553
+      ],
+      "source_body_top": 169,
+      "figure_height": 463,
+      "alpha_floor": 0,
+      "sole_adjustment": null
+    },
+    {
+      "scale": 1.2446236559139785,
+      "offset": [
+        190,
+        284
+      ],
+      "raw_slot": [
+        1451,
+        0,
+        1812,
+        724
+      ],
+      "crop_in_slot": [
+        26,
+        172,
+        336,
+        553
+      ],
+      "source_body_top": 176,
+      "figure_height": 463,
+      "alpha_floor": 0,
+      "sole_adjustment": null
+    },
+    {
+      "scale": 1.2615803814713897,
+      "offset": [
+        188,
+        282
+      ],
+      "raw_slot": [
+        1812,
+        0,
+        2172,
+        724
+      ],
+      "crop_in_slot": [
+        27,
+        176,
+        337,
+        553
+      ],
+      "source_body_top": 181,
+      "figure_height": 463,
+      "alpha_floor": 0,
+      "sole_adjustment": null
+    }
+  ],
+  "anatomy_measured_frames": 5,
+  "anatomy_median": 0.992
+}

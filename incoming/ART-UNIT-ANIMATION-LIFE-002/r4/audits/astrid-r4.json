@@ -1,0 +1,201 @@
+{
+  "finding": "R4b ยก astrolabe ด้วยมือเดียวและเห็นจี้ทั้งสองชิ้นแล้ว แต่วงแหวนในเฟรมเตรียมยังสั้นกว่า seed เกิน 5% เมื่อเทียบที่ความสูงตัวเดียวกัน",
+  "raw_alpha_min": 0,
+  "raw_alpha_max": 255,
+  "raw_zero_alpha_fraction": 0.6699511868787074,
+  "frames": [
+    {
+      "frame": 1,
+      "ground_row": 752,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 450
+    },
+    {
+      "frame": 2,
+      "ground_row": 752,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 459
+    },
+    {
+      "frame": 3,
+      "ground_row": 752,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 459
+    },
+    {
+      "frame": 4,
+      "ground_row": 752,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 459
+    },
+    {
+      "frame": 5,
+      "ground_row": 752,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 459
+    },
+    {
+      "frame": 6,
+      "ground_row": 752,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 459
+    }
+  ],
+  "placement": [
+    {
+      "scale": 1,
+      "offset": [
+        128,
+        256
+      ],
+      "figure_height": 450
+    },
+    {
+      "scale": 1.0431818181818182,
+      "offset": [
+        221,
+        289
+      ],
+      "raw_slot": [
+        369,
+        0,
+        731,
+        724
+      ],
+      "crop_in_slot": [
+        25,
+        132,
+        336,
+        582
+      ],
+      "source_body_top": 137,
+      "figure_height": 459,
+      "alpha_floor": 0,
+      "sole_adjustment": "Extended existing right sole by one pixel at alpha >= 128."
+    },
+    {
+      "scale": 1.0384615384615385,
+      "offset": [
+        222,
+        287
+      ],
+      "raw_slot": [
+        731,
+        0,
+        1093,
+        724
+      ],
+      "crop_in_slot": [
+        25,
+        128,
+        336,
+        582
+      ],
+      "source_body_top": 135,
+      "figure_height": 459,
+      "alpha_floor": 0,
+      "sole_adjustment": "Extended existing right sole by one pixel at alpha >= 128."
+    },
+    {
+      "scale": 1.0408163265306123,
+      "offset": [
+        220,
+        285
+      ],
+      "raw_slot": [
+        1093,
+        0,
+        1456,
+        724
+      ],
+      "crop_in_slot": [
+        25,
+        128,
+        338,
+        582
+      ],
+      "source_body_top": 136,
+      "figure_height": 459,
+      "alpha_floor": 0,
+      "sole_adjustment": "Extended existing right sole by one pixel at alpha >= 128."
+    },
+    {
+      "scale": 1.0431818181818182,
+      "offset": [
+        221,
+        289
+      ],
+      "raw_slot": [
+        1456,
+        0,
+        1817,
+        724
+      ],
+      "crop_in_slot": [
+        25,
+        132,
+        337,
+        582
+      ],
+      "source_body_top": 137,
+      "figure_height": 459,
+      "alpha_floor": 0,
+      "sole_adjustment": "Extended existing right sole by one pixel at alpha >= 128."
+    },
+    {
+      "scale": 1.0431818181818182,
+      "offset": [
+        221,
+        289
+      ],
+      "raw_slot": [
+        1817,
+        0,
+        2172,
+        724
+      ],
+      "crop_in_slot": [
+        26,
+        132,
+        337,
+        582
+      ],
+      "source_body_top": 137,
+      "figure_height": 459,
+      "alpha_floor": 0,
+      "sole_adjustment": "Extended existing right sole by one pixel at alpha >= 128."
+    }
+  ],
+  "anatomy_measured_frames": 5,
+  "anatomy_median": 1.009
+}

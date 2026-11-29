@@ -1,0 +1,166 @@
+{
+  "mira": [
+    {
+      "version": "R4",
+      "prompt": "Produce a production game sprite sheet by editing ONLY the attached seed of mira. Exactly six drawn sprites in ONE SINGLE horizontal row, six transparent slots. Sequence: 1 seed stance, 2 small anticipation, 3 rise, 4 peak, 5 settle, 6 stable held pose with eyes open. Mira raises the entire original recurved bow overhead in her left hand with its original taut string visible, right fist at her side, then holds the bow overhead. The bow tip-to-tip length must be a constant 84% of standing figure height. Keep the green hood exactly as broad as the seed, copper braid intact, facing the same direction and both feet planted. Exactly two arms and two hands at all times. Use the attached identity, exact body and head proportions, same camera and palette, same silhouette where it is not moved by the gesture, same full outfit and complete equipment. Model height and head width must remain inside 3 percent, equipment length inside 5 percent. Keep the same floor contact in all six frames, no jumps. Give every sprite generous space to all sides and wide fully empty gutters. IMPORTANT: this is cutout artwork saved as true 8-bit RGBA, with RGB irrelevant and ALPHA EXACTLY ZERO everywhere outside each character and their original prop, including all gutters, corners and transparent holes. Draw no backdrop at all, no white, gray, checkerboard, glow, shadow, fog, paper, floor, lettering, or added effects. Wide landscape strip, full figures free of clipping.",
+      "reference": "../seeds/mira-seed.png",
+      "generation_id": "exec-9ad9a5ce-e3b7-4859-803a-6188a1877051",
+      "file": "raw/mira-victory-r4.png",
+      "raw_size": [
+        2172,
+        724
+      ],
+      "transparent_background": true
+    }
+  ],
+  "toma": [
+    {
+      "version": "R4",
+      "prompt": "Produce a production game sprite sheet by editing ONLY the attached seed of toma. Exactly six drawn sprites in ONE SINGLE horizontal row, six transparent slots. Sequence: 1 seed stance, 2 small anticipation, 3 rise, 4 peak, 5 settle, 6 stable held pose with eyes open. Toma lifts his existing tiny flask from its seed position to the height of his eyes, touches and pushes up the existing goggles with his other hand, then holds the flask at eye level and smiles with goggles raised. Keep his separate eyeglasses on, his seed haircut full, and the same small flask including neck and stopper. Keep the exact flask size, about 26% of body height. Use the attached identity, exact body and head proportions, same camera and palette, same silhouette where it is not moved by the gesture, same full outfit and complete equipment. Model height and head width must remain inside 3 percent, equipment length inside 5 percent. Keep the same floor contact in all six frames, no jumps. Give every sprite generous space to all sides and wide fully empty gutters. IMPORTANT: this is cutout artwork saved as true 8-bit RGBA, with RGB irrelevant and ALPHA EXACTLY ZERO everywhere outside each character and their original prop, including all gutters, corners and transparent holes. Draw no backdrop at all, no white, gray, checkerboard, glow, shadow, fog, paper, floor, lettering, or added effects. Wide landscape strip, full figures free of clipping.",
+      "reference": "../seeds/toma-seed.png",
+      "generation_id": "exec-e92bb965-fa93-4e52-bb09-20c9553fa97a",
+      "file": "raw/toma-victory-r4.png",
+      "raw_size": [
+        2172,
+        724
+      ],
+      "transparent_background": true
+    }
+  ],
+  "garran": [
+    {
+      "version": "R4",
+      "prompt": "Produce a production game sprite sheet by editing ONLY the attached seed of garran. Exactly six drawn sprites in ONE SINGLE horizontal row, six transparent slots. Sequence: 1 seed stance, 2 small anticipation, 3 rise, 4 peak, 5 settle, 6 stable held pose with eyes open. Garran rotates the spear into a vertical planted stance beside a boot, chin proud and shield worn at his side. The complete spear including both metal ends has exactly the same length as the silhouette from his hair crown to the ground. Consequently the planted spear tip is level with his hair crown, never above it. Keep the seed's broad hair width and boots fixed. Use the attached identity, exact body and head proportions, same camera and palette, same silhouette where it is not moved by the gesture, same full outfit and complete equipment. Model height and head width must remain inside 3 percent, equipment length inside 5 percent. Keep the same floor contact in all six frames, no jumps. Give every sprite generous space to all sides and wide fully empty gutters. IMPORTANT: this is cutout artwork saved as true 8-bit RGBA, with RGB irrelevant and ALPHA EXACTLY ZERO everywhere outside each character and their original prop, including all gutters, corners and transparent holes. Draw no backdrop at all, no white, gray, checkerboard, glow, shadow, fog, paper, floor, lettering, or added effects. Wide landscape strip, full figures free of clipping.",
+      "reference": "../seeds/garran-seed.png",
+      "generation_id": "exec-bcf172c4-37aa-480e-8d60-406ae8b828c3",
+      "file": "raw/garran-victory-r4.png",
+      "raw_size": [
+        2172,
+        724
+      ],
+      "transparent_background": true
+    }
+  ],
+  "brann": [
+    {
+      "version": "R4",
+      "prompt": "Produce a production game sprite sheet by editing ONLY the attached seed of brann. Exactly six drawn sprites in ONE SINGLE horizontal row, six transparent slots. Sequence: 1 seed stance, 2 small anticipation, 3 rise, 4 peak, 5 settle, 6 stable held pose with eyes open. Brann lowers the original hammer head to the ground and rests both hands on the near-vertical handle, laughs, then opens his eyes again in the hold. Keep the long original handle even with the head grounded. Measure from far edge of the hammer head to pommel, preserving that total length and full width of his head and beard. Keep the hammer clear of the feet. Use the attached identity, exact body and head proportions, same camera and palette, same silhouette where it is not moved by the gesture, same full outfit and complete equipment. Model height and head width must remain inside 3 percent, equipment length inside 5 percent. Keep the same floor contact in all six frames, no jumps. Give every sprite generous space to all sides and wide fully empty gutters. IMPORTANT: this is cutout artwork saved as true 8-bit RGBA, with RGB irrelevant and ALPHA EXACTLY ZERO everywhere outside each character and their original prop, including all gutters, corners and transparent holes. Draw no backdrop at all, no white, gray, checkerboard, glow, shadow, fog, paper, floor, lettering, or added effects. Wide landscape strip, full figures free of clipping.",
+      "reference": "../seeds/brann-seed.png",
+      "generation_id": "exec-9c70a498-353c-40e3-9eff-6230983cb5f0",
+      "file": "raw/brann-victory-r4.png",
+      "raw_size": [
+        2172,
+        724
+      ],
+      "transparent_background": true
+    }
+  ],
+  "sefa": [
+    {
+      "version": "R4",
+      "prompt": "Produce a production game sprite sheet by editing ONLY the attached seed of sefa. Exactly six drawn sprites in ONE SINGLE horizontal row, six transparent slots. Sequence: 1 seed stance, 2 small anticipation, 3 rise, 4 peak, 5 settle, 6 stable held pose with eyes open. Sefa gives one dagger a short wrist flip in frame three and then holds exactly the two original daggers crossed in front of his chest in reverse grip. Keep both full original blades visible in profile, with visible blade length roughly 22% of figure height for the near one and 20% for the far one. Keep his silver hairstyle full, both boot soles planted, scarf settling, no extra blade or hand. Use the attached identity, exact body and head proportions, same camera and palette, same silhouette where it is not moved by the gesture, same full outfit and complete equipment. Model height and head width must remain inside 3 percent, equipment length inside 5 percent. Keep the same floor contact in all six frames, no jumps. Give every sprite generous space to all sides and wide fully empty gutters. IMPORTANT: this is cutout artwork saved as true 8-bit RGBA, with RGB irrelevant and ALPHA EXACTLY ZERO everywhere outside each character and their original prop, including all gutters, corners and transparent holes. Draw no backdrop at all, no white, gray, checkerboard, glow, shadow, fog, paper, floor, lettering, or added effects. Wide landscape strip, full figures free of clipping.",
+      "reference": "../seeds/sefa-seed.png",
+      "generation_id": "exec-d850af40-051a-4fe5-a933-e36a1ea8fbea",
+      "file": "raw/sefa-victory-r4.png",
+      "raw_size": [
+        2172,
+        724
+      ],
+      "transparent_background": true
+    }
+  ],
+  "corin": [
+    {
+      "version": "R4",
+      "prompt": "Produce a production game sprite sheet by editing ONLY the attached seed of corin. Exactly six drawn sprites in ONE SINGLE horizontal row, six transparent slots. Sequence: 1 seed stance, 2 small anticipation, 3 rise, 4 peak, 5 settle, 6 stable held pose with eyes open. Corin presses one fist into his other open palm at chest level, bows slightly, then stands upright holding the salute. Keep the original beads visibly hanging outside the fist with the same 27% figure-height span from first pearl to tassel, unchanged count and color. Keep the seed's broad swept hair outline and golden armor. Both boots stay planted. Use the attached identity, exact body and head proportions, same camera and palette, same silhouette where it is not moved by the gesture, same full outfit and complete equipment. Model height and head width must remain inside 3 percent, equipment length inside 5 percent. Keep the same floor contact in all six frames, no jumps. Give every sprite generous space to all sides and wide fully empty gutters. IMPORTANT: this is cutout artwork saved as true 8-bit RGBA, with RGB irrelevant and ALPHA EXACTLY ZERO everywhere outside each character and their original prop, including all gutters, corners and transparent holes. Draw no backdrop at all, no white, gray, checkerboard, glow, shadow, fog, paper, floor, lettering, or added effects. Wide landscape strip, full figures free of clipping.",
+      "reference": "../seeds/corin-seed.png",
+      "generation_id": "exec-f33c48b5-25b6-466f-9c87-097e16ac51f3",
+      "file": "raw/corin-victory-r4.png",
+      "raw_size": [
+        2172,
+        724
+      ],
+      "transparent_background": true
+    }
+  ],
+  "cerise": [
+    {
+      "version": "R4",
+      "prompt": "Produce a production game sprite sheet by editing ONLY the attached seed of cerise. Exactly six drawn sprites in ONE SINGLE horizontal row, six transparent slots. Sequence: 1 seed stance, 2 small anticipation, 3 rise, 4 peak, 5 settle, 6 stable held pose with eyes open. Cerise turns her shoulders slightly and back, with her face visible in every pose, then opens both seed fans widely at her sides and holds the pose facing right. Match the seed head and hair width at every angle and preserve both complete fan spans, roughly 32% and 29% of figure height. Keep both feet grounded, ribbon colors and arrangement intact. Use the attached identity, exact body and head proportions, same camera and palette, same silhouette where it is not moved by the gesture, same full outfit and complete equipment. Model height and head width must remain inside 3 percent, equipment length inside 5 percent. Keep the same floor contact in all six frames, no jumps. Give every sprite generous space to all sides and wide fully empty gutters. IMPORTANT: this is cutout artwork saved as true 8-bit RGBA, with RGB irrelevant and ALPHA EXACTLY ZERO everywhere outside each character and their original prop, including all gutters, corners and transparent holes. Draw no backdrop at all, no white, gray, checkerboard, glow, shadow, fog, paper, floor, lettering, or added effects. Wide landscape strip, full figures free of clipping.",
+      "reference": "../seeds/cerise-seed.png",
+      "generation_id": "exec-fb287fbd-3474-45e4-ad40-1eeed3249703",
+      "file": "raw/cerise-victory-r4.png",
+      "raw_size": [
+        2172,
+        724
+      ],
+      "transparent_background": true
+    }
+  ],
+  "kael": [
+    {
+      "version": "R4",
+      "prompt": "Produce a production game sprite sheet by editing ONLY the attached seed of kael. Exactly six drawn sprites in ONE SINGLE horizontal row, six transparent slots. Sequence: 1 seed stance, 2 small anticipation, 3 rise, 4 peak, 5 settle, 6 stable held pose with eyes open. Kael gathers his breath, raises one fist visibly upward beside his hair until knuckles reach temple height, settles with the fist still raised and the other hand at his sash. Keep the very wide seed hair silhouette, exact red and yellow clothing, and both sandals on the ground. Use the attached identity, exact body and head proportions, same camera and palette, same silhouette where it is not moved by the gesture, same full outfit and complete equipment. Model height and head width must remain inside 3 percent, equipment length inside 5 percent. Keep the same floor contact in all six frames, no jumps. Give every sprite generous space to all sides and wide fully empty gutters. IMPORTANT: this is cutout artwork saved as true 8-bit RGBA, with RGB irrelevant and ALPHA EXACTLY ZERO everywhere outside each character and their original prop, including all gutters, corners and transparent holes. Draw no backdrop at all, no white, gray, checkerboard, glow, shadow, fog, paper, floor, lettering, or added effects. Wide landscape strip, full figures free of clipping.",
+      "reference": "../seeds/kael-seed.png",
+      "generation_id": "exec-096617b5-c298-43a6-bd25-509fbe4a1fa7",
+      "file": "raw/kael-victory-r4.png",
+      "raw_size": [
+        2172,
+        724
+      ],
+      "transparent_background": true
+    },
+    {
+      "version": "R4b",
+      "prompt": "Use only the attached seed as a visual reference. Make one 3:1 production sprite strip of six distinct same-size full-figure chibi sprites in one row with huge transparent gaps. The six frames show original stance, anticipation, rising motion, peak, settle, final stable hold. A broad proud HAPPY GRIN is essential from frame 3 onward, mouth corners up and teeth visible at peak and held, while eyes remain open. Kael raises one fist so the knuckles end level with the upper temple beside his head, other hand on sash. Keep his naturally very broad hair silhouette exactly 46% of body height. Copy the seed outfit silhouette and stance, keep sandals planted. Preserve all seed costume detail, facing, colors and size. Keep the body and head within 3% of seed sizes and props within 5%. Transparent alpha zero outside the full character and original equipment. No floor, shadows, matte, fog, effects, letters, borders or clipped pixels.",
+      "reference": "../seeds/kael-seed.png",
+      "generation_id": "exec-498681df-b2b4-47a4-b1f3-668f83fd17d0",
+      "file": "raw/kael-victory-r4b.png",
+      "raw_size": [
+        2172,
+        724
+      ],
+      "transparent_background": true
+    }
+  ],
+  "wynne": [
+    {
+      "version": "R4",
+      "prompt": "Produce a production game sprite sheet by editing ONLY the attached seed of wynne. Exactly six drawn sprites in ONE SINGLE horizontal row, six transparent slots. Sequence: 1 seed stance, 2 small anticipation, 3 rise, 4 peak, 5 settle, 6 stable held pose with eyes open. Wynne raises her existing cloth doll only about a palm's width, nestles its crown against her cheek and holds it there. Its crown-to-toe span is exactly 27% of her standing height in every drawing, including the lift, peak and settle. Keep the entire doll visible, both feet flat, and the broad contour of her hood. Lift the little doll without scaling it up. Use the attached identity, exact body and head proportions, same camera and palette, same silhouette where it is not moved by the gesture, same full outfit and complete equipment. Model height and head width must remain inside 3 percent, equipment length inside 5 percent. Keep the same floor contact in all six frames, no jumps. Give every sprite generous space to all sides and wide fully empty gutters. IMPORTANT: this is cutout artwork saved as true 8-bit RGBA, with RGB irrelevant and ALPHA EXACTLY ZERO everywhere outside each character and their original prop, including all gutters, corners and transparent holes. Draw no backdrop at all, no white, gray, checkerboard, glow, shadow, fog, paper, floor, lettering, or added effects. Wide landscape strip, full figures free of clipping.",
+      "reference": "../seeds/wynne-seed.png",
+      "generation_id": "exec-47e08706-b77c-4c80-b6cc-7b66006784c4",
+      "file": "raw/wynne-victory-r4.png",
+      "raw_size": [
+        2172,
+        724
+      ],
+      "transparent_background": true
+    }
+  ],
+  "astrid": [
+    {
+      "version": "R4",
+      "prompt": "Produce a production game sprite sheet by editing ONLY the attached seed of astrid. Exactly six drawn sprites in ONE SINGLE horizontal row, six transparent slots. Sequence: 1 seed stance, 2 small anticipation, 3 rise, 4 peak, 5 settle, 6 stable held pose with eyes open. Astrid raises her original circular gold astrolabe with both original pendants to shoulder height, briefly closes her eyes at peak, and holds the ring raised at shoulder height with eyes open. Keep the ring and its pendants at exactly their original size, and retain the wide white hair silhouette and same purple colors. Use the attached identity, exact body and head proportions, same camera and palette, same silhouette where it is not moved by the gesture, same full outfit and complete equipment. Model height and head width must remain inside 3 percent, equipment length inside 5 percent. Keep the same floor contact in all six frames, no jumps. Give every sprite generous space to all sides and wide fully empty gutters. IMPORTANT: this is cutout artwork saved as true 8-bit RGBA, with RGB irrelevant and ALPHA EXACTLY ZERO everywhere outside each character and their original prop, including all gutters, corners and transparent holes. Draw no backdrop at all, no white, gray, checkerboard, glow, shadow, fog, paper, floor, lettering, or added effects. Wide landscape strip, full figures free of clipping.",
+      "reference": "../seeds/astrid-seed.png",
+      "generation_id": "exec-20500438-9182-4197-ab34-2b8321ec85ac",
+      "file": "raw/astrid-victory-r4.png",
+      "raw_size": [
+        2172,
+        724
+      ],
+      "transparent_background": true
+    },
+    {
+      "version": "R4b",
+      "prompt": "Use only the attached seed as a visual reference. Make one 3:1 production sprite strip of six distinct same-size full-figure chibi sprites in one row with huge transparent gaps. The six frames show original stance, anticipation, rising motion, peak, settle, final stable hold. Astrid uses exactly ONE hand to lift the original astrolabe to shoulder height and hold it. Her other hand stays free at her side in every pose, clearly detached from the ring. Preserve both dangling gold pendants and the original ring diameter, keep both feet grounded and retain her wide white hair. Close her eyes at peak then reopen at hold while retaining a gentle smile. Preserve all seed costume detail, facing, colors and size. Keep the body and head within 3% of seed sizes and props within 5%. Transparent alpha zero outside the full character and original equipment. No floor, shadows, matte, fog, effects, letters, borders or clipped pixels.",
+      "reference": "../seeds/astrid-seed.png",
+      "generation_id": "exec-a13bae79-7b9e-41c9-93a5-a0807d3a2d4f",
+      "file": "raw/astrid-victory-r4b.png",
+      "raw_size": [
+        2172,
+        724
+      ],
+      "transparent_background": true
+    }
+  ]
+}

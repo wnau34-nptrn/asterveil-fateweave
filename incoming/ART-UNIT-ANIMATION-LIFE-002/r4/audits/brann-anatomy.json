@@ -1,0 +1,51 @@
+{
+ "tolerance": 0.12,
+ "minInliers": 12,
+ "report": {
+  "brann": [
+   {
+    "frame": 0,
+    "height": 460,
+    "scale": 1.0,
+    "inliers": 3169,
+    "idle": true,
+    "status": "idle"
+   },
+   {
+    "frame": 1,
+    "height": 474,
+    "scale": 0.885,
+    "inliers": 47,
+    "status": "ok"
+   },
+   {
+    "frame": 2,
+    "height": 476,
+    "scale": 0.854,
+    "inliers": 43,
+    "status": "drift"
+   },
+   {
+    "frame": 3,
+    "height": 475,
+    "scale": 0.0,
+    "inliers": 27,
+    "status": "not-measured"
+   },
+   {
+    "frame": 4,
+    "height": 474,
+    "scale": 0.962,
+    "inliers": 18,
+    "status": "ok"
+   },
+   {
+    "frame": 5,
+    "height": 473,
+    "scale": 0.889,
+    "inliers": 66,
+    "status": "ok"
+   }
+  ]
+ }
+}

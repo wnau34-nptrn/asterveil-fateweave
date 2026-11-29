@@ -1,0 +1,51 @@
+{
+ "tolerance": 0.12,
+ "minInliers": 12,
+ "report": {
+  "mira": [
+   {
+    "frame": 0,
+    "height": 460,
+    "scale": 1.0,
+    "inliers": 2587,
+    "idle": true,
+    "status": "idle"
+   },
+   {
+    "frame": 1,
+    "height": 473,
+    "scale": 0.961,
+    "inliers": 155,
+    "status": "ok"
+   },
+   {
+    "frame": 2,
+    "height": 518,
+    "scale": 0.936,
+    "inliers": 112,
+    "status": "ok"
+   },
+   {
+    "frame": 3,
+    "height": 578,
+    "scale": 0.933,
+    "inliers": 95,
+    "status": "ok"
+   },
+   {
+    "frame": 4,
+    "height": 567,
+    "scale": 0.921,
+    "inliers": 85,
+    "status": "ok"
+   },
+   {
+    "frame": 5,
+    "height": 595,
+    "scale": 0.953,
+    "inliers": 83,
+    "status": "ok"
+   }
+  ]
+ }
+}

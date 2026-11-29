@@ -1,0 +1,235 @@
+{
+  "finding": "รอบ R4b ยกกำปั้นถึงข้างศีรษะพร้อมยิ้ม ค้างท่าได้ชัด สัดส่วนและเส้นพื้นผ่าน ค่า anatomy median 1.012 ตัด matte ที่ alpha ≤30 จากแถบต้นฉบับแล้วตรวจขอบบนพื้นสว่างและเข้ม",
+  "head_width_px": [
+    214,
+    217,
+    219,
+    217,
+    219,
+    218
+  ],
+  "head_measurement": "Alpha ≥128 width in the upper 115 pixels from the hair crown, above the raised hand.",
+  "prop_spans_px": [],
+  "raw_alpha_min": 3,
+  "raw_alpha_max": 255,
+  "raw_zero_alpha_fraction": 0.0,
+  "frames": [
+    {
+      "frame": 1,
+      "ground_row": 752,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 465,
+      "sole_rows": [
+        752,
+        752
+      ]
+    },
+    {
+      "frame": 2,
+      "ground_row": 752,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 466,
+      "sole_rows": [
+        752,
+        752
+      ]
+    },
+    {
+      "frame": 3,
+      "ground_row": 752,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 460,
+      "sole_rows": [
+        752,
+        752
+      ]
+    },
+    {
+      "frame": 4,
+      "ground_row": 752,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 471,
+      "sole_rows": [
+        752,
+        752
+      ]
+    },
+    {
+      "frame": 5,
+      "ground_row": 752,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 468,
+      "sole_rows": [
+        752,
+        752
+      ]
+    },
+    {
+      "frame": 6,
+      "ground_row": 752,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 467,
+      "sole_rows": [
+        752,
+        752
+      ]
+    }
+  ],
+  "placement": [
+    {
+      "scale": 1,
+      "offset": [
+        128,
+        256
+      ],
+      "figure_height": 465
+    },
+    {
+      "scale": 1.088992974238876,
+      "offset": [
+        202,
+        282
+      ],
+      "raw_slot": [
+        363,
+        0,
+        725,
+        724
+      ],
+      "crop_in_slot": [
+        13,
+        140,
+        348,
+        577
+      ],
+      "source_body_top": 145,
+      "figure_height": 465,
+      "alpha_floor": 30,
+      "sole_adjustment": "Extended existing right sole by one pixel at alpha >= 128."
+    },
+    {
+      "scale": 1.06993006993007,
+      "offset": [
+        205,
+        288
+      ],
+      "raw_slot": [
+        725,
+        0,
+        1086,
+        724
+      ],
+      "crop_in_slot": [
+        13,
+        138,
+        348,
+        577
+      ],
+      "source_body_top": 143,
+      "figure_height": 459,
+      "alpha_floor": 30,
+      "sole_adjustment": "Extended existing right sole by one pixel at alpha >= 128."
+    },
+    {
+      "scale": 1.0804597701149425,
+      "offset": [
+        203,
+        277
+      ],
+      "raw_slot": [
+        1086,
+        0,
+        1449,
+        724
+      ],
+      "crop_in_slot": [
+        14,
+        133,
+        350,
+        578
+      ],
+      "source_body_top": 138,
+      "figure_height": 470,
+      "alpha_floor": 30,
+      "sole_adjustment": "Extended existing right sole by one pixel at alpha >= 128."
+    },
+    {
+      "scale": 1.0833333333333333,
+      "offset": [
+        202,
+        279
+      ],
+      "raw_slot": [
+        1449,
+        0,
+        1812,
+        724
+      ],
+      "crop_in_slot": [
+        13,
+        135,
+        350,
+        578
+      ],
+      "source_body_top": 141,
+      "figure_height": 468,
+      "alpha_floor": 30,
+      "sole_adjustment": "Extended existing right sole by one pixel at alpha >= 128."
+    },
+    {
+      "scale": 1.0833333333333333,
+      "offset": [
+        203,
+        280
+      ],
+      "raw_slot": [
+        1812,
+        0,
+        2172,
+        724
+      ],
+      "crop_in_slot": [
+        14,
+        136,
+        348,
+        578
+      ],
+      "source_body_top": 141,
+      "figure_height": 468,
+      "alpha_floor": 30,
+      "sole_adjustment": null
+    }
+  ],
+  "anatomy_measured_frames": 5,
+  "anatomy_median": 1.012
+}

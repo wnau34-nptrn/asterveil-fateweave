@@ -1,0 +1,191 @@
+{
+  "finding": "เฟรมแรกใช้ข้อยกเว้น y752 และเฟรม 2–6 อยู่ที่ y751 ธนูในเฟรมเตรียมสั้นลงหลังเทียบที่ความสูงตัวเท่ากัน",
+  "raw_alpha_min": 0,
+  "raw_alpha_max": 255,
+  "raw_zero_alpha_fraction": 0.4247409267116388,
+  "frames": [
+    {
+      "frame": 1,
+      "ground_row": 752,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 459
+    },
+    {
+      "frame": 2,
+      "ground_row": 751,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 459
+    },
+    {
+      "frame": 3,
+      "ground_row": 751,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 459
+    },
+    {
+      "frame": 4,
+      "ground_row": 751,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 459
+    },
+    {
+      "frame": 5,
+      "ground_row": 751,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 459
+    },
+    {
+      "frame": 6,
+      "ground_row": 751,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 459
+    }
+  ],
+  "placement": [
+    {
+      "scale": 1,
+      "offset": [
+        128,
+        256
+      ],
+      "figure_height": 459
+    },
+    {
+      "scale": 1.173913043478261,
+      "offset": [
+        180,
+        285
+      ],
+      "raw_slot": [
+        359,
+        0,
+        714,
+        724
+      ],
+      "crop_in_slot": [
+        8,
+        183,
+        355,
+        586
+      ],
+      "source_body_top": 190,
+      "figure_height": 459
+    },
+    {
+      "scale": 1.176923076923077,
+      "offset": [
+        180,
+        240
+      ],
+      "raw_slot": [
+        714,
+        0,
+        1070,
+        724
+      ],
+      "crop_in_slot": [
+        7,
+        146,
+        353,
+        586
+      ],
+      "source_body_top": 191,
+      "figure_height": 459
+    },
+    {
+      "scale": 1.173913043478261,
+      "offset": [
+        175,
+        180
+      ],
+      "raw_slot": [
+        1070,
+        0,
+        1441,
+        724
+      ],
+      "crop_in_slot": [
+        12,
+        94,
+        367,
+        586
+      ],
+      "source_body_top": 190,
+      "figure_height": 459
+    },
+    {
+      "scale": 1.173913043478261,
+      "offset": [
+        173,
+        191
+      ],
+      "raw_slot": [
+        1441,
+        0,
+        1804,
+        724
+      ],
+      "crop_in_slot": [
+        4,
+        103,
+        363,
+        586
+      ],
+      "source_body_top": 190,
+      "figure_height": 459
+    },
+    {
+      "scale": 1.2110817941952507,
+      "offset": [
+        168,
+        163
+      ],
+      "raw_slot": [
+        1804,
+        0,
+        2172,
+        724
+      ],
+      "crop_in_slot": [
+        3,
+        95,
+        359,
+        586
+      ],
+      "source_body_top": 202,
+      "figure_height": 459
+    }
+  ],
+  "anatomy_measured_frames": 5,
+  "anatomy_median": 0.936
+}

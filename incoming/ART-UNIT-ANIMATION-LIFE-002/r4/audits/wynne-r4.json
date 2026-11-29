@@ -1,0 +1,317 @@
+{
+  "finding": "ยกตุ๊กตาแนบแก้มและค้างท่า ค่า anatomy median 0.964 ความยาววัดจากยอดหัวตุ๊กตาถึงปลายเท้าเปลี่ยนสูงสุดประมาณ 3.1% จาก seed",
+  "head_width_px": [
+    241,
+    237,
+    235,
+    237,
+    235,
+    239
+  ],
+  "head_measurement": "Visible hood edge to furthest hair strand across the head, excluding the pendant silhouettes.",
+  "prop_spans_px": [
+    [
+      128.3
+    ],
+    [
+      129.5
+    ],
+    [
+      129.7
+    ],
+    [
+      125.1
+    ],
+    [
+      129.2
+    ],
+    [
+      132.3
+    ]
+  ],
+  "prop_measurement": "Euclidean distance between the crown landmark and the tip of the lower doll foot. The same landmarks are marked in wynne-prop-landmarks.png.",
+  "prop_landmarks": [
+    [
+      [
+        420,
+        475
+      ],
+      [
+        449,
+        600
+      ]
+    ],
+    [
+      [
+        420,
+        481
+      ],
+      [
+        454,
+        606
+      ]
+    ],
+    [
+      [
+        424,
+        466
+      ],
+      [
+        445,
+        594
+      ]
+    ],
+    [
+      [
+        441,
+        449
+      ],
+      [
+        446,
+        574
+      ]
+    ],
+    [
+      [
+        440,
+        453
+      ],
+      [
+        448,
+        582
+      ]
+    ],
+    [
+      [
+        441,
+        451
+      ],
+      [
+        450,
+        583
+      ]
+    ]
+  ],
+  "raw_alpha_min": 0,
+  "raw_alpha_max": 255,
+  "raw_zero_alpha_fraction": 0.5801276670431306,
+  "frames": [
+    {
+      "frame": 1,
+      "ground_row": 752,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 459,
+      "sole_rows": [
+        752,
+        752
+      ]
+    },
+    {
+      "frame": 2,
+      "ground_row": 752,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 452,
+      "sole_rows": [
+        752,
+        752
+      ]
+    },
+    {
+      "frame": 3,
+      "ground_row": 752,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 457,
+      "sole_rows": [
+        752,
+        752
+      ]
+    },
+    {
+      "frame": 4,
+      "ground_row": 752,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 459,
+      "sole_rows": [
+        752,
+        752
+      ]
+    },
+    {
+      "frame": 5,
+      "ground_row": 752,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 457,
+      "sole_rows": [
+        752,
+        752
+      ]
+    },
+    {
+      "frame": 6,
+      "ground_row": 752,
+      "edge_alpha": false,
+      "size": [
+        768,
+        768
+      ],
+      "mode": "RGBA",
+      "body_height": 459,
+      "sole_rows": [
+        752,
+        752
+      ]
+    }
+  ],
+  "placement": [
+    {
+      "scale": 1,
+      "offset": [
+        128,
+        256
+      ],
+      "figure_height": 459
+    },
+    {
+      "scale": 0.9720430107526882,
+      "offset": [
+        230,
+        296
+      ],
+      "raw_slot": [
+        362,
+        0,
+        724,
+        724
+      ],
+      "crop_in_slot": [
+        23,
+        127,
+        339,
+        602
+      ],
+      "source_body_top": 132,
+      "figure_height": 452,
+      "alpha_floor": 0,
+      "sole_adjustment": null
+    },
+    {
+      "scale": 0.98068669527897,
+      "offset": [
+        229,
+        291
+      ],
+      "raw_slot": [
+        724,
+        0,
+        1086,
+        724
+      ],
+      "crop_in_slot": [
+        25,
+        126,
+        339,
+        604
+      ],
+      "source_body_top": 131,
+      "figure_height": 457,
+      "alpha_floor": 0,
+      "sole_adjustment": "Extended existing right sole by one pixel at alpha >= 128."
+    },
+    {
+      "scale": 0.9849785407725322,
+      "offset": [
+        229,
+        289
+      ],
+      "raw_slot": [
+        1086,
+        0,
+        1448,
+        724
+      ],
+      "crop_in_slot": [
+        24,
+        126,
+        338,
+        602
+      ],
+      "source_body_top": 131,
+      "figure_height": 459,
+      "alpha_floor": 0,
+      "sole_adjustment": "Extended existing right sole by one pixel at alpha >= 128."
+    },
+    {
+      "scale": 0.9806451612903225,
+      "offset": [
+        229,
+        291
+      ],
+      "raw_slot": [
+        1448,
+        0,
+        1810,
+        724
+      ],
+      "crop_in_slot": [
+        25,
+        126,
+        339,
+        603
+      ],
+      "source_body_top": 132,
+      "figure_height": 456,
+      "alpha_floor": 0,
+      "sole_adjustment": "Extended existing right sole by one pixel at alpha >= 128."
+    },
+    {
+      "scale": 0.9849462365591398,
+      "offset": [
+        229,
+        289
+      ],
+      "raw_slot": [
+        1810,
+        0,
+        2172,
+        724
+      ],
+      "crop_in_slot": [
+        25,
+        126,
+        338,
+        604
+      ],
+      "source_body_top": 132,
+      "figure_height": 458,
+      "alpha_floor": 0,
+      "sole_adjustment": "Extended existing right sole by one pixel at alpha >= 128."
+    }
+  ],
+  "anatomy_measured_frames": 5,
+  "anatomy_median": 0.964
+}
