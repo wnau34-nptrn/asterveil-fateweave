@@ -1,6 +1,6 @@
 ## 2026-11-29 — LIFE-002 ทดลองท่าชนะสามตัว (Codex)
 
-- เจ้าของให้ Codex รับช่วง intake ของ Kael R4b, Wynne R4 และ Astrid R5 จาก PR ภาพ #384 บนสาขา `codex/life-002-victory-trial`. รออนุมัติ motion ทีละตัว.
+- เจ้าของให้ Codex รับช่วง intake ของ Kael R4b, Wynne R4 และ Astrid R5 จาก PR ภาพ #384 บนสาขา `codex/life-002-victory-trial` ([PR #405](https://github.com/wnau34-nptrn/asterveil-fateweave/pull/405)). เจ้าของ “อนุมัติ” motion ทั้งสามตัวหลังดูคลิป 390 px วันที่ 2026-11-29.
 - สร้าง atlas เสริมแบบ lossless และใช้จังหวะท่าชนะเดิม 5 เฟรม × 140 ms พร้อมค้างเฟรมท้าย.
 - ตรวจแฮชแพ็กต้นทาง และยืนยันจุดวางตัวเทียบ seed. Typecheck, lint, unit-victory, presentation coverage, Chromium motion preference และ unit loading ผ่าน.
 - [คลิป 390 px และผลตรวจ](../validation/hero-life-2026-11-27/life002-trial/README_TH.md).
