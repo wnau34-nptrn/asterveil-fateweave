@@ -1,3 +1,12 @@
+## 2026-11-29 — ปิด PET-6 และเตรียม PET-7 (Codex)
+
+- Squash merge [#403](https://github.com/wnau34-nptrn/asterveil-fateweave/pull/403) จาก `claude/pet-6-levelling` เข้า `feature/fateweave-initial-prototype` ที่ `de53d3ed`
+- CI ของ `cbaed142` ผ่านครบ: quality, validate และ browser shard 1–4
+- PET-6 เพิ่มการให้อาหารด้วยทองหรือเศษไข่เหลือ เพดานเลเวลตามค่าย เศษไข่จากอีลิท และสัตว์ในศึกบอสโลก
+- แก้เทสต์เพลงใน world.spec.ts ให้รอหน้าศึกบอสเปิดก่อนตรวจเพลง และเพิ่มเวลาเฉพาะเทสต์ปริศนาที่โหลดเซฟซ้ำ (Chromium production build ผ่านทั้งคู่)
+- รอคำตอบเจ้าของเรื่องท่าเร่งคูลดาวน์ของนกฮูกและการอนุมัติ [คลิป PET-5](../validation/pets/pet5/README_TH.md)
+- รอเจ้าของสั่งเริ่ม PET-7 แล้วเสนอท่าหมาจิ้งจอกแทนขั้นที่ใช้ Mark ให้เจ้าของพิจารณา ตาม [handoff](PET6_TO_CODEX_TH.md)
+
 ## 2026-11-28 — PET-6 เลเวลสัตว์: อาหารซื้อด้วยทอง, เพดาน, เศษไข่อีลิท, สัตว์ในบอสโลก (Claude · `claude/pet-6-levelling`)
 
 - `core/world/pets.ts`: `feedPet` (คำสั่งค่าย `feedPet { pet, bags, food }`; 15 ทอง/ถุง, Lv n→n+1 = n ถุง, เศษไข่ที่เกินจากไข่ที่ยังต้องฟัก = อาหารฟรี), `petLevelCap` = Lv ค่าย ÷ 3, `settlePetShards` อีลิทแผนที่ 4–5 ให้ 1 เศษ (นับที่เกิดใหม่ด้วย) · ledger `pet:feed:<kind>:<fed>` / `pet:shards:<n>` · หน้าในรังมีปุ่มให้อาหาร (ปิดพร้อมเหตุผล)
