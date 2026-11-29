@@ -343,7 +343,9 @@ test('background music follows the view (title camp, lobby ruins, map meadow, ba
   const [boss] = findTiles(map, 'boss');
   await page.evaluate(([k, x, y]) => { const s = JSON.parse(localStorage.getItem(k as string)!); Object.assign(s.run, { position: { x, y: (y as number) + 1 }, elitesDefeated: ['scar-golem'], eventsDone: ['scar-rift'] }); localStorage.setItem(k as string, JSON.stringify(s)); }, [key, boss!.x, boss!.y]);
   await page.reload(); await page.locator('#continue').click(); await page.locator('#move-up').click();
-  await expect.poll(music).toBe('boss');
+  // Battle entry waits for its images before switching the view and its music together.
+  await page.locator('#battle-view:not(.view-off)').waitFor();
+  expect(await music()).toBe('boss');
   expect(issues).toEqual([]);
 });
 
