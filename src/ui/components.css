@@ -8,6 +8,8 @@
 
 /* Full-body hero art from the unit atlas, sized by its box. */
 .hero-art { position: relative; display: block; overflow: hidden; width: 100%; aspect-ratio: 1; }
+/* Fractional atlas scaling can sample the rows immediately above and below Eira’s padded cell. */
+.hero-art[data-actor="weaver"] { clip-path: inset(1% 0); }
 .hero-art > img { position: absolute; width: 200%; height: calc(var(--art-rows, 3) * 100%); max-width: none; left: calc(var(--art-x) * -100%); top: calc(var(--art-y) * -100%); filter: drop-shadow(0 8px 10px #0008); }
 
 /* Character sheet tabs: icon above a short label, cyan underline when selected. */

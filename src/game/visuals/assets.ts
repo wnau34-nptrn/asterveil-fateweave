@@ -101,10 +101,10 @@ export const lakeFoeRightReach: ReadonlyMap<string, number> = new Map([
   ['foe_weeping_siren', .42],
 ]);
 type ArtName = 'units' | 'portraits' | 'ruins' | 'units_mercs' | 'portraits_mercs' | 'units_foes' | 'portraits_foes' | 'units_foes2' | 'portraits_foes2' | 'units_foes3' | 'portraits_foes3' | 'units_foes4' | 'portraits_foes4' | 'units_worldboss' | 'portraits_worldboss';
-// Bump a sheet's revision (SHA256 prefix) when its pixels change so browsers fetch the corrected art. `units` 2026-11-04:
-// pieces of Eira/Lyra/Seren that crossed into a neighbouring 512px cell were cleared (they showed in Seren's sheet).
+// Bump a sheet's revision (SHA256 prefix) when its pixels change so browsers fetch the corrected art.
+// Eira's original full silhouette, including her staff, now fits inside her own 512px cell.
 const ART_REV: Partial<Record<ArtName, string>> = {
-  units: '6263840f', units_foes3: lakeBossStill.revisions.units_foes3, portraits_foes3: lakeBossStill.revisions.portraits_foes3,
+  units: 'bd69d9f0', units_foes3: lakeBossStill.revisions.units_foes3, portraits_foes3: lakeBossStill.revisions.portraits_foes3,
   units_foes4: '0090da3a', portraits_foes4: '0156d8f8',
   units_worldboss: worldBossStills.unitsRevision, portraits_worldboss: worldBossStills.portraitsRevision,
 };
