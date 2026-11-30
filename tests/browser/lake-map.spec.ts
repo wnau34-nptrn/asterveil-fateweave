@@ -50,6 +50,40 @@ test('tide chip and water tiles follow the step count; the incoming tide washes 
   await film(page, 10);
 });
 
+test('the high tide cannot trap a resumed party or push the HUD offscreen', async ({ page }) => {
+  const p = company();
+  const run = lakeRun(p, { x: 7, y: 12 }, 8);
+  await open(page, currentSave({ profile: p, run }));
+
+  const tide = page.locator('#tide-chip');
+  await expect(tide).toContainText('ลงใน 8 ก้าว');
+  for (const width of [320, 390, 480]) {
+    await page.setViewportSize({ width, height: 844 });
+    const outside = await page.locator('.hud-summary').evaluate(summary => {
+      const bounds = summary.getBoundingClientRect();
+      const controls = summary.querySelectorAll('button, #tide-chip, #danger-chip, .world-hero small');
+      return [...controls].filter(control => {
+        const rect = control.getBoundingClientRect();
+        return rect.width > 0 && (rect.left < bounds.left - 1 || rect.right > bounds.right + 1);
+      }).map(control => control.id || control.textContent);
+    });
+    expect(outside, `HUD bounds at ${width}px`).toEqual([]);
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('#world-pack').click();
+  await expect(page.locator('#pack-dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  const wait = page.getByRole('button', { name: 'น้ำขึ้นปิดทางเดิน · รอให้น้ำลง' });
+  await expect(wait).toBeEnabled();
+  await shot(page, 'lake-stranded-hud');
+  await wait.click();
+  await expect(tide).toContainText('น้ำลง');
+  await expect(page.locator('#world-message')).toContainText('รอจนน้ำลงแล้ว');
+  await page.locator('#move-left').click();
+  await expect(tide).toContainText('ขึ้นใน 7 ก้าว');
+});
+
 test('a camp waits for the water; the goals show the pavilion seal and the ferryman story', async ({ page }) => {
   const p = company(); const run = lakeRun(p, { x: 4, y: 10 }, 3);
   await open(page, currentSave({ profile: p, run }));

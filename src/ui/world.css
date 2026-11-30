@@ -625,7 +625,7 @@ h1, h2, h3, .primary, .secondary { font-family: var(--font-heading); font-weight
 #map-grid[data-art="mine"] .secret-wall { --mx: 2; --my: 2; }
 #map-grid[data-art="mine"] .secret-wall.found { --mx: 3; }
 
-.hud-summary > .hud-tide[data-mine] {
+.hud-summary > .hud-tide {
   justify-self: end;
   max-width: 100%;
   white-space: normal;

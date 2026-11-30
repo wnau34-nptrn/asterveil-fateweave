@@ -20,7 +20,7 @@ import type { ActionId, EncounterDefinition, HeroDefinition } from '../core/batt
 import type { Direction, EventChoice, ExpeditionState, GearSlot, MapDefinition, Point, PotionId, Profile } from '../core/world/types';
 import { matchesPreset, runPresetPlan } from '../core/world/presets';
 import { lowTide, stepsToTurn, waterAt } from '../core/world/tide';
-import { canWaitTide, objectiveDone, canManage, fatigueCut, fatigueOf, reserveCap, wear, type BagList, travelTargets, atCamp, atMuster, canOpenChest, canRest, canRevive, chestAt, eliteBlocks, bossSealed, questDone, encounterChance, eventChoiceReason, isRevealed, levelOf, monsterLevelAt, pendingEvent, rosterIds, starred, tileAt, visibleMineCells, wounded, zoneOf } from '../core/world/world';
+import { canWaitTide, trappedByTide, objectiveDone, canManage, fatigueCut, fatigueOf, reserveCap, wear, type BagList, travelTargets, atCamp, atMuster, canOpenChest, canRest, canRevive, chestAt, eliteBlocks, bossSealed, questDone, encounterChance, eventChoiceReason, isRevealed, levelOf, monsterLevelAt, pendingEvent, rosterIds, starred, tileAt, visibleMineCells, wounded, zoneOf } from '../core/world/world';
 import { PARTY_SLOTS, POTION_IDS, type Lane, type TeamPreset } from '../core/world/types';
 import { formation } from '../core/world/formation';
 import { formationGrid, formationTap, laneName } from './formation-grid';
@@ -121,10 +121,10 @@ export class WorldUI {
         <div class="hud-top-right">
           <div id="pet-chip" class="hud-pet glass-capsule" role="status" hidden></div>
           <div id="danger-chip" class="hud-danger glass-capsule" role="status" aria-live="polite"></div>
-          <div id="tide-chip" class="hud-tide glass-capsule" role="status" hidden></div>
           <button id="world-info-button" data-world="info" class="hud-info round-glass" aria-haspopup="dialog" aria-controls="world-info" aria-label="ข้อมูลการเดินทางและวิธีเล่น">${icon('info')}</button>
         </div>
         </div>
+        <div id="tide-chip" class="hud-tide glass-capsule" role="status" hidden></div>
         <div class="hud-party" id="world-party" aria-label="เลือดและความล้าของทีม"></div>
         <div class="hud-tools">
         <button id="objective-button" data-world="goals" class="hud-objective glass-capsule" aria-haspopup="dialog" aria-controls="world-goals"></button>
@@ -247,6 +247,7 @@ export class WorldUI {
     }
     else if (canOpenChest(s, this.map)) this.host.openChest();
     else if (pendingEvent(s, this.map)) this.openEvent();
+    else if (trappedByTide(s, this.map)) this.host.waitTide();
     else { const action = mineActionAt(s, this.map); if (action) this.host.mine(action); }
   }
   // Starter recruitment (owner 2026-10-23): a modal choice that cannot be dismissed; each pick joins the party at once.
@@ -515,16 +516,17 @@ export class WorldUI {
   private renderAction(s: ExpeditionState, locked: boolean): void {
     const camp = atCamp(s, this.map); const entrance = !camp && atMuster(s, this.map); const chest = !camp && !entrance && canOpenChest(s, this.map);
     const ev = !camp && !entrance && !chest ? pendingEvent(s, this.map) : undefined;
+    const tide = !camp && !entrance && !chest && !ev && trappedByTide(s, this.map);
     const mineAction = !camp && !entrance && !chest && !ev ? mineActionAt(s, this.map) : undefined;
-    const available = !locked && (camp || entrance || chest || !!ev || !!mineAction);
+    const available = !locked && (camp || entrance || chest || !!ev || tide || !!mineAction);
     const fallen = rosterIds(s).filter(id => s.hp[id] === 0).length;
     const action = this.root.querySelector<HTMLButtonElement>('#rest')!;
     action.disabled = !available; action.classList.toggle('available', available);
-    action.dataset.context = camp ? 'camp' : entrance ? 'entrance' : chest ? 'chest' : ev ? 'event' : mineAction ? 'mine' : 'none';
-    const label = camp ? 'พัก' : entrance ? 'ทางออก' : chest ? 'เปิด' : ev ? 'ดู' : mineAction ? mineActionText[mineAction].label : 'โต้ตอบ';
-    setHtml(action, `${icon(camp ? 'rest' : entrance ? 'flag' : chest ? 'chest' : 'talk')}<span>${label}</span>${available ? '<i class="context-dot"></i>' : ''}`);
-    const caption = camp ? (canRest(s, this.map) ? 'พักฟื้นหรือชุบคนที่ล้ม' : fallen ? 'ชุบคนที่ล้มด้วยถ่าน' : `ไฟแคมป์ติดอีก ${this.map.camp.relightWins - (s.restWins ?? 0)} ศึก`) : entrance ? 'จัดทีมหรือถอนตัวกลับค่าย' : chest ? 'เปิดกล่องสมบัติ' : ev ? eventText[ev.kind].name : mineAction ? mineActionText[mineAction].help : 'ยืนบนแคมป์หรือกล่องสมบัติ';
-    action.setAttribute('aria-label', camp ? `แคมป์ · เปิดหน้าต่างพักและชุบ · ${caption}` : entrance ? `ทางเข้าด่าน · ${caption}` : chest ? 'เปิดกล่องสมบัติ' : ev ? `${eventText[ev.kind].name} · เปิดหน้าต่างตัวเลือก` : mineAction ? caption : 'โต้ตอบ · ยังไม่มีจุดให้โต้ตอบ ยืนบนแคมป์หรือกล่องสมบัติ');
+    action.dataset.context = camp ? 'camp' : entrance ? 'entrance' : chest ? 'chest' : ev ? 'event' : tide ? 'tide' : mineAction ? 'mine' : 'none';
+    const label = camp ? 'พัก' : entrance ? 'ทางออก' : chest ? 'เปิด' : ev ? 'ดู' : tide ? 'รอน้ำลง' : mineAction ? mineActionText[mineAction].label : 'โต้ตอบ';
+    setHtml(action, `${icon(camp || tide ? 'rest' : entrance ? 'flag' : chest ? 'chest' : 'talk')}<span>${label}</span>${available ? '<i class="context-dot"></i>' : ''}`);
+    const caption = camp ? (canRest(s, this.map) ? 'พักฟื้นหรือชุบคนที่ล้ม' : fallen ? 'ชุบคนที่ล้มด้วยถ่าน' : `ไฟแคมป์ติดอีก ${this.map.camp.relightWins - (s.restWins ?? 0)} ศึก`) : entrance ? 'จัดทีมหรือถอนตัวกลับค่าย' : chest ? 'เปิดกล่องสมบัติ' : ev ? eventText[ev.kind].name : tide ? 'น้ำขึ้นปิดทางเดิน · รอให้น้ำลง' : mineAction ? mineActionText[mineAction].help : 'ยืนบนแคมป์หรือกล่องสมบัติ';
+    action.setAttribute('aria-label', camp ? `แคมป์ · เปิดหน้าต่างพักและชุบ · ${caption}` : entrance ? `ทางเข้าด่าน · ${caption}` : chest ? 'เปิดกล่องสมบัติ' : ev ? `${eventText[ev.kind].name} · เปิดหน้าต่างตัวเลือก` : tide || mineAction ? caption : 'โต้ตอบ · ยังไม่มีจุดให้โต้ตอบ ยืนบนแคมป์หรือกล่องสมบัติ');
     this.root.querySelector('#action-caption')!.textContent = caption;
   }
 
@@ -590,14 +592,10 @@ export class WorldUI {
   // Map 4: the water level for the board (root `data-tide`, drives the water tiles) and the HUD chip with the steps left.
   private renderTide(s: ExpeditionState): void {
     const chip = this.root.querySelector<HTMLElement>('#tide-chip')!;
-    const before = this.root.querySelector(this.map.mine ? '#world-party' : '#world-info-button')!;
-    if (chip.parentElement !== before.parentElement) before.before(chip);
-    if (!this.map.mine) delete chip.dataset.mine;
     if (!this.map.tide) {
       delete this.root.dataset.tide;
       if (!this.map.mine) { chip.hidden = true; return; }
       chip.hidden = false;
-      chip.dataset.mine = '';
       const left = mineCrystalStepsLeft({ steps: s.steps, crystalExpiresAt: s.mine?.crystalExpiresAt });
       const following = s.mine?.rescue.following.length ?? 0;
       const text = left ? `แสงพกพา ${left} ก้าว` : `ตะเกียง ${s.lanterns?.length ?? 0}/${this.map.lanterns?.length ?? 0}`;
