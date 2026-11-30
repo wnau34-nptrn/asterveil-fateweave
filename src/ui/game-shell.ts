@@ -1042,7 +1042,7 @@ export class GameShell {
       this.playRecruits(() => {});
     });
   }
-  // Map 4: wait at a camp for the water to turn.
+  // Map 4: wait for the water to turn at camp or when stranded.
   private waitTide(): void {
     if (!this.state || this.locked) return;
     this.step({ kind: 'waitTide' }, result => {

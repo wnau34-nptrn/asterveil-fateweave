@@ -347,7 +347,7 @@ body { display: grid; place-items: center; background: radial-gradient(ellipse a
 #battle-view .action-option .skill-info::before { font-size: 14px; }
 
 /* One bounded heading row: long Thai names cannot grow under the danger controls. */
-.hud-summary { position: absolute; top: var(--hud-top); left: var(--hud-left); right: var(--hud-right); display: grid; gap: 8px; }
+.hud-summary { position: absolute; top: var(--hud-top); left: var(--hud-left); right: var(--hud-right); display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .hud-heading { display: flex; align-items: flex-start; gap: 8px; }
 .hud-heading .hud-location { position: static; flex: 1; min-width: 0; max-width: none; }
 .hud-location > div { min-width: 0; width: 100%; }

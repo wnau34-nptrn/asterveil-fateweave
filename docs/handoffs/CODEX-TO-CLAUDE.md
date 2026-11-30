@@ -1,3 +1,9 @@
+## 2026-11-30 — แก้ HUD จอมือถือและอาการติดเกาะกลางน้ำ (Codex)
+
+- Branch `fix/mobile-exploration-viewport`. ย้ายสถานะน้ำไปบรรทัดของตัวเองและจำกัดความกว้างของ HUD ให้อยู่ในกรอบเกม
+- เพิ่มปุ่ม «รอน้ำลง» เมื่อทางออกถูกน้ำขึ้นปิดทั้งหมด ใช้คำสั่งรอน้ำเดิมและเดินต่อจากเซฟเดิมได้
+- เทสต์ด่านทะเลสาบ 16 เคสผ่าน และเทสต์ Chromium เซฟติดเกาะกับ HUD ที่ 320, 390 และ 480 พิกเซลผ่าน
+
 ## 2026-11-29 — PET-7 ขั้นพิเศษสัตว์เลี้ยง Lv5/Lv10 (Codex)
 
 - Squash merge PR #404 จาก `codex/pet-7` เข้า `feature/fateweave-initial-prototype` ที่ `09cc49da`. [PR #404](https://github.com/wnau34-nptrn/asterveil-fateweave/pull/404)
