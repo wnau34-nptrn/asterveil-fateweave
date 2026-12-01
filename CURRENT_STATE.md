@@ -28,6 +28,8 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 
 ## Open items
 
+- Daily hiring board draft on `fix/daily-hiring-board`. Save parsing and game activation are pending.
+
 - Map 4 mobile HUD and high-tide recovery shipped in [#406](https://github.com/wnau34-nptrn/asterveil-fateweave/pull/406).
 - Eira staff framing fix on `fix/eira-staff-framing`. Restored original staff pixels for the full-body character art and five battle idle aliases.
 

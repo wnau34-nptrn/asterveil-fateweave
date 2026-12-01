@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { encounterById as lookup } from '../src/content/encounters/catalog';
 import { chapterOne as map } from '../src/content/world/chapter1';
 import { parseGame } from '../src/core/save/expedition-save';
-import { boardOffers, buy, buyReason, hire, newProfile, refreshBoard, refreshReason, settle, shopLeft, upgrade, upgradeReason } from '../src/core/world/profile';
+import { advanceHireBoard, boardOffers, buy, buyReason, hire, newProfile, refreshBoard, refreshReason, settle, shopLeft, upgrade, upgradeReason } from '../src/core/world/profile';
 import { smelt, smeltLeft, smeltReason } from '../src/core/world/forge';
 import type { Profile } from '../src/core/world/types';
 import { newExpedition } from '../src/core/world/world';
@@ -27,6 +27,40 @@ describe('paid hiring-board refresh', () => {
   });
   it('without a refresh the board is unchanged from before 4A (same offers for the same returns)', () => {
     const p = rich(); expect(boardOffers(p, map, lookup)).toEqual(boardOffers({ ...p, refreshes: 0 }, map, lookup));
+  });
+});
+
+describe('daily hiring board', () => {
+  it('keeps a legacy lineup and its taken slots through clears, withdrawals and defeats on the first day', () => {
+    const old = hire(refreshBoard(rich(), map).profile, map, lookup, 0).profile;
+    const offers = boardOffers(old, map, lookup);
+    const opening = advanceHireBoard(old, map, 20_000);
+    let p = opening;
+    for (const outcome of ['complete', 'withdrawn', 'wiped'] as const) {
+      p = settle(p, newExpedition(map, lookup, 3), outcome, map);
+      expect(boardOffers(p, map, lookup)).toEqual(offers);
+      expect(p.taken).toEqual([0]);
+      expect(advanceHireBoard(p, map, 20_000)).toBe(p);
+      expect(hire(p, map, lookup, 0).event).toEqual({ type: 'blocked', reason: 'taken' });
+    }
+    expect(p.returns).toBe(old.returns + 3);
+    expect(refreshBoard(p, map)).toEqual({ profile: p, event: { type: 'blocked', reason: 'daily' } });
+  });
+
+  it('opens a free new lineup once on the next day and holds it despite returns or a backward clock', () => {
+    const first = advanceHireBoard(hire(rich(), map, lookup, 0).profile, map, 20_000);
+    const next = advanceHireBoard(first, map, 20_001);
+    expect(next.hireBoardCycle).toEqual({ day: 20_001 });
+    expect(next.taken).toEqual([]);
+    expect(next.bank).toEqual(first.bank);
+    expect(boardOffers(next, map, lookup)).not.toEqual(boardOffers(first, map, lookup));
+    const hired = hire(next, map, lookup, 0).profile;
+    const returned = settle(hired, newExpedition(map, lookup, 3), 'complete', map);
+    expect(boardOffers(returned, map, lookup)).toEqual(boardOffers(next, map, lookup));
+    expect(returned.taken).toEqual([0]);
+    expect(advanceHireBoard(returned, map, 20_000)).toBe(returned);
+    expect(advanceHireBoard(returned, map, 20_001)).toBe(returned);
+    expect(advanceHireBoard(returned, map, 20_003).taken).toEqual([]);
   });
 });
 

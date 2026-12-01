@@ -10,7 +10,7 @@ import { GEAR_SLOTS, PARTY_SLOTS, POTION_IDS, SET_IDS } from './types';
 import { draftPick, heroCatalog, levelOf, loadoutReason, memberDef, newExpedition, questComplete, reveal, storyDone, recommendedLane, rollPercent, reserveCap, rosterIds, type EncounterLookup } from './world';
 import { laneReason, withLane } from './formation';
 import { dropFromPresets } from './presets';
-import { settleBoard } from './board';
+import { MAX_BOARD_DAY, settleBoard } from './board';
 import { bankFits, clampBank, clampPotions, clampTomes, potionsFit, RIFT_CORE_CAP, TOME_CAP } from './caps';
 import type { ActionId } from '../battle/types';
 
@@ -26,8 +26,7 @@ export function newProfile(map: MapDefinition, seed: number, first: readonly str
     forgeLevel: map.equipment.forge.itemLevel.baseCap, bank: { ore: 0, gold: 0, shard: 0, dust: 0 }, items: [], overflow:[],storageTier:0, nextItem: 1, forge: 0, potions: { salve: 0, tonic: 0, repel: 0, calm: 0 }, quests: {}, shop: {}, refreshes: 0, smelted: 0, taken: [], expeditions: 0, completes: 0, cleared: [], last: null,
   };
 }
-// The featured-slot lineup is stored with each board (save v47), so a game update that adds a character changes the
-// open board only at its next return/refresh.
+// Store the featured slot with the board so a content update cannot move it before the next rotation.
 export const featuredLineup = (map: MapDefinition): string[] => [...map.company.featured ?? []];
 const blocked = (profile: Profile, reason: string): ProfileResult => ({ profile, event: { type: 'blocked', reason } });
 
@@ -62,8 +61,8 @@ export function renameCamp(initial: Profile, camp: string): ProfileResult {
   return { profile, event: { type: 'commander' } };
 }
 
-// The board is derived from (seed, returns): reloads cannot re-roll it and it refreshes
-// every time an expedition comes home. Company members can be offered (duplicates).
+// Daily boards use the player seed and game day. Legacy boards use the return and paid refresh counters so
+// the initial rotation can keep the exact existing offers and already hired slots through the first day.
 // Every character a company can still take on anew: the catalog without the parked ones (OD-14).
 export const hireable = (map: MapDefinition, lookup: EncounterLookup): string[] => heroCatalog(lookup, map).map(h => h.id).filter(id => !map.company.parked?.includes(id));
 export function boardOfferCount(map: MapDefinition, lookup: EncounterLookup, frozen = false, featured?: readonly string[]): number {
@@ -73,8 +72,10 @@ export function boardOffers(profile: Profile, map: MapDefinition, lookup: Encoun
   const catalog = hireable(map, lookup);
   const featured = profile.boardPool ? [] : (profile.boardFeatured ?? map.company.featured ?? []).filter(id => catalog.includes(id));
   const pool = profile.boardPool ?? catalog.filter(id => !featured.includes(id)); const offers: string[] = [];
-  // A paid refresh (4A) redraws the board; with no refresh it is the same board as before.
-  const salt = (Math.imul(profile.returns + 1, 0x2c1b3c6d) ^ Math.imul(profile.refreshes, 0x165667b1)) >>> 0;
+  const cycle = profile.hireBoardCycle;
+  const salt = cycle && cycle.legacyReturns === undefined
+    ? Math.imul(cycle.day + 1, 0x2c1b3c6d) >>> 0
+    : (Math.imul((cycle?.legacyReturns ?? profile.returns) + 1, 0x2c1b3c6d) ^ Math.imul(profile.refreshes, 0x165667b1)) >>> 0;
   for (let i = 0; offers.length < Math.min(map.company.offers, pool.length); i++) {
     const left = pool.filter(id => !offers.includes(id));
     offers.push(left[(rollPercent(profile.seed ^ salt, i) * 7919 + i) % left.length]!);
@@ -82,6 +83,15 @@ export function boardOffers(profile: Profile, map: MapDefinition, lookup: Encoun
   // A separate optional audition never displaces one of the original offers. No extra price or currency.
   if (featured.length) offers.push(featured[(rollPercent(profile.seed ^ salt ^ 0x4f1bbcdc, 0) * 7919) % featured.length]!);
   return offers;
+}
+export function advanceHireBoard(profile: Profile, map: MapDefinition, day: number): Profile {
+  if (!Number.isInteger(day) || day < 0 || day > MAX_BOARD_DAY) return profile;
+  const cycle = profile.hireBoardCycle;
+  if (!cycle) return { ...profile, hireBoardCycle: { day, legacyReturns: profile.returns } };
+  if (day <= cycle.day) return profile;
+  const next = { ...profile, hireBoardCycle: { day }, boardFeatured: featuredLineup(map), taken: [], refreshes: 0 };
+  delete next.boardPool;
+  return next;
 }
 export function hireReason(profile: Profile, map: MapDefinition, lookup: EncounterLookup, index: number): string {
   const id = boardOffers(profile, map, lookup)[index];
@@ -461,7 +471,10 @@ export function settle(initial: Profile, settled: ExpeditionState, outcome: RunO
   }
   // A return home cannot be refused: what passes a storage ceiling is lost (caps.ts), so the profile always saves.
   clampBank(profile.bank); clampPotions(profile.potions);
-  profile.returns++; delete profile.boardPool; profile.boardFeatured = featuredLineup(map); profile.taken = []; profile.shop = {}; profile.refreshes = 0; profile.smelted = 0;
+  profile.returns++; profile.shop = {}; profile.smelted = 0;
+  if (!profile.hireBoardCycle) {
+    delete profile.boardPool; profile.boardFeatured = featuredLineup(map); profile.taken = []; profile.refreshes = 0;
+  }
   profile.last = { outcome, ore, gold, shard, steps: run.steps, wins: run.wins, items, salvaged, ...(tomeCount(tomes) ? { tomes: Math.min(TOME_CAP, tomeCount(tomes)) } : {}),
     ...(events.length ? { events } : {}), ...(story ? { story } : {}) };
   return profile;
@@ -562,8 +575,9 @@ export function claimGuide(initial: Profile, maps: readonly MapDefinition[], id:
   return { profile, event: { type: 'guide', id, skipped: skip } };
 }
 
-// ---- Camp market and board refresh (4A): paid in gold coins, limited per return home. ----
+// Legacy refresh support for existing command logs and profiles awaiting their first daily rotation.
 export function refreshReason(profile: Profile, map: MapDefinition): string {
+  if (profile.hireBoardCycle) return 'daily';
   const cost = map.shop.refreshCosts[profile.refreshes];
   if (cost === undefined) return 'limit';
   return profile.bank.gold < cost ? 'gold' : '';

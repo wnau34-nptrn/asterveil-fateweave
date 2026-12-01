@@ -138,7 +138,10 @@ export class GameShell {
     const has = <K extends string, V>(k: K, v: V | undefined) => (v !== undefined ? { [k]: v } : {}) as Partial<Record<K, V>>;
     const camp = (cmd: CampCommand) => this.campCommand(cmd);
     this.lobby = new LobbyUI(views.lobby, map, lookup, heroCatalog(lookup, map), {
-      hire: i => camp({ kind: 'hire', index: i }), refresh: () => camp({ kind: 'refreshBoard' }),
+      hire: i => {
+        const boardDay = this.game?.profile.hireBoardCycle?.day;
+        camp({ kind: 'hire', index: i, ...(boardDay === undefined ? {} : { boardDay }) });
+      }, refresh: () => camp({ kind: 'refreshBoard' }),
       buy: (item, hero) => camp({ kind: 'buy', item, ...has('heroId', hero) }), smelt: dust => camp({ kind: 'smelt', dust }), upgrade: id => camp({ kind: 'upgrade', heroId: id }),
       archive: (id, archived) => camp({ kind: 'setArchived', heroId: id, archived }),
       dismiss: id => camp({ kind: 'dismiss', heroId: id }), place: (id, group, other, lane) => camp({ kind: 'placeMember', heroId: id, group, ...has('other', other), ...has('lane', lane) }),
