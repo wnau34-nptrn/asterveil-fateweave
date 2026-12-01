@@ -465,8 +465,10 @@ export type ShopItemId = typeof SHOP_ITEMS[number];
 export interface ShopRules {
   items: Record<ShopItemId, { price: number; limit: number }>;
   gearboxWeights: readonly number[];
-  // The hiring board can be redrawn this many times per return, each at the next price.
+  // Legacy prices for replaying old commands before the daily board was activated.
   refreshCosts: readonly number[];
+  // The daily hiring board can be redrawn at these prices, in order, once each per day.
+  dailyRefreshCosts: readonly number[];
 }
 export interface CompanyRules {
   // Optional extra recruitment slot; keeps the original offer stream/duplicate odds stable.
@@ -544,7 +546,7 @@ export interface Profile {
   quests: Record<string, { progress: number; claimed: boolean }>;
   // Guided tasks claimed or skipped (save v32; missing = none).
   guides?: Record<string, 'claimed' | 'skipped'>;
-  // 4A: market purchases reset on return. Paid refreshes only apply to legacy hiring boards.
+  // Market purchases reset on return. Paid hiring refreshes reset when the board rotates to a new day.
   shop: Partial<Record<ShopItemId, number>>; refreshes: number;
   // Veil dust smelted from ore since the last return (reset on return).
   smelted: number;

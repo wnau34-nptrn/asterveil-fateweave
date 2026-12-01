@@ -14,7 +14,7 @@ import { newGearFilters, changeGearFilter, filteredEquipment, gearEmpty, gearFil
 import { shortcutBlocked } from '../platform/keyboard';
 import type { CharmPower as BossPower, ActionId, HeroDefinition } from '../core/battle/types';
 import { withParty } from '../core/battle/engine';
-import { hardReason, reserveSlots, activeGuides, guideDone, featureMap, featureOpen, mapUnlocked, brewReason, buyReason, claimReason, refreshReason, shopLeft, dismissReason, equip, groupOf, talentPoints, talentsSpent, treeClears, type Group } from '../core/world/profile';
+import { hardReason, reserveSlots, activeGuides, guideDone, featureMap, featureOpen, mapUnlocked, brewReason, buyReason, claimReason, hireRefreshCosts, refreshReason, shopLeft, dismissReason, equip, groupOf, talentPoints, talentsSpent, treeClears, type Group } from '../core/world/profile';
 import { isBigTree } from '../core/world/talents';
 import { salvageValue } from '../core/world/equipment';
 import { campPresetPlan, matchesPreset, presetOf, presetSlots } from '../core/world/presets';
@@ -717,8 +717,9 @@ export class LobbyUI {
     if (this.market) return tabs + this.marketList(p);
     if (this.preview !== undefined && this.offers[this.preview]) return this.hirePreview(p, this.preview);
     const why: Record<string, string> = { taken: 'จ้างแล้ว', gold: 'เหรียญทองไม่พอ', maxed: 'ดาวเต็มแล้ว' };
-    const costs = this.map.shop.refreshCosts; const left = costs.length - p.refreshes; const rr = refreshReason(p, this.map);
-    const refresh = p.hireBoardCycle ? '' : `<button id="hire-refresh" data-lobby="refresh" class="secondary hire-refresh"${rr ? ' disabled' : ''}>${icon('reroll')}<span>${rr === 'limit' ? 'สุ่มป้ายครบแล้วรอบนี้' : `สุ่มป้ายใหม่ · ${costs[p.refreshes]} เหรียญทอง`}<small>เหลือ ${left}/${costs.length} ครั้ง${rr === 'gold' ? ' · เหรียญทองไม่พอ' : ''}</small></span></button>`;
+    const costs = hireRefreshCosts(p, this.map); const left = costs.length - p.refreshes; const rr = refreshReason(p, this.map);
+    const period = p.hireBoardCycle ? 'วันนี้' : 'รอบนี้';
+    const refresh = `<button id="hire-refresh" data-lobby="refresh" class="secondary hire-refresh"${rr ? ' disabled' : ''}>${icon('reroll')}<span>${rr === 'limit' ? `สุ่มป้ายครบแล้ว${period}` : `สุ่มป้ายใหม่ · ${costs[p.refreshes]} เหรียญทอง`}<small>เหลือ ${left}/${costs.length} ครั้ง${p.hireBoardCycle ? ` · ${period}` : ''}${rr === 'gold' ? ' · เหรียญทองไม่พอ' : ''}</small></span></button>`;
     const lanes = (['all', 'front', 'back'] as const).map(l => `<button id="hire-lane-${l}" class="ui-chip" data-lobby="hire-lane" data-lane="${l}" aria-pressed="${this.lane === l}">${{ all: 'ทั้งหมด', front: 'แนวหน้า', back: 'แนวหลัง' }[l]}</button>`).join('');
     return `${tabs}<div class="hire-top"><p class="hire-cost">จ้างคนละ ${this.map.company.hireCost} เหรียญทอง · ${p.hireBoardCycle ? 'ป้ายเปลี่ยนเมื่อขึ้นวันใหม่ 06:00 น.' : 'ป้ายเปลี่ยนใหม่เมื่อกลับจากการเดินทาง'}</p><span class="ui-pill" aria-label="มีเหรียญทอง ${p.bank.gold}">${icon('gold')}${p.bank.gold}</span></div><div class="hire-lanes" role="group" aria-label="กรองตามแนว">${lanes}</div>${refresh}
       <ul class="hire-list hire-board">${this.offers.map(({ heroId: id, reason }, i) => ({ id, i, reason })).filter(({ id }) => this.lane === 'all' || this.hero(id).lane === this.lane).map(({ id, i, reason }) => {

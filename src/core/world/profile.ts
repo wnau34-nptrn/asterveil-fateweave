@@ -73,9 +73,8 @@ export function boardOffers(profile: Profile, map: MapDefinition, lookup: Encoun
   const featured = profile.boardPool ? [] : (profile.boardFeatured ?? map.company.featured ?? []).filter(id => catalog.includes(id));
   const pool = profile.boardPool ?? catalog.filter(id => !featured.includes(id)); const offers: string[] = [];
   const cycle = profile.hireBoardCycle;
-  const salt = cycle && cycle.legacyReturns === undefined
-    ? Math.imul(cycle.day + 1, 0x2c1b3c6d) >>> 0
-    : (Math.imul((cycle?.legacyReturns ?? profile.returns) + 1, 0x2c1b3c6d) ^ Math.imul(profile.refreshes, 0x165667b1)) >>> 0;
+  const rotation = cycle?.legacyReturns ?? cycle?.day ?? profile.returns;
+  const salt = (Math.imul(rotation + 1, 0x2c1b3c6d) ^ Math.imul(profile.refreshes, 0x165667b1)) >>> 0;
   for (let i = 0; offers.length < Math.min(map.company.offers, pool.length); i++) {
     const left = pool.filter(id => !offers.includes(id));
     offers.push(left[(rollPercent(profile.seed ^ salt, i) * 7919 + i) % left.length]!);
@@ -575,17 +574,18 @@ export function claimGuide(initial: Profile, maps: readonly MapDefinition[], id:
   return { profile, event: { type: 'guide', id, skipped: skip } };
 }
 
-// Legacy refresh support for existing command logs and profiles awaiting their first daily rotation.
+// Historical commands retain their original prices. Active daily boards charge the new prices.
+export const hireRefreshCosts = (profile: Profile, map: MapDefinition): readonly number[] =>
+  profile.hireBoardCycle ? map.shop.dailyRefreshCosts : map.shop.refreshCosts;
 export function refreshReason(profile: Profile, map: MapDefinition): string {
-  if (profile.hireBoardCycle) return 'daily';
-  const cost = map.shop.refreshCosts[profile.refreshes];
+  const cost = hireRefreshCosts(profile, map)[profile.refreshes];
   if (cost === undefined) return 'limit';
   return profile.bank.gold < cost ? 'gold' : '';
 }
 export function refreshBoard(initial: Profile, map: MapDefinition): ProfileResult {
   const reason = refreshReason(initial, map); if (reason) return blocked(initial, reason);
   const profile = structuredClone(initial);
-  profile.bank.gold -= map.shop.refreshCosts[profile.refreshes]!; profile.refreshes++; delete profile.boardPool; profile.boardFeatured = featuredLineup(map); profile.taken = [];
+  profile.bank.gold -= hireRefreshCosts(profile, map)[profile.refreshes]!; profile.refreshes++; delete profile.boardPool; profile.boardFeatured = featuredLineup(map); profile.taken = [];
   return { profile, event: { type: 'refreshed' } };
 }
 export const shopLeft = (profile: Profile, map: MapDefinition, item: ShopItemId): number => map.shop.items[item].limit - (profile.shop[item] ?? 0);

@@ -231,11 +231,16 @@ describe("P09-02a command layer", () => {
     expect(applyCommand(game, { kind: 'syncHireBoard', day }, { ...ctx(), clock: { day } })).toEqual({ rejected: 'client_day' });
     const opening = applyCommand(game, { kind: 'syncHireBoard' }, { ...ctx(), clock: { day } });
     if (isRejected(opening)) throw new Error(opening.rejected);
-    expect(applyCommand(opening.game, { kind: 'hire', index: 0, boardDay: day }, { ...ctx(), clock: { day: day + 1 } })).toEqual({ rejected: 'hire_board_changed' });
+    expect(applyCommand(opening.game, { kind: 'hire', index: 0, boardDay: day, boardRefresh: 0 }, { ...ctx(), clock: { day: day + 1 } })).toEqual({ rejected: 'hire_board_changed' });
+    expect(applyCommand(opening.game, { kind: 'refreshBoard', boardDay: day, boardRefresh: 0 }, { ...ctx(), clock: { day: day + 1 } })).toEqual({ rejected: 'hire_board_changed' });
     const current = applyCommand(opening.game, { kind: 'syncHireBoard' }, { ...ctx(), clock: { day: day + 1 } });
     if (isRejected(current)) throw new Error(current.rejected);
-    expect(applyCommand(current.game, { kind: 'hire', index: 0, boardDay: day }, ctx())).toEqual({ rejected: 'hire_board_changed' });
-    expect(isRejected(applyCommand(current.game, { kind: 'hire', index: 0, boardDay: day + 1 }, ctx()))).toBe(false);
+    expect(applyCommand(current.game, { kind: 'hire', index: 0, boardDay: day, boardRefresh: 0 }, ctx())).toEqual({ rejected: 'hire_board_changed' });
+    const reroll = applyCommand(current.game, { kind: 'refreshBoard', boardDay: day + 1, boardRefresh: 0 }, ctx());
+    if (isRejected(reroll)) throw new Error(reroll.rejected);
+    expect(reroll.game.profile.bank.gold).toBe(current.game.profile.bank.gold - 60);
+    expect(applyCommand(reroll.game, { kind: 'hire', index: 0, boardDay: day + 1, boardRefresh: 0 }, ctx())).toEqual({ rejected: 'hire_board_changed' });
+    expect(isRejected(applyCommand(reroll.game, { kind: 'hire', index: 0, boardDay: day + 1, boardRefresh: 1 }, ctx()))).toBe(false);
   });
   it('rejects with the rules’ reason, at commit, in the wrong place or with a stale target', () => {
     expect(applyCommand(null, { kind: 'hire', index: 0 }, ctx())).toEqual({ rejected: 'noGame' });

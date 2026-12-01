@@ -44,7 +44,8 @@ describe('daily hiring board', () => {
       expect(hire(p, map, lookup, 0).event).toEqual({ type: 'blocked', reason: 'taken' });
     }
     expect(p.returns).toBe(old.returns + 3);
-    expect(refreshBoard(p, map)).toEqual({ profile: p, event: { type: 'blocked', reason: 'daily' } });
+    expect(p.refreshes).toBe(1);
+    expect(refreshBoard(p, map).profile.bank.gold).toBe(p.bank.gold - 120);
   });
 
   it('opens a free new lineup once on the next day and holds it despite returns or a backward clock', () => {
@@ -61,6 +62,21 @@ describe('daily hiring board', () => {
     expect(advanceHireBoard(returned, map, 20_000)).toBe(returned);
     expect(advanceHireBoard(returned, map, 20_001)).toBe(returned);
     expect(advanceHireBoard(returned, map, 20_003).taken).toEqual([]);
+  });
+
+  it('charges 60 then 120 gold and replenishes the two paid refreshes on the next day', () => {
+    const day = 20_001;
+    const first = advanceHireBoard(advanceHireBoard(rich(180), map, day - 1), map, day);
+    expect(refreshBoard({ ...first, bank: { ...first.bank, gold: 59 } }, map).event).toEqual({ type: 'blocked', reason: 'gold' });
+    const second = refreshBoard(first, map).profile;
+    expect(second.bank.gold).toBe(120);
+    expect(boardOffers(second, map, lookup)).not.toEqual(boardOffers(first, map, lookup));
+    const third = refreshBoard(second, map).profile;
+    expect(third.bank.gold).toBe(0);
+    expect(boardOffers(third, map, lookup)).not.toEqual(boardOffers(second, map, lookup));
+    const returned = settle(third, newExpedition(map, lookup, 3), 'complete', map);
+    expect(refreshReason(returned, map)).toBe('limit');
+    expect(advanceHireBoard(returned, map, day + 1).refreshes).toBe(0);
   });
 });
 

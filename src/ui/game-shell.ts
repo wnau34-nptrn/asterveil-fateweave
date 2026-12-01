@@ -20,7 +20,7 @@ import { localSeedSource } from '../platform/seed-source';
 import { shortcutBlocked } from '../platform/keyboard';
 import type { BattleState, Outcome } from '../core/battle/types';
 import { clearLegacySaves, expeditionKey, loadGame, parseGame, saveGame, type Game } from '../core/save/expedition-save';
-import { type createCommander, featureOpen } from '../core/world/profile';
+import { type createCommander, featureOpen, hireRefreshCosts } from '../core/world/profile';
 import type { Point, Direction, EventChoice, ExpeditionState, MapDefinition, PotionId, Profile, ProfileEvent, ProfileResult, ShopItemId, WorldEvent, WorldResult } from '../core/world/types';
 import { stepsToTurn } from '../core/world/tide';
 import { tileAt, questDone, battleData, heroCatalog, memberDef, type EncounterLookup } from '../core/world/world';
@@ -137,11 +137,12 @@ export class GameShell {
     }, this.eliteArtOf(this.map), lookup(map.tutorialEncounterId));
     const has = <K extends string, V>(k: K, v: V | undefined) => (v !== undefined ? { [k]: v } : {}) as Partial<Record<K, V>>;
     const camp = (cmd: CampCommand) => this.campCommand(cmd);
+    const hireBoardStamp = () => {
+      const profile = this.game?.profile;
+      return profile?.hireBoardCycle ? { boardDay: profile.hireBoardCycle.day, boardRefresh: profile.refreshes } : {};
+    };
     this.lobby = new LobbyUI(views.lobby, map, lookup, heroCatalog(lookup, map), {
-      hire: i => {
-        const boardDay = this.game?.profile.hireBoardCycle?.day;
-        camp({ kind: 'hire', index: i, ...(boardDay === undefined ? {} : { boardDay }) });
-      }, refresh: () => camp({ kind: 'refreshBoard' }),
+      hire: i => camp({ kind: 'hire', index: i, ...hireBoardStamp() }), refresh: () => camp({ kind: 'refreshBoard', ...hireBoardStamp() }),
       buy: (item, hero) => camp({ kind: 'buy', item, ...has('heroId', hero) }), smelt: dust => camp({ kind: 'smelt', dust }), upgrade: id => camp({ kind: 'upgrade', heroId: id }),
       archive: (id, archived) => camp({ kind: 'setArchived', heroId: id, archived }),
       dismiss: id => camp({ kind: 'dismiss', heroId: id }), place: (id, group, other, lane) => camp({ kind: 'placeMember', heroId: id, group, ...has('other', other), ...has('lane', lane) }),
@@ -727,7 +728,7 @@ export class GameShell {
       : e.type==='bossTarget'?'บันทึกเป้าหมายบอสแล้ว':e.type==='huntTarget'?'บันทึกเป้าหมายฟาร์มแล้ว':e.type==='storageCollected'?`เก็บเข้าคลัง ${e.count} ชิ้นแล้ว`:e.type==='storageExpanded'?'ขยายคลังแล้ว': e.type === 'upgraded' ? `${name(e.heroId)}ขึ้นเป็น ★${e.stars} แล้ว` : e.type === 'archived' ? (e.archived ? `เก็บ${name(e.heroId)}เข้าคลังสมาชิกแล้ว · ดาว ของ และความถนัดอยู่ครบ` : `นำ${name(e.heroId)}ออกจากคลังสมาชิกแล้ว`) : e.type === 'dismissed' ? `เลิกจ้าง${name(e.heroId)}แล้ว · ได้เหรียญทองคืน ${this.map.company.dismissRefund}` : e.type === 'talent' || e.type === 'equipped' ? '' : e.type === 'skillLevel' ? `${name(e.heroId)} · ${this.lookup(this.map.tutorialEncounterId)!.skills[e.action].name} ขึ้นเป็น Lv${e.level}` : e.type === 'tomeTrade' ? `แลกได้ตำรา${tomeLineText[e.line]}${tomeSizeText[e.size]} 1 เล่ม` : e.type === 'salvaged' ? `แยกชิ้น ${e.count} ชิ้น · ได้แร่ดาว ${e.ore} ฝุ่นดาว ${e.dust}`
       : e.type === 'equipmentLocked' ? `${e.locked?'ล็อก':'ปลดล็อก'}${itemName(findItem(result.profile,e.uid)!.item)}แล้ว` : e.type === 'forged' ? this.forgedText(result.profile, e.uid, e.action) : e.type === 'brewed' ? `ปรุง${potionText[e.potion].name}แล้ว · มีอยู่ ${result.profile.potions[e.potion]} ขวด`
       : e.type === 'smelted' ? `ลุงบอร์กหลอมแร่ดาวเป็นฝุ่นดาว ${e.dust} · มีฝุ่นดาว ${result.profile.bank.dust}`
-      : e.type === 'refreshed' ? `พีโน่เปลี่ยนป้ายจ้างใหม่แล้ว · สุ่มได้อีก ${this.map.shop.refreshCosts.length - result.profile.refreshes} ครั้ง`
+      : e.type === 'refreshed' ? `พีโน่เปลี่ยนป้ายจ้างใหม่แล้ว · สุ่มได้อีก ${hireRefreshCosts(result.profile, this.map).length - result.profile.refreshes} ครั้ง`
       : e.type === 'bought' ? this.boughtText(result.profile, e)
       : e.type === 'swept' ? `กวาดล้าง${this.maps.find(m => m.id === e.mapId)?.name ?? ''}${e.hard ? ' (ยาก)' : ''} · ได้ ${sweepText(e.reward, partyLine(this.map, result.profile.party.deployed))} · เสบียงเหลือ ${e.supply} · วันนี้เหลือ ${e.left} ครั้ง`
       : e.type === 'boardClaimed' ? `ได้รับรางวัล${e.tab === 'contract' ? `สัญญาจ้าง${contractText[this.map.board.contracts.find(c => c.id === e.id)!.kind].name}` : boardTaskName[e.id] ?? 'เควสต์'} · ${sweepText(e.reward, partyLine(this.map, result.profile.party.deployed))}`

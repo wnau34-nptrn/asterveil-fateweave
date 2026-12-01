@@ -40,9 +40,9 @@ import type { SeedSource } from './seed-source';
 // Camp (lobby) commands: only while no expedition is running.
 export type CampCommand =
   | { kind: 'createCommander'; commander: Commander; replace: boolean }
-  | { kind: 'hire'; index: number; boardDay?: number }
+  | { kind: 'hire'; index: number; boardDay?: number; boardRefresh?: number }
   | { kind: 'syncHireBoard'; day?: number }
-  | { kind: 'refreshBoard' }
+  | { kind: 'refreshBoard'; boardDay?: number; boardRefresh?: number }
   | { kind: 'buy'; item: ShopItemId; heroId?: string }
   | { kind: 'smelt'; dust: number }
   | { kind: 'upgrade'; heroId: string }
@@ -152,7 +152,8 @@ type Spec = Record<string, Field | { optional: Field }>;
 const opt = (f: Field) => ({ optional: f });
 const DIRECTIONS = ['up', 'down', 'left', 'right'] as const, LANES = ['front', 'back'] as const, GROUPS = ['deployed', 'reserve', 'bench'] as const;
 const SPECS: Record<CommandKind, Spec> = {
-  createCommander: { commander: 'object', replace: 'bool' }, hire: { index: 'int', boardDay: opt('int') }, syncHireBoard: { day: opt('int') }, refreshBoard: {}, buy: { item: SHOP_ITEMS, heroId: opt('str') },
+  createCommander: { commander: 'object', replace: 'bool' }, hire: { index: 'int', boardDay: opt('int'), boardRefresh: opt('int') },
+  syncHireBoard: { day: opt('int') }, refreshBoard: { boardDay: opt('int'), boardRefresh: opt('int') }, buy: { item: SHOP_ITEMS, heroId: opt('str') },
   smelt: { dust: 'int' }, upgrade: { heroId: 'str' }, setArchived: { heroId: 'str', archived: 'bool' }, dismiss: { heroId: 'str' },
   placeMember: { heroId: 'str', group: GROUPS, other: opt('str'), lane: opt(LANES) }, setPartyLane: { heroId: 'str', lane: LANES, other: opt('str') },
   preset: { action: ['apply', 'save', 'rename', 'clear'], slot: 'int', name: opt('str') }, autoTeam: {}, raiseSkill: { heroId: 'str', action: 'str' },
@@ -265,12 +266,12 @@ function applyCampCommand(game: Game | null, cmd: CampCommand, ctx: CommandConte
     if (ctx.clock) { if (own !== undefined) return reject('client_day'); day = ctx.clock.day; } else day = own;
   }
   switch (cmd.kind) {
-    case 'hire': {
+    case 'hire': case 'refreshBoard': {
       const boardDay = p.hireBoardCycle?.day;
-      if (cmd.boardDay !== boardDay || (boardDay !== undefined && (ctx.clock?.day ?? boardDay) > boardDay)) return reject('hire_board_changed');
-      return camp(hire(p, map, lookup, cmd.index));
+      const boardRefresh = boardDay === undefined ? undefined : p.refreshes;
+      if (cmd.boardDay !== boardDay || cmd.boardRefresh !== boardRefresh || (boardDay !== undefined && (ctx.clock?.day ?? boardDay) > boardDay)) return reject('hire_board_changed');
+      return camp(cmd.kind === 'hire' ? hire(p, map, lookup, cmd.index) : refreshBoard(p, map));
     }
-    case 'refreshBoard': return camp(refreshBoard(p, map));
     case 'buy': return camp(buy(p, map, cmd.item, cmd.heroId));
     case 'smelt': return camp(smelt(p, map, cmd.dust));
     case 'upgrade': return camp(upgrade(p, map, cmd.heroId));
