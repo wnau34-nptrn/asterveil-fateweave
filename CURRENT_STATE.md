@@ -28,7 +28,8 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 
 ## Open items
 
-- Map 4 mobile fix on `fix/mobile-exploration-viewport`. The exploration HUD fits narrow screens. A party trapped by high tide can wait from the map.
+- Map 4 mobile HUD and high-tide recovery shipped in [#406](https://github.com/wnau34-nptrn/asterveil-fateweave/pull/406).
+- Eira staff framing fix on `fix/eira-staff-framing`. Restored original staff pixels for the full-body character art and five battle idle aliases.
 
 - Pets OD-63 (2026-11-28 “ตามคำแนะนำ”): plan [PET_SYSTEM_ANALYSIS_TH](docs/design/PET_SYSTEM_ANALYSIS_TH.md). PET-1..3c done; owner “อนุมัติ” the PET-3c visuals.
 - **PET-4/5 done** (save v72): round-end assist (rounds 3, 6, 9 …; owner “ไม่อยากให้สกิลของสัตว์เลี้ยงไปผูกติดกันสกิลของตัวละคร”), presentation; [PET4_SIM](docs/validation/pets/PET4_SIM.md) help below the 3–5% goal. Owner 2026-11-29: “อนุมัติ [คลิป PET-5](docs/validation/pets/pet5/README_TH.md)”.

@@ -10,9 +10,12 @@ for (const skill of skills) test(`healing ${skill} contact, foreground labels an
     await page.clock.install({ time: new Date('2026-10-27T00:00:00Z') });
     await page.goto(`tests/browser/fixtures/healing.html?skill=${skill}`);
     if (skill !== 'revive') await page.locator('#start').click();
+    // Revive resumes directly into combat, so there is no start button to wait for.
+    const action = page.locator(`#action-${skill}`);
+    await expect(action).toBeEnabled();
     await page.clock.pauseAt(new Date('2026-10-27T01:00:00Z'));
     const turn = (await page.evaluate(() => window.healingQA.sequence()))[0]!;
-    await page.locator(`#action-${skill}`).click(); await page.locator(`#target-${await page.evaluate(() => window.healingQA.target())}`).click();
+    await action.click(); await page.locator(`#target-${await page.evaluate(() => window.healingQA.target())}`).click();
     const committed = await page.evaluate(() => localStorage.getItem('healing-committed'));
     const timing = stageTiming(turn, false); await page.clock.runFor(timing.contact-1);
     const before = await page.evaluate(() => window.healingQA.painted());

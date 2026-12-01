@@ -62,11 +62,11 @@
    "name": "Eira",
    "sheet": "eira",
    "atlas": {
-    "image": "eira_a1.573c1cfd9b43.webp",
-    "atlas": "eira_a1.bd1097cc0ed3.json",
+    "image": "eira_a1.2b417d9f7346.webp",
+    "atlas": "eira_a1.c65637a9da85.json",
     "frames": 22,
-    "decodedBytes": 4067328,
-    "downloadBytes": 1382688
+    "decodedBytes": 3826656,
+    "downloadBytes": 1372295
    },
    "reactions": {
     "hit": "sprite 17,18",
