@@ -35,6 +35,28 @@ test('a battle with no pet shows neither the pet nor the chip', async ({ page })
   await expect(page.locator('#battle-pet')).toBeHidden(); await expect(chip(page)).toHaveCount(0);
 });
 
+for (const [lineup, column] of [['fffbb', 'back'], ['ffbbb', 'front']] as const) {
+  test(`pet occupies the vacant ${column} cell in ${lineup}, including after resize`, async ({ page }, info) => {
+    await open(page, 'meadow_fox', 'strike', `&lineup=${lineup}&down=tracer`);
+    const pet = page.locator('#battle-pet');
+    await expect(pet).toBeVisible();
+    for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 650 }]) {
+      await page.setViewportSize(viewport);
+      await expect.poll(async () => page.evaluate(expectedBack => {
+        const game = document.querySelector('#game')!.getBoundingClientRect();
+        const bounds = document.querySelector('#battle-pet')!.getBoundingClientRect();
+        const [back, front] = [...new Set(window.petQA.heroFeet().map(hero => hero.x))].sort((a, b) => a - b);
+        const rows = [...new Set(window.petQA.heroFeet().map(hero => hero.y))].sort((a, b) => a - b);
+        const x = bounds.left + bounds.width / 2 - game.left, y = bounds.bottom - game.top;
+        return Math.abs(front! - back! - game.width * .255) < 1
+          && Math.abs(x - (expectedBack ? back! : front!)) < 1 && Math.abs(y - rows[1]!) < 1
+          && !window.petQA.heroFeet().some(hero => Math.abs(hero.x - x) < 1 && Math.abs(hero.y - y) < 1);
+      }, column === 'back')).toBe(true);
+      if (viewport.width === 390) await page.screenshot({ path: info.outputPath(`pet-${column}-390.png`) });
+    }
+  });
+}
+
 for (const [pet, assist] of [['meadow_fox', 'strike'], ['rift_crystal_moth', 'expose'], ['thicket_piglet', 'heal'], ['fort_gargoyle_pup', 'shield'], ['forest_lantern_owl', 'hasten'], ['gate_starveil_slime', 'groupHeal']] as const) {
   test(`${pet} (${assist}): assist pose and painted effect only with the real pet event`, async ({ page }) => {
     test.setTimeout(90_000);
