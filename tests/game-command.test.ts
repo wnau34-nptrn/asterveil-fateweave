@@ -238,9 +238,11 @@ describe("P09-02a command layer", () => {
     expect(applyCommand(current.game, { kind: 'hire', index: 0, boardDay: day, boardRefresh: 0 }, ctx())).toEqual({ rejected: 'hire_board_changed' });
     const reroll = applyCommand(current.game, { kind: 'refreshBoard', boardDay: day + 1, boardRefresh: 0 }, ctx());
     if (isRejected(reroll)) throw new Error(reroll.rejected);
-    expect(reroll.game.profile.bank.gold).toBe(current.game.profile.bank.gold - 60);
+    expect(reroll.game.profile.bank.gold).toBe(current.game.profile.bank.gold - 15);
     expect(applyCommand(reroll.game, { kind: 'hire', index: 0, boardDay: day + 1, boardRefresh: 0 }, ctx())).toEqual({ rejected: 'hire_board_changed' });
-    expect(isRejected(applyCommand(reroll.game, { kind: 'hire', index: 0, boardDay: day + 1, boardRefresh: 1 }, ctx()))).toBe(false);
+    const recruited = applyCommand(reroll.game, { kind: 'hire', index: 0, boardDay: day + 1, boardRefresh: 1 }, ctx());
+    if (isRejected(recruited)) throw new Error(recruited.rejected);
+    expect(recruited.game.profile.bank.gold).toBe(reroll.game.profile.bank.gold - 40);
   });
   it('rejects with the rules’ reason, at commit, in the wrong place or with a stale target', () => {
     expect(applyCommand(null, { kind: 'hire', index: 0 }, ctx())).toEqual({ rejected: 'noGame' });

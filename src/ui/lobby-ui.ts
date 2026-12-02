@@ -14,7 +14,7 @@ import { newGearFilters, changeGearFilter, filteredEquipment, gearEmpty, gearFil
 import { shortcutBlocked } from '../platform/keyboard';
 import type { CharmPower as BossPower, ActionId, HeroDefinition } from '../core/battle/types';
 import { withParty } from '../core/battle/engine';
-import { hardReason, reserveSlots, activeGuides, guideDone, featureMap, featureOpen, mapUnlocked, brewReason, buyReason, claimReason, hireRefreshCosts, refreshReason, shopLeft, dismissReason, equip, groupOf, talentPoints, talentsSpent, treeClears, type Group } from '../core/world/profile';
+import { hardReason, reserveSlots, activeGuides, guideDone, featureMap, featureOpen, mapUnlocked, brewReason, buyReason, claimReason, hireCost, refreshReason, shopLeft, dismissReason, equip, groupOf, talentPoints, talentsSpent, treeClears, type Group } from '../core/world/profile';
 import { isBigTree } from '../core/world/talents';
 import { salvageValue } from '../core/world/equipment';
 import { campPresetPlan, matchesPreset, presetOf, presetSlots } from '../core/world/presets';
@@ -452,6 +452,7 @@ export class LobbyUI {
   }
   render(view: LobbyView): void {
     const cheer = view.npcCheer && view !== this.view ? view.npcCheer : undefined;
+    if (this.view && (this.view.profile.hireBoardCycle?.day !== view.profile.hireBoardCycle?.day || this.view.profile.refreshes !== view.profile.refreshes)) this.preview = undefined;
     this.view = view;
     if (this.gachaAwait !== undefined) {
       const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -717,16 +718,16 @@ export class LobbyUI {
     if (this.market) return tabs + this.marketList(p);
     if (this.preview !== undefined && this.offers[this.preview]) return this.hirePreview(p, this.preview);
     const why: Record<string, string> = { taken: 'จ้างแล้ว', gold: 'เหรียญทองไม่พอ', maxed: 'ดาวเต็มแล้ว' };
-    const costs = hireRefreshCosts(p, this.map); const left = costs.length - p.refreshes; const rr = refreshReason(p, this.map);
+    const costs = this.map.shop.refreshCosts; const left = costs.length - p.refreshes; const rr = refreshReason(p, this.map);
     const period = p.hireBoardCycle ? 'วันนี้' : 'รอบนี้';
     const refresh = `<button id="hire-refresh" data-lobby="refresh" class="secondary hire-refresh"${rr ? ' disabled' : ''}>${icon('reroll')}<span>${rr === 'limit' ? `สุ่มป้ายครบแล้ว${period}` : `สุ่มป้ายใหม่ · ${costs[p.refreshes]} เหรียญทอง`}<small>เหลือ ${left}/${costs.length} ครั้ง${p.hireBoardCycle ? ` · ${period}` : ''}${rr === 'gold' ? ' · เหรียญทองไม่พอ' : ''}</small></span></button>`;
     const lanes = (['all', 'front', 'back'] as const).map(l => `<button id="hire-lane-${l}" class="ui-chip" data-lobby="hire-lane" data-lane="${l}" aria-pressed="${this.lane === l}">${{ all: 'ทั้งหมด', front: 'แนวหน้า', back: 'แนวหลัง' }[l]}</button>`).join('');
-    return `${tabs}<div class="hire-top"><p class="hire-cost">จ้างคนละ ${this.map.company.hireCost} เหรียญทอง · ${p.hireBoardCycle ? 'ป้ายเปลี่ยนเมื่อขึ้นวันใหม่ 06:00 น.' : 'ป้ายเปลี่ยนใหม่เมื่อกลับจากการเดินทาง'}</p><span class="ui-pill" aria-label="มีเหรียญทอง ${p.bank.gold}">${icon('gold')}${p.bank.gold}</span></div><div class="hire-lanes" role="group" aria-label="กรองตามแนว">${lanes}</div>${refresh}
+    return `${tabs}<div class="hire-top"><p class="hire-cost">จ้างคนละ ${hireCost(p, this.map)} เหรียญทอง · ${p.hireBoardCycle ? 'ป้ายเปลี่ยนเมื่อขึ้นวันใหม่ 06:00 น.' : 'ป้ายเปลี่ยนใหม่เมื่อกลับจากการเดินทาง'}</p><span class="ui-pill" aria-label="มีเหรียญทอง ${p.bank.gold}">${icon('gold')}${p.bank.gold}</span></div><div class="hire-lanes" role="group" aria-label="กรองตามแนว">${lanes}</div>${refresh}
       <ul class="hire-list hire-board">${this.offers.map(({ heroId: id, reason }, i) => ({ id, i, reason })).filter(({ id }) => this.lane === 'all' || this.hero(id).lane === this.lane).map(({ id, i, reason }) => {
         const h = this.hero(id); const text = heroText[id]!; const m = p.members[id];
         const status = m ? `${this.stars(m.stars)} เศษ ${m.shards} · มีในค่าย` : 'ใหม่ · ★1';
         return `<li class="${reason === 'taken' ? 'taken' : ''}"><button id="hire-open-${i}" data-lobby="hire-preview" data-index="${i}" class="hire-open" aria-label="ดูข้อมูล${text.name}ก่อนจ้าง">${heroArt(id)}<span>${this.stars(m?.stars ?? 1)}<b>${text.name}</b><small>${text.role} · ${h.lane === 'front' ? 'แนวหน้า' : 'แนวหลัง'} · ${text.help}</small><small class="hire-status">${status} · แตะเพื่อดูสกิล</small></span></button>
-          <button id="hire-${i}" data-lobby="hire" data-index="${i}" class="secondary"${reason ? ' disabled' : ''} aria-label="จ้าง${text.name} ใช้เหรียญทอง ${this.map.company.hireCost}">${reason ? why[reason] ?? 'จ้างไม่ได้' : `จ้าง · ${this.map.company.hireCost}`}</button></li>`;
+          <button id="hire-${i}" data-lobby="hire" data-index="${i}" class="secondary"${reason ? ' disabled' : ''} aria-label="จ้าง${text.name} ใช้เหรียญทอง ${hireCost(p, this.map)}">${reason ? why[reason] ?? 'จ้างไม่ได้' : `จ้าง · ${hireCost(p, this.map)}`}</button></li>`;
       }).join('')}</ul>
       <details class="lobby-help"><summary>${icon('info')} วิธีจ้างและอัปดาว</summary><p>ทุกคนเริ่ม ★1 · จ้างคนที่มีอยู่แล้วจะได้เศษของคนนั้นไว้อัปดาวในแท็บทีม · ป้ายเปลี่ยนใหม่ทุกครั้งที่กลับจากการเดินทาง และสุ่มใหม่ได้ ${costs.length} ครั้งต่อรอบโดยจ่ายเหรียญทอง</p></details>`;
   }
@@ -742,7 +743,7 @@ export class LobbyUI {
       <dl class="hire-stats"><div><dt>เลือด</dt><dd>${h.maxHp}</dd></div><div><dt>พลังโจมตี</dt><dd>${h.attack}</dd></div><div><dt>ความเร็ว</dt><dd>${h.speed}</dd></div></dl>
       <h4>สกิล</h4><ul class="hire-skills">${skills}</ul>
       <h4>ปลดล็อกด้วยดาว</h4>${this.unlocks(id, m?.stars ?? 1)}
-      <button id="hire-${index}" data-lobby="hire" data-index="${index}" class="primary hire-preview-hire"${reason ? ' disabled' : ''}>${reason ? why[reason] ?? 'จ้างไม่ได้' : `${m ? 'จ้างรับเศษ' : 'จ้าง'} · ${this.map.company.hireCost} เหรียญทอง`}</button></div>`;
+      <button id="hire-${index}" data-lobby="hire" data-index="${index}" class="primary hire-preview-hire"${reason ? ' disabled' : ''}>${reason ? why[reason] ?? 'จ้างไม่ได้' : `${m ? 'จ้างรับเศษ' : 'จ้าง'} · ${hireCost(p, this.map)} เหรียญทอง`}</button></div>`;
   }
   // Chapters (2026-10-17): the campaign in order; a map opens once the one before it is cleared.
   // Guided tasks (A4): the first open task, with its NPC, what to do and the reward; claim once done, or skip.

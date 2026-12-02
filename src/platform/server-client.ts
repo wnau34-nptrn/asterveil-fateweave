@@ -133,7 +133,8 @@ export class ServerClient {
   get day(): number | undefined {
     if (!this.clock) return undefined;
     const { at, server } = this.clock;
-    return server.now + (this.now() - at) >= server.next ? server.day + 1 : server.day;
+    const afterReset = server.now + (this.now() - at) - server.next;
+    return afterReset < 0 ? server.day : server.day + 1 + Math.floor(afterReset / 86_400_000);
   }
 
   private token(): string | null { return this.read(TOKEN_KEY); }

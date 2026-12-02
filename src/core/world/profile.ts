@@ -92,10 +92,12 @@ export function advanceHireBoard(profile: Profile, map: MapDefinition, day: numb
   delete next.boardPool;
   return next;
 }
+export const hireCost = (profile: Profile, map: MapDefinition): number =>
+  profile.hireBoardCycle ? map.company.dailyHireCost : map.company.hireCost;
 export function hireReason(profile: Profile, map: MapDefinition, lookup: EncounterLookup, index: number): string {
   const id = boardOffers(profile, map, lookup)[index];
   if (!id || profile.taken.includes(index)) return 'taken';
-  if (profile.bank.gold < map.company.hireCost) return 'gold';
+  if (profile.bank.gold < hireCost(profile, map)) return 'gold';
   return profile.members[id] && profile.members[id]!.stars >= map.company.maxStars ? 'maxed' : '';
 }
 // P02 (OD-11): the reserve unlocked by chapter: one entry of `company.reserveSlots` per map cleared (the last from then
@@ -112,7 +114,7 @@ export function hire(initial: Profile, map: MapDefinition, lookup: EncounterLook
   const reason = hireReason(initial, map, lookup, index); if (reason) return blocked(initial, reason);
   const profile = structuredClone(initial); const id = boardOffers(profile, map, lookup)[index]!;
   const duplicate = !!profile.members[id];
-  profile.bank.gold -= map.company.hireCost; profile.taken.push(index);
+  profile.bank.gold -= hireCost(profile, map); profile.taken.push(index);
   if (duplicate) addDuplicate(profile, map, id);
   else {
     profile.members[id] = { stars: 1, shards: takePending(profile, id) }; profile.company.push(id);
@@ -574,18 +576,15 @@ export function claimGuide(initial: Profile, maps: readonly MapDefinition[], id:
   return { profile, event: { type: 'guide', id, skipped: skip } };
 }
 
-// Historical commands retain their original prices. Active daily boards charge the new prices.
-export const hireRefreshCosts = (profile: Profile, map: MapDefinition): readonly number[] =>
-  profile.hireBoardCycle ? map.shop.dailyRefreshCosts : map.shop.refreshCosts;
 export function refreshReason(profile: Profile, map: MapDefinition): string {
-  const cost = hireRefreshCosts(profile, map)[profile.refreshes];
+  const cost = map.shop.refreshCosts[profile.refreshes];
   if (cost === undefined) return 'limit';
   return profile.bank.gold < cost ? 'gold' : '';
 }
 export function refreshBoard(initial: Profile, map: MapDefinition): ProfileResult {
   const reason = refreshReason(initial, map); if (reason) return blocked(initial, reason);
   const profile = structuredClone(initial);
-  profile.bank.gold -= hireRefreshCosts(profile, map)[profile.refreshes]!; profile.refreshes++; delete profile.boardPool; profile.boardFeatured = featuredLineup(map); profile.taken = [];
+  profile.bank.gold -= map.shop.refreshCosts[profile.refreshes]!; profile.refreshes++; delete profile.boardPool; profile.boardFeatured = featuredLineup(map); profile.taken = [];
   return { profile, event: { type: 'refreshed' } };
 }
 export const shopLeft = (profile: Profile, map: MapDefinition, item: ShopItemId): number => map.shop.items[item].limit - (profile.shop[item] ?? 0);

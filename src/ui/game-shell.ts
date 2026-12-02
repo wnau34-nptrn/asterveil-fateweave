@@ -20,7 +20,7 @@ import { localSeedSource } from '../platform/seed-source';
 import { shortcutBlocked } from '../platform/keyboard';
 import type { BattleState, Outcome } from '../core/battle/types';
 import { clearLegacySaves, expeditionKey, loadGame, parseGame, saveGame, type Game } from '../core/save/expedition-save';
-import { type createCommander, featureOpen, hireRefreshCosts } from '../core/world/profile';
+import { type createCommander, featureOpen } from '../core/world/profile';
 import type { Point, Direction, EventChoice, ExpeditionState, MapDefinition, PotionId, Profile, ProfileEvent, ProfileResult, ShopItemId, WorldEvent, WorldResult } from '../core/world/types';
 import { stepsToTurn } from '../core/world/tide';
 import { tileAt, questDone, battleData, heroCatalog, memberDef, type EncounterLookup } from '../core/world/world';
@@ -142,7 +142,8 @@ export class GameShell {
       return profile?.hireBoardCycle ? { boardDay: profile.hireBoardCycle.day, boardRefresh: profile.refreshes } : {};
     };
     this.lobby = new LobbyUI(views.lobby, map, lookup, heroCatalog(lookup, map), {
-      hire: i => camp({ kind: 'hire', index: i, ...hireBoardStamp() }), refresh: () => camp({ kind: 'refreshBoard', ...hireBoardStamp() }),
+      hire: i => this.hiringCommand({ kind: 'hire', index: i, ...hireBoardStamp() }),
+      refresh: () => this.hiringCommand({ kind: 'refreshBoard', ...hireBoardStamp() }),
       buy: (item, hero) => camp({ kind: 'buy', item, ...has('heroId', hero) }), smelt: dust => camp({ kind: 'smelt', dust }), upgrade: id => camp({ kind: 'upgrade', heroId: id }),
       archive: (id, archived) => camp({ kind: 'setArchived', heroId: id, archived }),
       dismiss: id => camp({ kind: 'dismiss', heroId: id }), place: (id, group, other, lane) => camp({ kind: 'placeMember', heroId: id, group, ...has('other', other), ...has('lane', lane) }),
@@ -189,7 +190,7 @@ export class GameShell {
       if (button.dataset.title === 'continue' && this.game) {
         const s = this.state, g = this.game;
         this.afterImages(s ? s.battle ? this.battleMain() : this.worldMain() : !g.profile.commander ? [lobbyArt('lobby_bg')] : campImages(g.profile).main,
-          () => { if (!this.game) return; if (this.state) this.resume(); else if (!this.game.profile.commander) this.showCommander(false); else this.showLobby(); }, button);
+          () => { if (!this.game) return; if (this.state) this.syncHireBoard(() => this.resume()); else if (!this.game.profile.commander) this.showCommander(false); else this.showLobby(); }, button);
       }
       if (button.dataset.title === 'new') {
         if (this.game && button.dataset.confirm !== 'yes') { button.dataset.confirm = 'yes'; button.textContent = 'ยืนยัน: ลบค่ายและทีมทั้งหมดแล้วเริ่มใหม่'; return; }
@@ -337,7 +338,13 @@ export class GameShell {
     // The battle view keeps its layout while hidden so Phaser never sizes to zero.
     this.views.battle.classList.toggle('view-off', view !== 'battle');
     if (this.views.battle.inert !== (view !== 'battle')) this.views.battle.inert = view !== 'battle';
-    if (this.root.dataset.view !== view) this.root.dataset.view = view;
+    if (this.root.dataset.view !== view) {
+      this.root.dataset.view = view;
+      clearInterval(this.hireTimer);
+      if (view === 'lobby') this.hireTimer = setInterval(() => {
+        if (!document.hidden && !this.switching) this.syncHireBoard();
+      }, 1000);
+    }
     this.chat?.showOnCamp(view === 'lobby');
     this.music.play(this.trackFor(view));
     this.onBattleVisibility(view === 'battle');
@@ -492,6 +499,32 @@ export class GameShell {
     if (!this.game || this.game.run) return;
     this.exec(cmd, r => { if (isRejected(r)) return; this.profileChange({ profile: r.game.profile, event: r.events[0] as ProfileEvent }); });
   }
+  private hireTimer: ReturnType<typeof setInterval> | undefined;
+  private syncHireBoard(then?: () => void, force = false): void {
+    const p = this.game?.profile, day = this.today();
+    if (!p || !featureOpen(p, this.maps, 'hire') || !force && (p.hireBoardCycle?.day ?? -1) >= day) { then?.(); return; }
+    if (this.waiting) return;
+    this.exec({ kind: 'syncHireBoard', day }, result => {
+      if (!isRejected(result)) {
+        this.game = result.game;
+        this.persist();
+        if (this.root.dataset.view === 'lobby' && !this.game.run) this.drawLobby();
+      }
+      then?.();
+    });
+  }
+  private hiringCommand(cmd: Extract<CampCommand, { kind: 'hire' | 'refreshBoard' }>): void {
+    if (!this.game || this.game.run || this.waiting) return;
+    const changed = () => {
+      this.lobbyMessage = 'ป้ายจ้างเปลี่ยนแล้ว · กรุณาเลือกอีกครั้ง';
+      this.syncHireBoard(undefined, true);
+    };
+    if ((cmd.boardDay ?? -1) < this.today()) { changed(); return; }
+    this.exec(cmd, result => {
+      if (isRejected(result)) { if (result.rejected === 'hire_board_changed') changed(); return; }
+      this.profileChange({ profile: result.game.profile, event: result.events[0] as ProfileEvent });
+    });
+  }
   // Perf R7: the same incremental battle replay the Durable Object uses (P09-02f): each committed turn resolves only the
   // new turn instead of replaying the whole battle; results are bit-identical (tests/server-perf.test.ts).
   private readonly battles = battleMemo();
@@ -565,7 +598,7 @@ export class GameShell {
     // As a local load does: recruits already on the roster have had their scene.
     this.markRecruits(); this.banner = undefined; this.locked = false; this.saved = true;
     if (screen === 'title' || !this.game) { this.showTitle(); return; }
-    if (this.game.run) { this.migrationNote = note; this.resume(); } else { this.lobbyMessage = note; this.showLobby(); }
+    if (this.game.run) { this.migrationNote = note; this.syncHireBoard(() => this.resume()); } else { this.lobbyMessage = note; this.showLobby(); }
   }
   // Entering the game on this page (also after another device took over): guest account, take over, read the state.
   private connect(screen: 'title' | 'current' = 'title'): void {
@@ -696,10 +729,14 @@ export class GameShell {
     this.migrationNote = '';
     const entering = this.root.dataset.view !== 'lobby';
     this.show('lobby');
-    this.lobby.render({ profile: this.game!.profile, board: this.server ? this.board : clientView(this.game!, { home: this.home, lookup: this.lookup }).hireBoard, message: this.lobbyMessage, day: this.today(), worldBoss: this.wbStatus, ...(this.wbBoard ? { wbBoard: this.wbBoard } : {}), online: !!this.server, cheer: this.lobbyCheer, saved: this.saved && (!!this.storage || !!this.server), ...(this.npcCheer ? { npcCheer: this.npcCheer } : {}) });
-    this.npcCheer = undefined;
+    this.drawLobby();
+    this.syncHireBoard();
     // Arriving in the camp opens on the fire; later redraws keep where the player panned to.
     if (entering) { revealHud(this.views.lobby); this.lobby.centreScene(); const w = worldImages(this.game!.profile.party.deployed, this.map.id); prefetchImagesIdle([...w.main, ...w.extra]); }
+  }
+  private drawLobby(): void {
+    this.lobby.render({ profile: this.game!.profile, board: this.server ? this.board : clientView(this.game!, { home: this.home, lookup: this.lookup }).hireBoard, message: this.lobbyMessage, day: this.today(), worldBoss: this.wbStatus, ...(this.wbBoard ? { wbBoard: this.wbBoard } : {}), online: !!this.server, cheer: this.lobbyCheer, saved: this.saved && (!!this.storage || !!this.server), ...(this.npcCheer ? { npcCheer: this.npcCheer } : {}) });
+    this.npcCheer = undefined;
   }
   private guide(id: string, skip: boolean): void {
     if (!this.game || this.game.run) return;
@@ -728,7 +765,7 @@ export class GameShell {
       : e.type==='bossTarget'?'บันทึกเป้าหมายบอสแล้ว':e.type==='huntTarget'?'บันทึกเป้าหมายฟาร์มแล้ว':e.type==='storageCollected'?`เก็บเข้าคลัง ${e.count} ชิ้นแล้ว`:e.type==='storageExpanded'?'ขยายคลังแล้ว': e.type === 'upgraded' ? `${name(e.heroId)}ขึ้นเป็น ★${e.stars} แล้ว` : e.type === 'archived' ? (e.archived ? `เก็บ${name(e.heroId)}เข้าคลังสมาชิกแล้ว · ดาว ของ และความถนัดอยู่ครบ` : `นำ${name(e.heroId)}ออกจากคลังสมาชิกแล้ว`) : e.type === 'dismissed' ? `เลิกจ้าง${name(e.heroId)}แล้ว · ได้เหรียญทองคืน ${this.map.company.dismissRefund}` : e.type === 'talent' || e.type === 'equipped' ? '' : e.type === 'skillLevel' ? `${name(e.heroId)} · ${this.lookup(this.map.tutorialEncounterId)!.skills[e.action].name} ขึ้นเป็น Lv${e.level}` : e.type === 'tomeTrade' ? `แลกได้ตำรา${tomeLineText[e.line]}${tomeSizeText[e.size]} 1 เล่ม` : e.type === 'salvaged' ? `แยกชิ้น ${e.count} ชิ้น · ได้แร่ดาว ${e.ore} ฝุ่นดาว ${e.dust}`
       : e.type === 'equipmentLocked' ? `${e.locked?'ล็อก':'ปลดล็อก'}${itemName(findItem(result.profile,e.uid)!.item)}แล้ว` : e.type === 'forged' ? this.forgedText(result.profile, e.uid, e.action) : e.type === 'brewed' ? `ปรุง${potionText[e.potion].name}แล้ว · มีอยู่ ${result.profile.potions[e.potion]} ขวด`
       : e.type === 'smelted' ? `ลุงบอร์กหลอมแร่ดาวเป็นฝุ่นดาว ${e.dust} · มีฝุ่นดาว ${result.profile.bank.dust}`
-      : e.type === 'refreshed' ? `พีโน่เปลี่ยนป้ายจ้างใหม่แล้ว · สุ่มได้อีก ${hireRefreshCosts(result.profile, this.map).length - result.profile.refreshes} ครั้ง`
+      : e.type === 'refreshed' ? `พีโน่เปลี่ยนป้ายจ้างใหม่แล้ว · สุ่มได้อีก ${this.map.shop.refreshCosts.length - result.profile.refreshes} ครั้ง`
       : e.type === 'bought' ? this.boughtText(result.profile, e)
       : e.type === 'swept' ? `กวาดล้าง${this.maps.find(m => m.id === e.mapId)?.name ?? ''}${e.hard ? ' (ยาก)' : ''} · ได้ ${sweepText(e.reward, partyLine(this.map, result.profile.party.deployed))} · เสบียงเหลือ ${e.supply} · วันนี้เหลือ ${e.left} ครั้ง`
       : e.type === 'boardClaimed' ? `ได้รับรางวัล${e.tab === 'contract' ? `สัญญาจ้าง${contractText[this.map.board.contracts.find(c => c.id === e.id)!.kind].name}` : boardTaskName[e.id] ?? 'เควสต์'} · ${sweepText(e.reward, partyLine(this.map, result.profile.party.deployed))}`

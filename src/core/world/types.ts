@@ -465,10 +465,8 @@ export type ShopItemId = typeof SHOP_ITEMS[number];
 export interface ShopRules {
   items: Record<ShopItemId, { price: number; limit: number }>;
   gearboxWeights: readonly number[];
-  // Legacy prices for replaying old commands before the daily board was activated.
+  // The hiring board can be redrawn at these prices, in order.
   refreshCosts: readonly number[];
-  // The daily hiring board can be redrawn at these prices, in order, once each per day.
-  dailyRefreshCosts: readonly number[];
 }
 export interface CompanyRules {
   // Optional extra recruitment slot; keeps the original offer stream/duplicate odds stable.
@@ -476,7 +474,7 @@ export interface CompanyRules {
   // Parked characters (owner OD-14, 2026-10-30): kept by companies that already own them, but no board, story or
   // featured offer brings them in anew.
   parked?: readonly string[];
-  hireCost: number; dismissRefund: number; offers: number; maxStars: number; starStatPercent: number;
+  hireCost: number; dailyHireCost: number; dismissRefund: number; offers: number; maxStars: number; starStatPercent: number;
   // P04-02 (OD-15/16/23): each star costs character shards (a duplicate = `shardsPerDuplicate`) and ore; universal
   // shards may pay any part of the shards.
   starCosts: readonly { shards: number; ore: number }[];

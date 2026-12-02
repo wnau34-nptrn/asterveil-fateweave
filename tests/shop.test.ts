@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { encounterById as lookup } from '../src/content/encounters/catalog';
 import { chapterOne as map } from '../src/content/world/chapter1';
-import { parseGame } from '../src/core/save/expedition-save';
+import { parseGame, SAVE_VERSION, saveGame } from '../src/core/save/expedition-save';
 import { advanceHireBoard, boardOffers, buy, buyReason, hire, newProfile, refreshBoard, refreshReason, settle, shopLeft, upgrade, upgradeReason } from '../src/core/world/profile';
 import { smelt, smeltLeft, smeltReason } from '../src/core/world/forge';
 import type { Profile } from '../src/core/world/types';
@@ -45,7 +45,7 @@ describe('daily hiring board', () => {
     }
     expect(p.returns).toBe(old.returns + 3);
     expect(p.refreshes).toBe(1);
-    expect(refreshBoard(p, map).profile.bank.gold).toBe(p.bank.gold - 120);
+    expect(refreshBoard(p, map).profile.bank.gold).toBe(p.bank.gold - 30);
   });
 
   it('opens a free new lineup once on the next day and holds it despite returns or a backward clock', () => {
@@ -64,12 +64,12 @@ describe('daily hiring board', () => {
     expect(advanceHireBoard(returned, map, 20_003).taken).toEqual([]);
   });
 
-  it('charges 60 then 120 gold and replenishes the two paid refreshes on the next day', () => {
+  it('charges 15 then 30 gold and replenishes the two paid refreshes on the next day', () => {
     const day = 20_001;
-    const first = advanceHireBoard(advanceHireBoard(rich(180), map, day - 1), map, day);
-    expect(refreshBoard({ ...first, bank: { ...first.bank, gold: 59 } }, map).event).toEqual({ type: 'blocked', reason: 'gold' });
+    const first = advanceHireBoard(advanceHireBoard(rich(45), map, day - 1), map, day);
+    expect(refreshBoard({ ...first, bank: { ...first.bank, gold: 14 } }, map).event).toEqual({ type: 'blocked', reason: 'gold' });
     const second = refreshBoard(first, map).profile;
-    expect(second.bank.gold).toBe(120);
+    expect(second.bank.gold).toBe(30);
     expect(boardOffers(second, map, lookup)).not.toEqual(boardOffers(first, map, lookup));
     const third = refreshBoard(second, map).profile;
     expect(third.bank.gold).toBe(0);
@@ -77,6 +77,21 @@ describe('daily hiring board', () => {
     const returned = settle(third, newExpedition(map, lookup, 3), 'complete', map);
     expect(refreshReason(returned, map)).toBe('limit');
     expect(advanceHireBoard(returned, map, day + 1).refreshes).toBe(0);
+  });
+
+  it('migrates v73 while retaining the old offers, and round-trips the new board in v74', () => {
+    const legacy = hire(refreshBoard(rich(200, { returns: 3 }), map).profile, map, lookup, 0).profile;
+    const old = parseGame(JSON.stringify({ version: 73, profile: legacy, run: null }), map, lookup).profile;
+    expect(old.hireBoardCycle).toBeUndefined();
+    const opening = advanceHireBoard(old, map, 20_000);
+    let raw = '';
+    expect(saveGame({ getItem: () => raw, setItem: (_key, value) => { raw = value; } }, { profile: opening, run: null })).toBe(true);
+    expect(JSON.parse(raw).version).toBe(SAVE_VERSION);
+    const restored = parseGame(raw, map, lookup).profile;
+    expect(restored.hireBoardCycle).toEqual({ day: 20_000, legacyReturns: 3 });
+    expect(boardOffers(restored, map, lookup)).toEqual(boardOffers(old, map, lookup));
+    expect(restored).toMatchObject({ refreshes: 1, taken: [0] });
+    expect(() => parseGame(JSON.stringify({ version: SAVE_VERSION, profile: { ...restored, hireBoardCycle: { day: 20_000, legacyReturns: 4 } }, run: null }), map, lookup)).toThrow();
   });
 });
 
