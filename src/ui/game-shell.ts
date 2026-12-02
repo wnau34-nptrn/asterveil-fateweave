@@ -234,6 +234,8 @@ export class GameShell {
       window.addEventListener('error', () => server.report('js_error', this.place()));
       window.addEventListener('unhandledrejection', () => server.report('promise_error', this.place()));
     }
+    // Finish the offline calendar update before the title lets the player open a read-only panel.
+    if (!server) this.syncHireBoard();
     this.showTitle();
     if (server) this.connect();
     document.addEventListener('keydown', e => {
