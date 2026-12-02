@@ -486,6 +486,16 @@ test('battle effects recover a suspended audio context and start attack and skil
     const Original = window.AudioContext;
     window.AudioContext = class extends Original {
       constructor(options?: AudioContextOptions) { super(options); probe.contexts.push(this); }
+      createBufferSource(): AudioBufferSourceNode {
+        const source = super.createBufferSource();
+        const start = source.start.bind(source);
+        source.start = (when?, offset?, duration?) => {
+          // The blade impact is the 260 ms WAV. Synthesised noise uses a one-second buffer.
+          if (source.buffer && Math.abs(source.buffer.duration - .26) < .001) probe.attacks++;
+          start(when, offset, duration);
+        };
+        return source;
+      }
       createOscillator(): OscillatorNode {
         const oscillator = super.createOscillator(); const start = oscillator.start.bind(oscillator);
         // AudioParam.value can still report the previous render quantum immediately after automation.
@@ -496,8 +506,7 @@ test('battle effects recover a suspended audio context and start attack and skil
           frequency = value; return setFrequency(value, when);
         };
         oscillator.start = (when?: number) => {
-          if (oscillator.type === 'sine' && frequency < 300) probe.attacks++;
-          if (oscillator.type === 'sawtooth') probe.zaps++;
+          if (oscillator.type === 'sawtooth' && frequency > 1000) probe.zaps++;
           start(when);
         };
         return oscillator;

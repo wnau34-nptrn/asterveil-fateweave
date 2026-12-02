@@ -27,9 +27,9 @@ describe('truthful combat presentation', () => {
       const cue = basicCues(strike, data)[0];
       const lead = prepareSound(strike, data, 210);
       expect(lead?.name, hero.id).toBe(cue?.weapon === 'arrow' ? 'arrowRelease' : cue?.weapon === 'flask' ? 'flaskRelease'
-        : cue?.weapon === 'orb' ? 'orbRelease' : cue?.weapon === 'rhythm' ? 'rhythmLead' : 'swing');
+        : cue?.weapon === 'orb' ? 'orbRelease' : cue?.weapon === 'rhythm' ? 'rhythmLead' : cue ? 'swing' : 'bladeSwing');
       expect(contactSounds(strike, data)[0], hero.id).toBe(cue?.weapon === 'orb' ? 'zap'
-        : cue?.weapon === 'rhythm' ? 'rhythmHit' : cue?.weapon === 'impact' ? 'bluntHit' : 'hit');
+        : cue?.weapon === 'rhythm' ? 'rhythmHit' : cue?.weapon === 'impact' ? 'bluntHit' : cue ? 'hit' : 'bladeHit');
       for (const fast of [false, true]) {
         const { contact, end } = stageTiming(strike, false, fast);
         expect(end).toBe(fast ? 390 : 600);

@@ -1,19 +1,24 @@
 import type { StoragePort } from '../core/save/expedition-save';
 
-// Sound effects (owner chose code-synthesised placeholders, 2026-10-16): every sound is built with Web Audio
-// oscillators and filtered noise, so there are no files to load. A sound can later be replaced by a recorded file
-// under the same name. Sounds start only after the first user gesture and never affect game state.
+// Recorded combat cues and synthesised effects share one Web Audio output.
+// Sounds start only after the first user gesture and never affect game state.
 export type SfxName =
   | 'click' | 'open' | 'close' | 'step' | 'bump' | 'encounter' | 'chest' | 'chestRare' | 'rest' | 'rune' | 'runeReset' | 'lever' | 'push' | 'door' | 'secret' | 'herb'
   | 'swing' | 'charge' | 'arrowRelease' | 'flaskRelease' | 'orbRelease' | 'rhythmLead' | 'hit' | 'bluntHit' | 'rhythmHit' | 'zap' | 'crit' | 'guard' | 'barrier' | 'steelBlock' | 'heal' | 'buff' | 'debuff' | 'miss' | 'down' | 'cancel' | 'victory' | 'defeat'
-  | 'coin' | 'upgrade' | 'anvil' | 'clang' | 'claim' | 'potion';
+  | 'coin' | 'upgrade' | 'anvil' | 'clang' | 'claim' | 'potion' | 'bladeSwing' | 'bladeHit';
+type SynthSound = Exclude<SfxName, 'bladeSwing' | 'bladeHit'>;
+const sampleUrls = new Map<SfxName, string>([
+  ['bladeSwing', new URL('./blade-samples/swing.wav', import.meta.url).href],
+  ['bladeHit', new URL('./blade-samples/impact.wav', import.meta.url).href],
+  ['steelBlock', new URL('./blade-samples/block.wav', import.meta.url).href],
+]);
 const prefKey = 'asterveil.fateweave.sfx.v1';
 export interface SfxPrefs { muted: boolean; volume: number }
 
 interface Tone { type?: OscillatorType; freq: number; to?: number; at?: number; dur: number; gain?: number; attack?: number }
 interface Noise { at?: number; dur: number; freq: number; q?: number; gain?: number; type?: BiquadFilterType; to?: number }
 // Recipes: tones and noise bursts, times in seconds from the start of the sound.
-const recipes: Record<SfxName, { tones?: Tone[]; noise?: Noise[] }> = {
+const recipes: Record<SynthSound, { tones?: Tone[]; noise?: Noise[] }> = {
   swing: { noise: [{ dur: .12, freq: 800, to: 2400, q: .6, gain: .08, type: 'bandpass' }] },
   charge: { tones: [{ type: 'sine', freq: 330, to: 880, dur: .18, gain: .045, attack: .04 }] },
   arrowRelease: { noise: [{ dur: .06, freq: 2900, to: 1300, q: 1.5, gain: .08, type: 'bandpass' }] },
@@ -70,6 +75,8 @@ export class Sfx {
   private prefs: SfxPrefs = { muted: false, volume: 0.7 };
   private storage: StoragePort | undefined;
   private last = new Map<SfxName, number>();
+  private readonly samples = new Map<SfxName, AudioBuffer>();
+  private samplesRequested = false;
   private unlocked = false;
   init(storage: StoragePort | undefined): void {
     this.storage = storage;
@@ -108,7 +115,21 @@ export class Sfx {
       if (session && session.type !== 'playback') session.type = 'playback';
     } catch { /* optional platform support */ }
     const ctx = this.context();
-    if (ctx && ctx.state !== 'running') void ctx.resume().catch(() => { /* retry on the next gesture */ });
+    if (!ctx) return;
+    if (ctx.state !== 'running') void ctx.resume().catch(() => { /* retry on the next gesture */ });
+    if (!this.samplesRequested) {
+      this.samplesRequested = true;
+      for (const [name, url] of sampleUrls) {
+        void fetch(url)
+          .then(response => {
+            if (!response.ok) throw new Error('Sound unavailable');
+            return response.arrayBuffer();
+          })
+          .then(bytes => (this.ctx ?? ctx).decodeAudioData(bytes))
+          .then(buffer => this.samples.set(name, buffer))
+          .catch(() => { /* Use the synth recipe if the sample cannot be loaded. */ });
+      }
+    }
   }
   private context(): AudioContext | undefined {
     if (this.ctx && this.ctx.state !== 'closed') return this.ctx;
@@ -133,8 +154,17 @@ export class Sfx {
     const ctx = this.ctx;
     if (!ctx || !this.out || ctx.state !== 'running') { this.resume(); return silent; }
     const now = ctx.currentTime; if (now - (this.last.get(name) ?? -1) < .04) return silent; this.last.set(name, now);
+    const sample = this.samples.get(name);
+    if (sample) {
+      const source = ctx.createBufferSource();
+      source.buffer = sample;
+      source.connect(this.out);
+      source.addEventListener('ended', () => source.disconnect(), { once: true });
+      source.start(now);
+      return () => { try { source.stop(); } catch { /* Already ended or closed. */ } };
+    }
     const voices: AudioScheduledSourceNode[] = [];
-    const r = recipes[name];
+    const r = recipes[name === 'bladeSwing' ? 'swing' : name === 'bladeHit' ? 'hit' : name];
     for (const t of r.tones ?? []) {
       const o = ctx.createOscillator(); const g = ctx.createGain(); const start = now + (t.at ?? 0); const end = start + t.dur;
       o.type = t.type ?? 'sine'; o.frequency.setValueAtTime(t.freq, start); if (t.to) o.frequency.exponentialRampToValueAtTime(t.to, end);

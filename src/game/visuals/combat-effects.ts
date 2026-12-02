@@ -102,7 +102,7 @@ export function prepareSound(turn: TurnStage, data: EncounterDefinition, contact
   if (pose === 'cast' || pose === 'guard' || !ownContact) {
     return windup('charge', 205);
   }
-  return windup('swing', 145);
+  return windup(pose === 'slash' || pose === 'thrust' ? 'bladeSwing' : 'swing', 145);
 }
 
 // At most two simultaneous recipes; one main impact, one secondary mechanic.
@@ -120,6 +120,7 @@ export function contactSounds(turn: TurnStage, data?: EncounterDefinition): SfxN
     else if (['execute', 'finisher', 'backstab'].includes(turn.action ?? '')) primary = 'crit';
     else if (pose === 'smash' || pose === 'punch') primary = 'bluntHit';
     else if (pose === 'song' || pose === 'dance') primary = 'rhythmHit';
+    else if (hit.sourceId === turn.actorId && (pose === 'slash' || pose === 'thrust')) primary = 'bladeHit';
     else primary = arcane ? 'zap' : 'hit';
   } else if (has('dodge') || has('evade')) primary = 'miss';
   const support: SfxName | undefined =
