@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { encounters as catalog } from '../src/content/encounters/catalog';
 import { foeLineRows } from '../src/core/battle/foe-lines';
-import { FOE_SLOT_INDEX, fieldSlots, slotPlan, standSlotId, type FieldBox, type HeroColumn } from '../src/game/visuals/field-layout';
+import { FOE_SLOT_INDEX, TRIO_SLOTS, fieldSlots, slotPlan, standSlotId, type FieldBox, type HeroColumn } from '../src/game/visuals/field-layout';
 
 const intersects = (a: FieldBox, b: FieldBox) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 type Foe = { id: string; reserve?: boolean; large?: boolean; boss?: boolean };
@@ -27,6 +27,21 @@ const called = (d: typeof catalog[number]) => new Set(d.enemies.filter(e => e.re
 const real = fives.flatMap(lanes => catalog.map(d => ({ d, plan: slotPlan(party(lanes), d.enemies, called(d)) })));
 
 describe('adaptive front-arc battlefield geometry', () => {
+  it('reserves all deployed heroes and places the pet in the lowest empty cell, preferring the back column', () => {
+    for (let count = 1; count <= 5; count++) {
+      for (let mask = 0; mask < 2 ** count; mask++) {
+        const lineup = Array.from({ length: count }, (_, index): HeroColumn => mask & (1 << index) ? 'front' : 'back');
+        const plan = slotPlan(party(lineup), [{ id: 'f1' }], new Set());
+        const allyCells = [...TRIO_SLOTS.back, ...TRIO_SLOTS.front];
+        const slots = fieldSlots(390, 380, plan);
+        expect(new Set(allyCells.map(id => `${slots[id]!.x},${slots[id]!.y}`)).size).toBe(6);
+        const empty = allyCells.filter(id => !plan.used.includes(id));
+        const back = empty.filter(id => TRIO_SLOTS.back.includes(id));
+        const candidates = back.length ? back : empty;
+        expect(plan.petSlot).toBe(candidates.sort((a, b) => slots[b]!.y - slots[a]!.y)[0]);
+      }
+    }
+  });
   it('keeps the original tactical rows, including a boss between front minions and reserve cells', () => {
     const plan = slotPlan(party(['front', 'front', 'front', 'back', 'back']), [
       { id: 'f1', boss: true, large: true }, { id: 'f2' }, { id: 'f3' }, { id: 'b1' }, { id: 'b2', reserve: true },

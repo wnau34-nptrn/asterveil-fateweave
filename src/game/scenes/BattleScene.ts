@@ -53,6 +53,7 @@ export class BattleScene extends Phaser.Scene {
   private positions = new Map<string, { x: number; y: number }>();
   readonly actorTargets = new Map<string, ActorTarget>();
   readonly actorPanels = new Map<string, FieldSlot>();
+  petPosition: Pick<FieldSlot, 'x' | 'y' | 'size'> | undefined;
   private bodies = new Map<string, Phaser.GameObjects.Container>();
   private effects: Phaser.GameObjects.Container | undefined;
   private healingLayer: Phaser.GameObjects.Container | undefined;
@@ -126,6 +127,7 @@ export class BattleScene extends Phaser.Scene {
   setEncounter(data: EncounterDefinition): void {
     this.stopEffects(); this.encounter = data; this.view = undefined;
     this.actorTargets.clear(); this.actorPanels.clear();
+    this.petPosition = undefined;
     this.optionalUnits.setEncounter(data);
     this.optionalRequest = true; this.assetsSettled = false;
     if (!this.lazyAssets && this.ready && data.pet && this.queueAssets([{ key: PET_FX_ATLAS, urls: petFxAtlasUrls() }]) && !this.load.isLoading()) this.load.start();
@@ -480,6 +482,7 @@ export class BattleScene extends Phaser.Scene {
       if (reach !== undefined) rightReach.set(FOE_SLOT_INDEX[at(e.id)]!, reach);
     }
     const slots = fieldSlots(w, h, { ...plan, rise, rightReach }), heroSlots = plan.heroSlots;
+    this.petPosition = this.encounter.pet && plan.petSlot !== undefined ? slots[plan.petSlot] : undefined;
     for (const [i, hero] of this.encounter.heroes.entries()) {
       const slot = slots[heroSlots.get(hero.id)!]!;
       this.actorPanels.set(hero.id, slot);
