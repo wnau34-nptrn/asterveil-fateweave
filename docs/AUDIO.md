@@ -56,7 +56,7 @@ The [Fantasy Ambient Pack review](FANTASY_AMBIENT_REVIEW_TH.md) records the owne
 | `steelBlock` | `0009_combat_block_shield_c.wav` | 300 ms |
 | `heavyHit` | `0009_combat_sword_hit_flesh_a.wav` (high-passed at 90 Hz) layered with `0009_combat_punch_hit_e.wav` (low-passed at 420 Hz) | 420 ms |
 
-`heavyHit` (2026-12-02) gives Execute, Finisher and Backstab a heavier contact than an ordinary blade hit: about 6 dB louder (−20 dB mean, −6.9 dBFS peak vs −25.9/−10.5 for `bladeHit`) with a low thump the normal impact lacks. It plays once at the same contact time the synth `crit` used, only when the attacker's hit takes HP; dodges, full blocks and cancels keep their own cues. Owner comparison clips (390 px, default 70% effects, with and without the battle BGM at the default 60%) are outside the repository in `blade-clip-preview/Asterveil-Heavy-Hit-*.mp4`.
+`heavyHit` (2026-12-02) gives Execute, Finisher and Backstab a heavier contact than an ordinary blade hit: about 6 dB louder (−20 dB mean, −6.9 dBFS peak vs −25.9/−10.5 for `bladeHit`) with a low thump the normal impact lacks. It plays once at the same contact time the synth `crit` used, only when the attacker's hit takes HP; dodges, full blocks and cancels keep their own cues. Owner comparison clips (390 px, default 70% effects, with and without the battle BGM at the default 60%) are outside the repository in `blade-clip-preview/Asterveil-Recorded-SFX-*.mp4`; their audio is tapped from the game's Web Audio output on the audio thread (AudioWorklet), because MediaRecorder dropped stretches of sound in earlier captures.
 
 ## Recorded cues (2026-12-02)
 
