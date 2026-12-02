@@ -55,6 +55,12 @@ describe('sound effect audio lifecycle', () => {
     expect(context().noises).toHaveLength(1); expect(context().tones).toHaveLength(2);
   });
 
+  it('gives equipping its own cloth-and-buckle recipe, apart from the battle guard', () => {
+    tap(); effects.play('equip');
+    expect(doc.documentElement.dataset.sfx).toBe('equip');
+    expect(context().noises).toHaveLength(2); expect(context().tones).toHaveLength(0);
+  });
+
   it('returns an idempotent cancellation handle for stage-owned sources', () => {
     tap(); const stop=effects.play('hit');const noise=context().noises[0]!;
     expect(noise.stop).toHaveBeenCalledOnce();stop();expect(noise.stop).toHaveBeenCalledTimes(2);

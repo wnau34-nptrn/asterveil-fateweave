@@ -5,7 +5,7 @@ import type { StoragePort } from '../core/save/expedition-save';
 export type SfxName =
   | 'click' | 'open' | 'close' | 'step' | 'bump' | 'encounter' | 'chest' | 'chestRare' | 'rest' | 'rune' | 'runeReset' | 'lever' | 'push' | 'door' | 'secret' | 'herb'
   | 'swing' | 'charge' | 'arrowRelease' | 'flaskRelease' | 'orbRelease' | 'rhythmLead' | 'hit' | 'bluntHit' | 'rhythmHit' | 'zap' | 'crit' | 'guard' | 'barrier' | 'steelBlock' | 'heal' | 'buff' | 'debuff' | 'miss' | 'down' | 'cancel' | 'victory' | 'defeat'
-  | 'coin' | 'upgrade' | 'anvil' | 'clang' | 'claim' | 'potion' | 'bladeSwing' | 'bladeHit' | 'heavyHit'
+  | 'coin' | 'upgrade' | 'anvil' | 'equip' | 'clang' | 'claim' | 'potion' | 'bladeSwing' | 'bladeHit' | 'heavyHit'
   | 'foeVoiceSoldier' | 'foeVoiceBrute' | 'foeVoiceStone' | 'foeVoiceBeast' | 'foeVoiceSpirit'
   | 'foeHitSoldier' | 'foeHitBrute' | 'foeHitStone' | 'foeHitBeast' | 'foeHitSpirit'
   | 'bossVoiceDemon' | 'bossVoiceStone' | 'bossVoiceSpirit'
@@ -50,6 +50,28 @@ const sampleUrls = new Map<SfxName, string>([
   ['potion', new URL('./sfx-samples/potion.wav', import.meta.url).href],
   ['swing', new URL('./sfx-samples/swing.wav', import.meta.url).href],
   ['clang', new URL('./sfx-samples/clang.wav', import.meta.url).href],
+  // SFX-INTAKE-002 (docs/AUDIO.md): rhythm, outcome, map and camp cues.
+  ['rhythmLead', new URL('./sfx-samples/rhythm-lead.wav', import.meta.url).href],
+  ['rhythmHit', new URL('./sfx-samples/rhythm-hit.wav', import.meta.url).href],
+  ['victory', new URL('./sfx-samples/victory.wav', import.meta.url).href],
+  ['defeat', new URL('./sfx-samples/defeat.wav', import.meta.url).href],
+  ['step', new URL('./sfx-samples/world/step.wav', import.meta.url).href],
+  ['bump', new URL('./sfx-samples/world/bump.wav', import.meta.url).href],
+  ['encounter', new URL('./sfx-samples/world/encounter.wav', import.meta.url).href],
+  ['chest', new URL('./sfx-samples/world/chest.wav', import.meta.url).href],
+  ['chestRare', new URL('./sfx-samples/world/chest-rare.wav', import.meta.url).href],
+  ['rest', new URL('./sfx-samples/world/rest.wav', import.meta.url).href],
+  ['rune', new URL('./sfx-samples/world/rune.wav', import.meta.url).href],
+  ['runeReset', new URL('./sfx-samples/world/rune-reset.wav', import.meta.url).href],
+  ['lever', new URL('./sfx-samples/world/lever.wav', import.meta.url).href],
+  ['push', new URL('./sfx-samples/world/push.wav', import.meta.url).href],
+  ['secret', new URL('./sfx-samples/world/secret.wav', import.meta.url).href],
+  ['herb', new URL('./sfx-samples/world/herb.wav', import.meta.url).href],
+  ['open', new URL('./sfx-samples/world/open.wav', import.meta.url).href],
+  ['close', new URL('./sfx-samples/world/close.wav', import.meta.url).href],
+  ['upgrade', new URL('./sfx-samples/camp/upgrade.wav', import.meta.url).href],
+  ['anvil', new URL('./sfx-samples/camp/anvil.wav', import.meta.url).href],
+  ['equip', new URL('./sfx-samples/camp/equip.wav', import.meta.url).href],
   // Foe families (combat-effects foeFamily): a creature voice for the wind-up and the family's own hit.
   ['foeVoiceSoldier', new URL('./sfx-samples/foe/voice-soldier.wav', import.meta.url).href],
   ['foeHitSoldier', new URL('./sfx-samples/foe/hit-soldier.wav', import.meta.url).href],
@@ -123,6 +145,8 @@ const recipes: Record<SynthSound, { tones?: Tone[]; noise?: Noise[] }> = {
   anvil: { tones: [{ type: 'square', freq: 1760, dur: .12, gain: .05 }, { type: 'triangle', freq: 880, dur: .3, gain: .08 }], noise: [{ dur: .04, freq: 4000, q: 2, gain: .15, type: 'bandpass' }] },
   // Hammer on steel: a hard noise tick, then an inharmonic ringing metal tail (the forge strike effect plays it twice).
   clang: { tones: [{ type: 'triangle', freq: 1568, dur: .5, gain: .1 }, { type: 'sine', freq: 2349, dur: .4, gain: .06 }, { type: 'sine', freq: 3322, dur: .3, gain: .04 }, { type: 'sine', freq: 180, to: 90, dur: .12, gain: .18 }], noise: [{ dur: .05, freq: 3500, q: 1.5, gain: .3, type: 'bandpass' }] },
+  // Cloth rustle and a buckle tick: equipping gear, kept apart from the battle guard cue.
+  equip: { noise: [{ dur: .1, freq: 1600, q: .7, gain: .1, type: 'bandpass' }, { at: .09, dur: .03, freq: 3600, q: 3, gain: .12, type: 'bandpass' }] },
   claim: { tones: [{ type: 'triangle', freq: 659, dur: .1, gain: .12 }, { type: 'triangle', freq: 880, at: .09, dur: .1, gain: .12 }, { type: 'triangle', freq: 1319, at: .18, dur: .3, gain: .13 }] },
   potion: { tones: [{ type: 'sine', freq: 300, to: 900, dur: .2, gain: .08 }, { type: 'sine', freq: 500, to: 1200, at: .1, dur: .2, gain: .06 }] },
 };

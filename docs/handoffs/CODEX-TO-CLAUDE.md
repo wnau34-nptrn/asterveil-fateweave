@@ -1,3 +1,10 @@
+## 2026-12-02 — SFX-INTEGRATION-002 (Claude · `codex/blade-audio-samples`, PR #413, includes #414)
+
+- คิวสังเคราะห์ที่เหลือเล่นคลิป CC0 จาก SFX-INTAKE-002 แล้ว: จังหวะกวี ชนะ/แพ้ แผนที่ 13 คิว ค่าย `upgrade`/`anvil` และคิวใหม่ `equip` (สวมอุปกรณ์ในค่ายและกระเป๋าแผนที่ ไม่ใช้เสียง `guard` อีก) ตารางเลือกไฟล์และเหตุผลอยู่ใน [docs/AUDIO.md](../AUDIO.md#sfx-intake-002-cues-2026-12-02)
+- เปลี่ยน `zap` เป็นแรงกระแทกอาร์เคน และ `flaskRelease` เป็นลมเหวี่ยงกับขวดกระทบ ส่วน `cancel`/`buff`/`debuff` คงเดิม `runeReset` ใช้ไฟล์สำรอง ไม่ใช้ `step-stone` เพราะแผนที่มีแค่ชื่อโซน ไม่มีข้อมูลพื้นผิว
+- เทสต์: vitest เสียง 21 ผ่าน, typecheck/lint/build ผ่าน, Chromium 51 เทสต์ที่เกี่ยวกับเสียงผ่าน ตัวตรวจ `tests/browser/fixtures/sample-probe.ts` ยืนยันว่า WAV เริ่มเล่นจริง (ก้าว กำแพง หีบ ชนะ แพ้ กวี สวมอุปกรณ์ อัปดาว แยกของ) และไม่มีเสียงเมื่อปิดเสียงประกอบ
+- คลิปให้เจ้าของฟัง: `blade-clip-preview/Asterveil-SFX-Intake2-BGM60.mp4` (390 px, 71 วินาที, เพลงตามจริง 60%) เลือกไฟล์จาก README และค่าระดับ ยังไม่ได้ฟังจริง รอเจ้าของตัดสิน
+
 ## 2026-12-02 — SFX-INTAKE-002 (Codex · `assets/sfx-intake-002`, PR #414)
 
 - เจ้าของขอเสียง CC0 แทนคิวสังเคราะห์ที่เหลือ ส่งมอบ [54 WAV](../../incoming/SFX-INTAKE-002/README.md) ครบ 27 คิวพร้อมตัวสำรองและ [หน้าฟัง](../../incoming/SFX-INTAKE-002/preview.html) โดยใช้ `codex/blade-audio-samples` (PR ฐาน #413) เป็นฐาน

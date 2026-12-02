@@ -41,9 +41,9 @@ Each file is about 2.1 MB, 13 MB in total. A track is fetched only when it first
 | Buttons | `click` on every enabled button (the D-pad steps instead) |
 | Map | `step`, `bump` (wall/stone/pit/seal), `encounter`, `chest`/`chestRare`, `rest`, `heal` (revive), `potion`, `rune`/`runeReset`/`door`, `lever` (+`door` when solved), `push`, `secret`, `herb`, `open` (event tile), `victory` (goal) |
 | Battle (per actor turn, from its events) | `bladeSwing` (blade windup), `bladeHit` (blade HP damage), `steelBlock` (fully absorbed physical hit), `hit` (other physical attacks), `zap` (energy), `heavyHit` (execute/finisher/backstab HP damage; synth `crit` fallback), `miss` (dodge/evade), `guard`, `barrier`, `heal`, `buff`, `debuff`, `cancel`, `down`, then `victory`/`defeat` |
-| Lobby | `coin` (hire, market, refresh), `upgrade`, `anvil` (forge, salvage, smelt), `potion` (brew), `claim`, `buff` (talent), `guard` (equip) |
+| Lobby | `coin` (hire, market, refresh), `upgrade`, `anvil` (forge, salvage, smelt), `potion` (brew), `claim`, `buff` (talent), `equip` (wearing gear, camp and map bag) |
 
-**Testing.** `<html data-sfx>` reports the last cue family, including `swing`, `hit` and `crit` for the blade samples. The Chromium battle test checks that the native audio context resumes and starts the recorded blade impact and the recorded Arcane Bolt `zap`; a presentation test checks that Execute starts the 420 ms heavy WAV and not the normal impact. Audible output and iOS Safari behaviour still need a real device.
+**Testing.** `tests/browser/fixtures/sample-probe.ts` ties every started Web Audio buffer to the WAV it was decoded from; the map, battle-outcome, bard and camp tests use it to prove the recorded file started (and that nothing starts while effects are muted). `<html data-sfx>` reports the last cue family, including `swing`, `hit` and `crit` for the blade samples. The Chromium battle test checks that the native audio context resumes and starts the recorded blade impact and the recorded Arcane Bolt `zap`; a presentation test checks that Execute starts the 420 ms heavy WAV and not the normal impact. Audible output and iOS Safari behaviour still need a real device.
 
 ## Recorded blade cues
 
@@ -69,10 +69,10 @@ Runtime clips in `src/platform/sfx-samples/` (32 kHz mono, trimmed so the attack
 | `charge` (cast/support windup) | intake `magic/spell-cast.wav` | 100–500 ms |
 | `orbRelease` | `Weapons/0009_combat_staff_swing_e.wav` | 0–180 ms |
 | `arrowRelease` | `Weapons/0009_combat_bow_fire_d.wav` | 0–300 ms |
-| `flaskRelease` | `Weapons/0009_combat_punch_swing_c.wav` | 0–200 ms |
+| `flaskRelease` | SFX-INTAKE-002 `battle/flask-release.wav` (stick whoosh + bottle clink) | see below |
 | `hit` (unlisted foes and other physical hits) | `Weapons/Impacto generico_001.wav` | 0–300 ms |
 | `bluntHit` | `Weapons/0009_combat_punch_hit_d.wav` | 0–220 ms |
-| `zap` | intake `magic/lightning-impact.wav` | 440–1100 ms |
+| `zap` | SFX-INTAKE-002 `battle/zap.wav` (spell impact + vortex swirl) | see below |
 | `guard` | `Weapons/0009_combat_block_sword_d.wav` | 0–260 ms |
 | `barrier` | intake `magic/barrier.wav` | 0–700 ms |
 | `heal` | intake `magic/heal-impact.wav` | 0–850 ms |
@@ -105,6 +105,24 @@ The owner asked for boss sounds as well ("ทำเสียงบอสด้�
 | `bossVoiceDemon` | soldier, brute, beast bosses | `Demon/0014_monster_demon_vocal_a` (0–620 ms) |
 | `bossVoiceStone` | stone bosses | `Giant/Enemy_Walker_Rock_Grunts_01` (0–650 ms) |
 | `bossVoiceSpirit` | spirit bosses | `Ghost/0014_monster_ghost_vocal_b` (0–520 ms, lowered to 0.8× speed) |
+
+## SFX-INTAKE-002 cues (2026-12-02)
+
+The last synth cues now play CC0 clips from [SFX-INTAKE-002](../incoming/SFX-INTAKE-002/README.md) (sources, CC0 evidence and cuts are in that README; files are copied bit-for-bit as 32 kHz mono PCM, metadata stripped). Each keeps its synth recipe as the loading/failure fallback and as its `data-sfx` name. Levels are the intake's: battle and camp −25 dB mean, map −30 dB mean, `equip` −28 dB.
+
+| Cue | Runtime file | Chosen | Why |
+| --- | --- | --- | --- |
+| `rhythmLead` / `rhythmHit` | `rhythm-lead.wav` / `rhythm-hit.wav` | main | a lyre pluck fits Lio better than the jingle pizzicato; the drum hit is the cleaner of two cuts |
+| `victory` / `defeat` | `victory.wav` / `defeat.wav` | main | rising / falling plucked phrases |
+| `flaskRelease` | `flask-release.wav` | main (replaces the punch whoosh) | the bottle clink says “flask” where the old whoosh did not |
+| `zap` | `zap.wav` | main (replaces lightning) | an arcane impact with a magic swirl, as asked; lightning read as electricity |
+| `cancel`, `buff`, `debuff` | unchanged | existing | the new options (spell vanish, healing impact, a curse from the same family) were not clearer; `buff` would blur with `heal` |
+| `step`, `bump`, `encounter`, `chest`, `chestRare`, `rest`, `rune`, `lever`, `push`, `secret`, `herb`, `open`, `close` | `world/*.wav` | main | each main clip is the literal event (grass step, mining knock, wooden chest, stone slide, leaves, book open/close) |
+| `runeReset` | `world/rune-reset.wav` | **alt** | a latch plus a vanish reads as “the mechanism resets”; the main portal-close alone sounded like success |
+| `upgrade`, `anvil` | `camp/*.wav` | main | plucked rise; a single hammer on steel |
+| `equip` (new) | `camp/equip.wav` | main | cloth and belt buckle; equipping no longer borrows the battle `guard` clang (its own synth fallback too) |
+
+`step-stone` is not used: maps only carry zone names (`meadow`, `sanctum`, `mine-tunnels`…), not a surface type, so guessing stone floors from names would not be reliable. Every step plays the grass `step`. Choices were made from the README descriptions, cut ranges and measured levels, not from listening; the owner's listen decides. Clip for the owner (390 px, music at the default 60% mixed from the game's own logged track positions and fades, effects at 70%): `blade-clip-preview/Asterveil-SFX-Intake2-BGM60.mp4` (map step/chest/wall/secret, rare chest, Lio's strum, a won battle with Arcane Bolt, camp equip and salvage).
 
 ## คลังเสียงที่ตรวจรับ
 
