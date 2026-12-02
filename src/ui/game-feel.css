@@ -209,7 +209,7 @@ button:active:not(:disabled) { transform: scale(.97); }
 .lobby-who h1 { font-size: 22px; line-height: 1.35; color: #fff6e0; text-shadow: 0 2px 10px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lobby-top .commander-crest { width: 44px; height: 44px; box-shadow: 0 0 14px color-mix(in srgb, var(--crest-color) 50%, transparent); }
 .lobby-top .lobby-bank { display: flex; gap: 8px; }
-.lobby-top .lobby-bank span { min-height: 36px; padding: 4px 12px; display: inline-flex; align-items: center; gap: 6px; font: 600 16px var(--font-heading); }
+.lobby-top .lobby-bank > .glass-capsule { min-height: 36px; padding: 4px 12px; display: inline-flex; align-items: center; gap: 6px; font: 600 16px var(--font-heading); }
 
 /* Bottom: round menu buttons on the left, the big depart button on the right. */
 .lobby-bottom { position: absolute; left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); display: flex; align-items: flex-end; gap: 12px; }
@@ -241,7 +241,7 @@ button:active:not(:disabled) { transform: scale(.97); }
   #lobby-view .lobby-shell { --unit: min(26cqh, 33cqw); --ground: calc(max(108px, calc(env(safe-area-inset-bottom) + 13cqh)) + var(--ground-extra, 0px)); }
   .lobby-sheet { left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); width: auto; top: 30cqh; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 76px); animation-name: sheet-from-bottom; }
   .lobby-who h1 { font-size: 19px; } .lobby-who .eyebrow { font-size: 11px; }
-  .lobby-top .lobby-bank { flex-direction: column; align-items: flex-end; gap: 4px; } .lobby-top .lobby-bank span { min-height: 30px; padding: 2px 10px; font-size: 14px; }
+  .lobby-top .lobby-bank { flex-direction: column; align-items: flex-end; gap: 4px; } .lobby-top .lobby-bank > .glass-capsule { min-height: 30px; padding: 2px 10px; font-size: 14px; }
   .lobby-menu-button { width: 60px; height: 60px; font-size: 13px; } .lobby-menu { gap: 8px; }
   #lobby-depart { min-height: 60px; padding: 6px 16px 6px 12px; font-size: 18px; gap: 8px; } #lobby-depart .icon { width: 22px; height: 22px; }
   /* Four menu buttons leave no room beside the depart button: it takes its own full-width row below them. */
@@ -574,6 +574,8 @@ html, body { background: #0a1422; }
 .event-scene { margin: 0 0 10px; color: var(--text-muted, #b9c8d8); }
 .event-choices { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
 .event-choices li { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: #08121f99; }
+.event-choices .event-item { grid-template-columns: auto minmax(0, 1fr) auto; }
+.event-item .potion-art { --art: 32px; }
 .event-choices li div { display: grid; gap: 2px; } .event-choices li small { font-size: 12px; color: var(--text-muted, #b9c8d8); }
 .event-choices button { min-height: 44px; min-width: 88px; }
 .pack-list li[data-resource=dust] .icon { width: 40px; height: 32px; color: #c79bff; }
@@ -581,7 +583,6 @@ html, body { background: #0a1422; }
 .elite-unit[data-forced=false] .portrait { border-color: var(--gold-light, #f2d596); box-shadow: 0 0 0 2px #08121fcc, 0 0 10px #f2d59680; }
 .elite-unit[data-forced=false]::after { background: var(--gold-light, #f2d596); }
 /* Gold coins (hiring currency) use the line icon until painted item art exists. */
-.item-art.icon-art { display: inline-grid; place-items: center; background: none; } .item-art.icon-art .icon { width: 28px; height: 28px; color: #f2c14e; }
 .pack-item[data-resource=gold] .icon, .lobby-bank [data-bank=gold] .icon, .hire-cost .icon-gold { color: #f2c14e; }
 /* An optional elite carries a small chest badge: beating it pays the richer challenge reward. */
 .elite-unit .elite-reward { position: absolute; top: -14%; right: -12%; width: 46%; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%;
@@ -598,7 +599,7 @@ html, body { background: #0a1422; }
 .seal-title { display: flex; align-items: center; gap: 6px; margin: 12px 0 4px; font-size: 14px; color: var(--gold-light, #f2d596); }
 .seal-title .icon { width: 18px; height: 18px; }
 /* ---- ART-UI-EQUIP-001: painted equipment, potions and set emblems ---- */
-.gear-art, .potion-art { position: relative; flex: none; display: inline-grid; place-items: center; width: var(--art, 44px); height: var(--art, 44px); }
+.gear-art, .potion-art, .item-art, .market-art { position: relative; flex: none; display: inline-grid; place-items: center; width: var(--art, 44px); height: var(--art, 44px); }
 .boss-gear-marker { position:absolute;left:-4px;top:-5px;padding:0 3px;border:1px solid var(--gold-edge);border-radius:5px;background:var(--navy-950);color:var(--gold-light);font-size:12px;font-style:normal;line-height:17px; }
 .boss-loot-guide { margin-top:20px;padding-top:12px;border-top:1px solid var(--gold-muted); }
 .boss-progress,.boss-skill-example { padding:8px;border-left:3px solid var(--gold-edge);background:var(--panel-soft); }
@@ -624,7 +625,13 @@ html, body { background: #0a1422; }
 .gear-art .equip-sprite { inset: 3px; }
 .gear-art > .icon { width: 60%; height: 60%; color: var(--rarity, #b9c8d8); }
 .set-emblem { position: absolute; right: -6px; bottom: -6px; width: 20px; height: 20px; background: var(--atlas) var(--ax) 0 / 600% 100% no-repeat; filter: drop-shadow(0 1px 2px #000c); }
-.potion-art { --art: 40px; }
+.potion-art, .item-art, .market-art { --art: 40px; }
+:is(.hire-cost, .hire-top .ui-pill, .forge-bank) :is(.item-art, .potion-art) { --art: 18px; vertical-align: middle; }
+.danger-label .potion-art, .tome-chip .potion-art { --art: 18px; }
+.market-stock { display: block; }
+:is(.summary-haul, .reward-resources, .camp-section h3) :is(.item-art, .potion-art, .tome-art) { --art: 22px; }
+.pack-list .tome-art { --art: 40px; }
+.market-list .market-icon > :is(.item-art, .potion-art, .market-art) { --art: 38px; }
 /* ---- Story scenes (lore 2026-10-16): the prologue before the first battle and its closing scene ---- */
 .story-view { position: absolute; inset: 0; z-index: 60; display: grid; grid-template-rows: 1fr auto; overflow: hidden;
   padding: max(16px, var(--safe-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
@@ -705,7 +712,6 @@ html, body { background: #0a1422; }
 .hire-refresh .icon { width: 20px; height: 20px; }
 .hire-list li > .market-icon { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: #13263dcc; border: 1px solid #f2d59644; }
 .hire-list li > .market-icon .icon { width: 26px; height: 26px; color: #f2c14e; }
-.market-art { display: block; width: 40px; height: 40px; background: url('/assets/ui/market.webp') 0 0 / 200% 100% no-repeat; } .market-art[data-item=gearbox] { background-position: 100% 0; }
 .contract-pick { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 13px; }
 .contract-pick select { min-height: 44px; max-width: 100%; flex: 1; border-radius: 10px; border: 1px solid #e8f5ff33; background: #0b1626; color: var(--text); padding: 0 8px; font: inherit; }
 @container game (max-width: 400px)  { .market-list small:not(.hire-status) { display: block; } }

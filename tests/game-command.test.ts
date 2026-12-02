@@ -101,6 +101,7 @@ const CASES: Record<CommandKind, Case> = {
   createCommander: { game: () => campGame(), cmd: { kind: 'createCommander', commander, replace: true }, seeds: [99],
     direct: () => ({ game: { profile: createCommander(newProfile(home, 99, home.firstCompany), commander).profile, run: null } }) },
   hire: { game: campGame, cmd: { kind: 'hire', index: 0 }, direct: g => hire(P(g), home, lookup, 0) },
+  syncHireBoard: { game: campGame, cmd: { kind: 'syncHireBoard', day: 20_000 }, direct: g => ({ game: { ...g, profile: { ...g.profile, hireBoardCycle: { day: 20_000, legacyReturns: g.profile.returns } } } }) },
   refreshBoard: { game: campGame, cmd: { kind: 'refreshBoard' }, direct: g => refreshBoard(P(g), home) },
   buy: { game: campGame, cmd: { kind: 'buy', item: 'repel' }, direct: g => buy(P(g), home, 'repel') },
   smelt: { game: campGame, cmd: { kind: 'smelt', dust: 1 }, direct: g => smelt(P(g), home, 1) },
@@ -224,6 +225,24 @@ describe("P09-02a command layer", () => {
       { kind: 'hire', index: 1.5 }, { kind: 'hire', index: '0' }, { kind: 'travel', to: { x: 1 } }, { kind: 'salvage', uids: [1, 'a'] },
       { kind: 'battle', commands: [{ beat: 0, heroId: 'a', action: 'attack' }] }, { kind: 'battle', commands: [{ beat: 0, heroId: 'a', action: 'attack', targetId: 'b', hp: 9 }] },
       { kind: 'depart', hard: 'yes' }, { kind: '__proto__' }, { kind: 'toString' }]) expect(parseCommand(bad)).toBeUndefined();
+  });
+  it('uses the server day for rollover and refuses a hire from yesterday’s lineup', () => {
+    const day = 20_000, game = campGame();
+    expect(applyCommand(game, { kind: 'syncHireBoard', day }, { ...ctx(), clock: { day } })).toEqual({ rejected: 'client_day' });
+    const opening = applyCommand(game, { kind: 'syncHireBoard' }, { ...ctx(), clock: { day } });
+    if (isRejected(opening)) throw new Error(opening.rejected);
+    expect(applyCommand(opening.game, { kind: 'hire', index: 0, boardDay: day, boardRefresh: 0 }, { ...ctx(), clock: { day: day + 1 } })).toEqual({ rejected: 'hire_board_changed' });
+    expect(applyCommand(opening.game, { kind: 'refreshBoard', boardDay: day, boardRefresh: 0 }, { ...ctx(), clock: { day: day + 1 } })).toEqual({ rejected: 'hire_board_changed' });
+    const current = applyCommand(opening.game, { kind: 'syncHireBoard' }, { ...ctx(), clock: { day: day + 1 } });
+    if (isRejected(current)) throw new Error(current.rejected);
+    expect(applyCommand(current.game, { kind: 'hire', index: 0, boardDay: day, boardRefresh: 0 }, ctx())).toEqual({ rejected: 'hire_board_changed' });
+    const reroll = applyCommand(current.game, { kind: 'refreshBoard', boardDay: day + 1, boardRefresh: 0 }, ctx());
+    if (isRejected(reroll)) throw new Error(reroll.rejected);
+    expect(reroll.game.profile.bank.gold).toBe(current.game.profile.bank.gold - 15);
+    expect(applyCommand(reroll.game, { kind: 'hire', index: 0, boardDay: day + 1, boardRefresh: 0 }, ctx())).toEqual({ rejected: 'hire_board_changed' });
+    const recruited = applyCommand(reroll.game, { kind: 'hire', index: 0, boardDay: day + 1, boardRefresh: 1 }, ctx());
+    if (isRejected(recruited)) throw new Error(recruited.rejected);
+    expect(recruited.game.profile.bank.gold).toBe(reroll.game.profile.bank.gold - 40);
   });
   it('rejects with the rules’ reason, at commit, in the wrong place or with a stale target', () => {
     expect(applyCommand(null, { kind: 'hire', index: 0 }, ctx())).toEqual({ rejected: 'noGame' });

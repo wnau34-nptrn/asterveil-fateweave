@@ -282,13 +282,13 @@ test('the camp team tab benches and redeploys members; the party row follows the
 
 test('lobby: hiring a new mercenary adds them to the reserve with full roster data; reserves do not crowd the fire', async ({ page }, info) => {
   let seedValue = 5; while (legacyOffers(newProfile(map, seedValue))[0] !== 'mira') seedValue++;
-  await seed(page, null, { ...newProfile(map, seedValue), tutorialDone: true, commander, bank: { ore: 30, gold: 20, shard: 0, dust: 0 } });
+  await seed(page, null, { ...newProfile(map, seedValue), tutorialDone: true, commander, bank: { ore: 30, gold: 40, shard: 0, dust: 0 } });
   await page.goto('./'); await page.locator('#continue').click();
   // The painted camp: front members sit on logs, the middle pair has a character moment.
   await expect(page.locator('.lobby-unit[data-actor=guardian]')).toHaveAttribute('data-pose', 'sit');
   await expect(page.locator('.lobby-unit[data-actor=tracer]')).toHaveAttribute('data-pose', 'idle_alt');
   await page.locator('#lobby-tab-hire').click();
-  await expect(page.locator('#hire-0')).toContainText('จ้าง · 20'); await page.locator('#hire-0').click();
+  await expect(page.locator('#hire-0')).toContainText('จ้าง · 40'); await page.locator('#hire-0').click();
   const p = await savedProfile(page);
   expect(p.members.mira).toEqual({ stars: 1, shards: 0 }); expect(p.party.reserve).toEqual(['mira']); expect(p.company).toContain('mira');
   // Reserves stay off the camp scene: only the main team (at most four) sits at the fire.
@@ -298,7 +298,39 @@ test('lobby: hiring a new mercenary adds them to the reserve with full roster da
   await page.locator('#lobby-tab-team').click(); await expect(page.locator('#lobby-member-mira')).toContainText('มิร่า');
 });
 
-test('lobby market (4A): the broker sheet redraws the board for gold twice per return and sells a contract and a gear box; saved v17', async ({ page }, info) => {
+test('the hiring board keeps paid refreshes after reload and resets for free at 06:00', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 2, 5, 59));
+  const profile = { ...newProfile(map, 5), tutorialDone: true, commander, bank: { ore: 0, gold: 200, shard: 0, dust: 0 } };
+  await seed(page, null, profile);
+  await page.goto('./');
+  await page.locator('#continue').click();
+  await page.locator('#lobby-tab-hire').click();
+  const refresh = page.locator('#hire-refresh');
+  await expect(refresh).toContainText('15');
+  await refresh.click();
+  await expect(refresh).toContainText('30');
+  await refresh.click();
+  await expect(refresh).toBeDisabled();
+  await page.locator('#hire-0').click();
+  const before = await savedProfile(page);
+  expect(before).toMatchObject({ bank: { gold: 115 }, refreshes: 2, taken: [0] });
+  const offers = await page.locator('.hire-list li b').allTextContents();
+
+  await page.reload();
+  await page.locator('#continue').click();
+  await page.locator('#lobby-tab-hire').click();
+  await expect(refresh).toBeDisabled();
+  expect(await page.locator('.hire-list li b').allTextContents()).toEqual(offers);
+  expect(await savedProfile(page)).toMatchObject({ hireBoardCycle: before.hireBoardCycle, refreshes: 2, taken: [0] });
+
+  await page.clock.setFixedTime(new Date(2026, 11, 2, 6, 0));
+  await expect(refresh).toBeEnabled();
+  await expect(refresh).toContainText('15');
+  expect(await savedProfile(page)).toMatchObject({ hireBoardCycle: { day: before.hireBoardCycle!.day + 1 }, bank: { gold: 115 }, refreshes: 0, taken: [] });
+});
+
+test('lobby market (4A): the broker sheet redraws the board for gold twice per day and sells a contract and a gear box; saved v17', async ({ page }, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   const profile = { ...newProfile(map, 5), tutorialDone: true, commander, bank: { ore: 0, gold: 400, shard: 0, dust: 0 } } as Profile;
   const issues: string[] = []; page.on('pageerror', e => issues.push(e.message));
   await seed(page, null, profile); await page.goto('./'); await page.locator('#continue').click();
@@ -313,6 +345,18 @@ test('lobby market (4A): the broker sheet redraws the board for gold twice per r
   let p = await savedProfile(page); expect(p.refreshes).toBe(2); expect(p.bank.gold).toBe(400 - c1! - c2!);
   // The market tab: a contract for the chosen member and a gear box.
   await page.locator('#hire-tab-market').click(); await expect(page.locator('#hire-tab-market')).toHaveAttribute('aria-selected', 'true');
+  for (const [item, asset, position] of [['shard', 'world/items.webp', '100% 0%'], ['contract', 'ui/market.webp', '0% 0%'],
+    ['gearbox', 'ui/market.webp', '100% 0%'], ['repel', 'ui/equip/potion_items.webp', '40% 0%']] as const) {
+    const art = page.locator(`.market-item[data-item="${item}"] .market-icon .equip-sprite`);
+    await expect(art).toHaveCSS('background-position', position);
+    await expect(art).toHaveCSS('background-image', new RegExp(asset.replace('.', '\\.')));
+    expect(await art.evaluate(async el => {
+      const url = getComputedStyle(el).backgroundImage.slice(5, -2);
+      const img = new Image(); img.src = url; await img.decode();
+      const { width, height } = el.getBoundingClientRect();
+      return Math.round(width) === 38 && Math.round(height) === 38;
+    })).toBe(true);
+  }
   await reachable(page, '#buy-contract');
   await page.screenshot({ path: info.outputPath('lobby-market.png') });
   await page.locator('#contract-hero').selectOption('tracer'); await page.locator('#buy-contract').click();
@@ -321,7 +365,7 @@ test('lobby market (4A): the broker sheet redraws the board for gold twice per r
   await page.locator('#buy-gearbox').click(); await expect(page.locator('.lobby-result')).toContainText('หีบอุปกรณ์');
   p = await savedProfile(page);
   expect(p.members.tracer!.shards).toBe(map.company.shardsPerDuplicate); expect(p.shop).toEqual({ contract: 1, gearbox: 1 }); expect(p.items).toHaveLength(1); expect(p.items[0]!.rarity).toBeGreaterThanOrEqual(2);
-  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).version, key)).toBe(73);
+  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).version, key)).toBe(74);
   expect(issues).toEqual([]);
 });
 
@@ -519,7 +563,7 @@ test('camp travel (4B) and optional elite returns (4C): rest brings the meadow e
   const start = findTiles(map, 'start')[0]!; await reachable(page, `#travel-${start.x}-${start.y}`); await page.locator(`#travel-${start.x}-${start.y}`).click();
   await expect(page.locator('#world-message')).toContainText('วาร์ปกลับทางเข้าด่าน');
   run = await saved(page); expect(run.position).toEqual(start);
-  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).version, key)).toBe(73);
+  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).version, key)).toBe(74);
   expect(issues).toEqual([]);
 });
 
@@ -530,7 +574,7 @@ test('the smith smelts ore into veil dust, capped per return; saved v18', async 
   await openForgeTools(page);await page.locator('#forge-tab-smelt').click();await page.locator('#forge-target').selectOption('5');await reachable(page,'#forge-smelt');await page.locator('#forge-smelt').click();await page.locator('#forge-confirm').click();
   await expect(page.locator('.lobby-result')).toContainText('หลอมแร่ดาวเป็นฝุ่นดาว 5');
   const p = await savedProfile(page); expect(p.bank.dust).toBe(5); expect(p.bank.ore).toBe(500 - 5 * f.smeltOre); expect(p.smelted).toBe(5);
-  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).version, key)).toBe(73);
+  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).version, key)).toBe(74);
 });
 
 test('commander identity replaces the legacy camp name without rewriting saves', async ({ page }) => {
@@ -579,10 +623,10 @@ test('lobby: hire a duplicate, upgrade a star, pick the team, depart, and withdr
   const issues: string[] = []; page.on('pageerror', e => issues.push(e.message));
   await page.goto('./'); await expect(page.locator('#continue')).toContainText('เข้าค่าย'); await page.locator('#continue').click();
   await expect(page.locator('#lobby-view')).toBeVisible(); await page.screenshot({ path: info.outputPath('lobby.png') });
-  await page.locator('#lobby-tab-hire').click(); await expect(page.locator('#hire-0')).toContainText('จ้าง · 20');
+  await page.locator('#lobby-tab-hire').click(); await expect(page.locator('#hire-0')).toContainText('จ้าง · 40');
   await page.screenshot({ path: info.outputPath('lobby-hire.png') });
   await page.locator('#hire-0').click(); await expect(page.locator('#hire-0')).toContainText('จ้างแล้ว');
-  expect((await savedProfile(page)).members[offer]).toEqual({ stars: 1, shards: map.company.shardsPerDuplicate }); expect((await savedProfile(page)).bank).toMatchObject({ ore: 120, gold: 20 });
+  expect((await savedProfile(page)).members[offer]).toEqual({ stars: 1, shards: map.company.shardsPerDuplicate }); expect((await savedProfile(page)).bank).toMatchObject({ ore: 120, gold: 0 });
   await page.locator('[data-lobby=close]').click();
   await page.locator('#lobby-tab-team').click(); await page.locator(`#lobby-member-${offer}`).click();
   await expect(page.locator('#lobby-upgrade')).toContainText('อัปดาว · ★1'); await page.locator('#lobby-upgrade').scrollIntoViewIfNeeded(); await reachable(page, '#lobby-upgrade');
@@ -901,7 +945,7 @@ test('puzzles: rune stones in order open the vault door, a boulder fills its pit
   }
   await expect(page.locator('#world-message')).toContainText('ประตูหินเปิด'); await expect(page.locator(`.puzzle-door[data-door="${runes.id}"]`)).toHaveClass(/open/);
   let raw = await page.evaluate(k => JSON.parse(localStorage.getItem(k)!), key);
-  expect(raw.version).toBe(73); expect(raw.run.solved).toContain(runes.id);
+  expect(raw.version).toBe(74); expect(raw.run.solved).toContain(runes.id);
   // Walk through the door to the vault chest.
   await page.evaluate(([k, x, y]) => { const s = JSON.parse(localStorage.getItem(k as string)!); s.run.position = { x: (x as number) - 1, y }; localStorage.setItem(k as string, JSON.stringify(s)); }, [key, runes.door.x, runes.door.y]);
   await page.reload(); await page.locator('#continue').click();
@@ -941,7 +985,7 @@ test('map events: stepping on one opens its choices; the shrine heals with a wou
   await page.locator('#event-pray').click(); await expect(page.locator('#event-dialog')).toBeHidden();
   await expect(page.locator('#world-message')).toContainText('ศาลประทานพร');
   let raw = await page.evaluate(k => JSON.parse(localStorage.getItem(k)!), key);
-  expect(raw.version).toBe(73); expect(raw.run.eventsDone).toEqual([shrine.id]); expect(raw.run.members.guardian.wound).toBe(5); expect(raw.run.hp.guardian).toBeGreaterThan(20);
+  expect(raw.version).toBe(74); expect(raw.run.eventsDone).toEqual([shrine.id]); expect(raw.run.members.guardian.wound).toBe(5); expect(raw.run.hp.guardian).toBeGreaterThan(20);
   await expect(page.locator(`.event-mark[data-event="${shrine.id}"]`)).toBeHidden();
   // The merchant stays open between trades.
   await page.evaluate(([k, x, y]) => { const s = JSON.parse(localStorage.getItem(k as string)!); s.run.position = { x, y: (y as number) + 1 }; s.run.resources.ore = 24; localStorage.setItem(k as string, JSON.stringify(s)); }, [key, merchant.x, merchant.y]);
@@ -1105,7 +1149,7 @@ test('map bag (2026-10-17): wear a find away from camp, take it off, read a memb
   await page.screenshot({ path: info.outputPath('map-team.png') });
   await page.locator('#map-team-content .team-card.empty.target[data-side=reserve]').first().click();
   await expect.poll(async () => (await saved(page)).roster).toEqual({ deployed: ['guardian', 'tracer', 'weaver'], reserve: ['healer'] });
-  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).version, key)).toBe(73);
+  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).version, key)).toBe(74);
   expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
   expect(issues).toEqual([]);
 });
@@ -1232,7 +1276,7 @@ test('lobby talent tree: its own sheet; spend points level by level, gates show,
   expect(await page.evaluate(() => document.scrollingElement!.scrollHeight <= innerHeight)).toBe(true);
   await page.screenshot({ path: info.outputPath('lobby-talents-phone.png') });
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('asterveil.fateweave.expedition.v1')!));
-  expect(saved.version).toBe(73); expect(saved.profile.members.guardian.talents).toEqual({ c1s: 1, a1: 2 }); expect(saved.profile.members.guardian.loadout).toEqual(['guard', 'rally']);
+  expect(saved.version).toBe(74); expect(saved.profile.members.guardian.talents).toEqual({ c1s: 1, a1: 2 }); expect(saved.profile.members.guardian.loadout).toEqual(['guard', 'rally']);
   // Back to the team sheet: the card shows the new max HP.
   await closeTalentDetails(page);await page.locator('#camp-character-dialog [data-world=character-close]').click(); await expect(page.locator('#lobby-sheet-title')).toContainText('จัดทีม');
   await expect(page.locator('#lobby-member-guardian')).toContainText(`HP ${Math.round(76 * (100 + 3 + 10) / 100)}`);
@@ -1281,7 +1325,7 @@ test('lobby equipment: its own sheet; equip, class weapons, swap, unequip, salva
   expect(await page.evaluate(() => document.scrollingElement!.scrollHeight <= innerHeight)).toBe(true);
   await page.screenshot({ path: info.outputPath('lobby-gear-phone.png') });
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('asterveil.fateweave.expedition.v1')!));
-  expect(saved.version).toBe(73); expect(saved.profile.members.guardian.gear.charm.uid).toBe(4); expect(saved.profile.items.map((i: { uid: number }) => i.uid)).toEqual([3]);
+  expect(saved.version).toBe(74); expect(saved.profile.members.guardian.gear.charm.uid).toBe(4); expect(saved.profile.items.map((i: { uid: number }) => i.uid)).toEqual([3]);
   expect(saved.profile.bank).toMatchObject({ ore: 7, dust: 5 });
 });
 
@@ -1324,7 +1368,7 @@ test('lobby forge: enhance, fuse and reroll from its own menu; saved v11', async
   expect(await page.evaluate(() => document.scrollingElement!.scrollHeight <= innerHeight)).toBe(true);
   await page.screenshot({ path: info.outputPath('lobby-forge-phone.png') });
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('asterveil.fateweave.expedition.v1')!));
-  expect(saved.version).toBe(73); expect(saved.profile.items).toHaveLength(1); expect(saved.profile.items[0]).toMatchObject({ uid: 1, rarity: 2 });
+  expect(saved.version).toBe(74); expect(saved.profile.items).toHaveLength(1); expect(saved.profile.items[0]).toMatchObject({ uid: 1, rarity: 2 });
   expect(saved.profile.bank).toMatchObject({ ore: 96, gold: 0, shard: 0, dust: 19 }); expect(saved.profile.forge).toBeGreaterThan(0);
 });
 
@@ -1358,7 +1402,7 @@ test('potions: brew in the lobby, pack 3 on departure, drink a salve and a repel
   await page.locator('[data-world="pack-close"]').click();
   await expect(page.locator('#danger-chip')).toContainText('ไล่อสูร 10 ก้าว');
   saved = await page.evaluate(() => JSON.parse(localStorage.getItem('asterveil.fateweave.expedition.v1')!));
-  expect(saved.version).toBe(73); expect(saved.run.potions).toEqual({ salve: 2, tonic: 0, repel: 0, calm: 0 }); expect(saved.run.repel).toBe(10); expect(saved.run.hp.guardian).toBeGreaterThan(10);
+  expect(saved.version).toBe(74); expect(saved.run.potions).toEqual({ salve: 2, tonic: 0, repel: 0, calm: 0 }); expect(saved.run.repel).toBe(10); expect(saved.run.hp.guardian).toBeGreaterThan(10);
 });
 
 test('camp NPCs stand at their stations, open their service when tapped and greet with a line', async ({ page }, info) => {

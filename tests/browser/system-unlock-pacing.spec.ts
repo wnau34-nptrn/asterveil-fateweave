@@ -49,12 +49,12 @@ for (const milestone of [0, 1, 2]) test(`approved pacing after MAP ${milestone},
     const gold = (await saved()).bank.gold;
     await expect(page.locator('.lobby-locked')).toHaveCount(0);
     await page.locator('#hire-0').click();
-    expect((await saved()).bank.gold).toBe(gold - map.company.hireCost);
+    expect((await saved()).bank.gold).toBe(gold - map.company.dailyHireCost);
     expect((await saved()).taken).toContain(0);
     await page.screenshot({ path: 'docs/validation/system-unlock-pacing/hiring-map2-390.png' });
     await page.locator('#hire-tab-market').click(); await page.locator('#buy-repel').click();
     expect((await saved()).shop.repel).toBe(1);
-    expect((await saved()).bank.gold).toBe(gold - map.company.hireCost - map.shop.items.repel.price);
+    expect((await saved()).bank.gold).toBe(gold - map.company.dailyHireCost - map.shop.items.repel.price);
     await page.locator('[data-lobby=close]').click();
     await page.locator('#lobby-tab-hunt').click();
     await page.locator('#hunt-target').selectOption('guardian'); await page.locator('#hunt-apply').click();
