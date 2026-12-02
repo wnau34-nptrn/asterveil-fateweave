@@ -465,7 +465,7 @@ export type ShopItemId = typeof SHOP_ITEMS[number];
 export interface ShopRules {
   items: Record<ShopItemId, { price: number; limit: number }>;
   gearboxWeights: readonly number[];
-  // The hiring board can be redrawn this many times per return, each at the next price.
+  // The hiring board can be redrawn at these prices, in order.
   refreshCosts: readonly number[];
 }
 export interface CompanyRules {
@@ -474,7 +474,7 @@ export interface CompanyRules {
   // Parked characters (owner OD-14, 2026-10-30): kept by companies that already own them, but no board, story or
   // featured offer brings them in anew.
   parked?: readonly string[];
-  hireCost: number; dismissRefund: number; offers: number; maxStars: number; starStatPercent: number;
+  hireCost: number; dailyHireCost: number; dismissRefund: number; offers: number; maxStars: number; starStatPercent: number;
   // P04-02 (OD-15/16/23): each star costs character shards (a duplicate = `shardsPerDuplicate`) and ore; universal
   // shards may pay any part of the shards.
   starCosts: readonly { shards: number; ore: number }[];
@@ -505,10 +505,12 @@ export interface Bank { ore: number; gold: number; shard: number; dust: number }
 // `camp`: the name of the player's ค่ายทหารรับจ้าง (owner 2026-10-21), shown in the lobby, summary and arena.
 export interface Commander { name: string; crest: string; color: string; camp: string }
 export interface Profile {
-  // Legacy hiring pool frozen until the next board refresh/return (save v43).
+  // Legacy hiring pool frozen until the next hiring board rotation (save v43).
   boardPool?: string[];
   // The featured-slot lineup of the open board (save v47); refreshed with the board. Missing = the map's lineup.
   boardFeatured?: string[];
+  // The first daily cycle preserves the legacy lineup until the next day starts.
+  hireBoardCycle?: { day: number; legacyReturns?: number };
   bossLoot?:Record<string,BossProgress>;
   hunt?:{target?:string;pity:Record<string,number>};
   seed: number; returns: number; tutorialDone: boolean;
@@ -542,11 +544,11 @@ export interface Profile {
   quests: Record<string, { progress: number; claimed: boolean }>;
   // Guided tasks claimed or skipped (save v32; missing = none).
   guides?: Record<string, 'claimed' | 'skipped'>;
-  // 4A: market items bought and hiring-board refreshes used since the last return (both reset on return).
+  // Market purchases reset on return. Paid hiring refreshes reset when the board rotates to a new day.
   shop: Partial<Record<ShopItemId, number>>; refreshes: number;
   // Veil dust smelted from ore since the last return (reset on return).
   smelted: number;
-  // Hiring board taken indexes for the current `returns` count.
+  // Taken indexes for the current hiring board.
   taken: number[];
   forgeLevel?: number;
   expeditions: number; completes: number;
