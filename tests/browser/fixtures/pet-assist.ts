@@ -3,6 +3,7 @@
 import Phaser from 'phaser';
 import { veilSiege } from '../../../src/content/encounters/veil-siege';
 import { heroes } from '../../../src/content/heroes/team';
+import { mercenaries } from '../../../src/content/heroes/mercenaries';
 import { BattleScene } from '../../../src/game/scenes/BattleScene';
 import { BattleUI } from '../../../src/ui/battle-ui';
 import { beginBattle, currentHeroId, resolveCommand, withPet } from '../../../src/core/battle/engine';
@@ -19,8 +20,10 @@ import '../../../src/ui/components.css';
 import '../../../src/ui/pets.css';
 
 const params = new URLSearchParams(location.search);
+const lineup = params.get('lineup');
+const party = lineup ? [...heroes, mercenaries.find(hero => hero.id === 'garran')!].slice(0, lineup.length) : heroes.slice(0, 4);
 const base: EncounterDefinition = { ...structuredClone(veilSiege), id: 'pet-qa',
-  heroes: heroes.slice(0, 4).map((h, i) => ({ ...h, maxHp: 100, speed: 110 - i })),
+  heroes: party.map((h, i) => ({ ...h, lane: lineup ? lineup[i] === 'b' ? 'back' : 'front' : h.lane, maxHp: 100, speed: 110 - i })),
   enemies: veilSiege.enemies.map(e => ({ ...e, maxHp: 3000 })),
   intents: veilSiege.enemies.map(e => ({ sourceId: e.id, targetSlot: 0, name: 'Raking Slash', damage: 2, kind: 'physical' as const })),
 };
@@ -32,7 +35,7 @@ const ui = new BattleUI(document.querySelector('#battle-view')!, data);
 const scene = new BattleScene(data, id => ui.choose(id, 'canvas'), () => ui.sceneReady(), () => ui.fieldLayoutChanged());
 ui.attach(scene);
 new Phaser.Game({ type: Phaser.AUTO, parent: 'game', transparent: true, scale: { mode: Phaser.Scale.NONE, width: 320, height: 240 }, scene: [scene], fps: { target: 60 }, audio: { noAudio: true } });
-const entry = { hp: Object.fromEntries(data.heroes.map((h, i) => [h.id, [100, 55, 30, 70][i]!])) };
+const entry = { hp: Object.fromEntries(data.heroes.map((h, i) => [h.id, h.id === params.get('down') ? 0 : [100, 55, 30, 70, 80][i]!])) };
 // `warm=1` (hasten): the first hero already used its third skill on f1 this round, so a cooldown is running for the pet to shorten.
 const initial = beginBattle(data, entry).state, hero = currentHeroId(initial, data)!;
 const commands = params.has('warm') ? resolveCommand(initial, data, { beat: initial.beat, heroId: hero, action: data.heroes.find(h => h.id === hero)!.actions.find(a => a !== 'attack' && a !== 'guard')!, targetId: 'f1' }).state.commands : [];
@@ -40,5 +43,6 @@ ui.open({ kind: 'random', data, entry, commands, commit: () => true, leaveLabel:
 new ResizeObserver(() => scene.refreshLayout()).observe(document.querySelector('#game')!);
 void document.fonts.ready.then(() => scene.refreshLayout());
 const painted = () => { const out: string[] = []; const visit = (list: Phaser.GameObjects.GameObject[]) => { for (const item of list) { if (item instanceof Phaser.GameObjects.Container) visit(item.list); if (item instanceof Phaser.GameObjects.Image && item.texture.key === 'pet-assist-fx') out.push(item.frame.name); } }; visit(scene.children.getChildren()); return out; };
-declare global { interface Window { petQA: { painted: () => string[] } } }
-window.petQA = { painted };
+const heroFeet = () => data.heroes.map(h => { const { x, y } = scene.actorPanels.get(h.id)!; return { x, y }; });
+declare global { interface Window { petQA: { painted: typeof painted; heroFeet: typeof heroFeet } } }
+window.petQA = { painted, heroFeet };
