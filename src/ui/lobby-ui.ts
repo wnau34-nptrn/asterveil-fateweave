@@ -26,10 +26,10 @@ import { formation } from '../core/world/formation';
 import type { HireSlot } from '../core/command/client-view';
 import { formationGrid, formationTap, laneName } from './formation-grid';
 import { actorArt, actorFootOrigins, lobbyArt, lobbyPose, NPC_IDS, npcAtlasUrl, npcBustsUrl, npcStationsUrl, unitsUrl, type LobbyPose, type NpcId } from '../game/visuals/assets';
-import { type IconName, icon } from './icons';
+import { icon } from './icons';
 import region from '../content/world/region_ch1.json';
 import { worldArtUrl } from '../game/visuals/world-art';
-import { gearArt, potionArt } from './equip-art';
+import { gearArt, itemArt, marketItemArt, potionArt, type MaterialArtId } from './equip-art';
 import { sweepBook, sweepReason, sweepsLeft } from '../core/world/sweep';
 import { partyLine } from '../core/world/tomes';
 import { boardReady, questBoardBody, questTabs, type QuestTab } from './quest-board';
@@ -540,7 +540,7 @@ export class LobbyUI {
       <button class="lobby-pan-button" data-lobby="pan" data-dir="-1" aria-label="เลื่อนดูค่ายทางซ้าย" tabindex="-1">${icon('left')}</button><button class="lobby-pan-button" data-lobby="pan" data-dir="1" aria-label="เลื่อนดูค่ายทางขวา" tabindex="-1">${icon('right')}</button>
       <header class="lobby-top"><button data-lobby="home" class="round-glass" aria-label="กลับหน้าแรก">${icon('left')}</button>${this.musicButton()}
         <div class="lobby-who"><p class="eyebrow">${p.commander ? 'ผู้บัญชาการ' : 'ค่ายทหารรับจ้าง'} · ${savePlace() === 'server' ? 'บันทึกบนเซิร์ฟเวอร์' : this.view!.saved ? 'บันทึกอัตโนมัติ' : 'บันทึกบนเครื่องนี้ไม่ได้'}</p><h1 id="lobby-commander">${p.commander ? this.escape(p.commander.name) : 'ค่ายทหารรับจ้าง'} <small>· ค่าย Lv${levelOf(this.map,p)}</small></h1></div><button id="lobby-tab-hunt" data-lobby="tab" data-tab="hunt" class="lobby-farm round-glass" aria-controls="lobby-sheet" aria-expanded="${this.sheet==='hunt'}">${icon('goal')}<span>แผนฟาร์ม${this.locked('hunt')?' 🔒':''}</span></button>
-        <button id="lobby-bank" class="lobby-bank" data-lobby="bank" aria-expanded="${this.bankInfo}" aria-controls="lobby-bank-legend" aria-label="คลัง เหรียญทอง ${p.bank.gold} แร่ดาว ${p.bank.ore} เศษกลาง ${p.bank.shard} ฝุ่นดาว ${p.bank.dust} · แตะเพื่อดูชื่อและการใช้งาน"><span class="glass-capsule" data-bank="gold">${icon('gold')}<b>${p.bank.gold}</b></span><span class="glass-capsule" data-bank="ore">${icon('ore')}<b>${p.bank.ore}</b></span><span class="glass-capsule">${icon('seal')}<b>${p.bank.shard}</b></span><span class="glass-capsule">${icon('dust')}<b>${p.bank.dust}</b></span></button></header>${this.bankInfo ? this.bankLegend(p) : ''}
+        <button id="lobby-bank" class="lobby-bank" data-lobby="bank" aria-expanded="${this.bankInfo}" aria-controls="lobby-bank-legend" aria-label="คลัง เหรียญทอง ${p.bank.gold} แร่ดาว ${p.bank.ore} เศษกลาง ${p.bank.shard} ฝุ่นดาว ${p.bank.dust} · แตะเพื่อดูชื่อและการใช้งาน"><span class="glass-capsule" data-bank="gold">${itemArt('gold')}<b>${p.bank.gold}</b></span><span class="glass-capsule" data-bank="ore">${itemArt('ore')}<b>${p.bank.ore}</b></span><span class="glass-capsule">${itemArt('shard')}<b>${p.bank.shard}</b></span><span class="glass-capsule">${itemArt('dust')}<b>${p.bank.dust}</b></span></button></header>${this.bankInfo ? this.bankLegend(p) : ''}
       ${this.topBoards(p)}${this.chatEntry()}
       ${p.overflow?.length?`<button id="lobby-overflow" data-lobby="overflow" class="secondary storage-notice">ของรอจัด ${p.overflow.length} ชิ้น · เปิดถาดก่อนออกเดินทาง</button>`:""}
       ${last ? `<p class="lobby-result glass-capsule ${toast}" data-outcome="${last.outcome}" role="status">${icon(last.outcome === 'wiped' ? 'danger' : last.outcome === 'complete' ? 'star' : 'camp')}<span><b>${outcomeText[last.outcome]}</b> · เดิน ${last.steps} ก้าว ชนะ ${last.wins} ศึก · ได้แร่ดาว ${last.ore}${last.gold ? ` เหรียญทอง ${last.gold}` : ''}${last.shard ? ` เศษกลาง ${last.shard}` : ''}${last.outcome === 'wiped' ? ' (เก็บได้ครึ่งเดียว)' : ''}${last.items ? ` · อุปกรณ์ ${last.items} ชิ้น` : ''}${last.salvaged ? ` (คลังเต็ม แยกชิ้นอัตโนมัติ ${last.salvaged})` : ''}${this.campLines(p)}</span></p>`
@@ -586,13 +586,13 @@ export class LobbyUI {
     return `<div class="lobby-scene" aria-hidden="true" style="--lobby-bg:url(${lobbyArt('lobby_bg')});--lobby-fg:url(${lobbyArt('lobby_fg')});--lobby-pit:url(${lobbyArt('lobby_firepit')})"><div class="lobby-fire"><b></b><span class="lobby-flame"><i></i></span></div>${staff}${units}<div class="lobby-fg"></div><div class="lobby-embers">${'<i></i>'.repeat(7)}</div></div>`;
   }
   private bankLegend(p: Profile): string {
-    const rows: readonly [IconName, string, number, string][] = [
+    const rows: readonly [MaterialArtId, string, number, string][] = [
       ['gold', resourceText.gold.name, p.bank.gold, 'จ้างทหารรับจ้างและซื้อของที่ตลาด'],
       ['ore', resourceText.ore.name, p.bank.ore, 'อัปดาว ปรุงยา และตีอุปกรณ์'],
-      ['seal', resourceText.shard.name, p.bank.shard, 'ใช้แทนเศษของใครก็ได้ตอนอัปดาว'],
+      ['shard', resourceText.shard.name, p.bank.shard, 'ใช้แทนเศษของใครก็ได้ตอนอัปดาว'],
       ['dust', 'ฝุ่นดาว', p.bank.dust, 'ต้นทุนงานโรงตีเหล็ก ได้จากแปรรูปแร่'],
     ];
-    return `<section id="lobby-bank-legend" class="bank-legend" aria-label="ทรัพยากรของค่าย"><ul>${rows.map(([ic, name, n, use]) => `<li>${icon(ic)}<span><b>${name} ${n}</b><small>${use}</small></span></li>`).join('')}</ul><button class="secondary bank-close" data-lobby="bank">ปิด</button></section>`;
+    return `<section id="lobby-bank-legend" class="bank-legend" aria-label="ทรัพยากรของค่าย"><ul>${rows.map(([ic, name, n, use]) => `<li>${itemArt(ic)}<span><b>${name} ${n}</b><small>${use}</small></span></li>`).join('')}</ul><button class="secondary bank-close" data-lobby="bank">ปิด</button></section>`;
   }
   private lanes(p: Profile): Record<string, Lane> { return formation(p.party, recommendedLane(this.lookup, this.map)); }
   private card(p: Profile, id: string | undefined, group: Group, slot: number): string {
@@ -700,7 +700,7 @@ export class LobbyUI {
   // Map potions (2D-5): brew for ore and veil dust; each departure packs up to `carry` of each.
   private brewing(p: Profile): string {
     const rules = this.map.potions; const why: Record<string, string> = { ore: 'แร่ดาวไม่พอ', dust: 'ฝุ่นดาวไม่พอ', full: 'ยาเต็มคลัง' };
-    return `<p class="hire-cost">${icon('ore')} ${p.bank.ore} · ${icon('dust')} ${p.bank.dust} · ออกเดินทางแล้วพายาไปอย่างละไม่เกิน ${rules.carry} ขวด ที่เหลือเก็บไว้ที่ค่าย</p>
+    return `<p class="hire-cost">${itemArt('ore')} ${p.bank.ore} · ${itemArt('dust')} ${p.bank.dust} · ออกเดินทางแล้วพายาไปอย่างละไม่เกิน ${rules.carry} ขวด ที่เหลือเก็บไว้ที่ค่าย</p>
       <ul class="hire-list brew-list">${POTION_IDS.map(id => { const cost = rules.brew[id]; const reason = brewReason(p, this.map, id);
         return `<li>${potionArt(id)}<span><b>${potionText[id].name}</b><small>${potionText[id].help(rules)}</small><small class="hire-status">มีที่ค่าย ${p.potions[id]} ขวด · จะพาไป ${Math.min(rules.carry, p.potions[id])}</small></span>
           <button id="brew-${id}" data-lobby="brew" data-potion="${id}" class="secondary"${reason ? ' disabled' : ''}>${reason ? why[reason] : `ปรุง · แร่ ${cost.ore} ผง ${cost.dust}`}</button></li>`; }).join('')}</ul>
@@ -722,7 +722,7 @@ export class LobbyUI {
     const period = p.hireBoardCycle ? 'วันนี้' : 'รอบนี้';
     const refresh = `<button id="hire-refresh" data-lobby="refresh" class="secondary hire-refresh"${rr ? ' disabled' : ''}>${icon('reroll')}<span>${rr === 'limit' ? `สุ่มป้ายครบแล้ว${period}` : `สุ่มป้ายใหม่ · ${costs[p.refreshes]} เหรียญทอง`}<small>เหลือ ${left}/${costs.length} ครั้ง${p.hireBoardCycle ? ` · ${period}` : ''}${rr === 'gold' ? ' · เหรียญทองไม่พอ' : ''}</small></span></button>`;
     const lanes = (['all', 'front', 'back'] as const).map(l => `<button id="hire-lane-${l}" class="ui-chip" data-lobby="hire-lane" data-lane="${l}" aria-pressed="${this.lane === l}">${{ all: 'ทั้งหมด', front: 'แนวหน้า', back: 'แนวหลัง' }[l]}</button>`).join('');
-    return `${tabs}<div class="hire-top"><p class="hire-cost">จ้างคนละ ${hireCost(p, this.map)} เหรียญทอง · ${p.hireBoardCycle ? 'ป้ายเปลี่ยนเมื่อขึ้นวันใหม่ 06:00 น.' : 'ป้ายเปลี่ยนใหม่เมื่อกลับจากการเดินทาง'}</p><span class="ui-pill" aria-label="มีเหรียญทอง ${p.bank.gold}">${icon('gold')}${p.bank.gold}</span></div><div class="hire-lanes" role="group" aria-label="กรองตามแนว">${lanes}</div>${refresh}
+    return `${tabs}<div class="hire-top"><p class="hire-cost">จ้างคนละ ${hireCost(p, this.map)} เหรียญทอง · ${p.hireBoardCycle ? 'ป้ายเปลี่ยนเมื่อขึ้นวันใหม่ 06:00 น.' : 'ป้ายเปลี่ยนใหม่เมื่อกลับจากการเดินทาง'}</p><span class="ui-pill" aria-label="มีเหรียญทอง ${p.bank.gold}">${itemArt('gold')}${p.bank.gold}</span></div><div class="hire-lanes" role="group" aria-label="กรองตามแนว">${lanes}</div>${refresh}
       <ul class="hire-list hire-board">${this.offers.map(({ heroId: id, reason }, i) => ({ id, i, reason })).filter(({ id }) => this.lane === 'all' || this.hero(id).lane === this.lane).map(({ id, i, reason }) => {
         const h = this.hero(id); const text = heroText[id]!; const m = p.members[id];
         const status = m ? `${this.stars(m.stars)} เศษ ${m.shards} · มีในค่าย` : 'ใหม่ · ★1';
@@ -821,16 +821,13 @@ export class LobbyUI {
   // 4A market: gold-coin goods, each with a limit per return home.
   private marketList(p: Profile): string {
     const why: Record<string, string> = { limit: 'หมดแล้วรอบนี้', gold: 'เหรียญทองไม่พอ', bag: 'คลังเต็ม', maxed: 'ดาวเต็มแล้ว', hero: 'เลือกคน', full: 'เกินเพดานคลัง' };
-    const glyph: Record<ShopItemId, Parameters<typeof icon>[0]> = { shard: 'seal', contract: 'starBadge', gearbox: 'chest', repel: 'potionRepel' };
     const pickable = p.company.filter(id => (p.members[id]?.stars ?? 1) < this.map.company.maxStars);
-    return `<p class="hire-cost"><span class="icon-gold">${icon('gold')}</span> มี ${p.bank.gold} เหรียญทอง · ของในตลาดเติมใหม่ทุกครั้งที่กลับจากการเดินทาง</p>
+    return `<p class="hire-cost market-stock">${itemArt('gold')} มี ${p.bank.gold} เหรียญทอง · ของในตลาดเติมใหม่ทุกครั้งที่กลับจากการเดินทาง</p>
       <ul class="hire-list market-list">${SHOP_ITEMS.map(item => {
         const def = this.map.shop.items[item]; const left = shopLeft(p, this.map, item); const t = shopText[item];
         const reason = item === 'contract' ? buyReason(p, this.map, item, pickable[0]) : buyReason(p, this.map, item);
         const pick = item === 'contract' ? `<label class="contract-pick"><span>ให้</span><select id="contract-hero" aria-label="เลือกสมาชิกที่จะรับเศษ">${pickable.map(id => `<option value="${id}">${heroText[id]?.name ?? id} ${'★'.repeat(p.members[id]!.stars)} · เศษ ${p.members[id]!.shards}</option>`).join('')}</select></label>` : '';
-        // ART-WORLD-PROPS-002: the contract and gear box are painted (2-cell atlas); seals and repel keep their icons.
-        const art = item === 'contract' || item === 'gearbox' ? `<i class="market-art" data-item="${item}"></i>` : icon(glyph[item]);
-        return `<li class="market-item" data-item="${item}"><span class="market-icon" aria-hidden="true">${art}</span><span><b>${t.name}</b><small>${t.help}</small><small class="hire-status">เหลือ ${left}/${def.limit} ในรอบนี้</small>${pick}</span>
+        return `<li class="market-item" data-item="${item}"><span class="market-icon" aria-hidden="true">${marketItemArt(item)}</span><span><b>${t.name}</b><small>${t.help}</small><small class="hire-status">เหลือ ${left}/${def.limit} ในรอบนี้</small>${pick}</span>
           <button id="buy-${item}" data-lobby="buy" data-item="${item}" class="secondary"${reason ? ' disabled' : ''} aria-label="ซื้อ${t.name} ใช้เหรียญทอง ${def.price}">${reason ? why[reason] ?? 'ซื้อไม่ได้' : `ซื้อ · ${def.price}`}</button></li>`;
       }).join('')}</ul>`;
   }

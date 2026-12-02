@@ -62,11 +62,10 @@
 .forge-enhancement .forge-resources { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
 .forge-enhancement .forge-resource { min-width: 0; min-height: 64px; padding: 6px 10px; border: 1px solid var(--enhance-edge); border-radius: 8px; background: linear-gradient(140deg,#19344d,#0c1e32); font-size: .875rem; line-height: 1.5rem; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .forge-enhancement .forge-resource b { display: flex; gap: 4px; align-items: center; font-size: inherit; }
-.forge-enhancement .forge-resource .icon { flex: 0 0 18px; width: 18px; height: 18px; margin: 0; color: var(--veil-cyan); }
-.forge-enhancement .forge-resource:nth-child(2) .icon { color: var(--gold-light); }
-.forge-enhancement .forge-resource span { display: block; color: var(--text-muted); }
+.forge-enhancement .forge-resource :is(.item-art, .potion-art) { --art: 18px; margin: 0; }
+.forge-enhancement .forge-resource > span { display: block; color: var(--text-muted); }
 .forge-enhancement .forge-resource.shortage { border-color: var(--danger-coral); background: linear-gradient(140deg,#452933,#2d1e2b); }
-.forge-enhancement .forge-resource.shortage span { color: #ffc8b4; }
+.forge-enhancement .forge-resource.shortage > span { color: #ffc8b4; }
 .forge-enhancement .forge-cost-status { margin: 4px 0 0; font-size: .75rem; line-height: 1.25rem; text-align: center; color: var(--text-muted); }
 .forge-enhancement .forge-cost-status.forge-reason { font-size: .75rem; color: #ffc8b4; }
 .forge-enhancement .forge-footer-buttons { display: flex; gap: 8px; margin-top: 8px; }
@@ -200,7 +199,7 @@
 .forge-service-page .forge-refund dd { overflow-wrap: anywhere; }
 .forge-service-page .forge-exchange { text-align: center; border-color: var(--gold-edge); }
 .forge-service-page .forge-exchange > div { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; }
-.forge-service-page .forge-exchange .icon { width: 36px; height: 36px; color: var(--veil-cyan); }
+.forge-service-page .forge-exchange :is(.item-art, .potion-art) { --art: 36px; }
 .forge-service-ledger { width: 100%; border-collapse: collapse; font-size: .75rem; text-align: right; font-variant-numeric: tabular-nums; }
 .forge-service-ledger caption { color: var(--gold-light); text-align: left; }
 .forge-service-ledger :is(th,td) { padding: 4px 2px; overflow-wrap: anywhere; }

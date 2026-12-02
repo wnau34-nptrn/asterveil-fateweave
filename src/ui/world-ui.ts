@@ -30,11 +30,11 @@ import { unitsUrl } from '../game/visuals/assets';
 import { petBlessing, petSightings } from '../core/world/pet-blessings';
 import { blessingIcon, petFollowerSprite } from './pet-art';
 import { petBlessingText } from './pet-panel';
-import { SOURCE_TILE, openingFrame, chestFrame, decorAt, itemFrame, floorFrame, fogLayers, landmarkAt, tileSizeFor, tileFrame, lakeHighFrame, mapArt, mineDecor, mineRails, railAt, worldArtUrl, type Landmark } from '../game/visuals/world-art';
+import { SOURCE_TILE, openingFrame, chestFrame, decorAt, floorFrame, fogLayers, landmarkAt, tileSizeFor, tileFrame, lakeHighFrame, mapArt, mineDecor, mineRails, railAt, worldArtUrl, type Landmark } from '../game/visuals/world-art';
 import { questLine, rewardText, storyQuestText, mapQuestText, sideQuestText, choiceText, eventChoices, eventReasonText, eventText, heroText, itemLines, itemName, itemOwner, potionText, resourceOrder, resourceText, tomeThai } from './th';
 import { tomeCount } from '../core/world/tomes';
-import { icon, lineIcon } from './icons';
-import { gearArt, potionArt } from './equip-art';
+import { icon } from './icons';
+import { gearArt, itemArt, potionArt, riftCoreArt, tomeCollectionArt } from './equip-art';
 import { fatigueDot } from './fatigue';
 import { boulderPosition, doorOpen, openPit, secretAt } from '../core/world/puzzles';
 
@@ -53,12 +53,6 @@ const shards: readonly [string, string, string, string, string][] = [
   ['10%', '66%', '-60px', '40px', '22deg'], ['32%', '70%', '-25px', '55px', '-26deg'], ['58%', '68%', '25px', '55px', '18deg'], ['80%', '60%', '60px', '40px', '-28deg'],
 ];
 
-// Painted item frame (ART-WORLD-LOOT-001) for the pack and camp sheets.
-// The universal shard (P04-02) keeps the contract-seal painting until it has its own art.
-export function itemArt(id: 'ore' | 'ember' | 'shard'): string {
-  const f = itemFrame(id === 'shard' ? 'seal' : id);
-  return `<span class="item-art" data-item="${id}" style="--fx:${f.x / f.w}" aria-hidden="true"></span>`;
-}
 export { portrait, starRow } from './portraits';
 // The rift seal (3B) sits between the camp and the boss: any `need` of its objectives break it.
 const goals = (s: ExpeditionState, map: MapDefinition) => {
@@ -295,7 +289,8 @@ export class WorldUI {
     const rows = eventChoices[ev.kind].map(choice => {
       const reason = this.view!.locked ? 'busy' : eventChoiceReason(s, this.map, choice); const t = choiceText(choice, r);
       const help = choice === 'fight' ? (ev.kind === 'bandits' ? `สู้กับโจรที่แข็งกว่าโซนนี้ ${r.banditLevelBonus} เลเวล · ชนะแล้วได้อุปกรณ์แน่นอน` : `ชนะแล้วได้ฝุ่นดาว ${r.riftDust}`) : t.help;
-      return `<li><div><b>${t.label}</b>${help ? `<small>${help}</small>` : ''}</div><button id="event-${choice}" data-world="event-choice" data-choice="${choice}" class="${choice === 'fight' ? 'primary' : 'secondary'}"${reason ? ' disabled' : ''}>${reason ? eventReasonText[reason] ?? '' : t.label}</button></li>`;
+      const potion = POTION_IDS.find(id => choice === `buy-${id}`);
+      return `<li${potion ? ' class="event-item"' : ''}>${potion ? potionArt(potion) : ''}<div><b>${t.label}</b>${help ? `<small>${help}</small>` : ''}</div><button id="event-${choice}" data-world="event-choice" data-choice="${choice}" class="${choice === 'fight' ? 'primary' : 'secondary'}"${reason ? ' disabled' : ''}>${reason ? eventReasonText[reason] ?? '' : t.label}</button></li>`;
     }).join('');
     this.root.querySelector('#event-content')!.innerHTML = `<p class="event-scene">${text.scene}</p><ul class="event-choices">${rows}</ul>
       <p class="world-stats">${ev.kind === 'ore-merchant' ? `มีแร่ดาว ${s.resources.ore} · ทอง ${s.resources.gold} · ขายแล้ว ${s.sold ?? 0}/${r.oreTrade.limit} · พ่อค้ารอตรงนี้ตลอดรอบ` : ev.kind === 'merchant' ? `มีแร่ดาว ${s.resources.ore} · พ่อค้ารอตรงนี้ตลอดรอบ` : 'ปิดหน้าต่างเพื่อเดินต่อ กลับมาตัดสินใจทีหลังได้'}</p>`;
@@ -572,7 +567,7 @@ export class WorldUI {
   }
   private bagItems(s: ExpeditionState): string {
     const opened = s.openedChests.length;
-    return `<div role="tabpanel">${this.potionSection(s)}<ul class="pack-list">${resourceOrder.map(id => `<li data-resource="${id}">${id === 'gold' ? potionArt('gold') : itemArt(id)}<div><b>${resourceText[id].name}</b><small>${resourceText[id].use}</small></div><strong>${s.resources[id]}</strong></li>`).join('')}${s.dust ? `<li data-resource="dust">${potionArt('dust')}<div><b>ฝุ่นดาว</b><small>วัตถุดิบตีอุปกรณ์ · นำกลับค่ายเมื่อจบการเดินทาง</small></div><strong>${s.dust}</strong></li>` : ''}${tomeCount(s.tomes) || s.riftCore ? `<li data-resource="tomes">${lineIcon('tab-skills')}<div><b>ตำราศึก</b><small>${tomeThai(s.tomes, s.riftCore)} · ใช้เพิ่มเลเวลสกิลที่ค่าย</small></div><strong>${tomeCount(s.tomes)}</strong></li>` : ''}</ul>
+    return `<div role="tabpanel">${this.potionSection(s)}<ul class="pack-list">${resourceOrder.map(id => `<li data-resource="${id}">${itemArt(id)}<div><b>${resourceText[id].name}</b><small>${resourceText[id].use}</small></div><strong>${s.resources[id]}</strong></li>`).join('')}${s.dust ? `<li data-resource="dust">${potionArt('dust')}<div><b>ฝุ่นดาว</b><small>วัตถุดิบตีอุปกรณ์ · นำกลับค่ายเมื่อจบการเดินทาง</small></div><strong>${s.dust}</strong></li>` : ''}${tomeCount(s.tomes) || s.riftCore ? `<li data-resource="tomes">${tomeCount(s.tomes) ? tomeCollectionArt() : riftCoreArt()}<div><b>ตำราศึก</b><small>${tomeThai(s.tomes, s.riftCore)} · ใช้เพิ่มเลเวลสกิลที่ค่าย</small></div><strong>${tomeCount(s.tomes)}</strong></li>` : ''}</ul>
       ${s.found.length ? `<h3 class="pack-gear-title">${icon('gearBody')} อุปกรณ์ที่เจอ ${s.found.length} ชิ้น</h3><ul class="pack-gear">${s.found.map(i => `<li data-rarity="${i.rarity}">${gearArt(i)}<div><b>${itemName(i)} Lv${i.level}</b><small>${itemLines(this.map.equipment, i).join(' · ')}</small></div></li>`).join('')}</ul><p class="world-stats">เลือกผู้สวมใส่ได้ที่แท็บอุปกรณ์ · ถ้าทีมล้มหมดจะเก็บกลับได้แค่ชิ้นที่ดีที่สุด 1 ชิ้น</p>` : ''}
       <p class="world-stats">เปิดกล่องสมบัติแล้ว ${opened}/${this.map.chests.length} กล่อง · ของตกจากศึกที่ชนะและกล่องสมบัติ</p></div>`;
   }
@@ -642,7 +637,7 @@ export class WorldUI {
       <section class="camp-section" role="tabpanel"><h3>${icon('rest')} พักฟื้น</h3>
         <p>ทุกคนในทีมและตัวสำรองที่ยังยืนอยู่ฟื้นเลือด ${this.map.camp.restHealPercent}% ของเลือดสูงสุด และลดความเหนื่อย ${this.map.camp.fatigue.rest} แต้ม ไฟแคมป์ใช้ได้ 1 ครั้ง แล้วต้องชนะศึก ${this.map.camp.relightWins} ครั้งจึงจุดใหม่ได้ (ใช้ร่วมทุกแคมป์) · ระหว่างนั้นใช้ยาและสลับตัวสำรอง</p>
         <button id="camp-rest" data-world="camp-rest" class="primary"${ready ? '' : ' disabled'}>${ready ? `พักฟื้น +${this.map.camp.restHealPercent}%` : `ไฟแคมป์มอด · ชนะอีก ${this.map.camp.relightWins - (s.restWins ?? 0)} ศึก`}</button></section>
-      <section class="camp-section"><h3>${icon('ember')} ชุบชีวิต <span class="camp-embers">ถ่านคืนชีพ ${embers}</span></h3>
+      <section class="camp-section"><h3>${itemArt('ember')} ชุบชีวิต <span class="camp-embers">ถ่านคืนชีพ ${embers}</span></h3>
         ${fallen.length ? `<ul class="revive-list">${fallen.map(h => { const ok = canRevive(s, this.map, h.id); return `<li>${portrait(h.id)}<span><b>${heroText[h.id]!.name}</b><small>ฟื้นด้วยเลือด ${reviveHp(h.maxHp)}/${h.maxHp}</small></span><button id="camp-revive-${h.id}" data-world="camp-revive" data-hero="${h.id}" class="secondary"${ok ? '' : ' disabled'} aria-label="ชุบ${heroText[h.id]!.name} ใช้ถ่านคืนชีพ 1">${ok ? 'ชุบ · ใช้ 1' : 'ไม่มีถ่าน'}</button></li>`; }).join('')}</ul>`
           : '<p>ไม่มีใครล้ม</p>'}
         <p class="camp-note">ชุบได้ครั้งละ 1 คน ต่อถ่านคืนชีพ 1 ก้อน หาได้จากศึกและกล่องสมบัติ</p></section>${tide}`;
@@ -697,7 +692,7 @@ export class WorldUI {
     chip.dataset.level = level;
     const fill = level === 'safe' ? 1 : Math.min(1, chance / 40);
     const repel = this.view?.state.repel ?? 0;
-    setHtml(chip, `<span class="danger-label">${icon(level === 'safe' ? (repel ? 'potionRepel' : 'safe') : 'danger')}<span>${repel ? `ไล่อสูร ${repel} ก้าว` : level === 'safe' ? 'ปลอดภัย' : 'ก้าวถัดไป'}</span><strong>${chance}%</strong></span><span class="gauge"><span style="width:${fill * 100}%"></span></span>`);
+    setHtml(chip, `<span class="danger-label">${level === 'safe' && repel ? potionArt('repel') : icon(level === 'safe' ? 'safe' : 'danger')}<span>${repel ? `ไล่อสูร ${repel} ก้าว` : level === 'safe' ? 'ปลอดภัย' : 'ก้าวถัดไป'}</span><strong>${chance}%</strong></span><span class="gauge"><span style="width:${fill * 100}%"></span></span>`);
     chip.setAttribute('aria-label', level === 'safe' ? 'พื้นที่ปลอดภัย โอกาสพบศัตรู 0 เปอร์เซ็นต์' : `โอกาสพบศัตรูในก้าวถัดไป ${chance} เปอร์เซ็นต์`);
     // A rise re-renders the gauge (the percentage changed), and a fresh gauge plays the rise on insertion: no reflow trick.
     chip.classList.toggle('rise', before !== undefined && chance > before && !this.reduced.matches);
