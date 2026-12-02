@@ -46,3 +46,7 @@ Each file is about 2.1 MB, 13 MB in total. A track is fetched only when it first
 | Lobby | `coin` (hire, market, refresh), `upgrade`, `anvil` (forge, salvage, smelt), `potion` (brew), `claim`, `buff` (talent), `guard` (equip) |
 
 **Testing.** `<html data-sfx>` names the last sound requested, even if playback is blocked: it cannot prove audio output. Lifecycle unit tests check actual oscillator/noise start calls after interruptions, rejected unlock, return from background, keyboard recovery, unmute and closed-context recreation. A focused Chromium battle test observes native audio-context state and oscillator scheduling after suspension for both an attack and Arcane Bolt. Audible output and iOS Safari behaviour still need a real device.
+
+## คลังเสียงที่ตรวจรับ
+
+[ชุด SFX-INTAKE-001](../incoming/SFX-INTAKE-001/README.md) มีเสียง CC0 21 ไฟล์ พร้อมแหล่งที่มาและชื่อเหตุการณ์สำหรับทดลองผูกในเกม
