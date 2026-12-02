@@ -1,3 +1,9 @@
+## 2026-12-02 — เสียงเฉพาะของศัตรู 5 ตระกูล (Claude · `codex/blade-audio-samples`, PR #413)
+
+- เจ้าของ: "เสียงของศัตรูด้วยนะ" `foeFamily()` จัดศัตรูทุกตัว (78 encounter ครบ) เป็น soldier/brute/stone/beast/spirit ตาม art ช่วงเตรียมท่าเล่นเสียงร้องของตระกูลและไม่ตัดที่ contact ส่วนตอนโดน HP จริงเล่นเสียงกระทบของตระกูล โล่รับเต็ม หลบ และยกเลิก ยังใช้เสียงผลลัพธ์เดิม คลิป CC0 จาก Fantasy Ambient Pack อยู่ใน `src/platform/sfx-samples/foe/` ตารางที่ [AUDIO.md](../AUDIO.md)
+- ทดสอบ: vitest เสียง 20 ผ่าน (เพิ่มเทสต์ตระกูลศัตรู), lint/typecheck/build ผ่าน, Chrome audio 2 เทสต์ผ่าน
+- คลิปให้เจ้าของฟัง: `blade-clip-preview/Asterveil-Foe-SFX-BGM60.mp4` / `-SFX-only.mp4` (hunter, stalker, golem, sprite) อัดด้วย AudioWorklet ตรวจแล้วเสียงครบ 32 จังหวะ รอเจ้าของฟังก่อน merge
+
 ## 2026-12-02 — เปลี่ยนเสียงสังเคราะห์ในศึกเป็นเสียงอัดจริง (Claude · `codex/blade-audio-samples`, PR #413)
 
 - เจ้าของ: "เสียงจิ๊วๆ เล็กๆ ยังมีอยู่เลย เปลี่ยนเป็นเสียงจริงๆ ที่ใช้สำหรับเกม" เพิ่ม 22 คลิป CC0 ใน `src/platform/sfx-samples/` (ทุกคิวในศึก ปุ่มกด ค้อนตีเหล็ก เหรียญ/รางวัล/ประตู/ยา) ตัด ปรับระดับ และใช้ synth เดิมเป็น fallback ตารางที่มาใน [AUDIO.md](../AUDIO.md)
