@@ -29,7 +29,7 @@ Each file is about 2.1 MB, 13 MB in total. A track is fetched only when it first
 
 # Sound effects
 
-**Engine.** `src/platform/sfx.ts` plays recorded blade cues and synthesizes the other effects through one Web Audio output. The blade cues use their synth recipes while a clip is loading or if loading fails.
+**Engine.** `src/platform/sfx.ts` plays recorded CC0 clips for every battle cue, the button click, the forge clang and coin/claim/door/potion, through one Web Audio output (2026-12-02: the owner asked to replace the small synth chirps with real game sounds). Each recorded cue keeps its synth recipe while its clip is loading or if loading fails. Still synthesized: the bard/dancer `rhythmLead`/`rhythmHit` notes, the `victory`/`defeat` jingles and the map/lobby cues not listed below (no CC0 match yet).
 - Sounds start after the first gesture, are skipped while the page is hidden, and the same sound within 40 ms is dropped.
 - Recovery (2026-10-18): every later pointer/key gesture can resume a suspended or interrupted Web Audio context; returning to the page or enabling effects retries too. Closed contexts are recreated. Safari's optional Audio Session API is set to `playback` to match music; unsupported/rejected API access falls back to gesture recovery. Mute/volume preferences are preserved, and missed effects are never replayed in a burst.
 - Mute and volume are stored in `asterveil.fateweave.sfx.v1`, separate from the music.
@@ -43,7 +43,7 @@ Each file is about 2.1 MB, 13 MB in total. A track is fetched only when it first
 | Battle (per actor turn, from its events) | `bladeSwing` (blade windup), `bladeHit` (blade HP damage), `steelBlock` (fully absorbed physical hit), `hit` (other physical attacks), `zap` (energy), `heavyHit` (execute/finisher/backstab HP damage; synth `crit` fallback), `miss` (dodge/evade), `guard`, `barrier`, `heal`, `buff`, `debuff`, `cancel`, `down`, then `victory`/`defeat` |
 | Lobby | `coin` (hire, market, refresh), `upgrade`, `anvil` (forge, salvage, smelt), `potion` (brew), `claim`, `buff` (talent), `guard` (equip) |
 
-**Testing.** `<html data-sfx>` reports the last cue family, including `swing`, `hit` and `crit` for the blade samples. The Chromium battle test checks that the native audio context resumes and starts a WAV buffer for a blade impact and an oscillator for Arcane Bolt; a presentation test checks that Execute starts the 420 ms heavy WAV and not the normal impact. Audible output and iOS Safari behaviour still need a real device.
+**Testing.** `<html data-sfx>` reports the last cue family, including `swing`, `hit` and `crit` for the blade samples. The Chromium battle test checks that the native audio context resumes and starts the recorded blade impact and the recorded Arcane Bolt `zap`; a presentation test checks that Execute starts the 420 ms heavy WAV and not the normal impact. Audible output and iOS Safari behaviour still need a real device.
 
 ## Recorded blade cues
 
@@ -57,6 +57,32 @@ The [Fantasy Ambient Pack review](FANTASY_AMBIENT_REVIEW_TH.md) records the owne
 | `heavyHit` | `0009_combat_sword_hit_flesh_a.wav` (high-passed at 90 Hz) layered with `0009_combat_punch_hit_e.wav` (low-passed at 420 Hz) | 420 ms |
 
 `heavyHit` (2026-12-02) gives Execute, Finisher and Backstab a heavier contact than an ordinary blade hit: about 6 dB louder (−20 dB mean, −6.9 dBFS peak vs −25.9/−10.5 for `bladeHit`) with a low thump the normal impact lacks. It plays once at the same contact time the synth `crit` used, only when the attacker's hit takes HP; dodges, full blocks and cancels keep their own cues. Owner comparison clips (390 px, default 70% effects, with and without the battle BGM at the default 60%) are outside the repository in `blade-clip-preview/Asterveil-Heavy-Hit-*.mp4`.
+
+## Recorded cues (2026-12-02)
+
+Runtime clips in `src/platform/sfx-samples/` (32 kHz mono, trimmed so the attack starts at the cue time, faded, peak-levelled; impacts sit near the blade impact's −25 dB mean). Sources: `incoming/SFX-INTAKE-001/` (CC0, see its README) and the owner-confirmed CC0 Fantasy Ambient Pack (`Weapons/` = `MAGIC WEPONES/Weapons/`).
+
+| Cue | Source | Cut |
+| --- | --- | --- |
+| `click` | intake `ui/click.wav` | 0–120 ms |
+| `swing` (foe/non-blade windup) | intake `battle/swing.wav` | 0–140 ms |
+| `charge` (cast/support windup) | intake `magic/spell-cast.wav` | 100–500 ms |
+| `orbRelease` | `Weapons/0009_combat_staff_swing_e.wav` | 0–180 ms |
+| `arrowRelease` | `Weapons/0009_combat_bow_fire_d.wav` | 0–300 ms |
+| `flaskRelease` | `Weapons/0009_combat_punch_swing_c.wav` | 0–200 ms |
+| `hit` (foe and other physical hits) | `Weapons/Impacto generico_001.wav` | 0–300 ms |
+| `bluntHit` | `Weapons/0009_combat_punch_hit_d.wav` | 0–220 ms |
+| `zap` | intake `magic/lightning-impact.wav` | 440–1100 ms |
+| `guard` | `Weapons/0009_combat_block_sword_d.wav` | 0–260 ms |
+| `barrier` | intake `magic/barrier.wav` | 0–700 ms |
+| `heal` | intake `magic/heal-impact.wav` | 0–850 ms |
+| `buff` | intake `magic/blessing.wav` | 550–1250 ms |
+| `debuff` | intake `magic/dark-curse.wav` | 1100–1850 ms |
+| `miss` | `Weapons/0009_combat_dagger_swing_c.wav` | 0–280 ms |
+| `down` | `Battle/Body Fall Heavy 5.wav` | 620–1400 ms |
+| `cancel` | intake `magic/teleport-out.wav` | 0–400 ms |
+| `clang` | intake `battle/clang.wav` | 0–500 ms |
+| `coin` / `claim` / `door` / `potion` | intake `ui/coin`, `ui/claim`, `world/door`, `world/potion` | 280 / 840 / 700 / 300 ms |
 
 ## คลังเสียงที่ตรวจรับ
 

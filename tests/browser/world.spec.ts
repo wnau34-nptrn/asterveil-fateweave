@@ -478,7 +478,7 @@ for (const [width, height] of [[390, 844], [430, 932]]) {
   });
 }
 
-test('battle effects recover a suspended audio context and start attack and skill audio nodes', async ({ page }, info) => {
+test('battle effects recover a suspended audio context and start recorded attack and skill sounds', async ({ page }, info) => {
   // Observe real Web Audio scheduling: data-sfx alone also changes when nothing can be heard.
   await page.addInitScript(() => {
     const probe = { contexts: [] as AudioContext[], attacks: 0, zaps: 0 };
@@ -492,24 +492,11 @@ test('battle effects recover a suspended audio context and start attack and skil
         source.start = (when?, offset?, duration?) => {
           // The blade impact is the 260 ms WAV. Synthesised noise uses a one-second buffer.
           if (source.buffer && Math.abs(source.buffer.duration - .26) < .001) probe.attacks++;
+          // Arcane Bolt's impact is the 660 ms recorded zap, not its synth fallback.
+          if (source.buffer && Math.abs(source.buffer.duration - .66) < .001) probe.zaps++;
           start(when, offset, duration);
         };
         return source;
-      }
-      createOscillator(): OscillatorNode {
-        const oscillator = super.createOscillator(); const start = oscillator.start.bind(oscillator);
-        // AudioParam.value can still report the previous render quantum immediately after automation.
-        // Observe the scheduled frequency instead of sampling that asynchronous getter at start().
-        let frequency = oscillator.frequency.value;
-        const setFrequency = oscillator.frequency.setValueAtTime.bind(oscillator.frequency);
-        oscillator.frequency.setValueAtTime = (value: number, when: number) => {
-          frequency = value; return setFrequency(value, when);
-        };
-        oscillator.start = (when?: number) => {
-          if (oscillator.type === 'sawtooth' && frequency > 1000) probe.zaps++;
-          start(when);
-        };
-        return oscillator;
       }
     };
   });

@@ -1,3 +1,10 @@
+## 2026-12-02 — เปลี่ยนเสียงสังเคราะห์ในศึกเป็นเสียงอัดจริง (Claude · `codex/blade-audio-samples`, PR #413)
+
+- เจ้าของ: "เสียงจิ๊วๆ เล็กๆ ยังมีอยู่เลย เปลี่ยนเป็นเสียงจริงๆ ที่ใช้สำหรับเกม" เพิ่ม 22 คลิป CC0 ใน `src/platform/sfx-samples/` (ทุกคิวในศึก ปุ่มกด ค้อนตีเหล็ก เหรียญ/รางวัล/ประตู/ยา) ตัด ปรับระดับ และใช้ synth เดิมเป็น fallback ตารางที่มาใน [AUDIO.md](../AUDIO.md)
+- คลิปทดสอบใน Chrome: ทุกคิวในศึกเป็นไฟล์เสียง ไม่มี oscillator ดังเลย ยังเป็น synth: โน้ตกวี/นักรำ, เพลงชนะ/แพ้ และเสียงบนแผนที่/ค่ายที่ยังไม่มีคลิปตรง
+- ทดสอบ: typecheck/lint/build ผ่าน, vitest เสียง 19 ผ่าน, Chrome: blade impact + Arcane Bolt `zap` เป็นไฟล์อัด และ Execute เล่น heavy hit
+- คลิปให้เจ้าของฟัง: `blade-clip-preview/Asterveil-Recorded-SFX-BGM60.mp4` / `-SFX-only.mp4` (ฉากทดสอบชั่วคราว ไม่ได้ commit) รอเจ้าของฟังก่อน merge
+
 ## 2026-12-02 — เสียงกระทบหนักของ Execute/Finisher/Backstab (Claude · `codex/blade-audio-samples`, PR #413)
 
 - ทั้งสามท่าเปลี่ยนจาก synth `crit` เป็น `heavyHit` ไฟล์ `heavy.wav` 420 ms ซ้อน `sword_hit_flesh_a` กับเสียงทุ้มจาก `punch_hit_e` (CC0 Fantasy Ambient Pack) ดังกว่าเสียงฟันปกติราว 6 dB เล่นที่ contact เดิมเฉพาะเมื่อผู้โจมตีทำ HP damage จริง สูตรและที่มาใน [AUDIO.md](../AUDIO.md)

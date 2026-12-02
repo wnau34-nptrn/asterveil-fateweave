@@ -1,6 +1,6 @@
 import type { StoragePort } from '../core/save/expedition-save';
 
-// Recorded combat cues and synthesised effects share one Web Audio output.
+// Recorded cues and synthesised effects share one Web Audio output.
 // Sounds start only after the first user gesture and never affect game state.
 export type SfxName =
   | 'click' | 'open' | 'close' | 'step' | 'bump' | 'encounter' | 'chest' | 'chestRare' | 'rest' | 'rune' | 'runeReset' | 'lever' | 'push' | 'door' | 'secret' | 'herb'
@@ -15,6 +15,29 @@ const sampleUrls = new Map<SfxName, string>([
   ['bladeHit', new URL('./blade-samples/impact.wav', import.meta.url).href],
   ['steelBlock', new URL('./blade-samples/block.wav', import.meta.url).href],
   ['heavyHit', new URL('./blade-samples/heavy.wav', import.meta.url).href],
+  // Recorded CC0 replacements for the synth cues (docs/AUDIO.md); each keeps its recipe as the loading/failure fallback.
+  ['click', new URL('./sfx-samples/click.wav', import.meta.url).href],
+  ['charge', new URL('./sfx-samples/charge.wav', import.meta.url).href],
+  ['orbRelease', new URL('./sfx-samples/orb-release.wav', import.meta.url).href],
+  ['arrowRelease', new URL('./sfx-samples/arrow-release.wav', import.meta.url).href],
+  ['flaskRelease', new URL('./sfx-samples/flask-release.wav', import.meta.url).href],
+  ['hit', new URL('./sfx-samples/hit.wav', import.meta.url).href],
+  ['bluntHit', new URL('./sfx-samples/blunt-hit.wav', import.meta.url).href],
+  ['zap', new URL('./sfx-samples/zap.wav', import.meta.url).href],
+  ['guard', new URL('./sfx-samples/guard.wav', import.meta.url).href],
+  ['barrier', new URL('./sfx-samples/barrier.wav', import.meta.url).href],
+  ['heal', new URL('./sfx-samples/heal.wav', import.meta.url).href],
+  ['buff', new URL('./sfx-samples/buff.wav', import.meta.url).href],
+  ['debuff', new URL('./sfx-samples/debuff.wav', import.meta.url).href],
+  ['miss', new URL('./sfx-samples/miss.wav', import.meta.url).href],
+  ['down', new URL('./sfx-samples/down.wav', import.meta.url).href],
+  ['cancel', new URL('./sfx-samples/cancel.wav', import.meta.url).href],
+  ['coin', new URL('./sfx-samples/coin.wav', import.meta.url).href],
+  ['claim', new URL('./sfx-samples/claim.wav', import.meta.url).href],
+  ['door', new URL('./sfx-samples/door.wav', import.meta.url).href],
+  ['potion', new URL('./sfx-samples/potion.wav', import.meta.url).href],
+  ['swing', new URL('./sfx-samples/swing.wav', import.meta.url).href],
+  ['clang', new URL('./sfx-samples/clang.wav', import.meta.url).href],
 ]);
 const prefKey = 'asterveil.fateweave.sfx.v1';
 export interface SfxPrefs { muted: boolean; volume: number }
