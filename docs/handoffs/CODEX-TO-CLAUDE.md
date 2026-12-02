@@ -1,4 +1,4 @@
-## 2026-12-02 — SFX-INTAKE-002 (Codex · `assets/sfx-intake-002`)
+## 2026-12-02 — SFX-INTAKE-002 (Codex · `assets/sfx-intake-002`, PR #414)
 
 - เจ้าของขอเสียง CC0 แทนคิวสังเคราะห์ที่เหลือ ส่งมอบ [54 WAV](../../incoming/SFX-INTAKE-002/README.md) ครบ 27 คิวพร้อมตัวสำรองและ [หน้าฟัง](../../incoming/SFX-INTAKE-002/preview.html) โดยใช้ `codex/blade-audio-samples` (PR ฐาน #413) เป็นฐาน
 - ตรวจ WAV PCM 16-bit mono 32 kHz ครบทุกไฟล์ วัดระดับด้วย FFmpeg พีกสูงสุด −9.3 dBFS หัวเสียงภายใน 6 ms และ Chromium เริ่มเล่นจากหน้า preview ครบ 54/54 ที่ 390 px
