@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contactSounds, effectCaption, effectFamily, prepareSound, readCombatPrefs } from '../src/game/visuals/combat-effects';
+import { contactSounds, effectCaption, effectFamily, foeFamily, prepareSound, readCombatPrefs } from '../src/game/visuals/combat-effects';
 import { basicCues } from '../src/game/visuals/basic-attack-fx';
 import { stageTiming } from '../src/ui/battle-playback';
 import { createBattle, resolveCommand, targetOptions } from '../src/core/battle/engine';
@@ -27,9 +27,9 @@ describe('truthful combat presentation', () => {
       const cue = basicCues(strike, data)[0];
       const lead = prepareSound(strike, data, 210);
       expect(lead?.name, hero.id).toBe(cue?.weapon === 'arrow' ? 'arrowRelease' : cue?.weapon === 'flask' ? 'flaskRelease'
-        : cue?.weapon === 'orb' ? 'orbRelease' : cue?.weapon === 'rhythm' ? 'rhythmLead' : 'swing');
+        : cue?.weapon === 'orb' ? 'orbRelease' : cue?.weapon === 'rhythm' ? 'rhythmLead' : cue ? 'swing' : 'bladeSwing');
       expect(contactSounds(strike, data)[0], hero.id).toBe(cue?.weapon === 'orb' ? 'zap'
-        : cue?.weapon === 'rhythm' ? 'rhythmHit' : cue?.weapon === 'impact' ? 'bluntHit' : 'hit');
+        : cue?.weapon === 'rhythm' ? 'rhythmHit' : cue?.weapon === 'impact' ? 'bluntHit' : cue ? 'hit' : 'bladeHit');
       for (const fast of [false, true]) {
         const { contact, end } = stageTiming(strike, false, fast);
         expect(end).toBe(fast ? 390 : 600);
@@ -50,7 +50,7 @@ describe('truthful combat presentation', () => {
     expect(stageTiming(turn,false,true)).toEqual({contact:194,end:553});
     expect(stageTiming(turn,true,true)).toEqual({contact:0,end:553});
     expect(effectFamily(turn)).toBe('steel');
-    expect(contactSounds(turn)).toEqual(['crit']);
+    expect(contactSounds(turn)).toEqual(['heavyHit']);
     expect(effectCaption(turn.events.find(e => e.type === 'damage')!)).not.toMatch(/critical/i);
     expect(JSON.stringify(turn)).toBe(snapshot);
     // Bard Finale has physical damage plus healing; its fallback must retain a connecting strike.
@@ -69,7 +69,7 @@ describe('truthful combat presentation', () => {
     expect(contactSounds({...turn,events:[{type:'damage',sourceId:'weaver',amount:4,text:''},{type:'dodge',sourceId:turn.actorId,text:''}]}, veilSiege)).toEqual(['miss']);
   });
   it('limits mixed damage/support to two recipes and canceled actions never hit', () => {
-    expect(contactSounds({...turn,events:[...turn.events,{type:'heal',amount:3,text:''},{type:'barrier',amount:6,text:''},{type:'interrupt',text:''}]})).toEqual(['crit','barrier']);
+    expect(contactSounds({...turn,events:[...turn.events,{type:'heal',amount:3,text:''},{type:'barrier',amount:6,text:''},{type:'interrupt',text:''}]})).toEqual(['heavyHit','barrier']);
     const canceled: TurnStage = {...turn,events:[{type:'cancel',cause:'sealed',text:''}]};
     expect(contactSounds(canceled)).toEqual(['cancel']);
     expect(effectFamily(canceled)).toBe('status');
@@ -84,5 +84,28 @@ describe('truthful combat presentation', () => {
   it('keeps safe defaults when preferences are blocked, corrupt or from a future format', () => {
     for (const raw of [null,'oops','null','[]','{"speed":9,"intensity":"none"}']) expect(readCombatPrefs(raw)).toEqual({speed:'normal',intensity:'standard'});
     expect(readCombatPrefs('{"speed":"fast","intensity":"reduced"}')).toEqual({speed:'fast',intensity:'reduced'});
+  });
+  it('gives each foe family and boss its own voice and hit, while blocks, dodges and unknown foes keep their outcome cues', () => {
+    const foe = (art: string) => ({ ...veilSiege, enemies: veilSiege.enemies.map(e => e.id === 'f1' ? { ...e, art } : e) });
+    const strike: TurnStage = { ...turn, side: 'enemy', actorId: 'f1', action: undefined, events: [{ type: 'damage', sourceId: 'f1', targetId: 'tracer', amount: 9, text: '' }] };
+    for (const [art, family] of [['foe_hunter', 'Soldier'], ['foe_kragmor', 'Brute'], ['foe_golem', 'Stone'], ['foe_stalker', 'Beast'], ['foe_mist_wisp', 'Spirit']] as const) {
+      const data = foe(art);
+      expect(foeFamily(data, 'f1')).toBe(family.toLowerCase());
+      expect(prepareSound(strike, data, 280)).toEqual({ name: `foeVoice${family}`, at: 0, ring: true });
+      expect(contactSounds(strike, data)).toEqual([`foeHit${family}`]);
+      // Truthful outcomes: a fully absorbed hit and a dodge never play the family's flesh hit.
+      expect(contactSounds({ ...strike, events: [{ type: 'damage', sourceId: 'f1', targetId: 'tracer', amount: 0, absorbed: 9, text: '' }] }, data)).toEqual(['steelBlock']);
+      expect(contactSounds({ ...strike, events: [{ type: 'dodge', sourceId: 'f1', targetId: 'sefa', text: '' }] }, data)).toEqual(['miss']);
+    }
+    // Bosses roar by body type and hit with their family's boss hit; outcomes stay truthful.
+    for (const [art, family, roar] of [['foe_valdrakk', 'Soldier', 'Demon'], ['foe_kragmor', 'Brute', 'Demon'], ['foe_crystal_giant', 'Stone', 'Stone'], ['foe_shadow_serpent', 'Beast', 'Demon'], ['foe_water_spirit', 'Spirit', 'Spirit']] as const) {
+      const data = { ...veilSiege, enemies: veilSiege.enemies.map(e => e.id === 'f1' ? { ...e, art, boss: true } : e) };
+      expect(prepareSound(strike, data, 420)).toEqual({ name: `bossVoice${roar}`, at: 0, ring: true });
+      expect(contactSounds(strike, data)).toEqual([`bossHit${family}`]);
+      expect(contactSounds({ ...strike, events: [{ type: 'dodge', sourceId: 'f1', targetId: 'sefa', text: '' }] }, data)).toEqual(['miss']);
+    }
+    const unknown = foe('foe_unlisted');
+    expect(prepareSound(strike, unknown, 280)).toEqual({ name: 'swing', at: 0 });
+    expect(contactSounds(strike, unknown)).toEqual(['hit']);
   });
 });

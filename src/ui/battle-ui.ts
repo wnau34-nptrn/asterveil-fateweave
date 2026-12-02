@@ -472,7 +472,7 @@ export class BattleUI {
       } },
       { at: timing.contact, run: () => {
         if (this.presentation !== playback) return;
-        stopPrepare();
+        if (!lead?.ring) stopPrepare();
         playback.frame = turn.after!; playback.revealed = true;
         this.petAct = turn.events.some(e => e.sourceId === PET_SOURCE);
         this.render(false); this.scene?.play(turn, timing.end - timing.contact, stop); this.stageSound(turn);

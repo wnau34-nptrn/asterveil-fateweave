@@ -89,3 +89,21 @@ for(const [width,height,touch]of [[320,568,true],[390,844,true],[1366,768,false]
   }finally{await ctx.close()}
  });
 }
+test('Execute starts the recorded heavy blade impact at contact, not the normal blade hit',async({page})=>{
+ // Count started WAV buffers by length: heavy.wav is 420 ms, the normal impact 260 ms; synth noise uses a one-second buffer.
+ await page.addInitScript(()=>{
+  const probe={heavy:0,normal:0};(window as unknown as {heavyProbe:typeof probe}).heavyProbe=probe;
+  const Original=window.AudioContext;
+  window.AudioContext=class extends Original{createBufferSource():AudioBufferSourceNode{const s=super.createBufferSource();const start=s.start.bind(s);
+   s.start=(w?,o?,d?)=>{const len=s.buffer?.duration??0;if(Math.abs(len-.42)<.001)probe.heavy++;if(Math.abs(len-.26)<.001)probe.normal++;start(w,o,d);};return s;}};
+ });
+ const p=newProfile(map,17);p.commander={name:'จังหวะ',crest:'star',color:'gold', camp: 'ค่ายอารี'};p.tutorialDone=true;
+ const game=depart(p,map,encounterById,1234);game.run.battle={kind:'random',encounterId:'veil-siege',entry:{...game.run.hp},commands:[]};
+ await page.addInitScript(({key,raw})=>localStorage.setItem(key,raw),{key,raw:JSON.stringify(legacyEnvelope({version:27,...game}))});
+ await page.goto('./');await page.locator('#continue').click();await page.locator('#start').click();
+ const probe=()=>page.evaluate(()=>(window as unknown as {heavyProbe:{heavy:number;normal:number}}).heavyProbe);
+ await page.locator('#action-execute').click();await page.locator('#target-f1').click();
+ await expect(page.locator('[data-enemy=f1]')).toContainText('172 / 200');
+ await expect.poll(async()=>(await probe()).heavy).toBe(1);
+ expect((await probe()).normal).toBe(0);
+});

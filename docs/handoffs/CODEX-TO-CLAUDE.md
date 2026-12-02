@@ -1,3 +1,48 @@
+## 2026-12-02 — SFX-INTEGRATION-002 (Claude · `codex/blade-audio-samples`, PR #413, includes #414)
+
+- คิวสังเคราะห์ที่เหลือเล่นคลิป CC0 จาก SFX-INTAKE-002 แล้ว: จังหวะกวี ชนะ/แพ้ แผนที่ 13 คิว ค่าย `upgrade`/`anvil` และคิวใหม่ `equip` (สวมอุปกรณ์ในค่ายและกระเป๋าแผนที่ ไม่ใช้เสียง `guard` อีก) ตารางเลือกไฟล์และเหตุผลอยู่ใน [docs/AUDIO.md](../AUDIO.md#sfx-intake-002-cues-2026-12-02)
+- เปลี่ยน `zap` เป็นแรงกระแทกอาร์เคน และ `flaskRelease` เป็นลมเหวี่ยงกับขวดกระทบ ส่วน `cancel`/`buff`/`debuff` คงเดิม `runeReset` ใช้ไฟล์สำรอง ไม่ใช้ `step-stone` เพราะแผนที่มีแค่ชื่อโซน ไม่มีข้อมูลพื้นผิว
+- เทสต์: vitest เสียง 21 ผ่าน, typecheck/lint/build ผ่าน, Chromium 51 เทสต์ที่เกี่ยวกับเสียงผ่าน ตัวตรวจ `tests/browser/fixtures/sample-probe.ts` ยืนยันว่า WAV เริ่มเล่นจริง (ก้าว กำแพง หีบ ชนะ แพ้ กวี สวมอุปกรณ์ อัปดาว แยกของ) และไม่มีเสียงเมื่อปิดเสียงประกอบ
+- คลิปให้เจ้าของฟัง: `blade-clip-preview/Asterveil-SFX-Intake2-BGM60.mp4` (390 px, 65 วินาที, เพลงตามตำแหน่งเล่นจริง 60%) เลือกไฟล์จาก README และค่าระดับ ยังไม่ได้ฟังจริง รอเจ้าของตัดสิน
+
+## 2026-12-02 — SFX-INTAKE-002 (Codex · `assets/sfx-intake-002`, PR #414)
+
+- เจ้าของขอเสียง CC0 แทนคิวสังเคราะห์ที่เหลือ ส่งมอบ [54 WAV](../../incoming/SFX-INTAKE-002/README.md) ครบ 27 คิวพร้อมตัวสำรองและ [หน้าฟัง](../../incoming/SFX-INTAKE-002/preview.html) โดยใช้ `codex/blade-audio-samples` (PR ฐาน #413) เป็นฐาน
+- ตรวจ WAV PCM 16-bit mono 32 kHz ครบทุกไฟล์ วัดระดับด้วย FFmpeg พีกสูงสุด −9.3 dBFS หัวเสียงภายใน 6 ms และ Chromium เริ่มเล่นจากหน้า preview ครบ 54/54 ที่ 390 px
+- Claude เลือกไฟล์หลักหรือสำรองแล้วผูกเหตุการณ์ในเกม ภายในสาขาฐานมีคลิป `cancel`, `flaskRelease`, `zap`, `buff` และ `debuff` ให้เทียบอยู่แล้ว ยังต้องทดสอบการฟังพร้อมเพลงและตรวจอุปกรณ์จริง
+
+## 2026-12-02 — เสียงบอส (Claude · `codex/blade-audio-samples`, PR #413)
+
+- เจ้าของ: "ทำเสียงบอสด้วยเลย" บอส 10 ตัวใช้เสียงคำรามตามรูปร่าง (ปีศาจ หิน ภูตเสียงต่ำ) และเสียงกระทบของตระกูลซ้อนเสียงทุ้มบอส ดังพอ ๆ กับ heavyHit เสียงผลลัพธ์ (โล่ หลบ ยกเลิก) ยังเหมือนเดิม ที่มาของไฟล์อยู่ใน [AUDIO.md](../AUDIO.md)
+- ทดสอบ: vitest เสียง 20 ผ่าน (เพิ่มเคสบอส 5 ตระกูล), typecheck/lint ผ่าน, Chrome audio 2 เทสต์ผ่าน
+- คลิปให้เจ้าของฟัง: `blade-clip-preview/Asterveil-Boss-SFX-BGM60.mp4` (เพลงบอส 60%) / `-SFX-only.mp4` (คราก์มอร์ ยักษ์ผลึก ภูตธารา) ตรวจแล้วเสียงครบ 28 จังหวะ รอเจ้าของฟังก่อน merge
+
+## 2026-12-02 — เสียงเฉพาะของศัตรู 5 ตระกูล (Claude · `codex/blade-audio-samples`, PR #413)
+
+- เจ้าของ: "เสียงของศัตรูด้วยนะ" `foeFamily()` จัดศัตรูทุกตัว (78 encounter ครบ) เป็น soldier/brute/stone/beast/spirit ตาม art ช่วงเตรียมท่าเล่นเสียงร้องของตระกูลและไม่ตัดที่ contact ส่วนตอนโดน HP จริงเล่นเสียงกระทบของตระกูล โล่รับเต็ม หลบ และยกเลิก ยังใช้เสียงผลลัพธ์เดิม คลิป CC0 จาก Fantasy Ambient Pack อยู่ใน `src/platform/sfx-samples/foe/` ตารางที่ [AUDIO.md](../AUDIO.md)
+- ทดสอบ: vitest เสียง 20 ผ่าน (เพิ่มเทสต์ตระกูลศัตรู), lint/typecheck/build ผ่าน, Chrome audio 2 เทสต์ผ่าน
+- คลิปให้เจ้าของฟัง: `blade-clip-preview/Asterveil-Foe-SFX-BGM60.mp4` / `-SFX-only.mp4` (hunter, stalker, golem, sprite) อัดด้วย AudioWorklet ตรวจแล้วเสียงครบ 32 จังหวะ รอเจ้าของฟังก่อน merge
+
+## 2026-12-02 — เปลี่ยนเสียงสังเคราะห์ในศึกเป็นเสียงอัดจริง (Claude · `codex/blade-audio-samples`, PR #413)
+
+- เจ้าของ: "เสียงจิ๊วๆ เล็กๆ ยังมีอยู่เลย เปลี่ยนเป็นเสียงจริงๆ ที่ใช้สำหรับเกม" เพิ่ม 22 คลิป CC0 ใน `src/platform/sfx-samples/` (ทุกคิวในศึก ปุ่มกด ค้อนตีเหล็ก เหรียญ/รางวัล/ประตู/ยา) ตัด ปรับระดับ และใช้ synth เดิมเป็น fallback ตารางที่มาใน [AUDIO.md](../AUDIO.md)
+- คลิปทดสอบใน Chrome: ทุกคิวในศึกเป็นไฟล์เสียง ไม่มี oscillator ดังเลย ยังเป็น synth: โน้ตกวี/นักรำ, เพลงชนะ/แพ้ และเสียงบนแผนที่/ค่ายที่ยังไม่มีคลิปตรง
+- ทดสอบ: typecheck/lint/build ผ่าน, vitest เสียง 19 ผ่าน, Chrome: blade impact + Arcane Bolt `zap` เป็นไฟล์อัด และ Execute เล่น heavy hit
+- คลิปให้เจ้าของฟัง: `blade-clip-preview/Asterveil-Recorded-SFX-BGM60.mp4` / `-SFX-only.mp4` (ฉากทดสอบชั่วคราว ไม่ได้ commit) รอเจ้าของฟังก่อน merge
+
+## 2026-12-02 — เสียงกระทบหนักของ Execute/Finisher/Backstab (Claude · `codex/blade-audio-samples`, PR #413)
+
+- ทั้งสามท่าเปลี่ยนจาก synth `crit` เป็น `heavyHit` ไฟล์ `heavy.wav` 420 ms ซ้อน `sword_hit_flesh_a` กับเสียงทุ้มจาก `punch_hit_e` (CC0 Fantasy Ambient Pack) ดังกว่าเสียงฟันปกติราว 6 dB เล่นที่ contact เดิมเฉพาะเมื่อผู้โจมตีทำ HP damage จริง สูตรและที่มาใน [AUDIO.md](../AUDIO.md)
+- ไม่แตะกติกา เซฟ หรือเวลาแอนิเมชัน `data-sfx` ยังรายงาน `crit` และ synth `crit` ยังเป็น fallback
+- ทดสอบ: vitest เสียง/คิว 19 ผ่าน, typecheck/lint/build ผ่าน, Chrome ยืนยันว่า Execute เริ่ม WAV 420 ms (ไม่ใช่ 260 ms) และเทสต์ฟื้น AudioContext เดิมผ่าน; vitest ทั้งชุดบน Windows มี 6 รายการล้มจาก CRLF/hash/timeout ที่ไม่เกี่ยวกับเสียง
+- คลิปให้เจ้าของฟังรวมอยู่ใน `blade-clip-preview/Asterveil-Recorded-SFX-*.mp4` (ดู entry ด้านบน) คลิป Heavy-Hit/Dodge-Block เดิมลบแล้ว เพราะ MediaRecorder ทำเสียงหายบางช่วง ยังไม่ได้ทดสอบบนมือถือจริง
+
+## 2026-12-02 — ทดลองเสียงอาวุธจากคลิปจริง
+
+- เจ้าของแจ้งว่าเสียงฟันสังเคราะห์ลดความสนุก ทดลองสามคลิปจาก [Fantasy Ambient Pack](../FANTASY_AMBIENT_REVIEW_TH.md) ที่เจ้าของยืนยันว่าเป็น CC0 บนสาขา `codex/blade-audio-samples`
+- เสียงเหวี่ยงใช้ตามท่าฟันหรือแทง เสียงกระทบใช้เมื่อท่าตรงกันและ HP ลดจากผู้โจมตี ส่วนการดูดซับกายภาพทั้งหมดใช้เสียงโล่ รายละเอียดแหล่งเสียงและ fallback อยู่ใน [AUDIO.md](../AUDIO.md)
+- ชุดทดสอบเสียงและการเลือกคิวผ่าน 18 รายการ, lint และ build สำหรับ Pages ผ่าน, Chromium ยืนยันการเริ่มเล่น WAV จากการโจมตีในเกมหลังพัก AudioContext ยังต้องฟังเทียบกับเพลงในเกมและทดสอบบนมือถือจริง
+
 ## 2026-12-02 — ตำแหน่งสัตว์เลี้ยงในสนามต่อสู้ (Codex · `fix/pet-battle-slot`)
 
 - เจ้าของให้ดำเนินการนำ [PR #408](https://github.com/wnau34-nptrn/asterveil-fateweave/pull/408) เข้าเกม รวมการเปลี่ยนแปลงจากสาขาเกมล่าสุดและแก้ข้อขัดแย้งในเอกสารสองไฟล์
