@@ -106,7 +106,8 @@ test('winning the first battle plays Vargoth\'s retreat, then the map', async ({
   for (const [heroId, action, targetId] of moves.slice(0, -1)) { const c = { beat: pre.beat, heroId, action: action as never, targetId }; commands.push(c); pre = resolveCommand(pre, data, c).state; }
   const s = newExpedition(map, encounterById, 77); reveal(s, map);
   s.battle = { kind: 'tutorial', encounterId: data.id, entry: { ...s.hp }, commands };
-  const issues = await open(page, s);
+  await installSampleProbe(page);
+  const issues = await open(page, s); await waitForSamples(page, ['victory']);
   const [hero, action, target] = moves.at(-1)!;
   await expect(page.locator(`#hero-${hero}`)).toHaveAttribute('aria-pressed', 'true');
   await page.locator(`#action-${action}`).click();await page.locator('#skill-details').click(); await page.locator('[data-ui=skill-close]').click();
