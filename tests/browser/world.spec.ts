@@ -330,6 +330,7 @@ test('the hiring board keeps paid refreshes after reload and resets for free at 
 });
 
 test('lobby market (4A): the broker sheet redraws the board for gold twice per day and sells a contract and a gear box; saved v17', async ({ page }, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   const profile = { ...newProfile(map, 5), tutorialDone: true, commander, bank: { ore: 0, gold: 400, shard: 0, dust: 0 } } as Profile;
   const issues: string[] = []; page.on('pageerror', e => issues.push(e.message));
   await seed(page, null, profile); await page.goto('./'); await page.locator('#continue').click();
@@ -344,6 +345,18 @@ test('lobby market (4A): the broker sheet redraws the board for gold twice per d
   let p = await savedProfile(page); expect(p.refreshes).toBe(2); expect(p.bank.gold).toBe(400 - c1! - c2!);
   // The market tab: a contract for the chosen member and a gear box.
   await page.locator('#hire-tab-market').click(); await expect(page.locator('#hire-tab-market')).toHaveAttribute('aria-selected', 'true');
+  for (const [item, asset, position] of [['shard', 'world/items.webp', '100% 0%'], ['contract', 'ui/market.webp', '0% 0%'],
+    ['gearbox', 'ui/market.webp', '100% 0%'], ['repel', 'ui/equip/potion_items.webp', '40% 0%']] as const) {
+    const art = page.locator(`.market-item[data-item="${item}"] .market-icon .equip-sprite`);
+    await expect(art).toHaveCSS('background-position', position);
+    await expect(art).toHaveCSS('background-image', new RegExp(asset.replace('.', '\\.')));
+    expect(await art.evaluate(async el => {
+      const url = getComputedStyle(el).backgroundImage.slice(5, -2);
+      const img = new Image(); img.src = url; await img.decode();
+      const { width, height } = el.getBoundingClientRect();
+      return Math.round(width) === 38 && Math.round(height) === 38;
+    })).toBe(true);
+  }
   await reachable(page, '#buy-contract');
   await page.screenshot({ path: info.outputPath('lobby-market.png') });
   await page.locator('#contract-hero').selectOption('tracer'); await page.locator('#buy-contract').click();
