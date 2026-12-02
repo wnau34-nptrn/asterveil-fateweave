@@ -95,6 +95,11 @@ const foeFamilies: Readonly<Record<FoeFamily, readonly string[]>> = {
 const familyOfArt = new Map(Object.entries(foeFamilies).flatMap(([family, arts]) => arts.map(art => [art, family as FoeFamily])));
 export const foeFamily = (data: EncounterDefinition, id: string): FoeFamily | undefined => familyOfArt.get(artOf(data, id));
 const cap = (f: FoeFamily) => (f[0]!.toUpperCase() + f.slice(1)) as Capitalize<FoeFamily>;
+// Bosses keep their family's hit with a low boss thump, and roar by body type.
+const isBoss = (data: EncounterDefinition, id: string) => !!data.enemies.find(e => e.id === id)?.boss;
+const bossRoar: Record<FoeFamily, 'Demon' | 'Stone' | 'Spirit'> = { soldier: 'Demon', brute: 'Demon', beast: 'Demon', stone: 'Stone', spirit: 'Spirit' };
+const foeVoice = (data: EncounterDefinition, id: string, f: FoeFamily): SfxName => isBoss(data, id) ? `bossVoice${bossRoar[f]}` : `foeVoice${cap(f)}`;
+const foeHit = (data: EncounterDefinition, id: string, f: FoeFamily): SfxName => isBoss(data, id) ? `bossHit${cap(f)}` : `foeHit${cap(f)}`;
 
 // Audio uses the same contact deadline and authored projectile release as the visual stage.
 // `ring`: a foe's voice is not cut at contact; it trails into the hit (stage cancel/skip still stops it).
@@ -102,7 +107,7 @@ export function prepareSound(turn: TurnStage, data: EncounterDefinition, contact
   if (!contact || turn.events.some(e => e.type === 'cancel')) return;
   const pose = heroPose(turn, data);
   const family = turn.side === 'enemy' ? foeFamily(data, turn.actorId) : undefined;
-  if (family) return { name: `foeVoice${cap(family)}`, at: 0, ring: true };
+  if (family) return { name: foeVoice(data, turn.actorId, family), at: 0, ring: true };
   if (!pose) return { name: effectFamily(turn) === 'steel' ? 'swing' : 'charge', at: 0 };
   const windup = (name: SfxName, lead: number) => ({ name, at: Math.max(0, contact - lead) });
   const ownContact = turn.events.some(e => e.sourceId === turn.actorId && (e.type === 'damage' || e.type === 'dodge'));
@@ -137,7 +142,7 @@ export function contactSounds(turn: TurnStage, data?: EncounterDefinition): SfxN
     else if (pose === 'smash' || pose === 'punch') primary = 'bluntHit';
     else if (pose === 'song' || pose === 'dance') primary = 'rhythmHit';
     else if (hit.sourceId === turn.actorId && (pose === 'slash' || pose === 'thrust')) primary = 'bladeHit';
-    else if (turn.side === 'enemy' && hit.sourceId === turn.actorId && data && foeFamily(data, turn.actorId)) primary = `foeHit${cap(foeFamily(data, turn.actorId)!)}`;
+    else if (turn.side === 'enemy' && hit.sourceId === turn.actorId && data && foeFamily(data, turn.actorId)) primary = foeHit(data, turn.actorId, foeFamily(data, turn.actorId)!);
     else primary = arcane ? 'zap' : 'hit';
   } else if (has('dodge') || has('evade')) primary = 'miss';
   const support: SfxName | undefined =

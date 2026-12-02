@@ -96,6 +96,16 @@ The owner asked for enemy sounds too ("เสียงของศัตรู�
 | beast | tusker, stalker, ruin_bat, crystal_bat, thorn_beetle, stone_crab, crystal_eater, shadow_serpent, dew_slime | `Troll/0014_monster_troll_vocal_b` (0–450 ms) | `Ghoul/0014_monster_ghoul_claw` (50–310 ms) |
 | spirit | sprite, mycon, riftweaver, rift_channeler, rift_wisp, mist_wisp, spore_puff, ember_slime, tide_slime, water_spirit, weeping_siren, mirror_shade | `Ghost/0014_monster_ghost_vocal_a` (0–500 ms) | `Ghost/0014_monster_ghost_attack_a` (80–520 ms) |
 
+### Boss voices and hits
+
+The owner asked for boss sounds as well ("ทำเสียงบอสด้วยเลย"). A foe with `boss: true` keeps its family, but roars by body type and hits with its family hit layered with a low boss thump (`Demon/Enemy_WormBoss_Generic_Damage`, 120–620 ms, low-passed at 260 Hz). The boss hits are about as loud as Execute's `heavyHit` (mean ≈ −21 dB), and the roars sit about 3 dB above the normal foe voices. Bosses today: soldier Matriarch, Valdrakk, Morvane; brute Captain, Kragmor; stone Sentinel, Veil Golem, Crystal Giant; beast Shadow Serpent; spirit Water Spirit.
+
+| Boss roar | Used by | Source (cut) |
+| --- | --- | --- |
+| `bossVoiceDemon` | soldier, brute, beast bosses | `Demon/0014_monster_demon_vocal_a` (0–620 ms) |
+| `bossVoiceStone` | stone bosses | `Giant/Enemy_Walker_Rock_Grunts_01` (0–650 ms) |
+| `bossVoiceSpirit` | spirit bosses | `Ghost/0014_monster_ghost_vocal_b` (0–520 ms, lowered to 0.8× speed) |
+
 ## คลังเสียงที่ตรวจรับ
 
 [ชุด SFX-INTAKE-001](../incoming/SFX-INTAKE-001/README.md) มีเสียง CC0 21 ไฟล์ พร้อมแหล่งที่มาและชื่อเหตุการณ์สำหรับทดลองผูกในเกม
