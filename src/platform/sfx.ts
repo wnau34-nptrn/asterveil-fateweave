@@ -149,7 +149,8 @@ export class Sfx {
   // Plays a sound now; the same sound within 40 ms is dropped so bursts of events do not stack into noise.
   play(name: SfxName): () => void {
     const silent = () => {};
-    document.documentElement.dataset.sfx = name;
+    const recipeName = name === 'bladeSwing' ? 'swing' : name === 'bladeHit' ? 'hit' : name;
+    document.documentElement.dataset.sfx = recipeName;
     if (this.prefs.muted || document.hidden) return silent;
     const ctx = this.ctx;
     if (!ctx || !this.out || ctx.state !== 'running') { this.resume(); return silent; }
@@ -164,7 +165,7 @@ export class Sfx {
       return () => { try { source.stop(); } catch { /* Already ended or closed. */ } };
     }
     const voices: AudioScheduledSourceNode[] = [];
-    const r = recipes[name === 'bladeSwing' ? 'swing' : name === 'bladeHit' ? 'hit' : name];
+    const r = recipes[recipeName];
     for (const t of r.tones ?? []) {
       const o = ctx.createOscillator(); const g = ctx.createGain(); const start = now + (t.at ?? 0); const end = start + t.dur;
       o.type = t.type ?? 'sine'; o.frequency.setValueAtTime(t.freq, start); if (t.to) o.frequency.exponentialRampToValueAtTime(t.to, end);

@@ -43,7 +43,7 @@ Each file is about 2.1 MB, 13 MB in total. A track is fetched only when it first
 | Battle (per actor turn, from its events) | `bladeSwing` (blade windup), `bladeHit` (blade HP damage), `steelBlock` (fully absorbed physical hit), `hit` (other physical attacks), `zap` (energy), `crit` (execute/finisher/backstab), `miss` (dodge/evade), `guard`, `barrier`, `heal`, `buff`, `debuff`, `cancel`, `down`, then `victory`/`defeat` |
 | Lobby | `coin` (hire, market, refresh), `upgrade`, `anvil` (forge, salvage, smelt), `potion` (brew), `claim`, `buff` (talent), `guard` (equip) |
 
-**Testing.** `<html data-sfx>` names the last sound requested. The Chromium battle test checks that the native audio context resumes and starts a WAV buffer for a blade impact and an oscillator for Arcane Bolt. Audible output and iOS Safari behaviour still need a real device.
+**Testing.** `<html data-sfx>` reports the last cue family, including `swing` and `hit` for blade samples. The Chromium battle test checks that the native audio context resumes and starts a WAV buffer for a blade impact and an oscillator for Arcane Bolt. Audible output and iOS Safari behaviour still need a real device.
 
 ## Recorded blade cues
 
