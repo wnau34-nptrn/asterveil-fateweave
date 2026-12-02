@@ -50,7 +50,7 @@ describe('truthful combat presentation', () => {
     expect(stageTiming(turn,false,true)).toEqual({contact:194,end:553});
     expect(stageTiming(turn,true,true)).toEqual({contact:0,end:553});
     expect(effectFamily(turn)).toBe('steel');
-    expect(contactSounds(turn)).toEqual(['crit']);
+    expect(contactSounds(turn)).toEqual(['heavyHit']);
     expect(effectCaption(turn.events.find(e => e.type === 'damage')!)).not.toMatch(/critical/i);
     expect(JSON.stringify(turn)).toBe(snapshot);
     // Bard Finale has physical damage plus healing; its fallback must retain a connecting strike.
@@ -69,7 +69,7 @@ describe('truthful combat presentation', () => {
     expect(contactSounds({...turn,events:[{type:'damage',sourceId:'weaver',amount:4,text:''},{type:'dodge',sourceId:turn.actorId,text:''}]}, veilSiege)).toEqual(['miss']);
   });
   it('limits mixed damage/support to two recipes and canceled actions never hit', () => {
-    expect(contactSounds({...turn,events:[...turn.events,{type:'heal',amount:3,text:''},{type:'barrier',amount:6,text:''},{type:'interrupt',text:''}]})).toEqual(['crit','barrier']);
+    expect(contactSounds({...turn,events:[...turn.events,{type:'heal',amount:3,text:''},{type:'barrier',amount:6,text:''},{type:'interrupt',text:''}]})).toEqual(['heavyHit','barrier']);
     const canceled: TurnStage = {...turn,events:[{type:'cancel',cause:'sealed',text:''}]};
     expect(contactSounds(canceled)).toEqual(['cancel']);
     expect(effectFamily(canceled)).toBe('status');

@@ -40,10 +40,10 @@ Each file is about 2.1 MB, 13 MB in total. A track is fetched only when it first
 |---|---|
 | Buttons | `click` on every enabled button (the D-pad steps instead) |
 | Map | `step`, `bump` (wall/stone/pit/seal), `encounter`, `chest`/`chestRare`, `rest`, `heal` (revive), `potion`, `rune`/`runeReset`/`door`, `lever` (+`door` when solved), `push`, `secret`, `herb`, `open` (event tile), `victory` (goal) |
-| Battle (per actor turn, from its events) | `bladeSwing` (blade windup), `bladeHit` (blade HP damage), `steelBlock` (fully absorbed physical hit), `hit` (other physical attacks), `zap` (energy), `crit` (execute/finisher/backstab), `miss` (dodge/evade), `guard`, `barrier`, `heal`, `buff`, `debuff`, `cancel`, `down`, then `victory`/`defeat` |
+| Battle (per actor turn, from its events) | `bladeSwing` (blade windup), `bladeHit` (blade HP damage), `steelBlock` (fully absorbed physical hit), `hit` (other physical attacks), `zap` (energy), `heavyHit` (execute/finisher/backstab HP damage; synth `crit` fallback), `miss` (dodge/evade), `guard`, `barrier`, `heal`, `buff`, `debuff`, `cancel`, `down`, then `victory`/`defeat` |
 | Lobby | `coin` (hire, market, refresh), `upgrade`, `anvil` (forge, salvage, smelt), `potion` (brew), `claim`, `buff` (talent), `guard` (equip) |
 
-**Testing.** `<html data-sfx>` reports the last cue family, including `swing` and `hit` for blade samples. The Chromium battle test checks that the native audio context resumes and starts a WAV buffer for a blade impact and an oscillator for Arcane Bolt. Audible output and iOS Safari behaviour still need a real device.
+**Testing.** `<html data-sfx>` reports the last cue family, including `swing`, `hit` and `crit` for the blade samples. The Chromium battle test checks that the native audio context resumes and starts a WAV buffer for a blade impact and an oscillator for Arcane Bolt; a presentation test checks that Execute starts the 420 ms heavy WAV and not the normal impact. Audible output and iOS Safari behaviour still need a real device.
 
 ## Recorded blade cues
 
@@ -54,6 +54,9 @@ The [Fantasy Ambient Pack review](FANTASY_AMBIENT_REVIEW_TH.md) records the owne
 | `bladeSwing` | `0009_combat_sword_swing_d.wav` | 140 ms |
 | `bladeHit` | `0009_combat_sword_hit_flesh_c.wav` | 260 ms |
 | `steelBlock` | `0009_combat_block_shield_c.wav` | 300 ms |
+| `heavyHit` | `0009_combat_sword_hit_flesh_a.wav` (high-passed at 90 Hz) layered with `0009_combat_punch_hit_e.wav` (low-passed at 420 Hz) | 420 ms |
+
+`heavyHit` (2026-12-02) gives Execute, Finisher and Backstab a heavier contact than an ordinary blade hit: about 6 dB louder (−20 dB mean, −6.9 dBFS peak vs −25.9/−10.5 for `bladeHit`) with a low thump the normal impact lacks. It plays once at the same contact time the synth `crit` used, only when the attacker's hit takes HP; dodges, full blocks and cancels keep their own cues. Owner comparison clips (390 px, default 70% effects, with and without the battle BGM at the default 60%) are outside the repository in `blade-clip-preview/Asterveil-Heavy-Hit-*.mp4`.
 
 ## คลังเสียงที่ตรวจรับ
 

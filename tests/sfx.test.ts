@@ -49,6 +49,12 @@ describe('sound effect audio lifecycle', () => {
     for (const tone of context().tones) expect(tone.start).toHaveBeenCalledOnce();
   });
 
+  it('plays the crit recipe for the heavy blade cue until its recording is ready', () => {
+    tap(); effects.play('heavyHit');
+    expect(doc.documentElement.dataset.sfx).toBe('crit');
+    expect(context().noises).toHaveLength(1); expect(context().tones).toHaveLength(2);
+  });
+
   it('returns an idempotent cancellation handle for stage-owned sources', () => {
     tap(); const stop=effects.play('hit');const noise=context().noises[0]!;
     expect(noise.stop).toHaveBeenCalledOnce();stop();expect(noise.stop).toHaveBeenCalledTimes(2);

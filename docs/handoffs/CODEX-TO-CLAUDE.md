@@ -1,3 +1,10 @@
+## 2026-12-02 — เสียงกระทบหนักของ Execute/Finisher/Backstab (Claude · `codex/blade-audio-samples`, PR #413)
+
+- ทั้งสามท่าเปลี่ยนจาก synth `crit` เป็น `heavyHit` ไฟล์ `heavy.wav` 420 ms ซ้อน `sword_hit_flesh_a` กับเสียงทุ้มจาก `punch_hit_e` (CC0 Fantasy Ambient Pack) ดังกว่าเสียงฟันปกติราว 6 dB เล่นที่ contact เดิมเฉพาะเมื่อผู้โจมตีทำ HP damage จริง สูตรและที่มาใน [AUDIO.md](../AUDIO.md)
+- ไม่แตะกติกา เซฟ หรือเวลาแอนิเมชัน `data-sfx` ยังรายงาน `crit` และ synth `crit` ยังเป็น fallback
+- ทดสอบ: vitest เสียง/คิว 19 ผ่าน, typecheck/lint/build ผ่าน, Chrome ยืนยันว่า Execute เริ่ม WAV 420 ms (ไม่ใช่ 260 ms) และเทสต์ฟื้น AudioContext เดิมผ่าน; vitest ทั้งชุดบน Windows มี 6 รายการล้มจาก CRLF/hash/timeout ที่ไม่เกี่ยวกับเสียง
+- คลิปให้เจ้าของฟัง: `blade-clip-preview/Asterveil-Heavy-Hit-BGM60.mp4` และ `-SFX-only.mp4` (390 px, ฟันปกติ → ท่า Execute) ยังรอเจ้าของฟังและตัดสิน ยังไม่ได้ทดสอบบนมือถือจริง และยังไม่ได้บันทึกฉากหลบ/โล่รับเต็ม
+
 ## 2026-12-02 — ทดลองเสียงอาวุธจากคลิปจริง
 
 - เจ้าของแจ้งว่าเสียงฟันสังเคราะห์ลดความสนุก ทดลองสามคลิปจาก [Fantasy Ambient Pack](../FANTASY_AMBIENT_REVIEW_TH.md) ที่เจ้าของยืนยันว่าเป็น CC0 บนสาขา `codex/blade-audio-samples`

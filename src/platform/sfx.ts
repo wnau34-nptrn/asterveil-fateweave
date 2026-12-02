@@ -5,12 +5,16 @@ import type { StoragePort } from '../core/save/expedition-save';
 export type SfxName =
   | 'click' | 'open' | 'close' | 'step' | 'bump' | 'encounter' | 'chest' | 'chestRare' | 'rest' | 'rune' | 'runeReset' | 'lever' | 'push' | 'door' | 'secret' | 'herb'
   | 'swing' | 'charge' | 'arrowRelease' | 'flaskRelease' | 'orbRelease' | 'rhythmLead' | 'hit' | 'bluntHit' | 'rhythmHit' | 'zap' | 'crit' | 'guard' | 'barrier' | 'steelBlock' | 'heal' | 'buff' | 'debuff' | 'miss' | 'down' | 'cancel' | 'victory' | 'defeat'
-  | 'coin' | 'upgrade' | 'anvil' | 'clang' | 'claim' | 'potion' | 'bladeSwing' | 'bladeHit';
-type SynthSound = Exclude<SfxName, 'bladeSwing' | 'bladeHit'>;
+  | 'coin' | 'upgrade' | 'anvil' | 'clang' | 'claim' | 'potion' | 'bladeSwing' | 'bladeHit' | 'heavyHit';
+type SampleOnly = 'bladeSwing' | 'bladeHit' | 'heavyHit';
+type SynthSound = Exclude<SfxName, SampleOnly>;
+// Recorded cues fall back to (and report through data-sfx as) these synth recipes.
+const fallback: Record<SampleOnly, SynthSound> = { bladeSwing: 'swing', bladeHit: 'hit', heavyHit: 'crit' };
 const sampleUrls = new Map<SfxName, string>([
   ['bladeSwing', new URL('./blade-samples/swing.wav', import.meta.url).href],
   ['bladeHit', new URL('./blade-samples/impact.wav', import.meta.url).href],
   ['steelBlock', new URL('./blade-samples/block.wav', import.meta.url).href],
+  ['heavyHit', new URL('./blade-samples/heavy.wav', import.meta.url).href],
 ]);
 const prefKey = 'asterveil.fateweave.sfx.v1';
 export interface SfxPrefs { muted: boolean; volume: number }
@@ -149,7 +153,7 @@ export class Sfx {
   // Plays a sound now; the same sound within 40 ms is dropped so bursts of events do not stack into noise.
   play(name: SfxName): () => void {
     const silent = () => {};
-    const recipeName = name === 'bladeSwing' ? 'swing' : name === 'bladeHit' ? 'hit' : name;
+    const recipeName: SynthSound = name in fallback ? fallback[name as SampleOnly] : name as SynthSound;
     document.documentElement.dataset.sfx = recipeName;
     if (this.prefs.muted || document.hidden) return silent;
     const ctx = this.ctx;

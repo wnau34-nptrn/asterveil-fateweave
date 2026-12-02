@@ -117,7 +117,7 @@ export function contactSounds(turn: TurnStage, data?: EncounterDefinition): SfxN
   let primary: SfxName | undefined;
   if (hit) {
     if (!hit.amount) primary = hit.absorbed ? arcane ? 'barrier' : 'steelBlock' : 'guard';
-    else if (['execute', 'finisher', 'backstab'].includes(turn.action ?? '')) primary = 'crit';
+    else if (['execute', 'finisher', 'backstab'].includes(turn.action ?? '')) primary = 'heavyHit';
     else if (pose === 'smash' || pose === 'punch') primary = 'bluntHit';
     else if (pose === 'song' || pose === 'dance') primary = 'rhythmHit';
     else if (hit.sourceId === turn.actorId && (pose === 'slash' || pose === 'thrust')) primary = 'bladeHit';
