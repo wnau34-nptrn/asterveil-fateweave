@@ -70,7 +70,7 @@ Runtime clips in `src/platform/sfx-samples/` (32 kHz mono, trimmed so the attack
 | `orbRelease` | `Weapons/0009_combat_staff_swing_e.wav` | 0–180 ms |
 | `arrowRelease` | `Weapons/0009_combat_bow_fire_d.wav` | 0–300 ms |
 | `flaskRelease` | `Weapons/0009_combat_punch_swing_c.wav` | 0–200 ms |
-| `hit` (foe and other physical hits) | `Weapons/Impacto generico_001.wav` | 0–300 ms |
+| `hit` (unlisted foes and other physical hits) | `Weapons/Impacto generico_001.wav` | 0–300 ms |
 | `bluntHit` | `Weapons/0009_combat_punch_hit_d.wav` | 0–220 ms |
 | `zap` | intake `magic/lightning-impact.wav` | 440–1100 ms |
 | `guard` | `Weapons/0009_combat_block_sword_d.wav` | 0–260 ms |
@@ -83,6 +83,28 @@ Runtime clips in `src/platform/sfx-samples/` (32 kHz mono, trimmed so the attack
 | `cancel` | intake `magic/teleport-out.wav` | 0–400 ms |
 | `clang` | intake `battle/clang.wav` | 0–500 ms |
 | `coin` / `claim` / `door` / `potion` | intake `ui/coin`, `ui/claim`, `world/door`, `world/potion` | 280 / 840 / 700 / 300 ms |
+
+## Foe voices and hits (2026-12-02)
+
+The owner asked for enemy sounds too ("เสียงของศัตรูด้วยนะ"). `foeFamily()` in `combat-effects.ts` sorts each foe by artwork into five families. On a foe turn the family voice plays from the stage start and is not cut at contact; it rings into the hit (a stage cancel or skip still stops it). The family hit plays only when that foe's own attack takes HP. Full blocks, dodges, guards and cancels keep their outcome cues, and foes outside the list keep the generic `swing`/`hit`/`charge`/`zap`. Clips are in `src/platform/sfx-samples/foe/`, sourced from the Fantasy Ambient Pack `monsters_creatures_sfx_1_wav/` and `Weapons/` folders (CC0, owner-confirmed). Voices sit about 4 dB under the hits.
+
+| Family | Foes (art) | Voice source (cut) | Hit source (cut) |
+| --- | --- | --- | --- |
+| soldier | raider, hunter, matriarch, valdrakk, morvane, vargoth_guard | `Orc/0014_monster_orc_vocal_a` (0–400 ms) | `Weapons/0009_combat_sword_hit_flesh_b` (0–280 ms) |
+| brute | brute, captain, kragmor, juggernaut, mine_overseer, possessed_worker | `Minotaur/0014_monster_minotaur_vocal_a` (0–450 ms) | `Minotaur/0014_monster_minotaur_punch` (100–420 ms) |
+| stone | golem, ore_golem, sentinel, crystal_giant, crystal_fragment, shard_crawler | `Earth Elemental/0014_monster_elemental_earth_vocal_a` (0–450 ms) | `Giant/0014_monster_giant_attack_a` (100–520 ms) |
+| beast | tusker, stalker, ruin_bat, crystal_bat, thorn_beetle, stone_crab, crystal_eater, shadow_serpent, dew_slime | `Troll/0014_monster_troll_vocal_b` (0–450 ms) | `Ghoul/0014_monster_ghoul_claw` (50–310 ms) |
+| spirit | sprite, mycon, riftweaver, rift_channeler, rift_wisp, mist_wisp, spore_puff, ember_slime, tide_slime, water_spirit, weeping_siren, mirror_shade | `Ghost/0014_monster_ghost_vocal_a` (0–500 ms) | `Ghost/0014_monster_ghost_attack_a` (80–520 ms) |
+
+### Boss voices and hits
+
+The owner asked for boss sounds as well ("ทำเสียงบอสด้วยเลย"). A foe with `boss: true` keeps its family, but roars by body type and hits with its family hit layered with a low boss thump (`Demon/Enemy_WormBoss_Generic_Damage`, 120–620 ms, low-passed at 260 Hz). The boss hits are about as loud as Execute's `heavyHit` (mean ≈ −21 dB), and the roars sit about 3 dB above the normal foe voices. Bosses today: soldier Matriarch, Valdrakk, Morvane; brute Captain, Kragmor; stone Sentinel, Veil Golem, Crystal Giant; beast Shadow Serpent; spirit Water Spirit.
+
+| Boss roar | Used by | Source (cut) |
+| --- | --- | --- |
+| `bossVoiceDemon` | soldier, brute, beast bosses | `Demon/0014_monster_demon_vocal_a` (0–620 ms) |
+| `bossVoiceStone` | stone bosses | `Giant/Enemy_Walker_Rock_Grunts_01` (0–650 ms) |
+| `bossVoiceSpirit` | spirit bosses | `Ghost/0014_monster_ghost_vocal_b` (0–520 ms, lowered to 0.8× speed) |
 
 ## คลังเสียงที่ตรวจรับ
 

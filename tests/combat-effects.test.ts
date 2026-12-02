@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contactSounds, effectCaption, effectFamily, prepareSound, readCombatPrefs } from '../src/game/visuals/combat-effects';
+import { contactSounds, effectCaption, effectFamily, foeFamily, prepareSound, readCombatPrefs } from '../src/game/visuals/combat-effects';
 import { basicCues } from '../src/game/visuals/basic-attack-fx';
 import { stageTiming } from '../src/ui/battle-playback';
 import { createBattle, resolveCommand, targetOptions } from '../src/core/battle/engine';
@@ -84,5 +84,28 @@ describe('truthful combat presentation', () => {
   it('keeps safe defaults when preferences are blocked, corrupt or from a future format', () => {
     for (const raw of [null,'oops','null','[]','{"speed":9,"intensity":"none"}']) expect(readCombatPrefs(raw)).toEqual({speed:'normal',intensity:'standard'});
     expect(readCombatPrefs('{"speed":"fast","intensity":"reduced"}')).toEqual({speed:'fast',intensity:'reduced'});
+  });
+  it('gives each foe family and boss its own voice and hit, while blocks, dodges and unknown foes keep their outcome cues', () => {
+    const foe = (art: string) => ({ ...veilSiege, enemies: veilSiege.enemies.map(e => e.id === 'f1' ? { ...e, art } : e) });
+    const strike: TurnStage = { ...turn, side: 'enemy', actorId: 'f1', action: undefined, events: [{ type: 'damage', sourceId: 'f1', targetId: 'tracer', amount: 9, text: '' }] };
+    for (const [art, family] of [['foe_hunter', 'Soldier'], ['foe_kragmor', 'Brute'], ['foe_golem', 'Stone'], ['foe_stalker', 'Beast'], ['foe_mist_wisp', 'Spirit']] as const) {
+      const data = foe(art);
+      expect(foeFamily(data, 'f1')).toBe(family.toLowerCase());
+      expect(prepareSound(strike, data, 280)).toEqual({ name: `foeVoice${family}`, at: 0, ring: true });
+      expect(contactSounds(strike, data)).toEqual([`foeHit${family}`]);
+      // Truthful outcomes: a fully absorbed hit and a dodge never play the family's flesh hit.
+      expect(contactSounds({ ...strike, events: [{ type: 'damage', sourceId: 'f1', targetId: 'tracer', amount: 0, absorbed: 9, text: '' }] }, data)).toEqual(['steelBlock']);
+      expect(contactSounds({ ...strike, events: [{ type: 'dodge', sourceId: 'f1', targetId: 'sefa', text: '' }] }, data)).toEqual(['miss']);
+    }
+    // Bosses roar by body type and hit with their family's boss hit; outcomes stay truthful.
+    for (const [art, family, roar] of [['foe_valdrakk', 'Soldier', 'Demon'], ['foe_kragmor', 'Brute', 'Demon'], ['foe_crystal_giant', 'Stone', 'Stone'], ['foe_shadow_serpent', 'Beast', 'Demon'], ['foe_water_spirit', 'Spirit', 'Spirit']] as const) {
+      const data = { ...veilSiege, enemies: veilSiege.enemies.map(e => e.id === 'f1' ? { ...e, art, boss: true } : e) };
+      expect(prepareSound(strike, data, 420)).toEqual({ name: `bossVoice${roar}`, at: 0, ring: true });
+      expect(contactSounds(strike, data)).toEqual([`bossHit${family}`]);
+      expect(contactSounds({ ...strike, events: [{ type: 'dodge', sourceId: 'f1', targetId: 'sefa', text: '' }] }, data)).toEqual(['miss']);
+    }
+    const unknown = foe('foe_unlisted');
+    expect(prepareSound(strike, unknown, 280)).toEqual({ name: 'swing', at: 0 });
+    expect(contactSounds(strike, unknown)).toEqual(['hit']);
   });
 });

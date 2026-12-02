@@ -5,11 +5,23 @@ import type { StoragePort } from '../core/save/expedition-save';
 export type SfxName =
   | 'click' | 'open' | 'close' | 'step' | 'bump' | 'encounter' | 'chest' | 'chestRare' | 'rest' | 'rune' | 'runeReset' | 'lever' | 'push' | 'door' | 'secret' | 'herb'
   | 'swing' | 'charge' | 'arrowRelease' | 'flaskRelease' | 'orbRelease' | 'rhythmLead' | 'hit' | 'bluntHit' | 'rhythmHit' | 'zap' | 'crit' | 'guard' | 'barrier' | 'steelBlock' | 'heal' | 'buff' | 'debuff' | 'miss' | 'down' | 'cancel' | 'victory' | 'defeat'
-  | 'coin' | 'upgrade' | 'anvil' | 'clang' | 'claim' | 'potion' | 'bladeSwing' | 'bladeHit' | 'heavyHit';
-type SampleOnly = 'bladeSwing' | 'bladeHit' | 'heavyHit';
+  | 'coin' | 'upgrade' | 'anvil' | 'clang' | 'claim' | 'potion' | 'bladeSwing' | 'bladeHit' | 'heavyHit'
+  | 'foeVoiceSoldier' | 'foeVoiceBrute' | 'foeVoiceStone' | 'foeVoiceBeast' | 'foeVoiceSpirit'
+  | 'foeHitSoldier' | 'foeHitBrute' | 'foeHitStone' | 'foeHitBeast' | 'foeHitSpirit'
+  | 'bossVoiceDemon' | 'bossVoiceStone' | 'bossVoiceSpirit'
+  | 'bossHitSoldier' | 'bossHitBrute' | 'bossHitStone' | 'bossHitBeast' | 'bossHitSpirit';
+type SampleOnly = 'bladeSwing' | 'bladeHit' | 'heavyHit'
+  | 'foeVoiceSoldier' | 'foeVoiceBrute' | 'foeVoiceStone' | 'foeVoiceBeast' | 'foeVoiceSpirit'
+  | 'foeHitSoldier' | 'foeHitBrute' | 'foeHitStone' | 'foeHitBeast' | 'foeHitSpirit'
+  | 'bossVoiceDemon' | 'bossVoiceStone' | 'bossVoiceSpirit'
+  | 'bossHitSoldier' | 'bossHitBrute' | 'bossHitStone' | 'bossHitBeast' | 'bossHitSpirit';
 type SynthSound = Exclude<SfxName, SampleOnly>;
 // Recorded cues fall back to (and report through data-sfx as) these synth recipes.
-const fallback: Record<SampleOnly, SynthSound> = { bladeSwing: 'swing', bladeHit: 'hit', heavyHit: 'crit' };
+const fallback: Record<SampleOnly, SynthSound> = { bladeSwing: 'swing', bladeHit: 'hit', heavyHit: 'crit',
+  foeVoiceSoldier: 'swing', foeVoiceBrute: 'swing', foeVoiceStone: 'swing', foeVoiceBeast: 'swing', foeVoiceSpirit: 'charge',
+  foeHitSoldier: 'hit', foeHitBrute: 'hit', foeHitStone: 'hit', foeHitBeast: 'hit', foeHitSpirit: 'zap',
+  bossVoiceDemon: 'swing', bossVoiceStone: 'swing', bossVoiceSpirit: 'charge',
+  bossHitSoldier: 'crit', bossHitBrute: 'crit', bossHitStone: 'crit', bossHitBeast: 'crit', bossHitSpirit: 'zap' };
 const sampleUrls = new Map<SfxName, string>([
   ['bladeSwing', new URL('./blade-samples/swing.wav', import.meta.url).href],
   ['bladeHit', new URL('./blade-samples/impact.wav', import.meta.url).href],
@@ -38,6 +50,26 @@ const sampleUrls = new Map<SfxName, string>([
   ['potion', new URL('./sfx-samples/potion.wav', import.meta.url).href],
   ['swing', new URL('./sfx-samples/swing.wav', import.meta.url).href],
   ['clang', new URL('./sfx-samples/clang.wav', import.meta.url).href],
+  // Foe families (combat-effects foeFamily): a creature voice for the wind-up and the family's own hit.
+  ['foeVoiceSoldier', new URL('./sfx-samples/foe/voice-soldier.wav', import.meta.url).href],
+  ['foeHitSoldier', new URL('./sfx-samples/foe/hit-soldier.wav', import.meta.url).href],
+  ['foeVoiceBrute', new URL('./sfx-samples/foe/voice-brute.wav', import.meta.url).href],
+  ['foeHitBrute', new URL('./sfx-samples/foe/hit-brute.wav', import.meta.url).href],
+  ['foeVoiceStone', new URL('./sfx-samples/foe/voice-stone.wav', import.meta.url).href],
+  ['foeHitStone', new URL('./sfx-samples/foe/hit-stone.wav', import.meta.url).href],
+  ['foeVoiceBeast', new URL('./sfx-samples/foe/voice-beast.wav', import.meta.url).href],
+  ['foeHitBeast', new URL('./sfx-samples/foe/hit-beast.wav', import.meta.url).href],
+  ['foeVoiceSpirit', new URL('./sfx-samples/foe/voice-spirit.wav', import.meta.url).href],
+  ['foeHitSpirit', new URL('./sfx-samples/foe/hit-spirit.wav', import.meta.url).href],
+  // Bosses: a bigger roar by body type and the family hit layered with a low boss thump.
+  ['bossVoiceDemon', new URL('./sfx-samples/foe/boss-voice-demon.wav', import.meta.url).href],
+  ['bossVoiceStone', new URL('./sfx-samples/foe/boss-voice-stone.wav', import.meta.url).href],
+  ['bossVoiceSpirit', new URL('./sfx-samples/foe/boss-voice-spirit.wav', import.meta.url).href],
+  ['bossHitSoldier', new URL('./sfx-samples/foe/boss-hit-soldier.wav', import.meta.url).href],
+  ['bossHitBrute', new URL('./sfx-samples/foe/boss-hit-brute.wav', import.meta.url).href],
+  ['bossHitStone', new URL('./sfx-samples/foe/boss-hit-stone.wav', import.meta.url).href],
+  ['bossHitBeast', new URL('./sfx-samples/foe/boss-hit-beast.wav', import.meta.url).href],
+  ['bossHitSpirit', new URL('./sfx-samples/foe/boss-hit-spirit.wav', import.meta.url).href],
 ]);
 const prefKey = 'asterveil.fateweave.sfx.v1';
 export interface SfxPrefs { muted: boolean; volume: number }
