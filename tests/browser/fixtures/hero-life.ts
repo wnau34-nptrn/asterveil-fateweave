@@ -32,6 +32,14 @@ const clipCasts: Record<string, string[]> = {
   kael: ['guardian', 'kael'],
   wynne: ['guardian', 'wynne'],
   astrid: ['guardian', 'astrid'],
+  // LIFE-002 R7: the last seven, one clip each.
+  mira: ['guardian', 'mira'],
+  garran: ['guardian', 'garran'],
+  brann: ['guardian', 'brann'],
+  sefa: ['guardian', 'sefa'],
+  toma: ['guardian', 'toma'],
+  metta: ['guardian', 'metta'],
+  lalin: ['guardian', 'lalin'],
   // LIFE-001 W1c: the three warped standing loops in their optional `<sheet>_idle` atlases (Aegis W1b beside them).
   idle: ['guardian', 'tracer', 'weaver', 'healer'],
   // W1d: Lio, Kael, Wynne and Astrid.
