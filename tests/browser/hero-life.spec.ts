@@ -128,7 +128,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     try {
       await open(page, '?end=victory&cast=trial');
       for (const id of heroes)
-        await expect.poll(async () => (await life(page)).heroes[id]?.texture).toBe(`unit-pilot-${id}`);
+        await expect.poll(async () => (await life(page)).heroes[id]?.texture).toMatch(new RegExp(`^unit-(pilot|idle)-${id}$`));   // W1d loop may be playing
       await page.locator('#target-f1').click();
       await expect.poll(async () => (await life(page)).finale, { timeout: 8000 }).toBe('victory');
       for (const id of heroes) {
@@ -166,17 +166,18 @@ test('Aegis W1 idle loop plays its warped frames (code breath steps aside) and s
   }
 });
 
-test('W1c: Lyra, Eira and Seren play their warped loops from the optional idle atlases and stay on frame 0 under reduced motion', async ({ browser }) => {
+for (const [batch, query, heroes] of [['W1c', '?cast=idle', { tracer: 'lyra', weaver: 'eira', healer: 'seren' }], ['W1d', '?cast=idle2', { lio: 'lio', kael: 'kael', wynne: 'wynne', astrid: 'astrid' }]] as const)
+test(`${batch}: warped standing loops play from the optional idle atlases and stay on frame 0 under reduced motion`, async ({ browser }) => {
   for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion });
     const page = await ctx.newPage(); const issues: string[] = [];
     page.on('pageerror', e => issues.push(e.message)); page.on('console', m => { if (m.type() === 'error') issues.push(m.text()); });
     try {
-      await open(page, '?cast=idle');
-      const heroes = { tracer: 'lyra', weaver: 'eira', healer: 'seren' } as const;
-      if (reducedMotion === 'no-preference') await expect.poll(async () => (await life(page)).heroes.tracer?.texture, { timeout: 8000 }).toBe('unit-idle-lyra');
+      await open(page, query);
+      const [first, firstSheet] = Object.entries(heroes)[0]!;
+      if (reducedMotion === 'no-preference') await expect.poll(async () => (await life(page)).heroes[first]?.texture, { timeout: 8000 }).toBe(`unit-idle-${firstSheet}`);
       else await page.waitForTimeout(1500);
-      const seen: Record<string, Set<string>> = { tracer: new Set(), weaver: new Set(), healer: new Set() }, scales = new Set<string>();
+      const seen: Record<string, Set<string>> = Object.fromEntries(Object.keys(heroes).map(id => [id, new Set<string>()])), scales = new Set<string>();
       for (let i = 0; i < 14; i++) {
         const now = (await life(page)).heroes;
         for (const [id, sheet] of Object.entries(heroes)) {
@@ -189,7 +190,7 @@ test('W1c: Lyra, Eira and Seren play their warped loops from the optional idle a
         if (reducedMotion === 'reduce') expect([...seen[id]!], id).toEqual([`unit-pilot-${sheet}:0`]);
         else expect([...seen[id]!].filter(f => f.startsWith(`unit-idle-${sheet}:`)).length, id).toBeGreaterThan(3);
       }
-      expect(scales.size).toBe(3);   // no code breath on top of a drawn loop
+      expect(scales.size).toBe(Object.keys(heroes).length);   // no code breath on top of a drawn loop
       expect(issues).toEqual([]);
     } finally { await ctx.close(); }
   }

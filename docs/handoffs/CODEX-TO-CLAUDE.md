@@ -4,6 +4,7 @@
 - เฟรม 1–7 อยู่ใน atlas เสริม `<sheet>_idle` (`idle-atlases.json`) โหลดเบื้องหลังแบบท่าชนะ เพราะ atlas หลักเกินงบดาวน์โหลด ระหว่างรอใช้ลมหายใจโค้ด (`drawnIdle` ใน registry, `unitFrameView` สลับ texture)
 - เทสต์: Vitest 2,488, Chromium hero-life/unit-a1…a10/unit-loading/เอฟเฟกต์ 17 ไฟล์ผ่าน เทสต์เดิมที่คาดเฟรม 0 ยอมรับเฟรมท่ายืนแล้ว
 - เจ้าของ “อนุมัติ” 2026-12-03 หลังดู [คลิป 390 px](../validation/hero-life-2026-11-27/w1c-trio-idle/README_TH.md)
+- W1d (เจ้าของ “ท่ายืนแบบดัดภาพของตัวอื่น”): ลีโอ เคล วินน์ แอสทริด ด้วยเครื่องมือเดียวกัน (`w1d-idle/tools/warp_idle_w1d.py`, `build_idle_w1c.py --w1d`) เจ้าของ “อนุมัติ” หลังดู [คลิป](../validation/hero-life-2026-11-27/w1d-idle/README_TH.md)
 
 ## 2026-12-02 — SFX-INTEGRATION-002 (Claude · `codex/blade-audio-samples`, PR #413, includes #414)
 

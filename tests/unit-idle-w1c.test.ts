@@ -9,7 +9,7 @@ import { unitFrameView, type FrameImage } from '../src/game/visuals/unit-frame-v
 describe('warped standing loops in optional atlases', () => {
   const entries = idle as Record<string, { image: string; atlas: string; frames: number; decodedBytes: number; downloadBytes: number }>;
   it('ships one small atlas per hero, frames 1..7 in the 512 cell, and the registry plays only frames that exist', () => {
-    expect(idleSheets().sort()).toEqual(['eira', 'lyra', 'seren']);
+    expect(idleSheets().sort()).toEqual(['astrid', 'eira', 'kael', 'lio', 'lyra', 'seren', 'wynne']);   // W1c + W1d
     for (const [sheet, entry] of Object.entries(entries)) {
       expect(existsSync(`public/assets/units/${entry.image}`), sheet).toBe(true);
       expect(entry.downloadBytes, sheet).toBeLessThanOrEqual(400_000);

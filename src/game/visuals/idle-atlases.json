@@ -25,5 +25,41 @@
     "frames": 7,
     "decodedBytes": 947856,
     "downloadBytes": 171835
+  },
+  "lio": {
+    "image": "lio_idle.f0621b694396.webp",
+    "atlas": "lio_idle.8ed1d63e7d54.json",
+    "width": 198,
+    "height": 1391,
+    "frames": 7,
+    "decodedBytes": 1101672,
+    "downloadBytes": 190939
+  },
+  "kael": {
+    "image": "kael_idle.f532873db042.webp",
+    "atlas": "kael_idle.b2e07bdc4d2a.json",
+    "width": 183,
+    "height": 1420,
+    "frames": 7,
+    "decodedBytes": 1039440,
+    "downloadBytes": 129991
+  },
+  "wynne": {
+    "image": "wynne_idle.d0476d674761.webp",
+    "atlas": "wynne_idle.2ebe45621f94.json",
+    "width": 147,
+    "height": 1400,
+    "frames": 7,
+    "decodedBytes": 823200,
+    "downloadBytes": 163762
+  },
+  "astrid": {
+    "image": "astrid_idle.4376ab0cbaac.webp",
+    "atlas": "astrid_idle.5c0cd9874b70.json",
+    "width": 152,
+    "height": 1378,
+    "frames": 7,
+    "decodedBytes": 837824,
+    "downloadBytes": 177904
   }
 }
