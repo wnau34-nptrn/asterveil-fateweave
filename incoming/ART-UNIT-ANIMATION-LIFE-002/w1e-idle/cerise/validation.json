@@ -1,0 +1,104 @@
+{
+  "files": {
+    "diff/000.png": {
+      "sha256": "7e7ac87a78aefffbe882fdc191ad8c99c58a6a5ef684414d866095ebdf25dacc",
+      "bytes": 307168
+    },
+    "diff/001.png": {
+      "sha256": "bc71e9c6223afbd65e2a02f4a37aae8366d931691c2d11282f46938f98106434",
+      "bytes": 295602
+    },
+    "diff/002.png": {
+      "sha256": "5460cdb119849aee45795ec65430da80bcb425fbdc2d080c16143b70d14b6d27",
+      "bytes": 294201
+    },
+    "diff/003.png": {
+      "sha256": "230b0663a2e86eae620cca9229d13cd2010b3bd6e8bf4db3fbea21b18adc3974",
+      "bytes": 292695
+    },
+    "diff/004.png": {
+      "sha256": "21c26ca41978fbef06deb8b129871f9245fd23b5c282bf4114cd0186b7797840",
+      "bytes": 300104
+    },
+    "diff/005.png": {
+      "sha256": "60f75193df2a524be3980f0d5e1db266d8b1d41b8576b3fb301f09f1b7c7c0c1",
+      "bytes": 290730
+    },
+    "diff/006.png": {
+      "sha256": "7963423d532691dbb878dcf69b597c655e0b63a99b3481454862600e262197c9",
+      "bytes": 289961
+    },
+    "diff/007.png": {
+      "sha256": "e9d9dcf90ec6d2eb02360a93519d99cea768758b8da39380942d83dd71678f9b",
+      "bytes": 294338
+    },
+    "frames/000.png": {
+      "sha256": "3fc6f8259ca286dc11d2952c05a19518896d9cb56ea4a361d4c11c9fffccbeb6",
+      "bytes": 388422
+    },
+    "frames/001.png": {
+      "sha256": "27664541c796ef520b79ec9b72605d7a115eaac37c9b9b47ef06ffb5b718fb7a",
+      "bytes": 384692
+    },
+    "frames/002.png": {
+      "sha256": "a7ede48e628ecef549f030b4d582c12e03d32296785ca8fa6a3568acefc2e7b0",
+      "bytes": 385909
+    },
+    "frames/003.png": {
+      "sha256": "7441d61e0ecc04a62a7c0ecda8f46a870e8a65eeefa446329ff83e529a5cde1a",
+      "bytes": 385695
+    },
+    "frames/004.png": {
+      "sha256": "81d92ff415a1ca30d052503ae70861dadc4c055431618e0b3d46a10fbe0aea40",
+      "bytes": 387501
+    },
+    "frames/005.png": {
+      "sha256": "3fa128f87e637195e3c8e2ebd08b3d97468b817d9cdedd9d20f79d8d35dd69e1",
+      "bytes": 387738
+    },
+    "frames/006.png": {
+      "sha256": "3a1bdf19b0f2af19fc72752ab16c6661783c9038e7c809b6443e118d83361943",
+      "bytes": 387774
+    },
+    "frames/007.png": {
+      "sha256": "d45f4619653cb96ae8c1da0cf8f6151b429b74be3d64d8793af04ffd62d65cb4",
+      "bytes": 387461
+    },
+    "idle-cerise-111px.webp": {
+      "sha256": "facf0965da1a8488d0f18322d6e7df7133ff64b519a6ef1d7fe093dd4bed72ab",
+      "bytes": 202250
+    },
+    "idle-cerise-400ms.webp": {
+      "sha256": "70746025f5999a4bd57954414cdbf2f740067672f1afdd07a75c1533df1347a4",
+      "bytes": 2333714
+    },
+    "masks/00-hair.png": {
+      "sha256": "751368284ea6b6d5b6c36f31a57bd3966146093e1dbbd51270fd3ed33184eed3",
+      "bytes": 5121
+    },
+    "masks/01-hair.png": {
+      "sha256": "fa5a299fe3893973824a75b0de14e8d78340908e4fb54b7bcb5c3059852d86de",
+      "bytes": 3628
+    },
+    "masks/02-breath.png": {
+      "sha256": "5691d2b0fb5d3868d56cceafab492ebe8bc8dc2b0dca1638d2041b6631a49a32",
+      "bytes": 2650
+    },
+    "masks/03-cape.png": {
+      "sha256": "097f7a398ff0e18957e6e3c892f7a09f97f7c42c1a0904ade9683359cc6903a4",
+      "bytes": 6010
+    },
+    "masks/04-cape.png": {
+      "sha256": "32a6b73d35e595eefb7d4c05a33373011033f7d41211130a61a93616e5841fb1",
+      "bytes": 3244
+    },
+    "masks/05-cloth.png": {
+      "sha256": "c80acdc598e674726c08353b736c2871721e6b8c6a211b1c5bcdc314f2414bc9",
+      "bytes": 3185
+    },
+    "strips.json": {
+      "sha256": "7b4083de4b23e14a2b3cc36a857351c363081017267ffe717187dd2afd3b12c8",
+      "bytes": 1295
+    }
+  }
+}

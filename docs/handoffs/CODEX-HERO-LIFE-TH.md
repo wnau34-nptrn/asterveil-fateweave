@@ -303,6 +303,50 @@ NOT YOURS: atlas, registry, code, tests, in-game clips (Claude). Motion approval
 RETURN: incoming/ART-UNIT-ANIMATION-LIFE-001/w1b-aegis-idle/
 ```
 
+## ชุด 2 R7 — ท่าชนะ 7 ตัวที่เหลือ (2026-12-03)
+
+เจ้าของสั่ง “Victory poses for the other 7 heroes” · R1–R6 (PR #384) ผ่านแค่ Lio, Kael, Wynne, Astrid ส่วนอีก 7 ตัวตกซ้ำที่จุดเดิม: อาวุธ/ของถือยาวสั้นเพราะวาดใหม่ทุกเฟรม, หัวแคบลงเมื่อเทียบที่ความสูงตัว (ท่ายกแขน/ย่อตัวเปลี่ยนความสูง), พื้นหลัง matte, เส้นพื้นต่างกัน 1 แถว และท่าหมุน/ปักอาวุธที่ generator ทำไม่นิ่ง R7 แก้ที่ต้นเหตุ: ของถือเป็นชิ้นที่ตัดจาก seed แล้วหมุน/เลื่อนแบบแข็ง, สเกลวัดจากหัว, พื้นหลังสีทึบแล้วคีย์ออก, ท่าเรียบง่ายที่ไม่ต้องเปลี่ยนรูปทรงของถือ และถ้ายังตกเกณฑ์ให้ส่ง “ตัวเลือกพร้อมรายการที่คลาด” แทน “missing” ให้เจ้าของตัดสินจากคลิปในเกม
+
+```text
+CODEX FIX ROUND — ART-UNIT-ANIMATION-LIFE-002 R7 (art only): victory poses for the last 7 allies
+Asterveil · Fateweave
+
+Read AGENTS.md, CLAUDE.md, docs/handoffs/ANIMATION_PROMPT_QUALITY_TH.md and docs/handoffs/CODEX-HERO-LIFE-TH.md (sections "ชุด 2 — ท่าชนะของ 11 ตัวที่เหลือ" and "ชุด 2 R7") first. Repository wnau34-nptrn/asterveil-fateweave. Continue on your branch art/art-unit-animation-life-002 and PR #384 (merge the game branch feature/fateweave-initial-prototype into it first). Add files only under incoming/ART-UNIT-ANIMATION-LIFE-002/r7/. Do not change src/, tests/, public/, .github/, existing art, earlier rounds or other incoming folders. Do not merge.
+
+STATUS: thank you for R1–R6. Lio, Kael, Wynne and Astrid are in the game and the owner approved them. The other 7 kept failing the same gates. This round changes the METHOD so those gates pass by construction. Characters: Mira, Garran, Brann, Sefa, Toma, Corin, Cerise (same seeds and hashes as the LIFE-002 brief, already in seeds/). Odran and Isolde stay parked.
+
+WHAT CHANGES FROM R1–R6:
+1. PROPS ARE NOT REDRAWN. Cut each held prop out of the seed once (bow, spear, shield, hammer, both daggers, flask, prayer-bead strand, both fans) as an RGBA layer, and in frames 2–6 place that exact layer with a rigid transform only (move + rotate; no scale, no warp, no redraw). Repaint only the fingers that wrap it so the grip reads. Prop length then equals the seed by construction (report it anyway).
+2. SCALE FROM THE HEAD, NOT THE HEIGHT. Use one uniform scale per character, chosen so the head width (ear to ear, hair excluded) of the held frame equals the seed's. Gate: head width within ±4% of the seed in frames 2–6. Figure height may change with the pose (arms up, small crouch): report it, it is not a gate.
+3. GROUND = the lowest row with ANY alpha >= 128 in the seed, + 256 on the 768 canvas (Mira, Sefa 752; Cerise 750; measure the rest). Frame 1 is the seed pasted unscaled at (128,256), so it matches by definition. Frames 2–6: at least one sole on that row; both soles on it in frame 6. No jumps.
+4. BACKGROUND: generate on a flat solid #FF00FF (magenta; none of the seven wear it), wide gutters between poses, then key it out and remove magenta fringe (decontaminate edge colours). Gate: alpha = 0 in every gutter and corner, no pixel with a magenta hue at alpha > 0, edges checked on dark #1b2233 and bright #f2efe6.
+5. KEY POSES FIRST: generate 2 (anticipation), 4 (peak) and 6 (held) with the seed attached as the only image input; check the gates on those three; only then make 3 and 5 as in-betweens of their neighbours.
+6. NO DEAD END: if a character still misses a gate after two attempts, deliver the best attempt as "candidate" with the measured deviations listed (do not mark it missing). The owner decides from the in-game clip.
+
+POSES (simpler than R1–R6; keep every prop in the hand that holds it in the seed; no spins, no planting, no flips):
+- Mira (Archer): bow stays in her front hand at the seed angle; she raises her free fist to shoulder height with a bright smile; hood and braid settle. Held = fist at shoulder, bow unchanged.
+- Garran (Spear): spear stays upright in the same hand (rigid, may rise up to 24 px); shield stays on his arm and comes up to the chest; chin up, proud grin. Held = spear raised slightly, shield at chest.
+- Brann (Warden): both hands keep the hammer (rigid, rotate at most 20°) and he hoists it to shoulder height with a hearty laugh (eyes closed allowed in 3–5). Held = hammer on the shoulder, eyes open, broad smile.
+- Sefa (Scout): both daggers stay in reverse grip (rigid); he brings both forearms in to cross the blades in front of the chest with a cool smirk; scarf settles. Held = blades crossed, both blades fully visible.
+- Toma (Alchemist): the flask (rigid) rises from the seed position to beside his face; free hand gives a thumbs-up at the chest; goggles stay on his forehead as in the seed; big grin. Held = flask by the face, thumbs-up.
+- Corin (Saint): fist-in-palm salute at chest height with a slight bow, then upright; the bead strand (rigid, may rotate) hangs from the palm hand fully visible, not hidden by the fist. Held = salute, upright, calm smile.
+- Cerise (Dancer): no turn; both fans (rigid, may rotate) open wider to her sides, one toe pointed; ribbons settle; facing right as in the seed. Held = fans open at both sides, full transparent gap around each fan.
+
+UNCHANGED FROM THE LIFE-002 BRIEF: 768×768 RGBA frames, seed at (128,256) in frame 1, 6 frames (seed, anticipation, rise, peak, settle, held; played once, then held), body only (no VFX, glows, sparkles, motion lines, shadows, ground or text), same face, hair, costume colours and props, nothing within 4 px of the canvas edge, semi-chibi style of the seed, original art only.
+
+QUALITY GATES (list every value per frame in NOTES.md): head width ±4%; prop length (should be ±1% by construction); figure height (informational); python3 scripts/unit-anatomy-audit.py --cells against the seed (median <= 1.15, every frame <= 1.20); ground row; edges; background/fringe check; seed-vs-held side by side at full size; all 7 held frames side by side at 111 px tall on a 390 px sheet.
+
+DELIVERABLES under r7/: cells/<character>-victory/000.png … 005.png, props/<character>-<prop>.png (the cut layers), raw/, <character>-victory-preview-390.png, <character>-victory-seed-vs-held.png, held-7-390.png, audits/, tools/ (the cut/place/key script, re-runnable, exact command lines in NOTES.md), prompts.json (exact prompts, references, generation ids; no base64), strips.json (per character: frames, canvas 768, seed offset (128,256), ground row, scale, per-frame prop transforms, status "pass" or "candidate"), validation.json (SHA-256 and size of every file), NOTES.md.
+
+DELIVERY CHECK: push with normal git (no API upload of images), fetch back, compare SHA-256 with validation.json, decode every PNG with Pillow; report in PR #384.
+
+NOT YOURS: atlas packing, registry, code, tests and in-game clips (Claude). Picking versions and approving motion are the owner's decisions; passing checks is not approval.
+
+RETURN: incoming/ART-UNIT-ANIMATION-LIFE-002/r7/
+```
+
+หลัง Codex ส่ง: Claude ใช้ skill `fateweave-art-intake` แพ็กด้วย `build_victory.py` (เพิ่มชุด r7 แบบเดียวกับ `--life002-trial`) ทำคลิป 390 px ทีละตัวให้เจ้าของเลือก/อนุมัติ
+
 ## ชุด 2 (หลังเจ้าของอนุมัติชุด 1)
 
 ใช้กล่องเดียวกัน เปลี่ยน ID เป็น `ART-UNIT-ANIMATION-LIFE-002` branch `art/art-unit-animation-life-002` แทนรายการ seed ด้วยตาราง 11 ตัวด้านบน และให้ Claude เขียนลักษณะท่ายืนและท่าชนะรายตัวจาก seed จริงก่อนส่ง (ยังไม่ได้เปิดดู seed ทั้ง 11 ตัว จึงยังไม่เขียนรายละเอียดรายตัวไว้ตรงนี้)

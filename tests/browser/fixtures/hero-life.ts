@@ -36,6 +36,9 @@ const clipCasts: Record<string, string[]> = {
   idle: ['guardian', 'tracer', 'weaver', 'healer'],
   // W1d: Lio, Kael, Wynne and Astrid.
   idle2: ['guardian', 'lio', 'kael', 'wynne', 'astrid'],
+  // W1e: the last seven, in two casts (a side holds five).
+  idle3: ['guardian', 'mira', 'garran', 'brann', 'sefa'],
+  idle4: ['guardian', 'toma', 'metta', 'lalin'],
 };
 const cast = end === 'defeat' ? ['guardian'] :
   clipCasts[requestedCast ?? ''] ?? ['guardian', 'weaver', 'lalin', 'mira', 'lio'];

@@ -23,14 +23,14 @@ test('breath, low HP, barrier glow and the turn owner light follow the shown sta
     expect(ready.heroes.guardian!.low).toBe(0);
     expect(ready.heroes.lalin!.glow).toBe(true);             // gear barrier 20
     expect(ready.heroes.guardian!.glow).toBe(false);
-    // Choosing skills moves nobody: only the breath scales the sprite.
-    const scales = new Set<number>();
+    // Choosing skills moves nobody: only the breath (code breath, or the drawn standing loop once its atlas is in) changes the body.
+    const scales = new Set<string>();
     for (const action of ['bash', 'guard', 'attack']) {
       await page.locator(`#action-${action}`).click();
       for (let i = 0; i < 3; i++) {
         const now = await life(page);
         for (const [id, hero] of Object.entries(now.heroes)) expect([hero.x, hero.y, hero.rotation, hero.bodyY], id).toEqual([0, 0, 0, 0]);
-        scales.add(now.heroes.mira!.sy); await page.waitForTimeout(150);
+        const m = now.heroes.mira!; scales.add(`${m.texture}:${m.frame}:${m.sy}`); await page.waitForTimeout(150);
       }
     }
     expect(scales.size).toBeGreaterThan(1);
@@ -166,7 +166,8 @@ test('Aegis W1 idle loop plays its warped frames (code breath steps aside) and s
   }
 });
 
-for (const [batch, query, heroes] of [['W1c', '?cast=idle', { tracer: 'lyra', weaver: 'eira', healer: 'seren' }], ['W1d', '?cast=idle2', { lio: 'lio', kael: 'kael', wynne: 'wynne', astrid: 'astrid' }]] as const)
+for (const [batch, query, heroes] of [['W1c', '?cast=idle', { tracer: 'lyra', weaver: 'eira', healer: 'seren' }], ['W1d', '?cast=idle2', { lio: 'lio', kael: 'kael', wynne: 'wynne', astrid: 'astrid' }],
+  ['W1e a', '?cast=idle3', { mira: 'mira', garran: 'garran', brann: 'brann', sefa: 'sefa' }], ['W1e b', '?cast=idle4', { toma: 'toma', metta: 'metta', lalin: 'lalin' }]] as const)
 test(`${batch}: warped standing loops play from the optional idle atlases and stay on frame 0 under reduced motion`, async ({ browser }) => {
   for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion });
