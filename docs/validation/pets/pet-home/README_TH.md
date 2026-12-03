@@ -15,3 +15,9 @@
 ทดสอบ: typecheck, lint, vitest ทั้งหมด (รวม `tests/pet-home.test.ts`), build, Playwright `pet-home`, `pets-camp-map`, `pet-feed` (Chromium เท่านั้น ยังไม่ได้ตรวจ Safari/อุปกรณ์จริง)
 
 ไม่เปลี่ยนเซฟ (v74) กฎ หรือตัวเลข · รายชื่อสัตว์ที่เรียกกลับรังเก็บในเครื่อง (`asterveil.fateweave.petHome.recalled`)
+
+## ART-PET-HOME-002 ชุด A — ท่าเดิน/นั่งของฮีโร่ + ท่าดีใจจากท่าชนะ
+
+เจ้าของ 2026-12-03 รับภาพ “รับทั้ง 4 ตัว แล้วนำเข้าเกมเลย” (Codex PR #423) · แพ็กด้วย `python3 -I scripts/pack-pet-home-heroes.py incoming/ART-PET-HOME-002/set-a` → atlas lossless ต่อฮีโร่ 4×2 (เดิน 0–5, นั่ง 6–7, ครึ่งขนาด) 0.6–0.8 MB โหลดเฉพาะฮีโร่ที่เลือก + `src/ui/pet-home-heroes.json`; ท่าดีใจเล่นท่าชนะที่อนุมัติแล้ว (`<art>_victory`) ปรับสเกลจากเฟรม 1 = seed ให้ยืนบนเส้นเดียวกับท่ายืน
+
+คลิป 390 × 844 (Chromium, ภาพหน้าจอตามเวลาจริง + ffmpeg; ไม่ใช่มือถือจริง) จาก `PET_HOME_CLIPS=1 npx playwright test tests/browser/pet-home-clips.spec.ts`: [เอกิส](clips/guardian.webm) · [ไลรา](clips/tracer.webm) · [ไอรา](clips/weaver.webm) · [เซเรน](clips/healer.webm) — เดิน 2 ช่วง นั่ง ดีใจ เดินต่อ **รอเจ้าของอนุมัติ motion** (การเลือกภาพไม่ใช่การอนุมัติ motion)

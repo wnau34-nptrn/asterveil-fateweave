@@ -58,8 +58,10 @@ test('pet home: walk, sit, cheer, pets out with moods, hatch/feed/release throug
   // A tap on furniture walks to its front, never inside it.
   await tap(page, .83, .55); await expect.poll(() => page.locator('#home-avatar').evaluate(el => parseFloat((el as HTMLElement).style.top))).toBeGreaterThanOrEqual(59);
   await page.locator('#home-sit').click(); await expect(page.locator('#home-sit')).toHaveAttribute('aria-pressed', 'true'); await expect(page.locator('#home-avatar')).toHaveAttribute('data-pose', 'sit');
+  // ART-PET-HOME-002: Aegis has drawn walk/sit cels and a drawn cheer; the still body hides while they show.
+  await expect(page.locator('#home-avatar')).toHaveClass(/drawn/); await expect(page.locator('#home-avatar .home-drawn')).toBeVisible(); await expect(page.locator('#home-avatar .home-body')).toBeHidden();
   await page.keyboard.press('ArrowLeft'); await expect(page.locator('#home-avatar')).not.toHaveAttribute('data-pose', 'sit'); await expect(page.locator('#home-sit')).toHaveAttribute('aria-pressed', 'false');
-  await page.locator('#home-cheer').click(); await expect(page.locator('#home-avatar')).toHaveAttribute('data-pose', 'cheer');
+  await page.locator('#home-cheer').click(); await expect(page.locator('#home-avatar')).toHaveAttribute('data-pose', 'cheer'); await expect(page.locator('#home-avatar .home-cheer-art')).toBeVisible(); await expect(page.locator('#home-avatar .home-drawn')).toBeHidden();
   await page.locator('#home-pet-thicket_piglet').dispatchEvent('click'); // (its mood bubble widens the box past the body) await expect(page.locator('#home-pet-thicket_piglet .home-mood')).toBeVisible();
   await page.screenshot({ path: `${shots}/home-cheer-mood-390.png` });
   // Feed through the feed panel: the rules spend gold and the fox says 😋.
