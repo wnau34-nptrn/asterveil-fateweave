@@ -20,6 +20,13 @@
 - Branch `claude/pet-home-backdrop`: เจ้าของสั่ง “เพิ่มให้สามารถเปลี่ยนฉากหลังได้” → `home.backdrop` (v76, optional), คำสั่ง `homeBackdrop`, `setHomeBackdrop`, 4 ฉากใน `rules.home.backdrops` (เจ้าของสั่งต้องซื้อ: 200 ทอง draft ครั้งเดียว, ledger `home:buy`, คำสั่ง `buyBackdrop`), แผงแต่งห้องมีปุ่มเลือก; ฉากอื่นเป็นโทนสี CSS บนภาพห้องเดียวจนกว่าจะมีภาพจริง (brief ART-PET-HOME-004 ส่งแล้ว: คิว §37).
 - เทสต์: typecheck, lint, vitest ทั้งหมด (2514 ผ่าน; อัปค่า SAVE_VERSION 75→76 ในเทสต์เดิม), Playwright pet-home + pet-home-visit. ไม่แตะกฎการต่อสู้/ตัวเลข. [README](../validation/pets/pet-home/README_TH.md)
 
+## 2026-12-03 — ART-PET-HOME-002 ชุด B–D intake + brief ART-PET-HOME-003 (Claude)
+
+- Branch `claude/pet-home-art-003` (PR #430; เจ้าของอนุมัติคลิป 11 ตัว “อนุมัติทั้ง 11 ตัว merge ได้เลย”). ตรวจ Codex PR #426/#427/#428: แฮชทุกไฟล์ตรง, alpha/ขนาด/ฝ่าเท้าแถว 752 ผ่าน; Toma และ Sefa ติดธง anatomy-audit (candidate) แจ้งเจ้าของให้ดูเป็นพิเศษ.
+- แพ็ก 11 ตัวด้วย `pack-pet-home-heroes.py` → `src/ui/pet-home-heroes.json` + `public/assets/pets/home/hero_*.webp` (0.40–0.66 MB/ตัว); เทสต์ `pet-home` รับครบ 15 ตัวและฝ่าเท้า cheer 496–512; คลิป 390 px 11 ไฟล์ (`PET_HOME_CLIPS=1 PET_HOME_HEROES=… playwright test pet-home-clips`).
+- brief ART-PET-HOME-003 (10 ชิ้น, ไอคอนร้าน + HUD 5) เพิ่มใน CODEX-ART-QUEUE §36 และแผน PET_HOME_PLAN; ไม่เปลี่ยนเซฟ/กฎ/ตัวเลข.
+- เปิด: ปิด #426–#428 (ซ้ำ); ส่ง prompt §36 ให้ Codex. รายละเอียด [README](../validation/pets/pet-home/README_TH.md).
+
 ## 2026-12-03 — PET-HOME H4 เยี่ยมบ้านเพื่อน + สมุดเยี่ยม (Claude · `claude/pet-home-h4`)
 
 - เจ้าของสั่ง “ทำ H4 ต่อ” (OD-64: เพื่อนสองฝ่ายเท่านั้น) รายละเอียด [แผน §H4](../design/PET_HOME_PLAN_TH.md)

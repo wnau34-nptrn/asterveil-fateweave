@@ -1005,6 +1005,54 @@ RETURN: incoming/ART-MAP5-EVENTS-001/
 
 ที่มา: เจ้าของสั่ง 2026-11-27 “ข้อ 8–10 ส่ง brief ให้ Codex” ทำข้อ 8 (idle loop 4 เฟรม) และข้อ 10 (ท่าชนะ 6 เฟรม) ส่วนข้อ 9 (เฟรมรับดาเมจ) ไม่ต้องทำ เพราะฮีโร่ทั้ง 15 ตัวมีครบแล้ว ชุด 1 นำร่องคือเอกิส ไลรา ไอรา เซเรน ส่งได้ทันที ชุด 2 (อีก 11 ตัว) ทำหลังเจ้าของอนุมัติ motion ชุด 1 ข้อเท็จจริงที่ตรวจแล้ว ตาราง seed และกล่อง prompt อยู่ใน [CODEX-HERO-LIFE-TH.md](CODEX-HERO-LIFE-TH.md)
 
+## 36. ART-PET-HOME-003 — เฟอร์นิเจอร์ร้านชุดแรก 10 ชิ้น + ไอคอนร้าน + ไอคอน HUD 5 ปุ่มของบ้านสัตว์เลี้ยง
+
+ที่มา: เจ้าของสั่ง 2026-12-03 (แผน [PET_HOME_PLAN_TH](../design/PET_HOME_PLAN_TH.md), OD-64: ของแต่งล้วน ซื้อด้วยทอง ไม่มีผลกับเกม) · Claude เขียน brief 2026-12-03 ตรวจกับโค้ดจริง: `src/core/world/pet-home.ts` (`HOME_FLOOR`, `cellRect`), `src/content/world/rules.ts` (`home`), `src/ui/pet-home.ts` (การวาดชิ้นงาน), `src/ui/pets.css` (`.home-piece`). ราคา ชื่อไทย และ id ในเกมเป็นงานของ Claude หลังรับภาพ
+
+**กติกาการวางที่ภาพต้องตรง (ตรวจจากโค้ด):** พื้นห้อง = 12 คอลัมน์ × 6 แถว บนกรอบ 390×844 (x 7–93 %, y 50–79 %) หนึ่งช่อง ≈ 27.95 × 40.8 px ที่ 390 px (= 55.9 × 81.6 px ที่ 2×) เกมวาดแต่ละชิ้นให้ **กว้างเท่าพื้นที่วาง (w ช่อง) ชิดขอบล่างของพื้นที่วาง กึ่งกลางแนวนอน สูงตามสัดส่วนภาพ** (`left` = กึ่งกลาง, `top` = ขอบล่าง, `translate(-50%,-100%)`) ดังนั้นต้นฉบับกว้าง = w × 128 px เท่ากันทุกชิ้น (สเกลลงจอ ≈ 0.218) ชิ้นสูงยื่นขึ้นไปบังพื้นด้านหลังได้ ชิ้นทึบกั้นทางเดินของฮีโร่และสัตว์ ชิ้นเดินผ่านได้ (พรม/เบาะ) แบนติดพื้น
+
+```text
+CODEX HANDOFF — ART-PET-HOME-003
+Asterveil · Fateweave: pet-home shop furniture (first 10), shop icon, HUD button icons
+
+GOAL: Ten decorative furniture sprites that sit on the pet-home floor grid, one shop icon, and five HUD button icons. Cosmetic only; they are bought with gold in an in-game shop.
+
+REPO: wnau34-nptrn/asterveil-fateweave, base branch feature/fateweave-initial-prototype. Create branch art/art-pet-home-003. Add files only under incoming/ART-PET-HOME-003/. Do not change src/, tests/, public/, .github/ or docs/. Push with normal git (no API image upload), fetch the branch back, compare SHA-256 of every file with validation.json (hash every file except validation.json itself) and fully decode every PNG. Never use files from asterveil-rise-beyond.
+
+READ FIRST: incoming/ART-PET-HOME-001/ (room_bg.png, table_fruit.png, bench.png, rug_a.png, rug_b.png, nest_*.png, NOTES.md, preview-390/) — the new pieces must look like they were drawn in the same session: same outline weight, saturated cel shading, warm wood palette, light direction and contact shadow. Also src/core/world/pet-home.ts (cellRect) and src/ui/pets.css (.home-piece). Art style (owner rule): semi-chibi, clean outlines, saturated cel shading; props are chunky and rounded, readable at ~60 px wide.
+
+SCALE RULE: every sprite canvas is exactly (w cells × 128) px wide. The game draws it w cells wide (≈ 28 px per cell at 390 px viewport), bottom-centre anchored at the front edge of its footprint. The lowest non-transparent row (including a soft baked contact shadow) must be the last row of the canvas, and the base of the object must be horizontally centred; the object's base must fit inside the canvas width. Three-quarter front view, light from the same side as the shipped props. No cropped edges, no background, no ground plane, no text or numbers, no rarity frame, no pets, no characters, no real-world brands or religious symbols.
+
+FURNITURE (id — Thai name — footprint w×h cells — solid or walkable — canvas px — idea):
+1. bookshelf_low — ชั้นหนังสือเตี้ย — 3×1 — solid — 384×256 — squat wooden shelf, books of mixed colours, a small potted sprout on top
+2. lamp_floor — โคมไฟตั้งพื้น — 1×1 — solid — 128×320 — slim brass stand, warm glowing shade (glow stays inside the canvas)
+3. plant_pot — กระถางไม้ใบ — 1×1 — solid — 128×192 — round glazed pot with a leafy bush
+4. tree_big — ต้นไม้ในร่ม — 2×1 — solid — 256×384 — small indoor tree with a round crown in a wooden tub
+5. chest — หีบเก็บของ — 2×1 — solid — 256×160 — iron-banded wooden chest, lid closed, a ribbon of cloth
+6. toy_box — กล่องของเล่นสัตว์เลี้ยง — 2×1 — solid — 256×160 — open crate with a ball, a rope bone and a plush mouse
+7. climbing_post — เสาให้สัตว์ปีนเล่น — 1×1 — solid — 128×320 — rope-wrapped post with two cushioned platforms
+8. fireplace — เตาผิงเล็ก — 3×1 — solid — 384×320 — stone hearth with a gentle fire and a short mantel
+9. rug_moon — พรมจันทร์เสี้ยว — 4×2 — walkable (flat, same top-down tilt as rug_a) — 512×320 — navy rug with a gold crescent and star border (do not copy rug_a's star)
+10. cushion_round — เบาะกลมนุ่ม — 2×1 — walkable (flat) — 256×128 — plump round floor cushion with tassels
+
+ICONS (transparent PNG, 128×128, glyph inside a 112×112 safe area, bold silhouette, readable at 24–28 px on both #1b2233 and #8f5934 backgrounds, no text; same style as the furniture):
+- icon_shop — shop button: a tiny armchair with a gold coin or price tag (no digits)
+- hud_egg — hatch an egg: a golden speckled egg in a small nest
+- hud_bowl — feed: a pet food bowl with a fruit and a bone-shaped biscuit
+- hud_status — pet mood/status: a paw print with a small heart
+- hud_play — let pets out to play: a ball with motion swooshes
+- hud_chair — sit: a wooden chair, side view
+
+DELIVERABLES: furniture/<id>.png (RGBA, exact canvas sizes above), icons/<name>.png (RGBA 128×128), preview-390/ (a) all ten pieces on the real room plate public/assets/pets/home/room_bg.webp or incoming/ART-PET-HOME-001/room_bg.png at 390×844 placed bottom-centre on grid cells exactly as the game does, with the shipped table/bench/nest beside them for scale; (b) every piece and icon on #1b2233 and on #f2efe6 (edge check); (c) the six icons at 28 px and 44 px on #1b2233), manifest.json (id, file, w×h cells, walkable, canvas size, lowest-alpha-row, SHA-256), validation.json, NOTES.md with the generation prompts and any retries, and build_assets.py if you post-process.
+
+ACCEPTANCE: (1) every furniture PNG is exactly the stated size, RGBA, transparent corners, no matte fringe on either test background, lowest alpha row = canvas bottom; (2) base centred, so on the room preview each piece looks planted inside its footprint; (3) distinct silhouettes — no two pieces confusable at 60 px wide; (4) same outline weight, palette and lighting as ART-PET-HOME-001 props; (5) icons recognisable at 28 px without text; (6) no text, characters, pets or brand marks; (7) tall pieces do not exceed the stated canvas; (8) SHA-256 matches after fetching back.
+
+NOT YOURS: atlas packing, game ids/prices/Thai names, CSS, shop UI, tests, in-game clips — Claude does these. Artwork selection and approval are the owner's decisions; technical checks are not approval. If a piece fails the checks, deliver your best version and say which check it fails.
+
+RETURN: incoming/ART-PET-HOME-003/
+```
+
+**หลัง Codex ส่ง (Claude ทำ ใช้ skill `fateweave-art-intake`):** ตรวจแฮช/alpha/ขนาด → แปลง WebP lossless ที่ `public/assets/pets/home/` → เพิ่มของใน `rules.home.furniture` + `FURNITURE_ART` (ราคา draft ที่เจ้าของไม่ได้กำหนด) → ไอคอนแทน emoji ปุ่ม HUD/ร้าน → ภาพ 390 px ให้เจ้าของเลือก/อนุมัติ (ถ้าเพิ่มของใหม่ต้องดูแล `maxPlaced` และ migration เซฟโดย skill `fateweave-rules-and-sim`)
 ## 37. ART-PET-HOME-004 — ภาพห้องบ้านสัตว์เลี้ยงอีก 3 ฉาก (ฉากหลังที่ผู้เล่นซื้อด้วยทอง)
 
 > **2026-12-03:** ห้องชื่อ “เต็นท์พัก” แต่เจ้าของ “ฉากหลังไม่ติดว่าต้องเป็นเต้น เป็นอะไรก็ได้ หลายๆ ธีม” — 004 ส่งได้ตามเดิม ธีมใหม่ที่ฉากต่างกันจริงอยู่ใน [ART-PET-HOME-005](CODEX-TENT-ROOM-TH.md)

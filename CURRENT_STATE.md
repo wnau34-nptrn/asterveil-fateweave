@@ -1,4 +1,4 @@
-# Current state — updated 2026-12-03 (pet home H4; save v75)
+# Current state — updated 2026-12-03 (pet home H5 + backdrops; save v76)
 
 Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` and `docs/handoffs/archive/`.
 
@@ -33,10 +33,10 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 
 - Pets OD-63 (2026-11-28 “ตามคำแนะนำ”): plan [PET_SYSTEM_ANALYSIS_TH](docs/design/PET_SYSTEM_ANALYSIS_TH.md). PET-1..3c done; owner “อนุมัติ” the PET-3c visuals.
 - PET-4/5 (save v72, round-end assist) and PET-6 (#403, feeding) done; details moved to [archive/2026-12-03](docs/handoffs/archive/2026-12-03/CURRENT_STATE-moved.md).
-- **PET-7 merged ([#404](https://github.com/wnau34-nptrn/asterveil-fateweave/pull/404))**: Lv5/Lv10 steps for all six pets, approved fox HP bonus and follow-up bite, owl hasten retained. Encounter version +1 when a pet joins. Save v73 restarts pre-v73 battles with Lv5+ pets. [Simulation](docs/validation/pets/PET7_SIM.md).
+- PET-7 merged (#404): pet Lv5/Lv10 steps; [simulation](docs/validation/pets/PET7_SIM.md).
 - Hero life: every active hero has a drawn idle and a drawn victory cheer (LIFE-001/002). Details: [archive/2026-12-03](docs/handoffs/archive/2026-12-03/CURRENT_STATE-moved.md), [validation](docs/validation/hero-life-2026-11-27/README_TH.md).
-- **Pet home** ([plan](docs/design/PET_HOME_PLAN_TH.md), OD-64): H1–H5 done (room, set A hero art, furniture shop/grid save v75, H4 visits + guestbook, H5 live room `HomeRoom` DO, `PET_HOME=on` in dev). Details: [archive/2026-12-03](docs/handoffs/archive/2026-12-03/CURRENT_STATE-moved.md). Next: ART-PET-HOME-002 sets B–D, 003 furniture.
-- **Rest tent** (owner 2026-12-03): pet home renamed “เต็นท์พัก” (UI text only); camp entrance = SVG doorway at the middle tent banner, sign “ทางเข้า”. Next art: inside = any theme (owner): 004 three moods + [005](docs/handoffs/CODEX-TENT-ROOM-TH.md) five new themes, briefs not sent.
+- **Pet home** ([plan](docs/design/PET_HOME_PLAN_TH.md), OD-64): H1–H5 done (room, hero art sets A–D for 11 heroes, furniture shop/grid v75, visits + guestbook, H5 live room `HomeRoom`, `PET_HOME=on` in dev); backdrops bought with gold (v76, CSS tones until art). Details: [archive/2026-12-03](docs/handoffs/archive/2026-12-03/CURRENT_STATE-moved.md). Briefs to copy to Codex: 003 furniture/icons ([§36](docs/handoffs/CODEX-ART-QUEUE-TH.md)), 004 three moods ([§37](docs/handoffs/CODEX-ART-QUEUE-TH.md)), [005](docs/handoffs/CODEX-TENT-ROOM-TH.md) five new themes.
+- **Rest tent** (owner 2026-12-03): pet home renamed “เต็นท์พัก” (UI text only); camp entrance = SVG doorway at the middle tent banner, sign “ทางเข้า”; inside may be any theme.
 - Auto battle (OD-62): random battles + World Boss, device stop-HP/skill settings; numbers draft. [Validation](docs/validation/auto-battle/README_TH.md).
 
 - Map 5 (OD-60): complete in game (save v70, giant tuned, art #357–#371, side events #366; owner approved). [Validation](docs/validation/map5-mine/README_TH.md).
@@ -47,4 +47,4 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 
 ## Opening prompt for next chat
 
-Claude: เจ้าของเลือกงานถัดไป — ตัวเลือกที่พร้อม: นำเข้า ART-PET-HOME-002 ชุด B–D เมื่อ Codex ส่ง (skill fateweave-art-intake, Sonnet) หรือเขียน brief ART-PET-HOME-003 เฟอร์นิเจอร์ร้านชุดแรก ([PET_HOME_PLAN_TH](docs/design/PET_HOME_PLAN_TH.md)); ห้องสด H5 ยังไม่ได้ลองบน Cloudflare จริงด้วยสองเครื่อง — ถ้าเจ้าของลองแล้วเจอปัญหา ให้แก้ก่อน
+Claude: ปิด PR #426–#428 ที่ซ้ำกับ #430 (ถ้ายังเปิด); เมื่อ Codex ส่ง ART-PET-HOME-003 ใน `incoming/ART-PET-HOME-003/` ให้นำเข้าตาม skill fateweave-art-intake (ของใหม่ใน `rules.home.furniture`, ไอคอน HUD); ห้องสด H5 ยังไม่ได้ลองบน Cloudflare จริงด้วยสองเครื่อง — ถ้าเจ้าของลองแล้วเจอปัญหา ให้แก้ก่อน
