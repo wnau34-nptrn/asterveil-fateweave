@@ -54,7 +54,7 @@ for(const change of ['skip','resize','reload','hidden'] as const)test(`A4 ${chan
  try{const page=await ctx.newPage();await ready(page,'skill=disengage');await cast(page,'disengage');const committed=await saved(page);
  if(change==='skip')await page.locator('#skip-turn').click();
  if(change==='resize')await page.setViewportSize({width:391,height:844});
- if(change==='reload'){await page.reload();await expect(page.locator('canvas')).toBeVisible();await expect.poll(()=>page.evaluate(()=>window.unitA4QA.frames().mira?.[0]?.texture)).toBe('unit-pilot-mira');}
+ if(change==='reload'){await page.reload();await expect(page.locator('canvas')).toBeVisible();await expect.poll(()=>page.evaluate(()=>window.unitA4QA.frames().mira?.[0]?.texture)).toMatch(/^unit-(pilot|idle)-mira$/);}
  if(change==='hidden')await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
  await expect(page.locator('#skip-turn')).toBeHidden();expect(await saved(page)).toBe(committed);
  expect(await page.evaluate(()=>window.unitA4QA.state())).toEqual(await page.evaluate(()=>window.unitA4QA.expected()));

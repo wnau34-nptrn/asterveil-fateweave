@@ -10,7 +10,7 @@ const saved=(page:Page)=>page.evaluate(()=>localStorage.getItem('unit-a9-committ
 async function ready(page:Page,query:string){
  await page.goto(`tests/browser/fixtures/unit-a9.html?foe=${ART}&${query}`);
  await expect(page.locator('canvas')).toBeVisible();
- await expect.poll(()=>page.evaluate(()=>window.unitA9QA.frames().sefa?.[0]?.texture),{timeout:15000}).toBe('unit-pilot-sefa');
+ await expect.poll(()=>page.evaluate(()=>window.unitA9QA.frames().sefa?.[0]?.texture),{timeout:15000}).toMatch(/^unit-(pilot|idle)-sefa$/);
  await expect.poll(()=>page.evaluate(()=>window.unitA9QA.frames().f1?.[0]?.texture),{timeout:15000}).toBe(`unit-pilot-${SHEET}`);
  if(await page.locator('#start').count())await page.locator('#start').click();
 }

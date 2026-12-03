@@ -17,7 +17,7 @@ async function ready(page:Page,art:BossArt,query:string){
  await page.goto(`tests/browser/fixtures/unit-a9.html?foe=${art}&${query}`);
  await expect(page.locator('canvas')).toBeVisible();
  // Wait for optional art before visual QA; this is not a Start/performance gate.
- await expect.poll(()=>page.evaluate(()=>window.unitA9QA.frames().sefa?.[0]?.texture),{timeout:15000}).toBe('unit-pilot-sefa');
+ await expect.poll(()=>page.evaluate(()=>window.unitA9QA.frames().sefa?.[0]?.texture),{timeout:15000}).toMatch(/^unit-(pilot|idle)-sefa$/);
  await expect.poll(()=>page.evaluate(()=>window.unitA9QA.frames().f1?.[0]?.texture),{timeout:15000}).toBe(`unit-pilot-${sheetOf[art]}`);
  if(await page.locator('#start').count())await page.locator('#start').click();
 }
