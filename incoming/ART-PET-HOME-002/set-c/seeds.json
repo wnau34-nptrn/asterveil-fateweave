@@ -1,0 +1,24 @@
+{
+  "heroes": {
+    "brann": {
+      "file": "seeds/brann.png",
+      "source": "incoming/ART-UNIT-ANIMATION-A5-001/heroes/seeds/brann-seed.png",
+      "sha256": "35f1aeb0f99c4d86d2b2427592ae846657d4cf413c5c217e063eaf3067bb29de"
+    },
+    "lio": {
+      "file": "seeds/lio.png",
+      "source": "incoming/ART-UNIT-ANIMATION-A6-001/heroes/seeds/lio-seed.png",
+      "sha256": "e6760e48b0403e13318830df87fd5891d50c9e57a972c5e9e8f3f6d729298a47"
+    },
+    "metta": {
+      "file": "seeds/metta.png",
+      "source": "incoming/ART-UNIT-ANIMATION-A7-001/saints/metta/seeds/metta.png",
+      "sha256": "62126d7f84767d640e41a96515df67774fd153221fc43ad16c75e410f6b26fd2"
+    },
+    "lalin": {
+      "file": "seeds/lalin.png",
+      "source": "incoming/ART-UNIT-ANIMATION-A7-002/seeds/lalin.png",
+      "sha256": "3fc6f8259ca286dc11d2952c05a19518896d9cb56ea4a361d4c11c9fffccbeb6"
+    }
+  }
+}

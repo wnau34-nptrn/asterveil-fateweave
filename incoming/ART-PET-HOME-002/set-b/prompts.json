@@ -1,0 +1,64 @@
+{
+  "tool": "ImageGen",
+  "numericSeed": null,
+  "background": "#FF00FF",
+  "reproducibility": "Original archived raw plates. Each generation received only the matching seed. The Set A renderer with Set B masks and landmarks reproduces delivery offline.",
+  "generation": [
+    {
+      "hero": "garran",
+      "input": "seeds/garran.png",
+      "output": "raw/garran-keys.png",
+      "generationFile": "exec-6b2c0378-561a-4d9c-8554-80162f31e19f.png",
+      "prompt": "Original full-body fantasy game sprite sheet. Use only the attached seed for character identity, color, facial features and costume. Garran, warm tan skin, dark tousled hair and stubble, bright teal scarf with ivory leaf motifs, silver scale armor and pauldrons, brown gloves and armored brown boots. Draw both hands but omit spear and shield so they can be fitted from the seed. Exactly THREE separate full-body poses in one horizontal row, equal-width slots, wide gutters. Flat pure #FF00FF magenta everywhere outside figures. Semi-chibi illustration, saturated cel-shading and clean fine outlines, same eye, ear and face size in all figures and same three-quarter right facing. Left: WALK FIRST CONTACT, slight stride right, front heel and trailing toe close to one common floor plane. Middle: WALK PASSING, a visibly bent passing knee with lifted boot and the other foot planted under hip, tiny body bounce. Right: HELD SIT planted on the floor, pelvis fully resting down, one knee up and the other leg comfortably extended forward or folded, relaxed smile. The hip is visibly low beside the boots. Never kneel or hover in a squat. Blank hands are ready to attach props from the seed. Pure magenta background, no floor, objects, shadows, labels, decor, text, effects or prop silhouettes. Fit each full figure inside its own slot. Maintain the same face size and proportions throughout."
+    },
+    {
+      "hero": "garran",
+      "input": "seeds/garran.png",
+      "output": "raw/garran-transitions.png",
+      "generationFile": "exec-b5c81c59-3183-4558-8d88-b4110f6a810a.png",
+      "prompt": "Use only attached seed for character identity. Garran, warm tan skin, dark tousled hair and stubble, bright teal scarf with ivory leaf motifs, silver scale armor and pauldrons, brown gloves and armored brown boots. Draw both hands but omit spear and shield so they can be fitted from the seed. Draw FOUR separate original semi-chibi game sprite poses in one wide horizontal row of equal-width panels on perfectly flat #FF00FF magenta. Clear generous gutters. Consistent three-quarter right facing, same face and costume, constant head scale, no camera zoom. Blank gripping hands for props added from the seed. From left to right: (1) a relaxed walking DOWN pose with front sole firmly planted and rear toe just rising, soft bent knee; (2) OPPOSITE CONTACT with far leg stepping out to the front and near leg reaching behind, heel and toe at common ground, subtle overlap showing that legs switched; (3) OPPOSITE PASSING with near leg lifted and far sole planted directly under hip; (4) the low settling pose as the hero is lowering onto the floor to sit, hips moving back, both knees folding, visibly lower than walking. Same palette, body scale, dark contours and saturated cel shading as the seed. Feet, cloth and head must all fit with room to spare. No scene, held weapons, letters, floor, effects, inset details or shadows."
+    },
+    {
+      "hero": "mira",
+      "input": "seeds/mira.png",
+      "output": "raw/mira-keys.png",
+      "generationFile": "exec-dd172295-d02b-4072-9e2d-bb9f05ec44e4.png",
+      "prompt": "Original full-body fantasy game sprite sheet. Use only the attached seed for character identity, color, facial features and costume. Mira, green eyes and russet braid, long olive hood and leaf-trim cloak, dark leather and brown boots. Keep the quiver on her back, omit the held bow and its string. Empty bow hand forward, other relaxed. Exactly THREE separate full-body poses in one horizontal row, equal-width slots, wide gutters. Flat pure #FF00FF magenta everywhere outside figures. Semi-chibi illustration, saturated cel-shading and clean fine outlines, same eye, ear and face size in all figures and same three-quarter right facing. Left: WALK FIRST CONTACT, slight stride right, front heel and trailing toe close to one common floor plane. Middle: WALK PASSING, a visibly bent passing knee with lifted boot and the other foot planted under hip, tiny body bounce. Right: HELD SIT planted on the floor, pelvis fully resting down, one knee up and the other leg comfortably extended forward or folded, relaxed smile. The hip is visibly low beside the boots. Never kneel or hover in a squat. Blank hands are ready to attach props from the seed. Pure magenta background, no floor, objects, shadows, labels, decor, text, effects or prop silhouettes. Fit each full figure inside its own slot. Maintain the same face size and proportions throughout."
+    },
+    {
+      "hero": "mira",
+      "input": "seeds/mira.png",
+      "output": "raw/mira-transitions.png",
+      "generationFile": "exec-0a745d7b-596f-499a-8129-fd9fa2abe9d8.png",
+      "prompt": "Use only attached seed for character identity. Mira, green eyes and russet braid, long olive hood and leaf-trim cloak, dark leather and brown boots. Keep the quiver on her back, omit the held bow and its string. Empty bow hand forward, other relaxed. Draw FOUR separate original semi-chibi game sprite poses in one wide horizontal row of equal-width panels on perfectly flat #FF00FF magenta. Clear generous gutters. Consistent three-quarter right facing, same face and costume, constant head scale, no camera zoom. Blank gripping hands for props added from the seed. From left to right: (1) a relaxed walking DOWN pose with front sole firmly planted and rear toe just rising, soft bent knee; (2) OPPOSITE CONTACT with far leg stepping out to the front and near leg reaching behind, heel and toe at common ground, subtle overlap showing that legs switched; (3) OPPOSITE PASSING with near leg lifted and far sole planted directly under hip; (4) the low settling pose as the hero is lowering onto the floor to sit, hips moving back, both knees folding, visibly lower than walking. Same palette, body scale, dark contours and saturated cel shading as the seed. Feet, cloth and head must all fit with room to spare. No scene, held weapons, letters, floor, effects, inset details or shadows."
+    },
+    {
+      "hero": "toma",
+      "input": "seeds/toma.png",
+      "output": "raw/toma-keys.png",
+      "generationFile": "exec-9aa2f1fa-bd17-416f-afdf-145f4fe595a5.png",
+      "prompt": "Original full-body fantasy game sprite sheet. Use only the attached seed for character identity, color, facial features and costume. Toma, brown curls, brass goggles on forehead, separate small round spectacles over eyes, white gold-trimmed apron, fabric and brown boots, and a potion satchel at the trailing hip. Keep satchel. Omit only the gold flask in his forward hand, show empty hold near abdomen. Exactly THREE separate full-body poses in one horizontal row, equal-width slots, wide gutters. Flat pure #FF00FF magenta everywhere outside figures. Semi-chibi illustration, saturated cel-shading and clean fine outlines, same eye, ear and face size in all figures and same three-quarter right facing. Left: WALK FIRST CONTACT, slight stride right, front heel and trailing toe close to one common floor plane. Middle: WALK PASSING, a visibly bent passing knee with lifted boot and the other foot planted under hip, tiny body bounce. Right: HELD SIT planted on the floor, pelvis fully resting down, one knee up and the other leg comfortably extended forward or folded, relaxed smile. The hip is visibly low beside the boots. Never kneel or hover in a squat. Blank hands are ready to attach props from the seed. Pure magenta background, no floor, objects, shadows, labels, decor, text, effects or prop silhouettes. Fit each full figure inside its own slot. Maintain the same face size and proportions throughout."
+    },
+    {
+      "hero": "toma",
+      "input": "seeds/toma.png",
+      "output": "raw/toma-transitions.png",
+      "generationFile": "exec-2d9c7473-99ef-49eb-8f31-a306736bd49e.png",
+      "prompt": "Use only attached seed for character identity. Toma, brown curls, brass goggles on forehead, separate small round spectacles over eyes, white gold-trimmed apron, fabric and brown boots, and a potion satchel at the trailing hip. Keep satchel. Omit only the gold flask in his forward hand, show empty hold near abdomen. Draw FOUR separate original semi-chibi game sprite poses in one wide horizontal row of equal-width panels on perfectly flat #FF00FF magenta. Clear generous gutters. Consistent three-quarter right facing, same face and costume, constant head scale, no camera zoom. Blank gripping hands for props added from the seed. From left to right: (1) a relaxed walking DOWN pose with front sole firmly planted and rear toe just rising, soft bent knee; (2) OPPOSITE CONTACT with far leg stepping out to the front and near leg reaching behind, heel and toe at common ground, subtle overlap showing that legs switched; (3) OPPOSITE PASSING with near leg lifted and far sole planted directly under hip; (4) the low settling pose as the hero is lowering onto the floor to sit, hips moving back, both knees folding, visibly lower than walking. Same palette, body scale, dark contours and saturated cel shading as the seed. Feet, cloth and head must all fit with room to spare. No scene, held weapons, letters, floor, effects, inset details or shadows."
+    },
+    {
+      "hero": "sefa",
+      "input": "seeds/sefa.png",
+      "output": "raw/sefa-keys.png",
+      "generationFile": "exec-b21b7a0e-f731-4679-8fce-ca1aff6ee13f.png",
+      "prompt": "Original full-body fantasy game sprite sheet. Use only the attached seed for character identity, color, facial features and costume. Sefa, silver-blue hair, one visible blue eye, deep navy long scarf, charcoal fitted leather with silver plates, black boots. Omit both daggers but show two closed reverse-grip hands staggered in view. In sit, place both hands at outer knees with room for blades beside the legs. Exactly THREE separate full-body poses in one horizontal row, equal-width slots, wide gutters. Flat pure #FF00FF magenta everywhere outside figures. Semi-chibi illustration, saturated cel-shading and clean fine outlines, same eye, ear and face size in all figures and same three-quarter right facing. Left: WALK FIRST CONTACT, slight stride right, front heel and trailing toe close to one common floor plane. Middle: WALK PASSING, a visibly bent passing knee with lifted boot and the other foot planted under hip, tiny body bounce. Right: HELD SIT planted on the floor, pelvis fully resting down, one knee up and the other leg comfortably extended forward or folded, relaxed smile. The hip is visibly low beside the boots. Never kneel or hover in a squat. Blank hands are ready to attach props from the seed. Pure magenta background, no floor, objects, shadows, labels, decor, text, effects or prop silhouettes. Fit each full figure inside its own slot. Maintain the same face size and proportions throughout."
+    },
+    {
+      "hero": "sefa",
+      "input": "seeds/sefa.png",
+      "output": "raw/sefa-transitions.png",
+      "generationFile": "exec-6aefcce6-a44c-4ca7-a829-8c42a4df49f5.png",
+      "prompt": "Use only attached seed for character identity. Sefa, silver-blue hair, one visible blue eye, deep navy long scarf, charcoal fitted leather with silver plates, black boots. Omit both daggers but show two closed reverse-grip hands staggered in view. In sit, place both hands at outer knees with room for blades beside the legs. Draw FOUR separate original semi-chibi game sprite poses in one wide horizontal row of equal-width panels on perfectly flat #FF00FF magenta. Clear generous gutters. Consistent three-quarter right facing, same face and costume, constant head scale, no camera zoom. Blank gripping hands for props added from the seed. From left to right: (1) a relaxed walking DOWN pose with front sole firmly planted and rear toe just rising, soft bent knee; (2) OPPOSITE CONTACT with far leg stepping out to the front and near leg reaching behind, heel and toe at common ground, subtle overlap showing that legs switched; (3) OPPOSITE PASSING with near leg lifted and far sole planted directly under hip; (4) the low settling pose as the hero is lowering onto the floor to sit, hips moving back, both knees folding, visibly lower than walking. Same palette, body scale, dark contours and saturated cel shading as the seed. Feet, cloth and head must all fit with room to spare. No scene, held weapons, letters, floor, effects, inset details or shadows."
+    }
+  ]
+}

@@ -80,11 +80,11 @@ describe('pet home panels', () => {
   });
 });
 
-describe('pet home drawn heroes (ART-PET-HOME-002 set A)', async () => {
+describe('pet home drawn heroes (ART-PET-HOME-002 sets A–D)', async () => {
   const { default: drawn } = await import('../src/ui/pet-home-heroes.json');
   const { existsSync, statSync } = await import('node:fs');
-  it('has walk 6 + sit 2 and a mapped victory cheer for Aegis, Lyra, Eira and Seren, within the image budget', () => {
-    expect(Object.keys(drawn).sort()).toEqual(['guardian', 'healer', 'tracer', 'weaver']);
+  it('has walk 6 + sit 2 and a mapped victory cheer for all 15 active heroes, within the image budget', () => {
+    expect(Object.keys(drawn).sort()).toEqual(['astrid', 'brann', 'garran', 'guardian', 'healer', 'kael', 'lalin', 'lio', 'metta', 'mira', 'sefa', 'toma', 'tracer', 'weaver', 'wynne']);
     for (const e of Object.values(drawn)) {
       expect(e.walk).toEqual([0, 1, 2, 3, 4, 5]); expect(e.sit).toEqual([6, 7]);
       const file = `public/assets/pets/home/${e.image}`; expect(existsSync(file)).toBe(true);
@@ -92,8 +92,8 @@ describe('pet home drawn heroes (ART-PET-HOME-002 set A)', async () => {
       expect(e.box).toEqual({ x: -88, y: -32, w: 688, h: 544 });
       expect(e.cheer!.frames.length).toBeGreaterThanOrEqual(5);
       expect(existsSync(`public/assets/units/${e.cheer!.image}`)).toBe(true);
-      // The first cheer frame is the seed: it stands on the cell's sole line at about the standing height.
-      const f = e.cheer!.frames[0]!; expect(f.y + f.h).toBeCloseTo(512, 0); expect(f.h).toBeGreaterThan(440);
+      // The first cheer frame is the seed: it stands on the seed's sole line (row 497 for sets B–D, 512 for set A) at about the standing height.
+      const f = e.cheer!.frames[0]!; expect(f.y + f.h).toBeGreaterThanOrEqual(496); expect(f.y + f.h).toBeLessThanOrEqual(512.5); expect(f.h).toBeGreaterThan(440);
     }
   });
 });

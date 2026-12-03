@@ -1,0 +1,2715 @@
+{
+  "cell": [
+    768,
+    768
+  ],
+  "seedOffset": [
+    128,
+    256
+  ],
+  "facing": "right",
+  "cropBoxInclusive": [
+    40,
+    224,
+    727,
+    767
+  ],
+  "strips": {
+    "garran_walk": {
+      "file": "strips/garran_walk.png",
+      "frameOrder": [
+        "contact",
+        "down",
+        "passing",
+        "up",
+        "other-contact",
+        "other-passing"
+      ],
+      "status": "pass",
+      "loop": true,
+      "frameMs": 100,
+      "groundRow": 752,
+      "seedHeadWidthPx": 132,
+      "uniformKeyScale": 0.805,
+      "transitionSheetRescale": 1.15,
+      "frames": [
+        {
+          "pose": "contact",
+          "source": "key",
+          "panel": 0,
+          "headWidthPx": 132.02,
+          "headWidthDeltaPercent": 0.02,
+          "eyeReferenceXY": [
+            438,
+            433
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 8,
+          "groundContactXRuns": [
+            [
+              451,
+              458
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            149,
+            303,
+            603,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 0.999,
+            "status": "ok",
+            "inliers": 331
+          },
+          "props": {
+            "spear": {
+              "sourceAnchor": [
+                153,
+                296
+              ],
+              "targetAnchor": [
+                261.7,
+                593.12
+              ],
+              "rotationDegreesClockwise": -5,
+              "scale": 1,
+              "alphaBbox": [
+                149,
+                341,
+                330,
+                750
+              ],
+              "inverseAffine": [
+                0.9961947,
+                -0.0871557,
+                -56.0103384,
+                0.0871557,
+                0.9961947,
+                -317.6716572
+              ]
+            },
+            "shield": {
+              "sourceAnchor": [
+                372,
+                340
+              ],
+              "targetAnchor": [
+                511.25,
+                570.54
+              ],
+              "rotationDegreesClockwise": 0,
+              "scale": 1,
+              "alphaBbox": [
+                496,
+                494,
+                603,
+                655
+              ],
+              "inverseAffine": [
+                1.0,
+                0.0,
+                -139.25,
+                -0.0,
+                1.0,
+                -230.54
+              ]
+            }
+          }
+        },
+        {
+          "pose": "down",
+          "source": "between",
+          "panel": 0,
+          "headWidthPx": 131.46,
+          "headWidthDeltaPercent": -0.41,
+          "eyeReferenceXY": [
+            439,
+            437
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 31,
+          "groundContactXRuns": [
+            [
+              352,
+              352
+            ],
+            [
+              449,
+              477
+            ],
+            [
+              481,
+              481
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            152,
+            307,
+            603,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 0.999,
+            "status": "ok",
+            "inliers": 329
+          },
+          "props": {
+            "spear": {
+              "sourceAnchor": [
+                153,
+                296
+              ],
+              "targetAnchor": [
+                276.07,
+                601.43
+              ],
+              "rotationDegreesClockwise": -9,
+              "scale": 1,
+              "alphaBbox": [
+                152,
+                358,
+                353,
+                753
+              ],
+              "inverseAffine": [
+                0.9876883,
+                -0.1564345,
+                -25.5867399,
+                0.1564345,
+                0.9876883,
+                -341.2122614
+              ]
+            },
+            "shield": {
+              "sourceAnchor": [
+                372,
+                340
+              ],
+              "targetAnchor": [
+                512.13,
+                572.24
+              ],
+              "rotationDegreesClockwise": 2,
+              "scale": 1,
+              "alphaBbox": [
+                497,
+                497,
+                603,
+                658
+              ],
+              "inverseAffine": [
+                0.9993908,
+                0.0348995,
+                -159.7889122,
+                -0.0348995,
+                0.9993908,
+                -214.0183276
+              ]
+            }
+          }
+        },
+        {
+          "pose": "passing",
+          "source": "key",
+          "panel": 1,
+          "headWidthPx": 132.02,
+          "headWidthDeltaPercent": 0.02,
+          "eyeReferenceXY": [
+            440,
+            433
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 28,
+          "groundContactXRuns": [
+            [
+              368,
+              368
+            ],
+            [
+              375,
+              398
+            ],
+            [
+              400,
+              401
+            ],
+            [
+              406,
+              406
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            170,
+            304,
+            613,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 0.999,
+            "status": "ok",
+            "inliers": 315
+          },
+          "props": {
+            "spear": {
+              "sourceAnchor": [
+                153,
+                296
+              ],
+              "targetAnchor": [
+                279.8,
+                587.62
+              ],
+              "rotationDegreesClockwise": -3,
+              "scale": 1,
+              "alphaBbox": [
+                170,
+                332,
+                344,
+                747
+              ],
+              "inverseAffine": [
+                0.9986295,
+                -0.052336,
+                -95.6628892,
+                0.052336,
+                0.9986295,
+                -305.4582878
+              ]
+            },
+            "shield": {
+              "sourceAnchor": [
+                372,
+                340
+              ],
+              "targetAnchor": [
+                522.11,
+                551.62
+              ],
+              "rotationDegreesClockwise": 2,
+              "scale": 1,
+              "alphaBbox": [
+                508,
+                476,
+                613,
+                637
+              ],
+              "inverseAffine": [
+                0.9993908,
+                0.0348995,
+                -169.0432051,
+                -0.0348995,
+                0.9993908,
+                -193.0625918
+              ]
+            }
+          }
+        },
+        {
+          "pose": "up",
+          "source": "tween",
+          "panel": null,
+          "headWidthPx": 132.02,
+          "headWidthDeltaPercent": 0.02,
+          "eyeReferenceXY": [
+            439,
+            430
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 28,
+          "groundContactXRuns": [
+            [
+              367,
+              367
+            ],
+            [
+              374,
+              397
+            ],
+            [
+              399,
+              400
+            ],
+            [
+              405,
+              405
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            169,
+            301,
+            613,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.0,
+            "status": "ok",
+            "inliers": 346
+          },
+          "props": {
+            "spear": {
+              "sourceAnchor": [
+                153,
+                296
+              ],
+              "targetAnchor": [
+                278.8,
+                585.73
+              ],
+              "rotationDegreesClockwise": -3,
+              "scale": 1,
+              "alphaBbox": [
+                169,
+                330,
+                343,
+                745
+              ],
+              "inverseAffine": [
+                0.9986295,
+                -0.052336,
+                -94.7631746,
+                0.052336,
+                0.9986295,
+                -303.518542
+              ]
+            },
+            "shield": {
+              "sourceAnchor": [
+                372,
+                340
+              ],
+              "targetAnchor": [
+                521.11,
+                549.31
+              ],
+              "rotationDegreesClockwise": 0,
+              "scale": 1,
+              "alphaBbox": [
+                506,
+                473,
+                613,
+                633
+              ],
+              "inverseAffine": [
+                1.0,
+                0.0,
+                -149.11,
+                -0.0,
+                1.0,
+                -209.31
+              ]
+            }
+          }
+        },
+        {
+          "pose": "other-contact",
+          "source": "between",
+          "panel": 1,
+          "headWidthPx": 131.46,
+          "headWidthDeltaPercent": -0.41,
+          "eyeReferenceXY": [
+            438,
+            434
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 15,
+          "groundContactXRuns": [
+            [
+              338,
+              338
+            ],
+            [
+              446,
+              459
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            144,
+            304,
+            615,
+            754
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.0,
+            "status": "ok",
+            "inliers": 317
+          },
+          "props": {
+            "spear": {
+              "sourceAnchor": [
+                153,
+                296
+              ],
+              "targetAnchor": [
+                264.88,
+                600.1
+              ],
+              "rotationDegreesClockwise": -8,
+              "scale": 1,
+              "alphaBbox": [
+                144,
+                354,
+                340,
+                754
+              ],
+              "inverseAffine": [
+                0.9902681,
+                -0.1391731,
+                -25.7844282,
+                0.1391731,
+                0.9902681,
+                -335.124039
+              ]
+            },
+            "shield": {
+              "sourceAnchor": [
+                372,
+                340
+              ],
+              "targetAnchor": [
+                522.24,
+                568.7
+              ],
+              "rotationDegreesClockwise": -2,
+              "scale": 1,
+              "alphaBbox": [
+                506,
+                490,
+                615,
+                651
+              ],
+              "inverseAffine": [
+                0.9993908,
+                -0.0348995,
+                -130.0745217,
+                0.0348995,
+                0.9993908,
+                -246.5794765
+              ]
+            }
+          }
+        },
+        {
+          "pose": "other-passing",
+          "source": "between",
+          "panel": 2,
+          "headWidthPx": 131.46,
+          "headWidthDeltaPercent": -0.41,
+          "eyeReferenceXY": [
+            437,
+            434
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 43,
+          "groundContactXRuns": [
+            [
+              341,
+              341
+            ],
+            [
+              374,
+              415
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            148,
+            302,
+            624,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 0.999,
+            "status": "ok",
+            "inliers": 319
+          },
+          "props": {
+            "spear": {
+              "sourceAnchor": [
+                153,
+                296
+              ],
+              "targetAnchor": [
+                267.59,
+                599.48
+              ],
+              "rotationDegreesClockwise": -8,
+              "scale": 1,
+              "alphaBbox": [
+                148,
+                354,
+                343,
+                753
+              ],
+              "inverseAffine": [
+                0.9902681,
+                -0.1391731,
+                -28.554342,
+                0.1391731,
+                0.9902681,
+                -334.8872319
+              ]
+            },
+            "shield": {
+              "sourceAnchor": [
+                372,
+                340
+              ],
+              "targetAnchor": [
+                530.5,
+                558.97
+              ],
+              "rotationDegreesClockwise": -2,
+              "scale": 1,
+              "alphaBbox": [
+                514,
+                481,
+                624,
+                641
+              ],
+              "inverseAffine": [
+                0.9993908,
+                -0.0348995,
+                -138.6690621,
+                0.0348995,
+                0.9993908,
+                -237.1436736
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "garran_sit": {
+      "file": "strips/garran_sit.png",
+      "frameOrder": [
+        "settling",
+        "held"
+      ],
+      "status": "pass",
+      "loop": false,
+      "frameMs": [
+        170,
+        "hold"
+      ],
+      "groundRow": 752,
+      "seedHeadWidthPx": 132,
+      "uniformKeyScale": 0.805,
+      "transitionSheetRescale": 1.15,
+      "frames": [
+        {
+          "pose": "settling",
+          "source": "between",
+          "panel": 3,
+          "headWidthPx": 130.53,
+          "headWidthDeltaPercent": -1.11,
+          "eyeReferenceXY": [
+            439,
+            457
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 6,
+          "groundContactXRuns": [
+            [
+              352,
+              357
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            203,
+            322,
+            618,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.0,
+            "status": "ok",
+            "inliers": 322
+          },
+          "props": {
+            "spear": {
+              "sourceAnchor": [
+                153,
+                296
+              ],
+              "targetAnchor": [
+                335.32,
+                598.35
+              ],
+              "rotationDegreesClockwise": -8,
+              "scale": 1,
+              "alphaBbox": [
+                215,
+                353,
+                410,
+                752
+              ],
+              "inverseAffine": [
+                0.9902681,
+                -0.1391731,
+                -95.7824639,
+                0.1391731,
+                0.9902681,
+                -343.1944231
+              ]
+            },
+            "shield": {
+              "sourceAnchor": [
+                372,
+                340
+              ],
+              "targetAnchor": [
+                526.02,
+                596.11
+              ],
+              "rotationDegreesClockwise": 0,
+              "scale": 1,
+              "alphaBbox": [
+                512,
+                520,
+                618,
+                680
+              ],
+              "inverseAffine": [
+                1.0,
+                0.0,
+                -154.02,
+                -0.0,
+                1.0,
+                -256.11
+              ]
+            }
+          }
+        },
+        {
+          "pose": "held",
+          "source": "key",
+          "panel": 2,
+          "headWidthPx": 130.41,
+          "headWidthDeltaPercent": -1.2,
+          "eyeReferenceXY": [
+            442,
+            488
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 55,
+          "groundContactXRuns": [
+            [
+              344,
+              353
+            ],
+            [
+              358,
+              387
+            ],
+            [
+              648,
+              662
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            195,
+            328,
+            690,
+            757
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.0,
+            "status": "ok",
+            "inliers": 322
+          },
+          "props": {
+            "spear": {
+              "sourceAnchor": [
+                153,
+                296
+              ],
+              "targetAnchor": [
+                312,
+                590
+              ],
+              "rotationDegreesClockwise": 1,
+              "scale": 1,
+              "alphaBbox": [
+                208,
+                328,
+                367,
+                753
+              ],
+              "inverseAffine": [
+                0.9998477,
+                0.0174524,
+                -169.2494007,
+                -0.0174524,
+                0.9998477,
+                -288.4649893
+              ]
+            },
+            "shield": {
+              "sourceAnchor": [
+                372,
+                340
+              ],
+              "targetAnchor": [
+                520.09,
+                617.66
+              ],
+              "rotationDegreesClockwise": -8,
+              "scale": 1,
+              "alphaBbox": [
+                502,
+                537,
+                616,
+                695
+              ],
+              "inverseAffine": [
+                0.9902681,
+                -0.1391731,
+                -57.0668623,
+                0.1391731,
+                0.9902681,
+                -344.0315134
+              ]
+            }
+          },
+          "seatContactXY": [
+            365,
+            752
+          ]
+        }
+      ]
+    },
+    "mira_walk": {
+      "file": "strips/mira_walk.png",
+      "frameOrder": [
+        "contact",
+        "down",
+        "passing",
+        "up",
+        "other-contact",
+        "other-passing"
+      ],
+      "status": "pass",
+      "loop": true,
+      "frameMs": 100,
+      "groundRow": 752,
+      "seedHeadWidthPx": 110,
+      "uniformKeyScale": 0.717,
+      "transitionSheetRescale": 1.085,
+      "frames": [
+        {
+          "pose": "contact",
+          "source": "key",
+          "panel": 0,
+          "headWidthPx": 109.7,
+          "headWidthDeltaPercent": -0.27,
+          "eyeReferenceXY": [
+            418,
+            408
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 7,
+          "groundContactXRuns": [
+            [
+              446,
+              452
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            168,
+            292,
+            605,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 0.995,
+            "status": "ok",
+            "inliers": 376
+          },
+          "props": {
+            "bow": {
+              "sourceAnchor": [
+                410,
+                300
+              ],
+              "targetAnchor": [
+                542.76,
+                536.75
+              ],
+              "rotationDegreesClockwise": 0,
+              "scale": 1,
+              "alphaBbox": [
+                482,
+                301,
+                605,
+                665
+              ],
+              "inverseAffine": [
+                1.0,
+                0.0,
+                -132.76,
+                -0.0,
+                1.0,
+                -236.75
+              ]
+            }
+          }
+        },
+        {
+          "pose": "down",
+          "source": "between",
+          "panel": 0,
+          "headWidthPx": 109.69,
+          "headWidthDeltaPercent": -0.28,
+          "eyeReferenceXY": [
+            419,
+            412
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 18,
+          "groundContactXRuns": [
+            [
+              446,
+              463
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            190,
+            307,
+            569,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 0.916,
+            "status": "ok",
+            "inliers": 215
+          },
+          "props": {
+            "bow": {
+              "sourceAnchor": [
+                410,
+                300
+              ],
+              "targetAnchor": [
+                503.8,
+                542.28
+              ],
+              "rotationDegreesClockwise": 2,
+              "scale": 1,
+              "alphaBbox": [
+                444,
+                308,
+                569,
+                669
+              ],
+              "inverseAffine": [
+                0.9993908,
+                0.0348995,
+                -112.4183977,
+                -0.0348995,
+                0.9993908,
+                -224.3672912
+              ]
+            }
+          }
+        },
+        {
+          "pose": "passing",
+          "source": "key",
+          "panel": 1,
+          "headWidthPx": 108.98,
+          "headWidthDeltaPercent": -0.92,
+          "eyeReferenceXY": [
+            420,
+            408
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 19,
+          "groundContactXRuns": [
+            [
+              364,
+              382
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            194,
+            293,
+            612,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 0.976,
+            "status": "ok",
+            "inliers": 365
+          },
+          "props": {
+            "bow": {
+              "sourceAnchor": [
+                410,
+                300
+              ],
+              "targetAnchor": [
+                546.91,
+                527.97
+              ],
+              "rotationDegreesClockwise": 2,
+              "scale": 1,
+              "alphaBbox": [
+                487,
+                294,
+                612,
+                655
+              ],
+              "inverseAffine": [
+                0.9993908,
+                0.0348995,
+                -155.0027245,
+                -0.0348995,
+                0.9993908,
+                -208.5614912
+              ]
+            }
+          }
+        },
+        {
+          "pose": "up",
+          "source": "tween",
+          "panel": null,
+          "headWidthPx": 108.98,
+          "headWidthDeltaPercent": -0.92,
+          "eyeReferenceXY": [
+            419,
+            405
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 19,
+          "groundContactXRuns": [
+            [
+              363,
+              381
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            194,
+            290,
+            607,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 0.964,
+            "status": "ok",
+            "inliers": 370
+          },
+          "props": {
+            "bow": {
+              "sourceAnchor": [
+                410,
+                300
+              ],
+              "targetAnchor": [
+                545.91,
+                525.59
+              ],
+              "rotationDegreesClockwise": 0,
+              "scale": 1,
+              "alphaBbox": [
+                486,
+                290,
+                607,
+                654
+              ],
+              "inverseAffine": [
+                1.0,
+                0.0,
+                -135.91,
+                -0.0,
+                1.0,
+                -225.59
+              ]
+            }
+          }
+        },
+        {
+          "pose": "other-contact",
+          "source": "between",
+          "panel": 1,
+          "headWidthPx": 109.69,
+          "headWidthDeltaPercent": -0.28,
+          "eyeReferenceXY": [
+            418,
+            409
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 6,
+          "groundContactXRuns": [
+            [
+              446,
+              451
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            196,
+            304,
+            570,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 0.914,
+            "status": "ok",
+            "inliers": 225
+          },
+          "props": {
+            "bow": {
+              "sourceAnchor": [
+                410,
+                300
+              ],
+              "targetAnchor": [
+                511.35,
+                541.09
+              ],
+              "rotationDegreesClockwise": -2,
+              "scale": 1,
+              "alphaBbox": [
+                450,
+                304,
+                570,
+                670
+              ],
+              "inverseAffine": [
+                0.9993908,
+                -0.0348995,
+                -82.1547307,
+                0.0348995,
+                0.9993908,
+                -258.6062402
+              ]
+            }
+          }
+        },
+        {
+          "pose": "other-passing",
+          "source": "between",
+          "panel": 2,
+          "headWidthPx": 109.69,
+          "headWidthDeltaPercent": -0.28,
+          "eyeReferenceXY": [
+            417,
+            409
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 34,
+          "groundContactXRuns": [
+            [
+              358,
+              388
+            ],
+            [
+              390,
+              392
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            188,
+            304,
+            565,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 0.917,
+            "status": "ok",
+            "inliers": 217
+          },
+          "props": {
+            "bow": {
+              "sourceAnchor": [
+                410,
+                300
+              ],
+              "targetAnchor": [
+                506.46,
+                542.58
+              ],
+              "rotationDegreesClockwise": -2,
+              "scale": 1,
+              "alphaBbox": [
+                445,
+                306,
+                565,
+                671
+              ],
+              "inverseAffine": [
+                0.9993908,
+                -0.0348995,
+                -77.2157093,
+                0.0348995,
+                0.9993908,
+                -259.924674
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "mira_sit": {
+      "file": "strips/mira_sit.png",
+      "frameOrder": [
+        "settling",
+        "held"
+      ],
+      "status": "pass",
+      "loop": false,
+      "frameMs": [
+        170,
+        "hold"
+      ],
+      "groundRow": 752,
+      "seedHeadWidthPx": 110,
+      "uniformKeyScale": 0.717,
+      "transitionSheetRescale": 1.085,
+      "frames": [
+        {
+          "pose": "settling",
+          "source": "between",
+          "panel": 3,
+          "headWidthPx": 109.69,
+          "headWidthDeltaPercent": -0.28,
+          "eyeReferenceXY": [
+            419,
+            433
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 28,
+          "groundContactXRuns": [
+            [
+              366,
+              393
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            201,
+            324,
+            580,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 0.937,
+            "status": "ok",
+            "inliers": 206
+          },
+          "props": {
+            "bow": {
+              "sourceAnchor": [
+                410,
+                300
+              ],
+              "targetAnchor": [
+                508.46,
+                563.98
+              ],
+              "rotationDegreesClockwise": 5,
+              "scale": 1,
+              "alphaBbox": [
+                450,
+                333,
+                580,
+                689
+              ],
+              "inverseAffine": [
+                0.9961947,
+                0.0871557,
+                -145.679252,
+                -0.0871557,
+                0.9961947,
+                -217.5186769
+              ]
+            }
+          }
+        },
+        {
+          "pose": "held",
+          "source": "key",
+          "panel": 2,
+          "headWidthPx": 109.7,
+          "headWidthDeltaPercent": -0.27,
+          "eyeReferenceXY": [
+            422,
+            470
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 71,
+          "groundContactXRuns": [
+            [
+              296,
+              296
+            ],
+            [
+              387,
+              435
+            ],
+            [
+              499,
+              499
+            ],
+            [
+              504,
+              506
+            ],
+            [
+              508,
+              523
+            ],
+            [
+              530,
+              530
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            172,
+            354,
+            644,
+            754
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.026,
+            "status": "ok",
+            "inliers": 310
+          },
+          "props": {
+            "bow": {
+              "sourceAnchor": [
+                410,
+                300
+              ],
+              "targetAnchor": [
+                546.76,
+                595.72
+              ],
+              "rotationDegreesClockwise": 12,
+              "scale": 1,
+              "alphaBbox": [
+                477,
+                373,
+                644,
+                714
+              ],
+              "inverseAffine": [
+                0.9781476,
+                0.2079117,
+                -248.6691346,
+                -0.2079117,
+                0.9781476,
+                -169.0242926
+              ]
+            }
+          },
+          "seatContactXY": [
+            411,
+            752
+          ]
+        }
+      ]
+    },
+    "toma_walk": {
+      "file": "strips/toma_walk.png",
+      "frameOrder": [
+        "contact",
+        "down",
+        "passing",
+        "up",
+        "other-contact",
+        "other-passing"
+      ],
+      "status": "candidate",
+      "loop": true,
+      "frameMs": 100,
+      "groundRow": 752,
+      "seedHeadWidthPx": 120,
+      "uniformKeyScale": 0.789,
+      "transitionSheetRescale": 0.99,
+      "frames": [
+        {
+          "pose": "contact",
+          "source": "key",
+          "panel": 0,
+          "headWidthPx": 119.93,
+          "headWidthDeltaPercent": -0.06,
+          "eyeReferenceXY": [
+            385,
+            413
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 7,
+          "groundContactXRuns": [
+            [
+              432,
+              438
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            179,
+            267,
+            517,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.0,
+            "status": "ok",
+            "inliers": 270
+          },
+          "props": {
+            "flask": {
+              "sourceAnchor": [
+                392,
+                151
+              ],
+              "targetAnchor": [
+                485.2,
+                530.23
+              ],
+              "rotationDegreesClockwise": 0,
+              "scale": 1,
+              "alphaBbox": [
+                423,
+                473,
+                503,
+                602
+              ],
+              "inverseAffine": [
+                1.0,
+                0.0,
+                -93.2,
+                -0.0,
+                1.0,
+                -379.23
+              ]
+            }
+          }
+        },
+        {
+          "pose": "down",
+          "source": "between",
+          "panel": 0,
+          "headWidthPx": 120.29,
+          "headWidthDeltaPercent": 0.24,
+          "eyeReferenceXY": [
+            386,
+            417
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 19,
+          "groundContactXRuns": [
+            [
+              395,
+              413
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            202,
+            280,
+            492,
+            752
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.0,
+            "status": "ok",
+            "inliers": 260
+          },
+          "props": {
+            "flask": {
+              "sourceAnchor": [
+                392,
+                151
+              ],
+              "targetAnchor": [
+                469.58,
+                521.94
+              ],
+              "rotationDegreesClockwise": 2,
+              "scale": 1,
+              "alphaBbox": [
+                406,
+                464,
+                489,
+                592
+              ],
+              "inverseAffine": [
+                0.9993908,
+                0.0348995,
+                -95.5093879,
+                -0.0348995,
+                0.9993908,
+                -354.2339426
+              ]
+            }
+          }
+        },
+        {
+          "pose": "passing",
+          "source": "key",
+          "panel": 1,
+          "headWidthPx": 119.14,
+          "headWidthDeltaPercent": -0.72,
+          "eyeReferenceXY": [
+            387,
+            413
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 18,
+          "groundContactXRuns": [
+            [
+              324,
+              324
+            ],
+            [
+              330,
+              346
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            204,
+            268,
+            527,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.143,
+            "status": "drift",
+            "inliers": 284
+          },
+          "props": {
+            "flask": {
+              "sourceAnchor": [
+                392,
+                151
+              ],
+              "targetAnchor": [
+                499.83,
+                529.1
+              ],
+              "rotationDegreesClockwise": 4,
+              "scale": 1,
+              "alphaBbox": [
+                435,
+                471,
+                521,
+                598
+              ],
+              "inverseAffine": [
+                0.9975641,
+                0.0697565,
+                -143.5205895,
+                -0.0697565,
+                0.9975641,
+                -341.9447607
+              ]
+            }
+          }
+        },
+        {
+          "pose": "up",
+          "source": "tween",
+          "panel": null,
+          "headWidthPx": 119.14,
+          "headWidthDeltaPercent": -0.72,
+          "eyeReferenceXY": [
+            386,
+            410
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 18,
+          "groundContactXRuns": [
+            [
+              323,
+              323
+            ],
+            [
+              329,
+              345
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            203,
+            265,
+            526,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.152,
+            "status": "drift",
+            "inliers": 285
+          },
+          "props": {
+            "flask": {
+              "sourceAnchor": [
+                392,
+                151
+              ],
+              "targetAnchor": [
+                498.83,
+                526.68
+              ],
+              "rotationDegreesClockwise": 2,
+              "scale": 1,
+              "alphaBbox": [
+                435,
+                469,
+                519,
+                597
+              ],
+              "inverseAffine": [
+                0.9993908,
+                0.0348995,
+                -124.9069932,
+                -0.0348995,
+                0.9993908,
+                -357.9502448
+              ]
+            }
+          }
+        },
+        {
+          "pose": "other-contact",
+          "source": "between",
+          "panel": 1,
+          "headWidthPx": 120.29,
+          "headWidthDeltaPercent": 0.24,
+          "eyeReferenceXY": [
+            385,
+            414
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 9,
+          "groundContactXRuns": [
+            [
+              403,
+              411
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            200,
+            275,
+            492,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.0,
+            "status": "ok",
+            "inliers": 258
+          },
+          "props": {
+            "flask": {
+              "sourceAnchor": [
+                392,
+                151
+              ],
+              "targetAnchor": [
+                467.8,
+                520.35
+              ],
+              "rotationDegreesClockwise": 0,
+              "scale": 1,
+              "alphaBbox": [
+                405,
+                463,
+                486,
+                592
+              ],
+              "inverseAffine": [
+                1.0,
+                0.0,
+                -75.8,
+                -0.0,
+                1.0,
+                -369.35
+              ]
+            }
+          }
+        },
+        {
+          "pose": "other-passing",
+          "source": "between",
+          "panel": 2,
+          "headWidthPx": 120.29,
+          "headWidthDeltaPercent": 0.24,
+          "eyeReferenceXY": [
+            384,
+            414
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 2,
+          "groundContactXRuns": [
+            [
+              346,
+              347
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            193,
+            276,
+            493,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.0,
+            "status": "ok",
+            "inliers": 260
+          },
+          "props": {
+            "flask": {
+              "sourceAnchor": [
+                392,
+                151
+              ],
+              "targetAnchor": [
+                469.14,
+                511.14
+              ],
+              "rotationDegreesClockwise": -2,
+              "scale": 1,
+              "alphaBbox": [
+                407,
+                454,
+                486,
+                584
+              ],
+              "inverseAffine": [
+                0.9993908,
+                -0.0348995,
+                -59.0156838,
+                0.0348995,
+                0.9993908,
+                -376.2013772
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "toma_sit": {
+      "file": "strips/toma_sit.png",
+      "frameOrder": [
+        "settling",
+        "held"
+      ],
+      "status": "candidate",
+      "loop": false,
+      "frameMs": [
+        170,
+        "hold"
+      ],
+      "groundRow": 752,
+      "seedHeadWidthPx": 120,
+      "uniformKeyScale": 0.789,
+      "transitionSheetRescale": 0.99,
+      "frames": [
+        {
+          "pose": "settling",
+          "source": "between",
+          "panel": 3,
+          "headWidthPx": 120.29,
+          "headWidthDeltaPercent": 0.24,
+          "eyeReferenceXY": [
+            386,
+            440
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 37,
+          "groundContactXRuns": [
+            [
+              307,
+              343
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            178,
+            299,
+            479,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.0,
+            "status": "ok",
+            "inliers": 268
+          },
+          "props": {
+            "flask": {
+              "sourceAnchor": [
+                392,
+                151
+              ],
+              "targetAnchor": [
+                458.64,
+                564.14
+              ],
+              "rotationDegreesClockwise": 2,
+              "scale": 1,
+              "alphaBbox": [
+                395,
+                507,
+                478,
+                634
+              ],
+              "inverseAffine": [
+                0.9993908,
+                0.0348995,
+                -86.048811,
+                -0.0348995,
+                0.9993908,
+                -396.790036
+              ]
+            }
+          }
+        },
+        {
+          "pose": "held",
+          "source": "key",
+          "panel": 2,
+          "headWidthPx": 119.93,
+          "headWidthDeltaPercent": -0.06,
+          "eyeReferenceXY": [
+            389,
+            475
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 59,
+          "groundContactXRuns": [
+            [
+              400,
+              446
+            ],
+            [
+              594,
+              605
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            180,
+            328,
+            635,
+            755
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.155,
+            "status": "drift",
+            "inliers": 296
+          },
+          "props": {
+            "flask": {
+              "sourceAnchor": [
+                392,
+                151
+              ],
+              "targetAnchor": [
+                452.91,
+                609.52
+              ],
+              "rotationDegreesClockwise": -11,
+              "scale": 1,
+              "alphaBbox": [
+                396,
+                553,
+                471,
+                686
+              ],
+              "inverseAffine": [
+                0.9816272,
+                -0.190809,
+                63.7131312,
+                0.190809,
+                0.9816272,
+                -533.740703
+              ]
+            }
+          },
+          "seatContactXY": [
+            422,
+            752
+          ]
+        }
+      ]
+    },
+    "sefa_walk": {
+      "file": "strips/sefa_walk.png",
+      "frameOrder": [
+        "contact",
+        "down",
+        "passing",
+        "up",
+        "other-contact",
+        "other-passing"
+      ],
+      "status": "candidate",
+      "loop": true,
+      "frameMs": 100,
+      "groundRow": 752,
+      "seedHeadWidthPx": 103,
+      "uniformKeyScale": 0.892,
+      "transitionSheetRescale": 0.94,
+      "frames": [
+        {
+          "pose": "contact",
+          "source": "key",
+          "panel": 0,
+          "headWidthPx": 102.58,
+          "headWidthDeltaPercent": -0.41,
+          "eyeReferenceXY": [
+            442,
+            415
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 3,
+          "groundContactXRuns": [
+            [
+              465,
+              467
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            99,
+            272,
+            575,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.188,
+            "status": "drift",
+            "inliers": 132
+          },
+          "props": {
+            "dagger-left": {
+              "sourceAnchor": [
+                118,
+                225
+              ],
+              "targetAnchor": [
+                236.84,
+                578.21
+              ],
+              "rotationDegreesClockwise": 1,
+              "scale": 1,
+              "alphaBbox": [
+                152,
+                580,
+                244,
+                685
+              ],
+              "inverseAffine": [
+                0.9998477,
+                0.0174524,
+                -128.895084,
+                -0.0174524,
+                0.9998477,
+                -348.9885079
+              ]
+            },
+            "dagger-right": {
+              "sourceAnchor": [
+                416,
+                332
+              ],
+              "targetAnchor": [
+                516.04,
+                575.8
+              ],
+              "rotationDegreesClockwise": 0,
+              "scale": 1,
+              "alphaBbox": [
+                503,
+                573,
+                575,
+                667
+              ],
+              "inverseAffine": [
+                1.0,
+                0.0,
+                -100.04,
+                -0.0,
+                1.0,
+                -243.8
+              ]
+            }
+          }
+        },
+        {
+          "pose": "down",
+          "source": "between",
+          "panel": 0,
+          "headWidthPx": 103.13,
+          "headWidthDeltaPercent": 0.13,
+          "eyeReferenceXY": [
+            443,
+            419
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 14,
+          "groundContactXRuns": [
+            [
+              466,
+              479
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            131,
+            293,
+            559,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.015,
+            "status": "ok",
+            "inliers": 167
+          },
+          "props": {
+            "dagger-left": {
+              "sourceAnchor": [
+                118,
+                225
+              ],
+              "targetAnchor": [
+                314.71,
+                581.43
+              ],
+              "rotationDegreesClockwise": 4,
+              "scale": 1,
+              "alphaBbox": [
+                225,
+                583,
+                320,
+                684
+              ],
+              "inverseAffine": [
+                0.9975641,
+                0.0697565,
+                -236.5018888,
+                -0.0697565,
+                0.9975641,
+                -333.0606059
+              ]
+            },
+            "dagger-right": {
+              "sourceAnchor": [
+                416,
+                332
+              ],
+              "targetAnchor": [
+                496.66,
+                575.93
+              ],
+              "rotationDegreesClockwise": -2,
+              "scale": 1,
+              "alphaBbox": [
+                483,
+                572,
+                559,
+                666
+              ],
+              "inverseAffine": [
+                0.9993908,
+                -0.0348995,
+                -60.257781,
+                0.0348995,
+                0.9993908,
+                -260.912343
+              ]
+            }
+          }
+        },
+        {
+          "pose": "passing",
+          "source": "key",
+          "panel": 1,
+          "headWidthPx": 102.58,
+          "headWidthDeltaPercent": -0.41,
+          "eyeReferenceXY": [
+            444,
+            415
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 18,
+          "groundContactXRuns": [
+            [
+              340,
+              357
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            125,
+            273,
+            583,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.167,
+            "status": "drift",
+            "inliers": 118
+          },
+          "props": {
+            "dagger-left": {
+              "sourceAnchor": [
+                118,
+                225
+              ],
+              "targetAnchor": [
+                249.54,
+                572.31
+              ],
+              "rotationDegreesClockwise": 5,
+              "scale": 1,
+              "alphaBbox": [
+                157,
+                573,
+                255,
+                674
+              ],
+              "inverseAffine": [
+                0.9961947,
+                0.0871557,
+                -180.4705281,
+                -0.0871557,
+                0.9961947,
+                -323.3833436
+              ]
+            },
+            "dagger-right": {
+              "sourceAnchor": [
+                416,
+                332
+              ],
+              "targetAnchor": [
+                519.82,
+                544.22
+              ],
+              "rotationDegreesClockwise": -3,
+              "scale": 1,
+              "alphaBbox": [
+                507,
+                540,
+                583,
+                633
+              ],
+              "inverseAffine": [
+                0.9986295,
+                -0.052336,
+                -74.6253306,
+                0.052336,
+                0.9986295,
+                -238.6794422
+              ]
+            }
+          }
+        },
+        {
+          "pose": "up",
+          "source": "tween",
+          "panel": null,
+          "headWidthPx": 102.58,
+          "headWidthDeltaPercent": -0.41,
+          "eyeReferenceXY": [
+            443,
+            412
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 18,
+          "groundContactXRuns": [
+            [
+              339,
+              356
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            124,
+            270,
+            580,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.17,
+            "status": "drift",
+            "inliers": 129
+          },
+          "props": {
+            "dagger-left": {
+              "sourceAnchor": [
+                118,
+                225
+              ],
+              "targetAnchor": [
+                248.54,
+                570.32
+              ],
+              "rotationDegreesClockwise": 1,
+              "scale": 1,
+              "alphaBbox": [
+                164,
+                572,
+                256,
+                677
+              ],
+              "inverseAffine": [
+                0.9998477,
+                0.0174524,
+                -140.4556026,
+                -0.0174524,
+                0.9998477,
+                -340.8955164
+              ]
+            },
+            "dagger-right": {
+              "sourceAnchor": [
+                416,
+                332
+              ],
+              "targetAnchor": [
+                518.82,
+                541.92
+              ],
+              "rotationDegreesClockwise": -1,
+              "scale": 1,
+              "alphaBbox": [
+                505,
+                538,
+                580,
+                633
+              ],
+              "inverseAffine": [
+                0.9998477,
+                -0.0174524,
+                -93.2831731,
+                0.0174524,
+                0.9998477,
+                -218.8921205
+              ]
+            }
+          }
+        },
+        {
+          "pose": "other-contact",
+          "source": "between",
+          "panel": 1,
+          "headWidthPx": 103.13,
+          "headWidthDeltaPercent": 0.13,
+          "eyeReferenceXY": [
+            442,
+            416
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 6,
+          "groundContactXRuns": [
+            [
+              457,
+              462
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            130,
+            291,
+            561,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.016,
+            "status": "ok",
+            "inliers": 141
+          },
+          "props": {
+            "dagger-left": {
+              "sourceAnchor": [
+                118,
+                225
+              ],
+              "targetAnchor": [
+                313.71,
+                583.38
+              ],
+              "rotationDegreesClockwise": -2,
+              "scale": 1,
+              "alphaBbox": [
+                235,
+                585,
+                321,
+                695
+              ],
+              "inverseAffine": [
+                0.9993908,
+                -0.0348995,
+                -175.159228,
+                0.0348995,
+                0.9993908,
+                -368.9729418
+              ]
+            },
+            "dagger-right": {
+              "sourceAnchor": [
+                416,
+                332
+              ],
+              "targetAnchor": [
+                504.89,
+                575.66
+              ],
+              "rotationDegreesClockwise": 2,
+              "scale": 1,
+              "alphaBbox": [
+                490,
+                573,
+                561,
+                670
+              ],
+              "inverseAffine": [
+                0.9993908,
+                0.0348995,
+                -108.6726789,
+                -0.0348995,
+                0.9993908,
+                -225.6889166
+              ]
+            }
+          }
+        },
+        {
+          "pose": "other-passing",
+          "source": "between",
+          "panel": 2,
+          "headWidthPx": 103.13,
+          "headWidthDeltaPercent": 0.13,
+          "eyeReferenceXY": [
+            441,
+            416
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 16,
+          "groundContactXRuns": [
+            [
+              379,
+              394
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            125,
+            291,
+            557,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.024,
+            "status": "ok",
+            "inliers": 157
+          },
+          "props": {
+            "dagger-left": {
+              "sourceAnchor": [
+                118,
+                225
+              ],
+              "targetAnchor": [
+                312.71,
+                580.95
+              ],
+              "rotationDegreesClockwise": -3,
+              "scale": 1,
+              "alphaBbox": [
+                236,
+                583,
+                321,
+                694
+              ],
+              "inverseAffine": [
+                0.9986295,
+                -0.052336,
+                -163.876868,
+                0.052336,
+                0.9986295,
+                -371.5198051
+              ]
+            },
+            "dagger-right": {
+              "sourceAnchor": [
+                416,
+                332
+              ],
+              "targetAnchor": [
+                503.89,
+                574.65
+              ],
+              "rotationDegreesClockwise": 4,
+              "scale": 1,
+              "alphaBbox": [
+                488,
+                572,
+                557,
+                671
+              ],
+              "inverseAffine": [
+                0.9975641,
+                0.0697565,
+                -126.7481069,
+                -0.0697565,
+                0.9975641,
+                -206.1005919
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "sefa_sit": {
+      "file": "strips/sefa_sit.png",
+      "frameOrder": [
+        "settling",
+        "held"
+      ],
+      "status": "candidate",
+      "loop": false,
+      "frameMs": [
+        170,
+        "hold"
+      ],
+      "groundRow": 752,
+      "seedHeadWidthPx": 103,
+      "uniformKeyScale": 0.892,
+      "transitionSheetRescale": 0.94,
+      "frames": [
+        {
+          "pose": "settling",
+          "source": "between",
+          "panel": 3,
+          "headWidthPx": 103.13,
+          "headWidthDeltaPercent": 0.13,
+          "eyeReferenceXY": [
+            443,
+            441
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 50,
+          "groundContactXRuns": [
+            [
+              292,
+              317
+            ],
+            [
+              516,
+              539
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            183,
+            314,
+            567,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.057,
+            "status": "ok",
+            "inliers": 156
+          },
+          "props": {
+            "dagger-left": {
+              "sourceAnchor": [
+                118,
+                225
+              ],
+              "targetAnchor": [
+                323.94,
+                606.05
+              ],
+              "rotationDegreesClockwise": -4,
+              "scale": 1,
+              "alphaBbox": [
+                249,
+                608,
+                333,
+                720
+              ],
+              "inverseAffine": [
+                0.9975641,
+                -0.0697565,
+                -162.8749875,
+                0.0697565,
+                0.9975641,
+                -402.1706048
+              ]
+            },
+            "dagger-right": {
+              "sourceAnchor": [
+                416,
+                332
+              ],
+              "targetAnchor": [
+                513.43,
+                598.16
+              ],
+              "rotationDegreesClockwise": 4,
+              "scale": 1,
+              "alphaBbox": [
+                498,
+                595,
+                567,
+                694
+              ],
+              "inverseAffine": [
+                0.9975641,
+                0.0697565,
+                -137.9048427,
+                -0.0697565,
+                0.9975641,
+                -228.887846
+              ]
+            }
+          }
+        },
+        {
+          "pose": "held",
+          "source": "key",
+          "panel": 2,
+          "headWidthPx": 103.47,
+          "headWidthDeltaPercent": 0.46,
+          "eyeReferenceXY": [
+            446,
+            466
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 27,
+          "groundContactXRuns": [
+            [
+              385,
+              410
+            ],
+            [
+              659,
+              659
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            141,
+            320,
+            699,
+            754
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.211,
+            "status": "drift",
+            "inliers": 120
+          },
+          "props": {
+            "dagger-left": {
+              "sourceAnchor": [
+                118,
+                225
+              ],
+              "targetAnchor": [
+                329.15,
+                706.44
+              ],
+              "rotationDegreesClockwise": 71,
+              "scale": 1,
+              "alphaBbox": [
+                199,
+                661,
+                325,
+                721
+              ],
+              "inverseAffine": [
+                0.3255682,
+                0.9455186,
+                -657.1129006,
+                -0.9455186,
+                0.3255682,
+                306.2230721
+              ]
+            },
+            "dagger-right": {
+              "sourceAnchor": [
+                416,
+                332
+              ],
+              "targetAnchor": [
+                538.77,
+                602.04
+              ],
+              "rotationDegreesClockwise": 14,
+              "scale": 1,
+              "alphaBbox": [
+                518,
+                601,
+                578,
+                706
+              ],
+              "inverseAffine": [
+                0.9702957,
+                0.2419219,
+                -252.4128865,
+                -0.2419219,
+                0.9702957,
+                -121.8165794
+              ]
+            }
+          },
+          "seatContactXY": [
+            388,
+            752
+          ]
+        }
+      ]
+    }
+  }
+}

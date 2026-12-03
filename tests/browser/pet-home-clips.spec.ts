@@ -27,7 +27,7 @@ function finish(name: string): void {
 }
 
 async function open(page: Page, hero: string): Promise<void> {
-  const p = newProfile(chapterOne, 17, ['guardian', 'tracer', 'weaver', 'healer']); p.tutorialDone = true;
+  const p = newProfile(chapterOne, 17, [...new Set(['guardian', 'tracer', 'weaver', 'healer', hero])]); p.tutorialDone = true;
   p.commander = { name: 'อารี', crest: 'star', color: 'gold', camp: 'ค่ายอารี' }; p.campXp = xpAt(12); p.cleared = MAPS.map(m => m.id);
   p.pets = { eggs: 0, shards: 0, owned: (['meadow_fox', 'thicket_piglet', 'rift_crystal_moth'] as const).map(kind => ({ kind, level: 1, exp: 0 })), chosen: 'meadow_fox', from: [] };
   p.guides = Object.fromEntries(chapterOne.guides.map(g => [g.id, 'skipped' as const]));
@@ -38,7 +38,7 @@ async function open(page: Page, hero: string): Promise<void> {
 }
 const tap = (page: Page, x: number, y: number) => page.locator('#pet-home-room').dispatchEvent('click', { clientX: 390 * x, clientY: 844 * y, bubbles: true });
 
-for (const hero of ['guardian', 'tracer', 'weaver', 'healer']) {
+for (const hero of (process.env.PET_HOME_HEROES ?? 'guardian,tracer,weaver,healer').split(',')) {
   test(`clip: ${hero} walks, sits and cheers`, async ({ page }) => {
     test.setTimeout(90_000);
     await open(page, hero); begin(hero); await rec(page, 700);
