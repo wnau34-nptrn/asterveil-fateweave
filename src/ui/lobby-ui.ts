@@ -38,6 +38,7 @@ import { trioLive } from '../core/world/world-boss';
 import { worldBossBanner, worldBossPage, type WbCraft, type WbRank, type WbTab } from './world-boss-panel';
 import { petPage, petBlessingText } from './pet-panel';
 import { petSprite, PET_DEN_URL, PET_EGG_URL } from './pet-art';
+import { PetHome } from './pet-home';
 import { gachaBannerUrl, gachaPage, gachaTicketUrl, type GachaState, type GachaView } from './gacha-panel';
 import type { WbBoard, WorldBossStatus } from '../platform/server-client';
 import { sweepReasonText, sweepText, campLines, skillDescription, heroText, npcText, rewardText, shopText, journalText, mapQuestText, sideQuestText, itemLines, itemName, itemOwner, passiveText, potionText, resourceText } from './th';
@@ -143,6 +144,7 @@ export class LobbyUI {
   constructor(private readonly root: HTMLElement, private readonly map: MapDefinition, private readonly lookup: EncounterLookup, private readonly heroes: readonly HeroDefinition[], private readonly host: LobbyHost,
     private readonly maps: readonly MapDefinition[] = [map]) {
     this.build();this.storageUI=new StorageManager(map,host);
+    this.home=new PetHome(root,map,maps,()=>this.focus('#pet-den'));
     this.forgeUI=new ForgeWorkbench(map,heroes,lookup(map.tutorialEncounterId)!,{...host,quest:()=>this.questHint('smith')||'<p class="camp-note">เควสต์ของช่างตีเหล็กอยู่ที่กระดานเควสต์ในค่าย</p>'});
     this.characters=new CharacterPanel(root,map,heroes,lookup(map.tutorialEncounterId)!,{
       navigationVisible:open=>this.characterNavigation(open),
@@ -254,9 +256,9 @@ export class LobbyUI {
         // OD-59: the cabinet has its own camp banner and sheet (it opens after map 1, before the hiring board).
         case 'gacha': this.forgeStorageReturn = false; this.huntUI.cancel(); this.preview = undefined; this.confirmDismiss = false; this.sheet = 'gacha'; this.gachaState = { ...this.gachaState, view: 'home' }; this.draw(); this.focus('#lobby-sheet-title'); break;
         // PET-3: the pet den hotspot opens the pet page (hatch an egg, choose the pet to bring).
-        case 'pets': this.forgeStorageReturn = false; this.huntUI.cancel(); this.preview = undefined; this.confirmDismiss = false; this.sheet = 'pets'; this.draw(); this.focus('#lobby-sheet-title'); break;
+        case 'pets': this.forgeStorageReturn = false; this.huntUI.cancel(); this.preview = undefined; this.confirmDismiss = false; if (this.locked('pets')) { this.sheet = 'pets'; this.draw(); this.focus('#lobby-sheet-title'); break; } this.sheet = null; this.draw(); this.home.show(this.view!.profile); break;
         case 'pet-hatch': this.hatchPending = b.dataset.pet as PetKind; this.host.hatchEgg(b.dataset.pet as PetKind); this.focus(`#pet-${b.dataset.pet}`); break;
-        case 'pet-hatch-ok': { const kind = this.hatchShow?.kind; this.hatchShow = undefined; this.draw(); this.focus(kind ? `#pet-${kind}` : '#lobby-sheet-title'); break; }
+        case 'pet-hatch-ok': { const kind = this.hatchShow?.kind; this.hatchShow = undefined; this.draw(); if (this.home.open) this.home.focusDefault(); else this.focus(kind ? `#pet-${kind}` : '#lobby-sheet-title'); break; }
         case 'pet-feed': this.host.feedPet(b.dataset.pet as PetKind, Number(b.dataset.bags), b.dataset.food as PetFood); this.focus(`#pet-${b.dataset.pet}`); break;
         case 'pet-choose': this.host.choosePet((b.dataset.pet || undefined) as PetKind | undefined); this.focus(b.dataset.pet ? `#pet-${b.dataset.pet}` : '#lobby-sheet-title'); break;
         case 'wboss': this.forgeStorageReturn = false; this.huntUI.cancel(); this.preview = undefined; this.confirmDismiss = false; this.sheet = 'wboss'; this.host.worldBossStatus(); this.draw(); this.focus('#lobby-sheet-title'); break;
@@ -530,7 +532,7 @@ export class LobbyUI {
     const scene = this.scene(p);
     // A ready side quest puts a "!" over its NPC.
     for (const q of this.map.sideQuests) this.root.querySelector(`#npc-${q.npc}`)?.classList.toggle('quest-ready', !claimReason(p, this.map, q.id));
-    this.drawDen(p);
+    this.drawDen(p); if (this.home.open) this.home.update(p);
     if (scene !== this.sceneDrawn) { this.root.querySelector('.lobby-scene-host')!.innerHTML = scene; this.sceneDrawn = scene; }
     const menu = (id: Exclude<Sheet,'tree'>, glyph: Parameters<typeof icon>[0], label: string, shown: string, badge = this.locked(id) ? '🔒' : shown) =>
       `<button id="lobby-tab-${id}" data-lobby="tab" data-tab="${id}" class="lobby-menu-button${this.sheet === id || id === 'team' && this.sheet === 'tree' ? ' active' : ''}" aria-expanded="${this.sheet === id || id === 'team' && this.sheet === 'tree'}" aria-controls="lobby-sheet">${icon(glyph)}<span>${label}</span>${badge ? `<small>${badge}</small>` : ''}</button>`;
@@ -756,6 +758,8 @@ export class LobbyUI {
   // PET-3b: hatching plays a code-drawn egg (wobble → crack → burst → the pet pops out). Presentation only: it starts
   // when the profile really owns the pet just asked for, plays once (a later redraw shows the end state) and is skipped
   // by tapping the button; reduced motion shows the end state at once.
+  // PET-HOME-1: the den opens the pet home (the management page is its status panel).
+  private readonly home: PetHome;
   private hatchPending: PetKind | undefined;
   private hatchShow: { kind: PetKind; played: boolean } | undefined;
   private hatchOverlay(): string {

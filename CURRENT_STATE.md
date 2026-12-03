@@ -1,4 +1,4 @@
-# Current state — updated 2026-12-02 (SFX intake; save v74)
+# Current state — updated 2026-12-03 (pet home H1; save v74)
 
 Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` and `docs/handoffs/archive/`.
 
@@ -34,7 +34,8 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 - Pets OD-63 (2026-11-28 “ตามคำแนะนำ”): plan [PET_SYSTEM_ANALYSIS_TH](docs/design/PET_SYSTEM_ANALYSIS_TH.md). PET-1..3c done; owner “อนุมัติ” the PET-3c visuals.
 - PET-4/5 (save v72, round-end assist) and PET-6 (#403, feeding) done; details moved to [archive/2026-12-03](docs/handoffs/archive/2026-12-03/CURRENT_STATE-moved.md).
 - **PET-7 merged ([#404](https://github.com/wnau34-nptrn/asterveil-fateweave/pull/404))**: Lv5/Lv10 steps for all six pets, approved fox HP bonus and follow-up bite, owl hasten retained. Encounter version +1 when a pet joins. Save v73 restarts pre-v73 battles with Lv5+ pets. [Simulation](docs/validation/pets/PET7_SIM.md).
-- Hero life: code breath/barrier/turn light/sparkles/slump (#376). Drawn victory cheers (LIFE-001): Aegis R3, Eira R3b, Seren R3 (#380) and Lyra R4 (#382), owner “อนุมัติ” 2026-11-27; small optional `<sheet>_victory` atlases. Aegis idle loop warped from the seed (W1b, #381, owner “อนุมัติ”); Lyra/Eira/Seren idle loops warped from their shipped frame 0 (W1c, optional `<sheet>_idle` atlases), owner “อนุมัติ” 2026-12-03 ([clips](docs/validation/hero-life-2026-11-27/w1c-trio-idle/README_TH.md)). Lio/Kael/Wynne/Astrid (W1d, “อนุมัติ”) and Mira/Garran/Brann/Sefa/Toma/Corin/Cerise (W1e, “ไม่ดูคลิป อนุมัติเลย”) the same way 2026-12-03 ([W1d](docs/validation/hero-life-2026-11-27/w1d-idle/README_TH.md), [W1e](docs/validation/hero-life-2026-11-27/w1e-idle/README_TH.md)); every hero now has a drawn idle. LIFE-002 art draft #384 has 4/11 candidates. Lio R1 is in game (#385). Owner approved Kael R4b, Wynne R4 and Astrid R5 motion on 2026-11-29 after the [390 px clips](docs/validation/hero-life-2026-11-27/life002-trial/README_TH.md) (PR #405). [Validation](docs/validation/hero-life-2026-11-27/README_TH.md), [brief](docs/handoffs/CODEX-HERO-LIFE-TH.md).
+- Hero life (LIFE-001/002, W1b–W1e): every hero has a drawn idle; victory cheers Aegis/Eira/Seren/Lyra; LIFE-002 4/11 drafts (#384), Lio/Kael/Wynne/Astrid in game. Details moved to [archive/2026-12-03](docs/handoffs/archive/2026-12-03/CURRENT_STATE-moved.md); [brief](docs/handoffs/CODEX-HERO-LIFE-TH.md).
+- **Pet home (owner 2026-12-03 “ตามที่แนะนำ เปิดงานบ้านสัตว์เลี้ยง”)**: [plan H1–H5](docs/design/PET_HOME_PLAN_TH.md). H1 done: the camp den opens a portrait home (walk/sit/cheer, pets wander with emoji moods, HUD hatch/feed/status/release/decor; no save change; CSS room). Next: owner answers the plan's 3 questions; Codex [ART-PET-HOME-001/002](docs/handoffs/CODEX-PET-HOME-TH.md) (prompts written, not sent); H3 shop + save v75 needs server ledger. [390 px](docs/validation/pets/pet-home/README_TH.md).
 - Auto battle (OD-62): random battles + World Boss, device stop-HP/skill settings; numbers draft. [Validation](docs/validation/auto-battle/README_TH.md).
 
 - Map 5 (OD-60): complete in game (save v70, giant tuned, art #357–#371, side events #366; owner approved). [Validation](docs/validation/map5-mine/README_TH.md).
@@ -47,4 +48,4 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 
 ## Opening prompt for next chat
 
-Claude: [บ้านสัตว์เลี้ยงและเยี่ยมแบบเรียลไทม์](docs/design/PET_HOME_PROPOSAL_TH.md). Art queue: the seven remaining LIFE-002 poses (Kael/Wynne/Astrid in via #405);
+Claude: บ้านสัตว์เลี้ยงระยะถัดไปตาม [PET_HOME_PLAN_TH](docs/design/PET_HOME_PLAN_TH.md) — รอคำตอบเจ้าของ 3 ข้อ (ตัวที่เดินในบ้าน, เงินซื้อเฟอร์นิเจอร์, ขอบเขตการเยี่ยม) แล้วทำ H3 ร้าน/ผังห้อง (เซฟ v75 + ledger) หรือนำเข้าภาพ ART-PET-HOME-001 เมื่อ Codex ส่ง; คิวภาพ: LIFE-002 ท่าที่เหลือเจ็ดตัว
