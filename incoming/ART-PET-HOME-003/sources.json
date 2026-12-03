@@ -1,0 +1,173 @@
+{
+  "reference_style": "Original ART-PET-HOME-001 table, bench, nest variants and rugs, flattened on dark slate for the style reference.",
+  "imagegen_numeric_seed": null,
+  "generations": [
+    {
+      "file": "source/casegoods.png",
+      "generated_file": "exec-526d032a-f0b5-466a-9ddf-8b08ea555938.png"
+    },
+    {
+      "file": "source/tall.png",
+      "generated_file": "exec-bdd65fa7-f43c-47a6-9fd3-91839f6d3891.png"
+    },
+    {
+      "file": "source/soft.png",
+      "generated_file": "exec-ed9373ac-dcfe-4091-907b-89bde7d4d134.png"
+    },
+    {
+      "file": "source/icons.png",
+      "generated_file": "exec-08252482-2c84-4b08-a10a-5813841375de.png"
+    },
+    {
+      "file": "source/post-narrow.png",
+      "generated_file": "exec-fed9f2cf-1a3b-4ae6-b830-db25076f1cb1.png"
+    }
+  ],
+  "panels": {
+    "bookshelf_low": {
+      "source": "casegoods.png",
+      "crop": [
+        0,
+        0,
+        729,
+        539
+      ]
+    },
+    "chest": {
+      "source": "casegoods.png",
+      "crop": [
+        729,
+        0,
+        1457,
+        539
+      ]
+    },
+    "toy_box": {
+      "source": "casegoods.png",
+      "crop": [
+        0,
+        539,
+        729,
+        1079
+      ]
+    },
+    "fireplace": {
+      "source": "casegoods.png",
+      "crop": [
+        729,
+        539,
+        1457,
+        1079
+      ]
+    },
+    "lamp_floor": {
+      "source": "tall.png",
+      "crop": [
+        0,
+        0,
+        724,
+        724
+      ]
+    },
+    "tree_big": {
+      "source": "tall.png",
+      "crop": [
+        724,
+        0,
+        1448,
+        724
+      ]
+    },
+    "climbing_post": {
+      "source": "post-narrow.png",
+      "crop": [
+        0,
+        0,
+        724,
+        2172
+      ],
+      "stretch_x": 1.88
+    },
+    "plant_pot": {
+      "source": "soft.png",
+      "crop": [
+        0,
+        0,
+        585,
+        724
+      ]
+    },
+    "rug_moon": {
+      "source": "soft.png",
+      "crop": [
+        585,
+        0,
+        1428,
+        724
+      ]
+    },
+    "cushion_round": {
+      "source": "soft.png",
+      "crop": [
+        1428,
+        0,
+        2172,
+        724
+      ]
+    },
+    "icon_shop": {
+      "source": "icons.png",
+      "crop": [
+        0,
+        0,
+        418,
+        627
+      ]
+    },
+    "hud_egg": {
+      "source": "icons.png",
+      "crop": [
+        418,
+        0,
+        836,
+        627
+      ]
+    },
+    "hud_bowl": {
+      "source": "icons.png",
+      "crop": [
+        836,
+        0,
+        1254,
+        627
+      ]
+    },
+    "hud_status": {
+      "source": "icons.png",
+      "crop": [
+        0,
+        627,
+        418,
+        1254
+      ]
+    },
+    "hud_play": {
+      "source": "icons.png",
+      "crop": [
+        418,
+        627,
+        836,
+        1254
+      ]
+    },
+    "hud_chair": {
+      "source": "icons.png",
+      "crop": [
+        836,
+        627,
+        1254,
+        1254
+      ]
+    }
+  }
+}
