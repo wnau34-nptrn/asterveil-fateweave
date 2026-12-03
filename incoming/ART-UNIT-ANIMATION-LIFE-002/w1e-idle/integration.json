@@ -1,0 +1,401 @@
+{
+  "mira": {
+    "mapping": {
+      "scale": 0.41976,
+      "offset": [
+        151,
+        287
+      ],
+      "alphaError": 0.34
+    },
+    "supersample": 4,
+    "cels": [
+      {
+        "frame": 1,
+        "changedPixels": 5177,
+        "maxShiftPx": 1.647
+      },
+      {
+        "frame": 2,
+        "changedPixels": 4064,
+        "maxShiftPx": 2.329
+      },
+      {
+        "frame": 3,
+        "changedPixels": 5217,
+        "maxShiftPx": 1.647
+      },
+      {
+        "frame": 4,
+        "changedPixels": 3398,
+        "maxShiftPx": 1.567
+      },
+      {
+        "frame": 5,
+        "changedPixels": 5273,
+        "maxShiftPx": 1.717
+      },
+      {
+        "frame": 6,
+        "changedPixels": 5274,
+        "maxShiftPx": 2.329
+      },
+      {
+        "frame": 7,
+        "changedPixels": 5236,
+        "maxShiftPx": 1.647
+      }
+    ],
+    "atlas": {
+      "image": "mira_idle.842e17c49616.webp",
+      "atlas": "mira_idle.c8c913497279.json",
+      "width": 1307,
+      "height": 197,
+      "frames": 7,
+      "decodedBytes": 1029916,
+      "downloadBytes": 108072
+    }
+  },
+  "garran": {
+    "mapping": {
+      "scale": 0.42149,
+      "offset": [
+        127,
+        287
+      ],
+      "alphaError": 0.406
+    },
+    "supersample": 4,
+    "cels": [
+      {
+        "frame": 1,
+        "changedPixels": 4864,
+        "maxShiftPx": 1.379
+      },
+      {
+        "frame": 2,
+        "changedPixels": 3050,
+        "maxShiftPx": 1.95
+      },
+      {
+        "frame": 3,
+        "changedPixels": 4941,
+        "maxShiftPx": 1.379
+      },
+      {
+        "frame": 4,
+        "changedPixels": 3913,
+        "maxShiftPx": 1.844
+      },
+      {
+        "frame": 5,
+        "changedPixels": 4915,
+        "maxShiftPx": 2.226
+      },
+      {
+        "frame": 6,
+        "changedPixels": 4880,
+        "maxShiftPx": 1.95
+      },
+      {
+        "frame": 7,
+        "changedPixels": 4862,
+        "maxShiftPx": 1.379
+      }
+    ],
+    "atlas": {
+      "image": "garran_idle.4e0a41280648.webp",
+      "atlas": "garran_idle.83ed1dd464b5.json",
+      "width": 1261,
+      "height": 197,
+      "frames": 7,
+      "decodedBytes": 993668,
+      "downloadBytes": 105218
+    }
+  },
+  "brann": {
+    "mapping": {
+      "scale": 0.37072,
+      "offset": [
+        167,
+        312
+      ],
+      "alphaError": 0.229
+    },
+    "supersample": 4,
+    "cels": [
+      {
+        "frame": 1,
+        "changedPixels": 6027,
+        "maxShiftPx": 0.719
+      },
+      {
+        "frame": 2,
+        "changedPixels": 3886,
+        "maxShiftPx": 1.016
+      },
+      {
+        "frame": 3,
+        "changedPixels": 6090,
+        "maxShiftPx": 1.295
+      },
+      {
+        "frame": 4,
+        "changedPixels": 4109,
+        "maxShiftPx": 1.589
+      },
+      {
+        "frame": 5,
+        "changedPixels": 6125,
+        "maxShiftPx": 1.692
+      },
+      {
+        "frame": 6,
+        "changedPixels": 6112,
+        "maxShiftPx": 1.402
+      },
+      {
+        "frame": 7,
+        "changedPixels": 6087,
+        "maxShiftPx": 0.719
+      }
+    ],
+    "atlas": {
+      "image": "brann_idle.616169f3b606.webp",
+      "atlas": "brann_idle.fef3d2b3401e.json",
+      "width": 181,
+      "height": 1229,
+      "frames": 7,
+      "decodedBytes": 889796,
+      "downloadBytes": 124229
+    }
+  },
+  "sefa": {
+    "mapping": {
+      "scale": 0.4218,
+      "offset": [
+        152,
+        287
+      ],
+      "alphaError": 0.379
+    },
+    "supersample": 4,
+    "cels": [
+      {
+        "frame": 1,
+        "changedPixels": 8097,
+        "maxShiftPx": 1.521
+      },
+      {
+        "frame": 2,
+        "changedPixels": 6232,
+        "maxShiftPx": 2.151
+      },
+      {
+        "frame": 3,
+        "changedPixels": 8168,
+        "maxShiftPx": 1.521
+      },
+      {
+        "frame": 4,
+        "changedPixels": 3437,
+        "maxShiftPx": 1.845
+      },
+      {
+        "frame": 5,
+        "changedPixels": 8240,
+        "maxShiftPx": 2.227
+      },
+      {
+        "frame": 6,
+        "changedPixels": 8241,
+        "maxShiftPx": 2.151
+      },
+      {
+        "frame": 7,
+        "changedPixels": 8182,
+        "maxShiftPx": 1.521
+      }
+    ],
+    "atlas": {
+      "image": "sefa_idle.94c0f6ef8c96.webp",
+      "atlas": "sefa_idle.449f06429bb0.json",
+      "width": 188,
+      "height": 1391,
+      "frames": 7,
+      "decodedBytes": 1046032,
+      "downloadBytes": 133686
+    }
+  },
+  "toma": {
+    "mapping": {
+      "scale": 0.42112,
+      "offset": [
+        147,
+        287
+      ],
+      "alphaError": 0.234
+    },
+    "supersample": 4,
+    "cels": [
+      {
+        "frame": 1,
+        "changedPixels": 6033,
+        "maxShiftPx": 1.06
+      },
+      {
+        "frame": 2,
+        "changedPixels": 4075,
+        "maxShiftPx": 1.5
+      },
+      {
+        "frame": 3,
+        "changedPixels": 6116,
+        "maxShiftPx": 1.387
+      },
+      {
+        "frame": 4,
+        "changedPixels": 3741,
+        "maxShiftPx": 1.625
+      },
+      {
+        "frame": 5,
+        "changedPixels": 6144,
+        "maxShiftPx": 1.922
+      },
+      {
+        "frame": 6,
+        "changedPixels": 6141,
+        "maxShiftPx": 1.593
+      },
+      {
+        "frame": 7,
+        "changedPixels": 6084,
+        "maxShiftPx": 1.06
+      }
+    ],
+    "atlas": {
+      "image": "toma_idle.aa33571fba23.webp",
+      "atlas": "toma_idle.6655a7e1016b.json",
+      "width": 138,
+      "height": 1394,
+      "frames": 7,
+      "decodedBytes": 769488,
+      "downloadBytes": 103968
+    }
+  },
+  "corin": {
+    "mapping": {
+      "scale": 0.42035,
+      "offset": [
+        144,
+        288
+      ],
+      "alphaError": 0.226
+    },
+    "supersample": 4,
+    "cels": [
+      {
+        "frame": 1,
+        "changedPixels": 11049,
+        "maxShiftPx": 1.288
+      },
+      {
+        "frame": 2,
+        "changedPixels": 8393,
+        "maxShiftPx": 1.822
+      },
+      {
+        "frame": 3,
+        "changedPixels": 11090,
+        "maxShiftPx": 1.311
+      },
+      {
+        "frame": 4,
+        "changedPixels": 4316,
+        "maxShiftPx": 1.839
+      },
+      {
+        "frame": 5,
+        "changedPixels": 11176,
+        "maxShiftPx": 2.22
+      },
+      {
+        "frame": 6,
+        "changedPixels": 11203,
+        "maxShiftPx": 1.839
+      },
+      {
+        "frame": 7,
+        "changedPixels": 11143,
+        "maxShiftPx": 1.288
+      }
+    ],
+    "atlas": {
+      "image": "metta_idle.09f73beb5115.webp",
+      "atlas": "metta_idle.6a8b5823accf.json",
+      "width": 1093,
+      "height": 197,
+      "frames": 7,
+      "decodedBytes": 861284,
+      "downloadBytes": 172276
+    }
+  },
+  "cerise": {
+    "mapping": {
+      "scale": 0.41757,
+      "offset": [
+        153,
+        288
+      ],
+      "alphaError": 0.687
+    },
+    "supersample": 4,
+    "cels": [
+      {
+        "frame": 1,
+        "changedPixels": 15945,
+        "maxShiftPx": 1.729
+      },
+      {
+        "frame": 2,
+        "changedPixels": 11708,
+        "maxShiftPx": 2.445
+      },
+      {
+        "frame": 3,
+        "changedPixels": 16041,
+        "maxShiftPx": 1.729
+      },
+      {
+        "frame": 4,
+        "changedPixels": 6501,
+        "maxShiftPx": 1.827
+      },
+      {
+        "frame": 5,
+        "changedPixels": 16146,
+        "maxShiftPx": 2.205
+      },
+      {
+        "frame": 6,
+        "changedPixels": 16163,
+        "maxShiftPx": 2.445
+      },
+      {
+        "frame": 7,
+        "changedPixels": 16067,
+        "maxShiftPx": 1.729
+      }
+    ],
+    "atlas": {
+      "image": "lalin_idle.a18568247623.webp",
+      "atlas": "lalin_idle.5f6c51be0613.json",
+      "width": 198,
+      "height": 1385,
+      "frames": 7,
+      "decodedBytes": 1096920,
+      "downloadBytes": 241485
+    }
+  }
+}

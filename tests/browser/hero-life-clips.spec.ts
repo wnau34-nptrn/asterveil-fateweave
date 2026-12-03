@@ -15,6 +15,8 @@ const cases = [
   { name: 'defeat', query: '?end=defeat' },
   { name: 'idle-w1c', query: '?cast=idle' },
   { name: 'idle-w1d', query: '?cast=idle2' },
+  { name: 'idle-w1e-a', query: '?cast=idle3' },
+  { name: 'idle-w1e-b', query: '?cast=idle4' },
 ];
 for (const { name, query } of cases) test(`hero life clip ${name}`, async ({ browser }, info) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'no-preference' });

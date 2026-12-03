@@ -1,0 +1,66 @@
+{
+  "character": "sefa",
+  "move": "idle",
+  "seed_sha256": "6cb511ce3ac8badd15e28fafecd44f8f940a718eff6a4c15adccc10a241584bc",
+  "frame_size": [
+    512,
+    512
+  ],
+  "frameMs": 400,
+  "loop": true,
+  "method": "seed warp (same as Aegis W1b), no generated pixels",
+  "phase_lags": {
+    "breath": 0.0,
+    "hair": 0.125,
+    "cape": 0.25,
+    "cloth": 0.25
+  },
+  "frames": [
+    {
+      "file": "frames/000.png",
+      "phase": 0.0,
+      "changed_pixels": 0
+    },
+    {
+      "file": "frames/001.png",
+      "phase": 0.125,
+      "changed_pixels": 39218
+    },
+    {
+      "file": "frames/002.png",
+      "phase": 0.25,
+      "changed_pixels": 30794
+    },
+    {
+      "file": "frames/003.png",
+      "phase": 0.375,
+      "changed_pixels": 40948
+    },
+    {
+      "file": "frames/004.png",
+      "phase": 0.5,
+      "changed_pixels": 17487
+    },
+    {
+      "file": "frames/005.png",
+      "phase": 0.625,
+      "changed_pixels": 41378
+    },
+    {
+      "file": "frames/006.png",
+      "phase": 0.75,
+      "changed_pixels": 41556
+    },
+    {
+      "file": "frames/007.png",
+      "phase": 0.875,
+      "changed_pixels": 39762
+    }
+  ],
+  "measured_max_displacement_px": {
+    "hair": 5.28,
+    "breath": 3.812,
+    "cloth": 5.099
+  },
+  "min_jacobian": 0.785
+}

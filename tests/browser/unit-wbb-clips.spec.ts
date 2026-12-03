@@ -14,7 +14,7 @@ for(const c of cases)test(`unit WB-B clip ${slug(c)}`,async({browser},info)=>{
  const page=await ctx.newPage(),errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(`tests/browser/fixtures/unit-a9.html?foe=${c.foe}&intent=${encodeURIComponent(c.intent)}&scenario=${c.scenario}`);
  if(await page.locator('#start').count())await expect(page.locator('#start')).toBeEnabled({timeout:20000});
- await expect.poll(()=>page.evaluate(()=>window.unitA9QA.frames().sefa?.[0]?.texture),{timeout:20000}).toBe('unit-pilot-sefa');
+ await expect.poll(()=>page.evaluate(()=>window.unitA9QA.frames().sefa?.[0]?.texture),{timeout:20000}).toMatch(/^unit-(pilot|idle)-sefa$/);
  await expect.poll(()=>page.evaluate(()=>window.unitA9QA.frames().f1?.[0]?.texture),{timeout:20000}).toBe(`unit-pilot-${sheetOf[c.foe]}`);
  if(await page.locator('#start').count())await page.locator('#start').click();await page.locator('#action-attack').click();await page.evaluate(()=>document.fonts.ready.then(()=>undefined));
  await page.evaluate(()=>document.addEventListener('pointerdown',()=>{document.documentElement.dataset.unitA9Click=String(Date.now()/1000);},{capture:true,once:true}));

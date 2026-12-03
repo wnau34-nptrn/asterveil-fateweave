@@ -13,13 +13,15 @@ async function ready(page:Page,query:string,hero:A7Hero='metta'){
  await page.goto(`tests/browser/fixtures/unit-a7.html?hero=${hero}&${query}`);
  await expect(page.locator('canvas')).toBeVisible();
  // Wait for optional art before visual QA; this is not a Start/performance gate.
- await expect.poll(()=>page.evaluate(h=>window.unitA7QA.frames()[h]?.[0]?.texture,hero),{timeout:15000}).toBe(`unit-pilot-${hero}`);
+ await expect.poll(()=>page.evaluate(h=>window.unitA7QA.frames()[h]?.[0]?.texture,hero),{timeout:15000}).toMatch(new RegExp(`^unit-(pilot|idle)-${hero}$`));
  await expect.poll(()=>page.evaluate(()=>window.unitA7QA.frames().f1?.[0]?.texture),{timeout:15000}).toBe('unit-pilot-sporepuff');
  if(await page.locator('#start').count())await page.locator('#start').click();
 }
 const cast=async(page:Page,action:string)=>{await page.locator(`#action-${action}`).click();await page.locator(`#target-${await page.evaluate(()=>window.unitA7QA.target())}`).click();};
 // The body sprite, not the first image: a painted layer can sit on the caster (deep beat's party ward since save v48).
 const frame=(page:Page,id:string)=>page.evaluate(i=>window.unitA7QA.frames()[i]!.find(f=>f.texture.startsWith('unit-pilot'))!.frame,id);
+// Resting heroes show frame 0 or their drawn standing loop (optional `unit-idle-<sheet>` atlas, LIFE-001 W1e).
+const resting=(page:Page,id:string)=>page.evaluate(i=>{const f=window.unitA7QA.frames()[i]!;return f.some(x=>x.texture.startsWith('unit-idle-'))?'0':f.find(x=>x.texture.startsWith('unit-pilot'))!.frame;},id);
 for(const hero of unitA7Heroes)for(const action of a7Actions(hero))test(`A7 ${hero} ${action}: windup, contact and exact committed result at 390px`,async({browser},info)=>{
  const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'no-preference'});
  try{
@@ -30,7 +32,7 @@ for(const hero of unitA7Heroes)for(const action of a7Actions(hero))test(`A7 ${he
  const clip=clipOf[hero][action],expected=clip?contactOf[hero][clip]!:0;
  await page.clock.runFor(80);const before=await page.evaluate(h=>window.unitA7QA.frames()[h]!.filter(f=>f.texture.startsWith('unit-pilot')),hero);
  if(clip)expect(Number(before[0]!.frame)).toBeLessThan(expected);else expect(before[0]!.frame).toBe('0');
- expect(before[0]!.texture).toBe(`unit-pilot-${hero}`);
+ expect(before[0]!.texture).toMatch(new RegExp(`^unit-(pilot|idle)-${hero}$`));
  await page.screenshot({path:info.outputPath(`${hero}-${action}-prepare-390.png`)});
  const timing=stageTiming((await page.evaluate(()=>window.unitA7QA.turns()))[0]!,false);
  await page.clock.runFor(timing.contact-80);
@@ -39,7 +41,7 @@ for(const hero of unitA7Heroes)for(const action of a7Actions(hero))test(`A7 ${he
  expect(impacts[0]!.turn.action).toBe(action);
  await page.clock.runFor(500);await page.screenshot({path:info.outputPath(`${hero}-${action}-release-390.png`)});
  await page.clock.runFor(1500);await expect(page.locator('#skip-turn')).toBeHidden();
- expect(await frame(page,hero)).toBe('0');
+ expect(await resting(page,hero)).toBe('0');
  expect(await saved(page)).toBe(committed);expect(errors).toEqual([]);
  }finally{await ctx.close();}
 });
@@ -50,7 +52,7 @@ for(const [speed,intensity,motion] of [['fast','standard','no-preference'],['nor
  await cast(page,'saintarc');const committed=await saved(page);
  await expect(page.locator('#skip-turn')).toBeHidden();expect(await saved(page)).toBe(committed);
  expect(await page.evaluate(()=>window.unitA7QA.state())).toEqual(await page.evaluate(()=>window.unitA7QA.expected()));
- expect(await frame(page,'metta')).toBe('0');
+ expect(await resting(page,'metta')).toBe('0');
  }finally{await ctx.close();}
 });
 for(const change of ['skip','resize','reload','hidden'] as const)test(`A7 ${change} preserves committed command`,async({browser})=>{
@@ -58,7 +60,7 @@ for(const change of ['skip','resize','reload','hidden'] as const)test(`A7 ${chan
  try{const page=await ctx.newPage();await ready(page,'skill=lastlight','metta');await cast(page,'lastlight');const committed=await saved(page);
  if(change==='skip')await page.locator('#skip-turn').click();
  if(change==='resize')await page.setViewportSize({width:391,height:844});
- if(change==='reload'){await page.reload();await expect(page.locator('canvas')).toBeVisible();await expect.poll(()=>page.evaluate(()=>window.unitA7QA.frames().metta?.[0]?.texture)).toBe('unit-pilot-metta');}
+ if(change==='reload'){await page.reload();await expect(page.locator('canvas')).toBeVisible();await expect.poll(()=>page.evaluate(()=>window.unitA7QA.frames().metta?.[0]?.texture)).toMatch(/^unit-(pilot|idle)-metta$/);}
  if(change==='hidden')await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
  await expect(page.locator('#skip-turn')).toBeHidden();expect(await saved(page)).toBe(committed);
  expect(await page.evaluate(()=>window.unitA7QA.state())).toEqual(await page.evaluate(()=>window.unitA7QA.expected()));
@@ -68,7 +70,7 @@ for(const hero of unitA7Heroes)for(const scenario of ['hurt','down'])test(`A7 re
  const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'no-preference'});
  try{const page=await ctx.newPage();await ready(page,`skill=attack&scenario=${scenario}`,hero);
  await cast(page,'attack');await expect(page.locator('#skip-turn')).toBeHidden();
- await expect.poll(()=>frame(page,hero)).toBe(scenario==='down'?downFrame[hero]:'0');
+ await expect.poll(()=>scenario==='down'?frame(page,hero):resting(page,hero)).toBe(scenario==='down'?downFrame[hero]:'0');
  expect(await page.evaluate(()=>window.unitA7QA.state())).toEqual(await page.evaluate(()=>window.unitA7QA.expected()));
  await page.screenshot({path:info.outputPath(`${hero}-${scenario}-390.png`)});
  }finally{await ctx.close();}
@@ -84,7 +86,7 @@ test('A7 late optional textures cannot replace artwork during a committed cast',
  release();await expect.poll(()=>page.evaluate(()=>window.unitA7QA.cached().length)).toBe(4);
  expect(await page.evaluate(()=>window.unitA7QA.frames().metta![0]!.texture)).toBe('battle-mercs');
  await page.clock.runFor(100);expect(await page.evaluate(()=>window.unitA7QA.frames().metta![0]!.texture)).toBe('battle-mercs');
- await page.clock.runFor(3000);expect(await page.evaluate(()=>window.unitA7QA.frames().metta![0]!.texture)).toBe('unit-pilot-metta');expect(await saved(page)).toBe(committed);
+ await page.clock.runFor(3000);expect(await page.evaluate(()=>window.unitA7QA.frames().metta![0]!.texture)).toMatch(/^unit-(pilot|idle)-metta$/);expect(await saved(page)).toBe(committed);
  }finally{release();await ctx.close();}
 });
 test('A7 encounter replacement releases the A7 textures',async({page})=>{
