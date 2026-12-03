@@ -16,6 +16,8 @@ async function ready(page:Page,query:string,hero='mira',foe='foe_dew_slime'){
 }
 const cast=async(page:Page,action:string)=>{await page.locator(`#action-${action}`).click();await page.locator(`#target-${await page.evaluate(()=>window.unitA4QA.target())}`).click();};
 const frame=(page:Page,id:string)=>page.evaluate(i=>window.unitA4QA.frames()[i]![0]!.frame,id);
+// Resting heroes show frame 0 or their W1e standing loop (optional `unit-idle-<sheet>` atlas).
+const resting=(page:Page,id:string)=>page.evaluate(i=>{const f=window.unitA4QA.frames()[i]![0]!;return f.texture.startsWith('unit-idle-')?'0':f.frame;},id);
 for(const [hero,actions] of [['mira',miraActions],['toma',tomaActions]] as const)for(const action of actions)test(`A4 ${hero} ${action}: windup, release and exact committed result at 390px`,async({browser},info)=>{
  const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'no-preference'});
  try{
@@ -44,7 +46,7 @@ for(const [speed,intensity,motion] of [['fast','standard','no-preference'],['nor
  await cast(page,'volley');const committed=await saved(page);
  await expect(page.locator('#skip-turn')).toBeHidden();expect(await saved(page)).toBe(committed);
  expect(await page.evaluate(()=>window.unitA4QA.state())).toEqual(await page.evaluate(()=>window.unitA4QA.expected()));
- expect(await frame(page,'mira')).toBe('0');
+ expect(await resting(page,'mira')).toBe('0');
  }finally{await ctx.close();}
 });
 for(const change of ['skip','resize','reload','hidden'] as const)test(`A4 ${change} preserves committed command`,async({browser})=>{
@@ -77,7 +79,7 @@ for(const hero of ['mira','toma'] as const)for(const scenario of ['hurt','down']
  const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'no-preference'});
  try{const page=await ctx.newPage();await ready(page,`skill=attack&scenario=${scenario}`,hero);
  await cast(page,'attack');await expect(page.locator('#skip-turn')).toBeHidden();
- await expect.poll(()=>frame(page,hero)).toBe(scenario==='down'?'21':'0');
+ await expect.poll(()=>scenario==='down'?frame(page,hero):resting(page,hero)).toBe(scenario==='down'?'21':'0');
  expect(await page.evaluate(()=>window.unitA4QA.state())).toEqual(await page.evaluate(()=>window.unitA4QA.expected()));
  await page.screenshot({path:info.outputPath(`${hero}-${scenario}-390.png`)});
  }finally{await ctx.close();}
@@ -116,7 +118,7 @@ test('A4 late optional textures cannot replace artwork during a committed cast',
  release();await expect.poll(()=>page.evaluate(()=>window.unitA4QA.cached().length)).toBe(4);
  expect(await page.evaluate(()=>window.unitA4QA.frames().mira![0]!.texture)).toBe('battle-mercs');
  await page.clock.runFor(100);expect(await page.evaluate(()=>window.unitA4QA.frames().mira![0]!.texture)).toBe('battle-mercs');
- await page.clock.runFor(3000);expect(await page.evaluate(()=>window.unitA4QA.frames().mira![0]!.texture)).toBe('unit-pilot-mira');expect(await saved(page)).toBe(committed);
+ await page.clock.runFor(3000);expect(await page.evaluate(()=>window.unitA4QA.frames().mira![0]!.texture)).toMatch(/^unit-(pilot|idle)-mira$/);expect(await saved(page)).toBe(committed);
  }finally{release();await ctx.close();}
 });
 test('A4 encounter replacement releases the A4 textures',async({page})=>{

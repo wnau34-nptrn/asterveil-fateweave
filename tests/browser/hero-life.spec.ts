@@ -23,14 +23,14 @@ test('breath, low HP, barrier glow and the turn owner light follow the shown sta
     expect(ready.heroes.guardian!.low).toBe(0);
     expect(ready.heroes.lalin!.glow).toBe(true);             // gear barrier 20
     expect(ready.heroes.guardian!.glow).toBe(false);
-    // Choosing skills moves nobody: only the breath scales the sprite.
-    const scales = new Set<number>();
+    // Choosing skills moves nobody: only the breath (code breath, or the drawn standing loop once its atlas is in) changes the body.
+    const scales = new Set<string>();
     for (const action of ['bash', 'guard', 'attack']) {
       await page.locator(`#action-${action}`).click();
       for (let i = 0; i < 3; i++) {
         const now = await life(page);
         for (const [id, hero] of Object.entries(now.heroes)) expect([hero.x, hero.y, hero.rotation, hero.bodyY], id).toEqual([0, 0, 0, 0]);
-        scales.add(now.heroes.mira!.sy); await page.waitForTimeout(150);
+        const m = now.heroes.mira!; scales.add(`${m.texture}:${m.frame}:${m.sy}`); await page.waitForTimeout(150);
       }
     }
     expect(scales.size).toBeGreaterThan(1);
