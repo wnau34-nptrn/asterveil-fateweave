@@ -4,6 +4,7 @@
 - เจ้าของ “ตามที่แนะนำ เอาเข้า 3 ตัว ที่เหลือส่ง Codex แก้”: การ์แรน แบรนน์ เซฟา เข้าเกม (atlas `<sheet>_victory`) มิรา โทมา โคริน เซริส → บรีฟ “ชุด 2 R8” (ท่าต้องต่างจากท่ายืน ≥15% ความสูงตัว, ไม่กระโดดจากเฟรมแรก, โครินเห็นหน้า)
 - W1e ท่ายืน 7 ตัว merge แล้ว (#418) เทสต์ที่คาดเฟรม 0 ยอมรับท่ายืนแล้วใน unit-a4…a9/wba/wbb
 - เทสต์: Vitest unit-victory/presentation coverage/encounter budget, typecheck, lint ผ่าน; [README](../validation/hero-life-2026-11-27/life002-r7/README_TH.md)
+- R8 (#384 `3d6e6e2`): มิรา โทมา โคริน เซริส แพ็กด้วย `build_victory.py --life002-r8` คลิป 390 px เจ้าของ “อนุมัติทั้ง 4 ตัว เอาเข้าเกม” ([README](../validation/hero-life-2026-11-27/life002-r8/README_TH.md)) ทุกตัวที่ใช้งานมีท่ายืนและท่าชนะแบบวาดครบแล้ว
 
 ## 2026-12-03 — LIFE-001 W1c ท่ายืนไลรา ไอรา เซเรน (Claude · `claude/optimistic-fermi-a9k6xt`)
 
