@@ -488,8 +488,21 @@ export const atCamp = (state: ExpeditionState, map: MapDefinition): boolean =>
 export const atMuster = (state: ExpeditionState, map: MapDefinition): boolean =>
   !state.battle && !state.completed && ['camp', 'start'].includes(tileAt(map, state.position)?.kind ?? '');
 export function canRest(state: ExpeditionState, map: MapDefinition): boolean { return atCamp(state, map) && state.restReady; }
-// Map 4: at a camp the party may wait for the water to turn (adds the steps left to the tide count; no step is taken).
-export const canWaitTide = (state: ExpeditionState, map: MapDefinition): boolean => !!map.tide && atCamp(state, map) && !state.draft;
+// A high tide can strand the party on a dry tile. Wait only if the tide has cut every exit
+// and at least one adjacent shallow tile will reopen when the water drops.
+export function trappedByTide(state: ExpeditionState, map: MapDefinition): boolean {
+  if (!map.tide || state.boat || state.battle || state.completed || state.draft || lowTide(state, map)) return false;
+  const exits = Object.values(offsets).map(({ x, y }) => ({ x: state.position.x + x, y: state.position.y + y }))
+    .filter(at => {
+      const tile = tileAt(map, at);
+      return tile && (tile.kind !== 'wall' || passableWall(state, map, at)) && !openPit(state, map, at);
+    });
+  return exits.some(at => tideBlock(state, map, at) === 'tide') && exits.every(at => tideBlock(state, map, at));
+}
+
+// Waiting advances the tide without taking a step.
+export const canWaitTide = (state: ExpeditionState, map: MapDefinition): boolean =>
+  !!map.tide && !state.draft && (atCamp(state, map) || trappedByTide(state, map));
 export function waitTide(initial: ExpeditionState, map: MapDefinition): WorldResult {
   if (!canWaitTide(initial, map)) return { state: initial, event: { type: 'blocked', reason: 'busy' } };
   const state = structuredClone(initial); state.tideWait = (state.tideWait ?? 0) + stepsToTurn(state, map);

@@ -1,6 +1,8 @@
-import type { Item, PotionId, SetId, TomeLine, TomeSize } from '../core/world/types';
+import type { Item, PotionId, SetId, ShopItemId, TomeLine, TomeSize } from '../core/world/types';
+import marketFrames from '../content/world/market.json';
 import { TOME_ATLAS, riftCoreUrl, tomeArtUrl, tomeCell } from '../game/visuals/tome-art';
 import { emblemCell, equipArtUrl, equipAtlasSize, gearCell, potionCell } from '../game/visuals/equip-art';
+import { itemFrame, worldArtUrl } from '../game/visuals/world-art';
 import { icon } from './icons';
 import { slotIcon } from './th';
 
@@ -24,7 +26,22 @@ export const PAINTED_POTIONS = ['salve', 'tonic', 'repel', 'calm'] as const;
 export function potionArt(id: PotionId | 'dust' | 'gold'): string {
   const c = potionCell(id);
   const { cols, rows } = equipAtlasSize.potion_items;
-  return `<span class="potion-art" aria-hidden="true"><i class="equip-sprite" style="--atlas:url(${equipArtUrl('potion_items')});--cols:${cols};--rows:${rows};${at(c.col, c.row, cols, rows)}"></i></span>`;
+  return `<span class="potion-art" data-item="${id}" aria-hidden="true"><i class="equip-sprite" style="--atlas:url(${equipArtUrl('potion_items')});--cols:${cols};--rows:${rows};${at(c.col, c.row, cols, rows)}"></i></span>`;
+}
+
+export type MaterialArtId = 'ore' | 'ember' | 'shard' | 'gold' | 'dust';
+export function itemArt(id: MaterialArtId): string {
+  if (id === 'gold' || id === 'dust') return potionArt(id);
+  // The universal shard uses the existing painted contract seal, as in the expedition bag.
+  const f = itemFrame(id === 'shard' ? 'seal' : id);
+  return `<span class="item-art" data-item="${id}" aria-hidden="true"><i class="equip-sprite" style="--atlas:url(${worldArtUrl('items')});--cols:3;--rows:1;${at(f.x / f.w, 0, 3, 1)}"></i></span>`;
+}
+
+export function marketItemArt(id: ShopItemId): string {
+  if (id === 'shard') return itemArt(id);
+  if (id === 'repel') return potionArt(id);
+  const f = marketFrames[id];
+  return `<span class="market-art" data-item="${id}" aria-hidden="true"><i class="equip-sprite" style="--atlas:url(${import.meta.env.BASE_URL}assets/ui/market.webp);--cols:2;--rows:1;${at(f.x / f.w, 0, 2, 1)}"></i></span>`;
 }
 // Painted skill tome of a line and size (ART-UI-PROGRESS-001); the Thai name and count stay beside it.
 export function tomeArt(line: TomeLine, size: TomeSize): string {
@@ -33,3 +50,4 @@ export function tomeArt(line: TomeLine, size: TomeSize): string {
 }
 // The rift core (แก่นรอยแยก), painted; the name and count stay DOM text beside it.
 export const riftCoreArt = (): string => `<span class="tome-art rift-core-art" aria-hidden="true"><i class="equip-sprite" style="--atlas:url(${riftCoreUrl()});--cols:1;--rows:1;--ax:0%;--ay:0%"></i></span>`;
+export const tomeCollectionArt = (): string => tomeArt('bulwark', 'small');

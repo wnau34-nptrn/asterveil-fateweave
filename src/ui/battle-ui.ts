@@ -251,7 +251,7 @@ export class BattleUI {
   private live(s: BattleState = this.state): boolean { const limit = this.session?.roundLimit; return s.outcome === 'active' && !(limit && s.round > limit); }
   private get timeUp(): boolean { return this.state.outcome === 'active' && !this.live(); }
   sceneReady(): void { this.render(); }
-  fieldLayoutChanged(): void { this.renderFieldTargets(); this.renderFieldStatuses(); this.renderTutorial(); this.placeBackdrop(); }
+  fieldLayoutChanged(): void { this.syncPet(); this.renderFieldTargets(); this.renderFieldStatuses(); this.renderTutorial(); this.placeBackdrop(); }
   // The battle painting lies behind the whole view, framed to the arena so fighters stand on its floor.
   // Perf R6: measured once per frame after the DOM settles (it was read right after every render's writes, forcing layout).
   private backdropQueued = false;
@@ -472,7 +472,7 @@ export class BattleUI {
       } },
       { at: timing.contact, run: () => {
         if (this.presentation !== playback) return;
-        stopPrepare();
+        if (!lead?.ring) stopPrepare();
         playback.frame = turn.after!; playback.revealed = true;
         this.petAct = turn.events.some(e => e.sourceId === PET_SOURCE);
         this.render(false); this.scene?.play(turn, timing.end - timing.contact, stop); this.stageSound(turn);
@@ -773,7 +773,7 @@ export class BattleUI {
       + `<p>${m.kind === 'energy' ? 'พลังงาน' : 'กายภาพ'} · พลัง ${m.damage} · เล็ง ${escapeHtml(m.target)}</p></li>`).join('')}</ol></section>`;
   }
 
-  // PET-5: the run's pet stands at the team's feet (idle, or its assist pose while an assist plays) and a round chip counts
+  // PET-5: the run's pet stands in an empty allied cell (idle, or its assist pose while an assist plays) and a round chip counts
   // down to its next assist, read from `nextPetRound` (the assist comes as every `every`-th round ends).
   private petAct = false;
   private petChip(s: BattleState): string {
@@ -782,7 +782,13 @@ export class BattleUI {
   }
   private syncPet(): void {
     const el = this.root.querySelector<HTMLElement>('#battle-pet'), pet = this.data.pet; if (!el) return;
-    el.hidden = !pet; if (!pet) { delete el.dataset.pet; return; }
+    const spot = this.scene?.petPosition;
+    el.hidden = !pet || !spot;
+    if (!pet) delete el.dataset.pet;
+    if (!pet || !spot) return;
+    el.style.left = `${spot.x}px`;
+    el.style.top = `${spot.y}px`;
+    el.style.setProperty('--pet-battle-size', `${Math.min(56, spot.size)}px`);
     const pose = this.petAct ? 'assist' : 'idle', key = `${pet.kind}:${pose}`;
     if (el.dataset.pet !== key) { el.dataset.pet = key; el.innerHTML = petSprite(pet.kind as PetKind, pose); }
   }

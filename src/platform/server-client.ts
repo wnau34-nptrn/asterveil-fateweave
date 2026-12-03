@@ -16,7 +16,7 @@ export const SESSION_HEADER = 'X-Fateweave-Session';
 export interface ServerClock { day: number; next: number; now: number }
 export interface ServerState { lastSeq: number; view: ClientGame | null; clock?: ServerClock }
 // Commands whose calendar day the server stamps itself (P09 ledger); the device leaves its own day out.
-const DATED_KINDS: ReadonlySet<string> = new Set(['sweep', 'claimBoard', 'worldBoss', 'claimWorldBoss', 'depart']);
+const DATED_KINDS: ReadonlySet<string> = new Set(['sweep', 'claimBoard', 'worldBoss', 'claimWorldBoss', 'depart', 'syncHireBoard']);
 // `deleting` (P09-02g): the account waits for deletion; the game refuses until the player cancels in the account panel.
 export type ServerFailure = 'content_version' | 'unauthorized' | 'network' | 'server' | 'deleting';
 export type ServerOutcome =
@@ -133,7 +133,8 @@ export class ServerClient {
   get day(): number | undefined {
     if (!this.clock) return undefined;
     const { at, server } = this.clock;
-    return server.now + (this.now() - at) >= server.next ? server.day + 1 : server.day;
+    const afterReset = server.now + (this.now() - at) - server.next;
+    return afterReset < 0 ? server.day : server.day + 1 + Math.floor(afterReset / 86_400_000);
   }
 
   private token(): string | null { return this.read(TOKEN_KEY); }

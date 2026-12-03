@@ -36,7 +36,7 @@
 .star-box th:first-child { text-align: left; }
 .star-box td:last-child { color: var(--hp-mint); font-weight: 600; }
 .star-ledger th:first-child { width: 46%; }
-.star-ledger th .icon { width: 22px; height: 22px; vertical-align: middle; margin-right: 5px; }
+.star-ledger th .item-art { --art: 22px; vertical-align: middle; margin-right: 5px; }
 .star-ledger .portrait { width: 24px; height: 24px; vertical-align: middle; margin-right: 5px; }
 .star-note { color: var(--text-muted); font-size: .75rem; margin: 8px 0 0; }
 .star-effect { color: var(--veil-cyan); margin: 8px 0; }

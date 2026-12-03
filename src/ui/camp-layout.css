@@ -10,8 +10,8 @@
 #lobby-view .lobby-who h1 small { font-size:11px; color:#dfd5bd; }
 #lobby-view .lobby-who .eyebrow { font-size:10px; color:#d9e4ed; line-height:1.4; }
 #app #lobby-view .lobby-bank { grid-column:1/-1; grid-row:2; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; width:100%; min-height:44px; }
-#app #lobby-view .lobby-bank span { justify-content:center; min-width:0; min-height:30px; padding:3px 5px; font-size:13px; border-color:#ecf4ff20; background:#08152752; box-shadow:none; backdrop-filter:blur(2px); }
-#lobby-view .lobby-bank .icon { width:17px; height:17px; }
+#app #lobby-view .lobby-bank > .glass-capsule { justify-content:center; min-width:0; min-height:30px; padding:3px 5px; font-size:13px; border-color:#ecf4ff20; background:#08152752; box-shadow:none; backdrop-filter:blur(2px); }
+#lobby-view .lobby-bank :is(.item-art, .potion-art) { --art: 18px; }
 #lobby-view .lobby-quest-entry { position:absolute; top:calc(max(12px,var(--safe-top,0px)) + 104px); left:max(14px,env(safe-area-inset-left)); right:max(14px,env(safe-area-inset-right)); width:auto; min-height:62px; display:grid; gap:4px; padding:9px 12px; border:0; border-left:2px solid #e8cd8aaa; border-radius:2px 12px 12px 2px; background:linear-gradient(100deg,#09182b7a,#09182b24); backdrop-filter:blur(1px); box-shadow:none; text-align:left; text-shadow:0 1px 5px #07101e; }
 #lobby-view .lobby-quest-entry strong { display:flex; align-items:center; gap:6px; font-size:15px; color:#ffe4a5; }
 #lobby-view .lobby-quest-entry strong > .icon:last-child { margin-left:auto; width:17px; }

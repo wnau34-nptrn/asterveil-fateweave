@@ -48,13 +48,23 @@ test('the camp waits for its backdrop and NPCs; the Continue button shows loadin
 });
 
 test('the map waits for its tiles, and a tap during the wait does nothing', async ({ page }) => {
-  await hold(page, '**/assets/world/tileset.webp*', 900); await hold(page, '**/assets/world/decor.webp*', 900);
-  await seed(page, mapSave()); await page.goto('./');
+  let release = () => {};
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route(/\/assets\/world\/(?:tileset|decor)\.webp(?:\?|$)/, async route => {
+    await gate;
+    await route.continue();
+  });
+  await seed(page, mapSave()); await page.goto('./', { waitUntil: 'commit' });
   await expect(page.locator('#continue')).toBeVisible();
   await watchView(page, '#world-view', ['tileset.webp', 'decor.webp']);
-  await page.locator('#continue').click();
-  await page.locator('#title-setup-toggle').click({ force: true });
-  await expect(page.locator('#title-setup')).not.toHaveAttribute('open', '');
+  try {
+    await page.locator('#continue').click();
+    await expect(page.locator('#continue')).toHaveAttribute('aria-busy', 'true');
+    await page.locator('#title-setup-toggle').click({ force: true });
+    await expect(page.locator('#title-setup')).not.toHaveAttribute('open', '');
+  } finally {
+    release();
+  }
   const at = await shown(page);
   expect(at.loaded).toEqual(['tileset.webp', 'decor.webp']);
   await expect(page.locator('#move-up')).toBeVisible();

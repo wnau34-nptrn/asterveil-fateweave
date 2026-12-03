@@ -83,3 +83,49 @@ test('camp has a direct tree tab plus camp-only development, with no duplicate n
   await page.screenshot({ path: 'docs/validation/map-team-character-tabs/develop-camp-390.png' });
   expect(await saved(page)).toBe(before);
 });
+
+for (const camp of [false, true]) test(`Eira's complete artwork loads on every ${camp ? 'camp' : 'map'} character tab`, async ({ page }, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, camp);
+  if (camp) {
+    await expect(page.locator('.lobby-unit[data-actor="weaver"] i')).toHaveCSS('background-image', /lobby_poses_heroes\.webp/);
+    await page.locator('#lobby-tab-characters').click();
+    await page.locator('#camp-character-dialog [data-hero="weaver"]').click();
+  } else {
+    await page.locator('#world-hero-weaver').click();
+  }
+  const dialog = page.locator(camp ? '#camp-character-dialog' : '#character-dialog');
+  const figure = dialog.locator('.hero-art[data-actor="weaver"] img');
+  const tabs = ['overview', 'gear', 'skills', 'talents'];
+  if (camp) tabs.push('develop');
+  for (const tab of tabs) {
+    const button = dialog.locator(`[role="tab"][data-tab="${tab}"]`);
+    await button.click();
+    await expect(button).toHaveAttribute('aria-selected', 'true');
+    await expect(figure).toBeVisible();
+    await figure.evaluate(async (image: HTMLImageElement) => { await image.decode(); });
+    if (tab === 'overview') {
+      // Sample Eira's atlas cell. The orb stays inside the cell and within view at the intended scale.
+      const margins = await figure.evaluate((image: HTMLImageElement) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = image.naturalWidth / 2;
+        const ctx = canvas.getContext('2d')!;
+        const size = canvas.width;
+        ctx.drawImage(image, 0, size, size, size, 0, 0, size, size);
+        const pixels = ctx.getImageData(0, 0, size, size).data;
+        let left = size, right = 0, top = size, bottom = 0;
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            if (pixels[(y * size + x) * 4 + 3]! < 40) continue;
+            left = Math.min(left, x); right = Math.max(right, x);
+            top = Math.min(top, y); bottom = Math.max(bottom, y);
+          }
+        }
+        return { left, right: size - right - 1, top, bottom: size - bottom - 1, width: right - left };
+      });
+      expect(Math.min(margins.left, margins.right, margins.top, margins.bottom)).toBeGreaterThan(0);
+      expect(margins.width).toBeGreaterThan(475);
+      await page.screenshot({ path: info.outputPath('eira-overview-390.png') });
+    }
+  }
+});

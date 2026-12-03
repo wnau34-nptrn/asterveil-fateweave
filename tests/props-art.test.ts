@@ -4,6 +4,7 @@ import props from '../src/content/world/map_props.json';
 import flame from '../src/content/world/camp_flame.json';
 import market from '../src/content/world/market.json';
 import { chapterOne as map } from '../src/content/world/chapter1';
+import { marketItemArt } from '../src/ui/equip-art';
 
 // ART-WORLD-PROPS-002: the CSS picks map props by column/row of a 4×2 atlas of 128 px cells (game-feel.css "Map props").
 const layout = ['herb', 'event_bandits', 'event_shrine', 'event_merchant', 'event_traveller', 'event_rift', 'herb_glow', 'spare'];
@@ -23,6 +24,7 @@ describe('map props atlas', () => {
     expect(flame).toEqual({ frames: 6, w: 256, h: 256, baseY: 200 });
     expect(readFileSync('src/ui/world.css', 'utf8')).toMatch(/lobby-flame 780ms steps\(6\)/);
     expect(market).toEqual({ contract: { x: 0, y: 0, w: 128, h: 128 }, gearbox: { x: 128, y: 0, w: 128, h: 128 } });
-    expect(css).toMatch(/\.market-art\[data-item=gearbox\] \{ background-position: 100% 0; \}/);
+    expect(marketItemArt('contract')).toContain('assets/ui/market.webp);--cols:2;--rows:1;--ax:0%');
+    expect(marketItemArt('gearbox')).toContain('assets/ui/market.webp);--cols:2;--rows:1;--ax:100%');
   });
 });

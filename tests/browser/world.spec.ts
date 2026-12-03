@@ -16,6 +16,7 @@ const commander: Commander = { name: 'อารี', crest: 'star', color: 'gold
 const legacyOffers = (profile: Profile) => boardOffers({ ...profile, boardPool: heroCatalog(encounterById, map).filter(h => !['metta', 'thiran', 'lalin', 'wila', 'kael', 'wynne', 'astrid'].includes(h.id)).map(h => h.id) }, map, encounterById);
 import { battleLesson } from '../../src/ui/tutorial';
 import { watchPage } from './diagnostics';
+import { expectStarted, installSampleProbe, startedTotal, waitForSamples } from './fixtures/sample-probe';
 import { xpAt } from '../fixtures/camp-level';
 import { legacyEnvelope } from '../fixtures/legacy-save';
 test.beforeEach(({ page }) => watchPage(page));
@@ -105,12 +106,13 @@ test('winning the first battle plays Vargoth\'s retreat, then the map', async ({
   for (const [heroId, action, targetId] of moves.slice(0, -1)) { const c = { beat: pre.beat, heroId, action: action as never, targetId }; commands.push(c); pre = resolveCommand(pre, data, c).state; }
   const s = newExpedition(map, encounterById, 77); reveal(s, map);
   s.battle = { kind: 'tutorial', encounterId: data.id, entry: { ...s.hp }, commands };
-  const issues = await open(page, s);
+  await installSampleProbe(page);
+  const issues = await open(page, s); await waitForSamples(page, ['victory']);
   const [hero, action, target] = moves.at(-1)!;
   await expect(page.locator(`#hero-${hero}`)).toHaveAttribute('aria-pressed', 'true');
   await page.locator(`#action-${action}`).click();await page.locator('#skill-details').click(); await page.locator('[data-ui=skill-close]').click();
   await page.locator(`#target-${action === 'prayer' ? 'party' : target}`).click(); await finishPlayback(page);
-  await expect(page.locator('.result-card')).toContainText('ชนะแล้ว'); await page.locator('#leave-battle').click(); if (await page.locator('.battle-rewards').isVisible()) await page.locator('.battle-rewards > button').click();
+  await expect(page.locator('.result-card')).toContainText('ชนะแล้ว'); await expectStarted(page, 'victory'); await page.locator('#leave-battle').click(); if (await page.locator('.battle-rewards').isVisible()) await page.locator('.battle-rewards > button').click();
   await expect(page.locator('#story-view')).toBeVisible(); await expect(page.locator('#story-view')).toHaveAttribute('data-speaker', 'vargoth');
   await expect(page.locator('.story-text')).toContainText('ประตูรอยแยก');
   await page.screenshot({ path: info.outputPath('prologue-end.png') });
@@ -204,7 +206,8 @@ test('victory returns to the same tile with surviving HP and loot; a camp rest h
   let b = createBattle(data, { hp }); const moves: [string, string, string][] = [];
   while (b.outcome === 'active') { const l = battleLesson(b, data)!; moves.push([l.heroId, l.action, l.targetId]); b = resolveCommand(b, data, { beat: b.beat, heroId: l.heroId, action: l.action, targetId: l.targetId }).state; }
   expect(b.outcome).toBe('victory');
-  const issues = await open(page, state); await page.locator('#start').click();
+  await installSampleProbe(page);
+  const issues = await open(page, state); await page.locator('#start').click(); await waitForSamples(page, ['victory']);
   for (const [hero, action, target] of moves) {
     await expect(page.locator(`#hero-${hero}`)).toHaveAttribute('aria-pressed', 'true');
     await page.locator(`#action-${action}`).click();await page.locator('#skill-details').click(); await page.locator('[data-ui=skill-close]').click();
@@ -282,13 +285,13 @@ test('the camp team tab benches and redeploys members; the party row follows the
 
 test('lobby: hiring a new mercenary adds them to the reserve with full roster data; reserves do not crowd the fire', async ({ page }, info) => {
   let seedValue = 5; while (legacyOffers(newProfile(map, seedValue))[0] !== 'mira') seedValue++;
-  await seed(page, null, { ...newProfile(map, seedValue), tutorialDone: true, commander, bank: { ore: 30, gold: 20, shard: 0, dust: 0 } });
+  await seed(page, null, { ...newProfile(map, seedValue), tutorialDone: true, commander, bank: { ore: 30, gold: 40, shard: 0, dust: 0 } });
   await page.goto('./'); await page.locator('#continue').click();
   // The painted camp: front members sit on logs, the middle pair has a character moment.
   await expect(page.locator('.lobby-unit[data-actor=guardian]')).toHaveAttribute('data-pose', 'sit');
   await expect(page.locator('.lobby-unit[data-actor=tracer]')).toHaveAttribute('data-pose', 'idle_alt');
   await page.locator('#lobby-tab-hire').click();
-  await expect(page.locator('#hire-0')).toContainText('จ้าง · 20'); await page.locator('#hire-0').click();
+  await expect(page.locator('#hire-0')).toContainText('จ้าง · 40'); await page.locator('#hire-0').click();
   const p = await savedProfile(page);
   expect(p.members.mira).toEqual({ stars: 1, shards: 0 }); expect(p.party.reserve).toEqual(['mira']); expect(p.company).toContain('mira');
   // Reserves stay off the camp scene: only the main team (at most four) sits at the fire.
@@ -298,7 +301,39 @@ test('lobby: hiring a new mercenary adds them to the reserve with full roster da
   await page.locator('#lobby-tab-team').click(); await expect(page.locator('#lobby-member-mira')).toContainText('มิร่า');
 });
 
-test('lobby market (4A): the broker sheet redraws the board for gold twice per return and sells a contract and a gear box; saved v17', async ({ page }, info) => {
+test('the hiring board keeps paid refreshes after reload and resets for free at 06:00', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 2, 5, 59));
+  const profile = { ...newProfile(map, 5), tutorialDone: true, commander, bank: { ore: 0, gold: 200, shard: 0, dust: 0 } };
+  await seed(page, null, profile);
+  await page.goto('./');
+  await page.locator('#continue').click();
+  await page.locator('#lobby-tab-hire').click();
+  const refresh = page.locator('#hire-refresh');
+  await expect(refresh).toContainText('15');
+  await refresh.click();
+  await expect(refresh).toContainText('30');
+  await refresh.click();
+  await expect(refresh).toBeDisabled();
+  await page.locator('#hire-0').click();
+  const before = await savedProfile(page);
+  expect(before).toMatchObject({ bank: { gold: 115 }, refreshes: 2, taken: [0] });
+  const offers = await page.locator('.hire-list li b').allTextContents();
+
+  await page.reload();
+  await page.locator('#continue').click();
+  await page.locator('#lobby-tab-hire').click();
+  await expect(refresh).toBeDisabled();
+  expect(await page.locator('.hire-list li b').allTextContents()).toEqual(offers);
+  expect(await savedProfile(page)).toMatchObject({ hireBoardCycle: before.hireBoardCycle, refreshes: 2, taken: [0] });
+
+  await page.clock.setFixedTime(new Date(2026, 11, 2, 6, 0));
+  await expect(refresh).toBeEnabled();
+  await expect(refresh).toContainText('15');
+  expect(await savedProfile(page)).toMatchObject({ hireBoardCycle: { day: before.hireBoardCycle!.day + 1 }, bank: { gold: 115 }, refreshes: 0, taken: [] });
+});
+
+test('lobby market (4A): the broker sheet redraws the board for gold twice per day and sells a contract and a gear box; saved v17', async ({ page }, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   const profile = { ...newProfile(map, 5), tutorialDone: true, commander, bank: { ore: 0, gold: 400, shard: 0, dust: 0 } } as Profile;
   const issues: string[] = []; page.on('pageerror', e => issues.push(e.message));
   await seed(page, null, profile); await page.goto('./'); await page.locator('#continue').click();
@@ -313,6 +348,18 @@ test('lobby market (4A): the broker sheet redraws the board for gold twice per r
   let p = await savedProfile(page); expect(p.refreshes).toBe(2); expect(p.bank.gold).toBe(400 - c1! - c2!);
   // The market tab: a contract for the chosen member and a gear box.
   await page.locator('#hire-tab-market').click(); await expect(page.locator('#hire-tab-market')).toHaveAttribute('aria-selected', 'true');
+  for (const [item, asset, position] of [['shard', 'world/items.webp', '100% 0%'], ['contract', 'ui/market.webp', '0% 0%'],
+    ['gearbox', 'ui/market.webp', '100% 0%'], ['repel', 'ui/equip/potion_items.webp', '40% 0%']] as const) {
+    const art = page.locator(`.market-item[data-item="${item}"] .market-icon .equip-sprite`);
+    await expect(art).toHaveCSS('background-position', position);
+    await expect(art).toHaveCSS('background-image', new RegExp(asset.replace('.', '\\.')));
+    expect(await art.evaluate(async el => {
+      const url = getComputedStyle(el).backgroundImage.slice(5, -2);
+      const img = new Image(); img.src = url; await img.decode();
+      const { width, height } = el.getBoundingClientRect();
+      return Math.round(width) === 38 && Math.round(height) === 38;
+    })).toBe(true);
+  }
   await reachable(page, '#buy-contract');
   await page.screenshot({ path: info.outputPath('lobby-market.png') });
   await page.locator('#contract-hero').selectOption('tracer'); await page.locator('#buy-contract').click();
@@ -321,7 +368,7 @@ test('lobby market (4A): the broker sheet redraws the board for gold twice per r
   await page.locator('#buy-gearbox').click(); await expect(page.locator('.lobby-result')).toContainText('หีบอุปกรณ์');
   p = await savedProfile(page);
   expect(p.members.tracer!.shards).toBe(map.company.shardsPerDuplicate); expect(p.shop).toEqual({ contract: 1, gearbox: 1 }); expect(p.items).toHaveLength(1); expect(p.items[0]!.rarity).toBeGreaterThanOrEqual(2);
-  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).version, key)).toBe(73);
+  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).version, key)).toBe(74);
   expect(issues).toEqual([]);
 });
 
@@ -354,17 +401,23 @@ test('sound effects: steps, walls, chests and battle turns name their sound; the
   const sound = () => page.evaluate(() => document.documentElement.dataset.sfx);
   const [chest] = map.chests; const all = (st: ExpeditionState) => ({ ...st, revealed: '1'.repeat(st.revealed.length), repel: 10 });
   const from = { x: chest!.x + 1, y: chest!.y };
+  // data-sfx names the cue; the probe proves the recorded WAV behind it actually started.
+  await installSampleProbe(page);
   await open(page, all(base({ position: from })));
-  await page.locator('#move-left').click(); await expect.poll(sound).toBe('step');
-  await page.locator('#rest').click(); await expect.poll(sound).toMatch(/^chest/);
+  await waitForSamples(page, ['step', 'bump', 'chest', 'chest-rare']);
+  await page.locator('#move-left').click(); await expect.poll(sound).toBe('step'); await expectStarted(page, 'step');
+  await page.locator('#rest').click(); await expect.poll(sound).toMatch(/^chest/); await expectStarted(page, chest!.tier === 'rare' ? 'chest-rare' : 'chest');
   // A wall bumps.
   let blocked = false;
   for (const d of ['up', 'down', 'left'] as const) { const t = { x: chest!.x + (d === 'left' ? -1 : 0), y: chest!.y + (d === 'up' ? -1 : d === 'down' ? 1 : 0) };
     if (map.rows[t.y]?.[t.x] === '#' && !map.puzzles.secrets.some(q => q.x === t.x && q.y === t.y)) { await page.locator(`#move-${d}`).click(); blocked = true; break; } }
-  if (blocked) await expect.poll(sound).toBe('bump');
+  if (blocked) { await expect.poll(sound).toBe('bump'); await expectStarted(page, 'bump'); }
   // In-game settings remember effects mute.
   await page.locator('#world-info-button').click(); await page.locator('#world-tab-settings').click(); await page.locator('#world-sfx-toggle').click();
   await expect(page.locator('#world-sfx-toggle')).toHaveAttribute('aria-pressed', 'false'); await expect(page.locator('#world-sfx-volume')).toBeDisabled();
+  // Muted: a step starts no recorded sound.
+  const heard = await startedTotal(page); await page.keyboard.press('Escape'); await page.locator('#move-right').click(); await page.waitForTimeout(300);
+  expect(await startedTotal(page)).toBe(heard);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('asterveil.fateweave.sfx.v1')!))).toMatchObject({ muted: true });
   await page.reload(); await page.locator('#continue').click(); await page.locator('#world-info-button').click(); await page.locator('#world-tab-settings').click(); await expect(page.locator('#world-sfx-toggle')).toHaveAttribute('aria-pressed', 'false');
   expect(issues).toEqual([]);
@@ -434,7 +487,7 @@ for (const [width, height] of [[390, 844], [430, 932]]) {
   });
 }
 
-test('battle effects recover a suspended audio context and start attack and skill audio nodes', async ({ page }, info) => {
+test('battle effects recover a suspended audio context and start recorded attack and skill sounds', async ({ page }, info) => {
   // Observe real Web Audio scheduling: data-sfx alone also changes when nothing can be heard.
   await page.addInitScript(() => {
     const probe = { contexts: [] as AudioContext[], attacks: 0, zaps: 0 };
@@ -442,21 +495,17 @@ test('battle effects recover a suspended audio context and start attack and skil
     const Original = window.AudioContext;
     window.AudioContext = class extends Original {
       constructor(options?: AudioContextOptions) { super(options); probe.contexts.push(this); }
-      createOscillator(): OscillatorNode {
-        const oscillator = super.createOscillator(); const start = oscillator.start.bind(oscillator);
-        // AudioParam.value can still report the previous render quantum immediately after automation.
-        // Observe the scheduled frequency instead of sampling that asynchronous getter at start().
-        let frequency = oscillator.frequency.value;
-        const setFrequency = oscillator.frequency.setValueAtTime.bind(oscillator.frequency);
-        oscillator.frequency.setValueAtTime = (value: number, when: number) => {
-          frequency = value; return setFrequency(value, when);
+      createBufferSource(): AudioBufferSourceNode {
+        const source = super.createBufferSource();
+        const start = source.start.bind(source);
+        source.start = (when?, offset?, duration?) => {
+          // The blade impact is the 260 ms WAV. Synthesised noise uses a one-second buffer.
+          if (source.buffer && Math.abs(source.buffer.duration - .26) < .001) probe.attacks++;
+          // Arcane Bolt's impact is the 460 ms recorded zap, not its synth fallback.
+          if (source.buffer && Math.abs(source.buffer.duration - .46) < .001) probe.zaps++;
+          start(when, offset, duration);
         };
-        oscillator.start = (when?: number) => {
-          if (oscillator.type === 'sine' && frequency < 300) probe.attacks++;
-          if (oscillator.type === 'sawtooth') probe.zaps++;
-          start(when);
-        };
-        return oscillator;
+        return source;
       }
     };
   });
@@ -519,7 +568,7 @@ test('camp travel (4B) and optional elite returns (4C): rest brings the meadow e
   const start = findTiles(map, 'start')[0]!; await reachable(page, `#travel-${start.x}-${start.y}`); await page.locator(`#travel-${start.x}-${start.y}`).click();
   await expect(page.locator('#world-message')).toContainText('วาร์ปกลับทางเข้าด่าน');
   run = await saved(page); expect(run.position).toEqual(start);
-  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).version, key)).toBe(73);
+  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).version, key)).toBe(74);
   expect(issues).toEqual([]);
 });
 
@@ -530,7 +579,7 @@ test('the smith smelts ore into veil dust, capped per return; saved v18', async 
   await openForgeTools(page);await page.locator('#forge-tab-smelt').click();await page.locator('#forge-target').selectOption('5');await reachable(page,'#forge-smelt');await page.locator('#forge-smelt').click();await page.locator('#forge-confirm').click();
   await expect(page.locator('.lobby-result')).toContainText('หลอมแร่ดาวเป็นฝุ่นดาว 5');
   const p = await savedProfile(page); expect(p.bank.dust).toBe(5); expect(p.bank.ore).toBe(500 - 5 * f.smeltOre); expect(p.smelted).toBe(5);
-  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).version, key)).toBe(73);
+  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).version, key)).toBe(74);
 });
 
 test('commander identity replaces the legacy camp name without rewriting saves', async ({ page }) => {
@@ -575,21 +624,22 @@ test('lobby: hire a duplicate, upgrade a star, pick the team, depart, and withdr
   let seedValue = 5; while (!map.startingRoster.includes(legacyOffers(newProfile(map, seedValue))[0]!)) seedValue++;
   const profile = { ...newProfile(map, seedValue), tutorialDone: true, commander, bank: { ore: 120, gold: 40, shard: 0, dust: 0 } };
   const offer = legacyOffers(profile)[0]!;
+  await installSampleProbe(page);
   await seed(page, null, profile);
   const issues: string[] = []; page.on('pageerror', e => issues.push(e.message));
   await page.goto('./'); await expect(page.locator('#continue')).toContainText('เข้าค่าย'); await page.locator('#continue').click();
   await expect(page.locator('#lobby-view')).toBeVisible(); await page.screenshot({ path: info.outputPath('lobby.png') });
-  await page.locator('#lobby-tab-hire').click(); await expect(page.locator('#hire-0')).toContainText('จ้าง · 20');
+  await page.locator('#lobby-tab-hire').click(); await expect(page.locator('#hire-0')).toContainText('จ้าง · 40');
   await page.screenshot({ path: info.outputPath('lobby-hire.png') });
   await page.locator('#hire-0').click(); await expect(page.locator('#hire-0')).toContainText('จ้างแล้ว');
-  expect((await savedProfile(page)).members[offer]).toEqual({ stars: 1, shards: map.company.shardsPerDuplicate }); expect((await savedProfile(page)).bank).toMatchObject({ ore: 120, gold: 20 });
+  expect((await savedProfile(page)).members[offer]).toEqual({ stars: 1, shards: map.company.shardsPerDuplicate }); expect((await savedProfile(page)).bank).toMatchObject({ ore: 120, gold: 0 });
   await page.locator('[data-lobby=close]').click();
   await page.locator('#lobby-tab-team').click(); await page.locator(`#lobby-member-${offer}`).click();
   await expect(page.locator('#lobby-upgrade')).toContainText('อัปดาว · ★1'); await page.locator('#lobby-upgrade').scrollIntoViewIfNeeded(); await reachable(page, '#lobby-upgrade');
   await page.screenshot({ path: info.outputPath('lobby-upgrade.png') });
   await page.locator('#lobby-upgrade').click();
   await page.locator('#camp-star-review').click(); await page.locator('#camp-star-confirm').click();
-  await expect(page.locator('#camp-star-status')).toContainText('บันทึกผลอัปดาวแล้ว');
+  await expect(page.locator('#camp-star-status')).toContainText('บันทึกผลอัปดาวแล้ว'); await expectStarted(page, 'upgrade');
   await closeTalentDetails(page);await page.locator('#camp-character-dialog [data-world=character-close]').click();
   await expect.poll(async () => (await savedProfile(page)).members[offer]).toEqual({ stars: 2, shards: 0 }); expect((await savedProfile(page)).bank.ore).toBe(105);
   // Bench one member who is not the upgraded one: the expedition brings three.
@@ -753,6 +803,25 @@ test('Lio (bard) plays a song of valor: it stays on his card and the next ally h
   expect(issues).toEqual([]);
 });
 
+test('Lio strums an attack: the recorded lyre note and hand drum start, not their synth fallbacks', async ({ page }) => {
+  const roster = { deployed: ['guardian', 'tracer', 'lio', 'healer'], reserve: [] as string[] };
+  const members = Object.fromEntries(roster.deployed.map(id => [id, { stars: 1, shards: 0 }]));
+  const run = { ...newExpedition(map, encounterById, 37, { roster, members }, true) }; reveal(run, map);
+  run.battle = { kind: 'random', encounterId: 'veil-siege', entry: { ...run.hp }, commands: [] };
+  const profile = { ...newProfile(map, 5), tutorialDone: true, commander, company: ['guardian', 'tracer', 'weaver', 'healer', 'lio'], members: { ...newProfile(map, 5).members, lio: { stars: 1, shards: 0 } }, party: roster };
+  // Wind-up sounds need full motion; the suite defaults to reduced motion, which plays contact sounds only.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await installSampleProbe(page); await seed(page, run, profile);
+  const issues: string[] = []; page.on('pageerror', e => issues.push(e.message));
+  await page.goto('./'); await page.locator('#continue').click(); await page.locator('#start').click(); await waitForSamples(page, ['rhythm-lead', 'rhythm-hit']);
+  await page.locator('#action-attack').click(); await page.locator('#target-f1').click(); await finishPlayback(page);
+  await expect(page.locator('#hero-lio')).toHaveAttribute('aria-pressed', 'true');
+  // Let Lio's turn play out: a skip would cancel the scheduled release sound.
+  await page.locator('#action-attack').click(); await page.locator('#target-f1').click();
+  await expectStarted(page, 'rhythm-lead'); await expectStarted(page, 'rhythm-hit'); await finishPlayback(page);
+  expect(issues).toEqual([]);
+});
+
 test('new Veil Frontier foes fight with their own art: Mycon and the elite Thorn Matriarch', async ({ page }, info) => {
   const run = { ...newExpedition(map, encounterById, 35, undefined, true) }; reveal(run, map);
   run.battle = { kind: 'random', encounterId: 'thicket-ambush', entry: { ...run.hp }, commands: [] };
@@ -774,10 +843,11 @@ test('losing every brought member fails the expedition: back to the lobby with h
   while (b.outcome === 'active') { const reach = (s: typeof b) => targetOptions(s, data, currentHeroId(s, data)!, 'attack').find(t => t.valid)!.id; const c = { beat: b.beat, heroId: currentHeroId(b, data)!, action: 'attack' as const, targetId: reach(b) }; const next = resolveCommand(b, data, c).state; if (next.outcome !== 'active') break; commands.push(c); b = next; }
   const last = { heroId: currentHeroId(b, data)!, targetId: targetOptions(b, data, currentHeroId(b, data)!, 'attack').find(t => t.valid)!.id };
   const state = base({ position: { x: camp.x - 1, y: camp.y }, camp, hp, resources: { ore: 11, gold: 0, ember: 2, shard: 1 }, battle: { kind: 'random', encounterId: data.id, entry: hp, commands } });
-  const issues = await open(page, state);
+  await installSampleProbe(page);
+  const issues = await open(page, state); await waitForSamples(page, ['defeat']);
   await page.locator('#action-attack').click();await page.locator('#skill-details').click(); await page.locator('[data-ui=skill-close]').click(); await page.locator(`#target-${last.targetId}`).click();
   await finishPlayback(page);
-  await expect(page.locator('.result-card')).toContainText('แพ้แล้ว'); await expect(page.locator('#leave-battle')).toContainText('กลับค่าย');
+  await expect(page.locator('.result-card')).toContainText('แพ้แล้ว'); await expectStarted(page, 'defeat'); await expect(page.locator('#leave-battle')).toContainText('กลับค่าย');
   expect(await saved(page)).toBeNull(); expect((await savedProfile(page)).bank).toEqual({ ore: 5, gold: 0, shard: 0, dust: 0 });
   await page.locator('#leave-battle').click(); if (await page.locator('.battle-rewards').isVisible()) await page.locator('.battle-rewards > button').click();
   await expect(page.locator('#summary-title')).toContainText('ทีมล้มทั้งหมด'); await expect(page.locator('.summary-haul')).toContainText('+5');
@@ -901,7 +971,7 @@ test('puzzles: rune stones in order open the vault door, a boulder fills its pit
   }
   await expect(page.locator('#world-message')).toContainText('ประตูหินเปิด'); await expect(page.locator(`.puzzle-door[data-door="${runes.id}"]`)).toHaveClass(/open/);
   let raw = await page.evaluate(k => JSON.parse(localStorage.getItem(k)!), key);
-  expect(raw.version).toBe(73); expect(raw.run.solved).toContain(runes.id);
+  expect(raw.version).toBe(74); expect(raw.run.solved).toContain(runes.id);
   // Walk through the door to the vault chest.
   await page.evaluate(([k, x, y]) => { const s = JSON.parse(localStorage.getItem(k as string)!); s.run.position = { x: (x as number) - 1, y }; localStorage.setItem(k as string, JSON.stringify(s)); }, [key, runes.door.x, runes.door.y]);
   await page.reload(); await page.locator('#continue').click();
@@ -941,7 +1011,7 @@ test('map events: stepping on one opens its choices; the shrine heals with a wou
   await page.locator('#event-pray').click(); await expect(page.locator('#event-dialog')).toBeHidden();
   await expect(page.locator('#world-message')).toContainText('ศาลประทานพร');
   let raw = await page.evaluate(k => JSON.parse(localStorage.getItem(k)!), key);
-  expect(raw.version).toBe(73); expect(raw.run.eventsDone).toEqual([shrine.id]); expect(raw.run.members.guardian.wound).toBe(5); expect(raw.run.hp.guardian).toBeGreaterThan(20);
+  expect(raw.version).toBe(74); expect(raw.run.eventsDone).toEqual([shrine.id]); expect(raw.run.members.guardian.wound).toBe(5); expect(raw.run.hp.guardian).toBeGreaterThan(20);
   await expect(page.locator(`.event-mark[data-event="${shrine.id}"]`)).toBeHidden();
   // The merchant stays open between trades.
   await page.evaluate(([k, x, y]) => { const s = JSON.parse(localStorage.getItem(k as string)!); s.run.position = { x, y: (y as number) + 1 }; s.run.resources.ore = 24; localStorage.setItem(k as string, JSON.stringify(s)); }, [key, merchant.x, merchant.y]);
@@ -1105,7 +1175,7 @@ test('map bag (2026-10-17): wear a find away from camp, take it off, read a memb
   await page.screenshot({ path: info.outputPath('map-team.png') });
   await page.locator('#map-team-content .team-card.empty.target[data-side=reserve]').first().click();
   await expect.poll(async () => (await saved(page)).roster).toEqual({ deployed: ['guardian', 'tracer', 'weaver'], reserve: ['healer'] });
-  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).version, key)).toBe(73);
+  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).version, key)).toBe(74);
   expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
   expect(issues).toEqual([]);
 });
@@ -1232,7 +1302,7 @@ test('lobby talent tree: its own sheet; spend points level by level, gates show,
   expect(await page.evaluate(() => document.scrollingElement!.scrollHeight <= innerHeight)).toBe(true);
   await page.screenshot({ path: info.outputPath('lobby-talents-phone.png') });
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('asterveil.fateweave.expedition.v1')!));
-  expect(saved.version).toBe(73); expect(saved.profile.members.guardian.talents).toEqual({ c1s: 1, a1: 2 }); expect(saved.profile.members.guardian.loadout).toEqual(['guard', 'rally']);
+  expect(saved.version).toBe(74); expect(saved.profile.members.guardian.talents).toEqual({ c1s: 1, a1: 2 }); expect(saved.profile.members.guardian.loadout).toEqual(['guard', 'rally']);
   // Back to the team sheet: the card shows the new max HP.
   await closeTalentDetails(page);await page.locator('#camp-character-dialog [data-world=character-close]').click(); await expect(page.locator('#lobby-sheet-title')).toContainText('จัดทีม');
   await expect(page.locator('#lobby-member-guardian')).toContainText(`HP ${Math.round(76 * (100 + 3 + 10) / 100)}`);
@@ -1251,8 +1321,9 @@ test('lobby equipment: its own sheet; equip, class weapons, swap, unequip, salva
     { uid: 4, slot: 'charm', rarity: 4, level: 10, affixes: ['speed', 'support', 'luck'], special: 'laststand' },
   ];
   const profile = { ...newProfile(map, 5), tutorialDone: true, commander, items, nextItem: 5 } as Profile;
+  await installSampleProbe(page);
   await seed(page, null, profile);
-  await page.goto('./'); await page.locator('#continue').click();
+  await page.goto('./'); await page.locator('#continue').click(); await waitForSamples(page, ['equip', 'anvil']);
   await page.locator('#lobby-tab-team').click(); await page.locator('#lobby-member-guardian').click();
   await page.locator('#lobby-gear-open').click();
   await expect(page.locator('#camp-character-dialog')).toBeVisible(); await expect(page.locator('#camp-character-tab-gear')).toHaveAttribute('aria-selected','true');
@@ -1262,6 +1333,8 @@ test('lobby equipment: its own sheet; equip, class weapons, swap, unequip, salva
   await page.locator('#camp-bag-slot-body').click(); await expect(page.locator('.gear-bag li')).toHaveCount(2);
   await page.locator('#camp-pick-owned-1').click(); await page.locator('#camp-wear-owned-1').click();
   await expect(page.locator('#camp-bag-slot-body')).toContainText('เกราะหายาก Lv5'); await expect(page.locator('.gear-bag li')).toHaveCount(1);
+  // Equipping has its own cloth-and-buckle clip, not the battle guard cue.
+  await expectStarted(page, 'equip'); expect(await page.locator('html').getAttribute('data-sfx')).toBe('equip');
   await expect(page.locator('.gear-stats')).toContainText(`เลือด ${76 + 15 + 8}`);
   // Swapping returns the old piece to the bag.
   await page.locator('#camp-pick-owned-2').click(); await page.locator('#camp-wear-owned-2').click(); await expect(page.locator('#camp-bag-slot-body')).toContainText('เกราะธรรมดา');
@@ -1274,14 +1347,14 @@ test('lobby equipment: its own sheet; equip, class weapons, swap, unequip, salva
   await closeTalentDetails(page);await page.locator('#camp-character-dialog [data-world=character-close]').click(); await page.keyboard.press('Escape'); await page.locator('#lobby-tab-gear').click();
   // Salvage stays in the camp inventory; a rare piece needs a second press.
   await page.locator('#salvage-1').click(); await expect(page.locator('#salvage-1')).toContainText('ยืนยันแยก');
-  await page.locator('#salvage-1').click(); await expect(page.locator('#salvage-1')).toHaveCount(0);
+  await page.locator('#salvage-1').click(); await expect(page.locator('#salvage-1')).toHaveCount(0); await expectStarted(page, 'anvil');
   await page.locator('#salvage-common').click(); await page.locator('#storage-confirm').click(); await expect(page.locator('#salvage-2')).toHaveCount(0);
   await expect(page.locator('.lobby-bank')).toHaveAttribute('aria-label', /ฝุ่นดาว 5/);
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.scrollingElement!.scrollHeight <= innerHeight)).toBe(true);
   await page.screenshot({ path: info.outputPath('lobby-gear-phone.png') });
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('asterveil.fateweave.expedition.v1')!));
-  expect(saved.version).toBe(73); expect(saved.profile.members.guardian.gear.charm.uid).toBe(4); expect(saved.profile.items.map((i: { uid: number }) => i.uid)).toEqual([3]);
+  expect(saved.version).toBe(74); expect(saved.profile.members.guardian.gear.charm.uid).toBe(4); expect(saved.profile.items.map((i: { uid: number }) => i.uid)).toEqual([3]);
   expect(saved.profile.bank).toMatchObject({ ore: 7, dust: 5 });
 });
 
@@ -1324,7 +1397,7 @@ test('lobby forge: enhance, fuse and reroll from its own menu; saved v11', async
   expect(await page.evaluate(() => document.scrollingElement!.scrollHeight <= innerHeight)).toBe(true);
   await page.screenshot({ path: info.outputPath('lobby-forge-phone.png') });
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('asterveil.fateweave.expedition.v1')!));
-  expect(saved.version).toBe(73); expect(saved.profile.items).toHaveLength(1); expect(saved.profile.items[0]).toMatchObject({ uid: 1, rarity: 2 });
+  expect(saved.version).toBe(74); expect(saved.profile.items).toHaveLength(1); expect(saved.profile.items[0]).toMatchObject({ uid: 1, rarity: 2 });
   expect(saved.profile.bank).toMatchObject({ ore: 96, gold: 0, shard: 0, dust: 19 }); expect(saved.profile.forge).toBeGreaterThan(0);
 });
 
@@ -1358,7 +1431,7 @@ test('potions: brew in the lobby, pack 3 on departure, drink a salve and a repel
   await page.locator('[data-world="pack-close"]').click();
   await expect(page.locator('#danger-chip')).toContainText('ไล่อสูร 10 ก้าว');
   saved = await page.evaluate(() => JSON.parse(localStorage.getItem('asterveil.fateweave.expedition.v1')!));
-  expect(saved.version).toBe(73); expect(saved.run.potions).toEqual({ salve: 2, tonic: 0, repel: 0, calm: 0 }); expect(saved.run.repel).toBe(10); expect(saved.run.hp.guardian).toBeGreaterThan(10);
+  expect(saved.version).toBe(74); expect(saved.run.potions).toEqual({ salve: 2, tonic: 0, repel: 0, calm: 0 }); expect(saved.run.repel).toBe(10); expect(saved.run.hp.guardian).toBeGreaterThan(10);
 });
 
 test('camp NPCs stand at their stations, open their service when tapped and greet with a line', async ({ page }, info) => {
