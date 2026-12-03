@@ -5,6 +5,7 @@
 - เทสต์: Vitest 2,488, Chromium hero-life/unit-a1…a10/unit-loading/เอฟเฟกต์ 17 ไฟล์ผ่าน เทสต์เดิมที่คาดเฟรม 0 ยอมรับเฟรมท่ายืนแล้ว
 - เจ้าของ “อนุมัติ” 2026-12-03 หลังดู [คลิป 390 px](../validation/hero-life-2026-11-27/w1c-trio-idle/README_TH.md)
 - W1d (เจ้าของ “ท่ายืนแบบดัดภาพของตัวอื่น”): ลีโอ เคล วินน์ แอสทริด ด้วยเครื่องมือเดียวกัน (`w1d-idle/tools/warp_idle_w1d.py`, `build_idle_w1c.py --w1d`) เจ้าของ “อนุมัติ” หลังดู [คลิป](../validation/hero-life-2026-11-27/w1d-idle/README_TH.md)
+- W1e (เจ้าของ “ทำท่ายืนอีก 7 ตัวที่เหลือต่อเลย”): มิรา การ์แรน แบรนน์ เซฟา โทมา โคริน (`metta`) เซริส (`lalin`) ด้วย `w1e-idle/tools/warp_idle_w1e.py` + `build_idle_w1c.py --w1e` เจ้าของตอบ “ไม่ดูคลิป อนุมัติเลย” จึงไม่ได้อัดคลิป ([README](../validation/hero-life-2026-11-27/w1e-idle/README_TH.md))
 
 ## 2026-12-02 — SFX-INTEGRATION-002 (Claude · `codex/blade-audio-samples`, PR #413, includes #414)
 
