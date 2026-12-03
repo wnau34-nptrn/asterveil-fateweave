@@ -2,6 +2,7 @@ import type { Reaction, UnitPose } from './unit-animation-map';
 import { lakeBossDisplayRatio, lakeFoeDisplayRatios, mineFoeDisplayRatios } from './assets';
 import atlasManifest from './unit-atlases.json';
 import victoryManifest from './victory-atlases.json';
+import idleManifest from './idle-atlases.json';
 export type UnitClip = 'attack' | 'skill' | 'bash' | 'prayer' | 'sanctuary' | 'disengage' | 'stance' | 'taunt' | 'brace' | 'knives' | 'evade' | 'dread' | 'finale' | 'snare' | 'arc' | 'communion' | 'lastlight' | 'partner' | 'circle' | 'closing' | 'echo' | 'move1' | 'move2' | 'move3' | 'move4' | 'move5' | 'move6' | 'move7' | 'mark' | 'parry' | 'gather' | 'release' | 'stored' | 'knot' | 'toll' | 'weave' | 'deflect' | 'dial' | 'read';
 export type FramePhase = 'prepare' | 'recover' | 'reaction';
 export interface UnitFrames {
@@ -23,6 +24,10 @@ interface UnitDefinition {
   // `<sheet>_victory` (victory-atlases.json), mapped onto the idle's own scale and sole line (build_victory.py). Played
   // once from the idle when a battle is won, then held on its last frame. Missing atlas = the code sparkles alone.
   victory?: { frames: readonly number[]; frameMs: number };
+  // A standing loop warped from frame 0 (LIFE-001 W1c, build_idle_w1c.py) that lives in the separate optional atlas
+  // `<sheet>_idle` (idle-atlases.json) instead of the main one. Frame 0 of the loop is the main atlas frame 0; the
+  // others are frames of the idle atlas. Until that atlas arrives (or if it never does) the hero keeps the code breath.
+  drawnIdle?: { frames: readonly number[]; frameMs: number };
   // Body alpha once downed while its frames are drawn. A collapse painted as fading out (A8 Rift Wisp) is already its
   // corpse emphasis and must not be dimmed a second time. The static seed fallback always uses CORPSE_ALPHA.
   corpseAlpha?: number;
@@ -64,18 +69,21 @@ export const unitRegistry = {
   // thrust (12 → 13). LYRA-002 (PR #114): Mark points the blade at chest height (22..29), the parry stance takes a bent-knee
   // diagonal guard (30..37); each holds its contact pose (25 = 26, 33 = 34) and ends on the shipped idle.
   // Lyra's lowered blade is follow-through, not windup. Never reverse the cut before contact.
-  tracer: { sheet: 'lyra', displayRatio: 2, actions: { attack: 'attack', execute: 'skill', finisher: 'attack', sweep: 'attack', lunge: 'skill', mark: 'mark', parry: 'parry' },
+  // LIFE-001 R4 victory, trial (owner 2026-11-27 “ไลรา R4: เอาเข้าเกมแบบทดลองเลย”).
+  tracer: { sheet: 'lyra', displayRatio: 2, drawnIdle: { frames: [0, 1, 2, 3, 4, 5, 6, 7], frameMs: 400 }, victory: { frames: [1, 2, 3, 4, 5], frameMs: 140 }, actions: { attack: 'attack', execute: 'skill', finisher: 'attack', sweep: 'attack', lunge: 'skill', mark: 'mark', parry: 'parry' },
     clips: { attack: { prepare: [1, 2, 3], recover: [5, 4, 6, 7, 8] }, mark: { prepare: [23, 24, 25], recover: [26, 27, 28, 29] },
       parry: { prepare: [31, 32, 33], recover: [34, 35, 36, 37] } }, reactions: { counter: [12, 13, 14] } },
   foe_hunter: { sheet: 'hunter', displayRatio: 2, intents: { 'Raking Slash': 'attack', 'Shadow Knife': 'skill', 'Mirror Strike': 'attack' } },
-  weaver: { sheet: 'eira', displayRatio: 1 / .42, victory: { frames: [1, 2, 3, 4, 5], frameMs: 140 }, actions: { attack: 'attack', bolt: 'attack', storm: 'attack', dispel: 'attack', ward: 'skill', sigil: 'skill', aegis: 'skill' } },
+  weaver: { sheet: 'eira', displayRatio: 1 / .42, drawnIdle: { frames: [0, 1, 2, 3, 4, 5, 6, 7], frameMs: 400 }, victory: { frames: [1, 2, 3, 4, 5], frameMs: 140 }, actions: { attack: 'attack', bolt: 'attack', storm: 'attack', dispel: 'attack', ward: 'skill', sigil: 'skill', aegis: 'skill' } },
   foe_sprite: { sheet: 'sprite', displayRatio: 2, intents: { 'Seed Spark': 'attack' } },
-  guardian: { sheet: 'aegis', displayRatio: 1 / .36, victory: { frames: [1, 2, 3, 4, 5], frameMs: 140 }, actions: { attack: 'attack', bash: 'bash', guard: 'skill', rally: 'skill', challenge: 'skill', bulwark: 'skill', rouse: 'skill' },
+  // W1 trial (owner 2026-11-27 “ดำเนินการได้”): idle loop warped from the seed (hair, cape, cloth, shoulders; face, sword,
+  // shield and feet byte-identical), 32..38 after the shipped idle. Its own loop replaces the code breath for Aegis.
+  guardian: { sheet: 'aegis', displayRatio: 1 / .36, idleLoop: { frames: [0, 32, 33, 34, 35, 36, 37, 38], frameMs: 400 }, victory: { frames: [1, 2, 3, 4, 5], frameMs: 140 }, actions: { attack: 'attack', bash: 'bash', guard: 'skill', rally: 'skill', challenge: 'skill', bulwark: 'skill', rouse: 'skill' },
     reactions: { block: [30, 31], counter: [30, 5, 7] } },
   foe_vargoth_guard: { sheet: 'vargoth', displayRatio: 2, intents: { 'Crushing Blow': 'attack', 'Shield Smash': 'bash', 'Mace Swing': 'attack', 'Rift Bolt': 'skill' },
     clips: { bash: { prepare: [24, 25, 26, 27], recover: [28, 29, 30, 31] } }, reactions: { block: [22, 23] } },
   // A3: heal/revive/bless share the heal gesture, prayer/halo the prayer gesture. No new gesture for passives.
-  healer: { sheet: 'seren', displayRatio: 1 / .36, victory: { frames: [1, 2, 3, 4, 5], frameMs: 140 }, actions: { attack: 'attack', heal: 'skill', revive: 'skill', bless: 'skill', prayer: 'prayer', halo: 'prayer', sanctuary: 'sanctuary' }, reactions: { block: [38, 39] } },
+  healer: { sheet: 'seren', displayRatio: 1 / .36, drawnIdle: { frames: [0, 1, 2, 3, 4, 5, 6, 7], frameMs: 400 }, victory: { frames: [1, 2, 3, 4, 5], frameMs: 140 }, actions: { attack: 'attack', heal: 'skill', revive: 'skill', bless: 'skill', prayer: 'prayer', halo: 'prayer', sanctuary: 'sanctuary' }, reactions: { block: [38, 39] } },
   foe_mycon: { sheet: 'mycon', displayRatio: 2, intents: { 'Spore Hex': 'skill' } },
   // A4: hinder/pin/track/weakshot share the single-arrow gesture; volley and disengage have their own. Toma throws
   // overhand for flasks and underhand for tonics. No new gesture for passives.
@@ -103,7 +111,7 @@ export const unitRegistry = {
   // Lio strums for attack/note, plays the sustained song for valor/mend/solo; dread and finale have their own gestures.
   sefa: { sheet: 'sefa', displayRatio: 1 / .42, actions: { attack: 'attack', ambush: 'attack', backstab: 'skill', disarm: 'skill', knives: 'knives', evade: 'evade', decoy: 'evade' },
     reactions: { block: [38, 39] }, release: { knives: { frame: 26, at: RELEASE_AT, point: [.52, -.45] } } },
-  lio: { sheet: 'lio', displayRatio: 1 / .42, actions: { attack: 'attack', note: 'attack', valor: 'skill', mend: 'skill', solo: 'skill', dread: 'dread', finale: 'finale' }, reactions: { block: [38, 39] } },
+  lio: { sheet: 'lio', displayRatio: 1 / .42, drawnIdle: { frames: [0, 1, 2, 3, 4, 5, 6, 7], frameMs: 400 }, victory: { frames: [1, 2, 3, 4, 5], frameMs: 140 }, actions: { attack: 'attack', note: 'attack', valor: 'skill', mend: 'skill', solo: 'skill', dread: 'dread', finale: 'finale' }, reactions: { block: [38, 39] } },
   // A7 (assumed owner pick = Codex recommendation; docs/combat-presentation/unit-a7-slice/README_TH.md). Every strip is six slots with
   // slot 0 = seed idle; contact = first recover frame. Strips failing the anatomy gate are absent and keep the procedural body.
   metta: { sheet: 'metta', displayRatio: 1 / .42, own: true, downFrame: 34,
@@ -119,16 +127,16 @@ export const unitRegistry = {
       attack: { prepare: [13, 14], recover: [15, 16, 17, 18] }, circle: { prepare: [19, 20], recover: [21, 22, 23, 24] }, echo: { prepare: [25, 26, 27], recover: [28, 29, 30] } },
     reactions: { hit: [31, 32, 33], block: [34, 35, 36], down: [37, 38, 39, 40] } },
   // A12 (P03 classes, Claude intake 2026-11-05): cells resampled to the .42 factor, slot 0 = seed idle, each action strip [idle, 5 frames]; contact = first recover frame.
-  kael: { sheet: 'kael', displayRatio: 1 / .42, own: true, downFrame: 40,
+  kael: { sheet: 'kael', displayRatio: 1 / .42, drawnIdle: { frames: [0, 1, 2, 3, 4, 5, 6, 7], frameMs: 400 }, own: true, victory: { frames: [1, 2, 3, 4, 5], frameMs: 140 }, downFrame: 40,
     actions: { attack: 'attack', gatherfist: 'gather', flowfist: 'gather', releasefist: 'release', perfectfist: 'release', circlefist: 'circle', storedfist: 'stored' },
     clips: { attack: { prepare: [1, 2], recover: [3, 4, 5, 6] }, gather: { prepare: [7, 8], recover: [9, 10, 11, 12] }, release: { prepare: [13, 14], recover: [15, 16, 17, 18] },
       circle: { prepare: [19, 20], recover: [21, 22, 23, 24] }, stored: { prepare: [25, 26], recover: [27, 28, 29, 30] } },
     reactions: { hit: [31, 32, 33], block: [34, 35, 36], down: [37, 38, 39, 40] } },
-  wynne: { sheet: 'wynne', displayRatio: 1 / .42, own: true, downFrame: 34,
+  wynne: { sheet: 'wynne', displayRatio: 1 / .42, drawnIdle: { frames: [0, 1, 2, 3, 4, 5, 6, 7], frameMs: 400 }, own: true, victory: { frames: [1, 2, 3, 4, 5], frameMs: 140 }, downFrame: 34,
     actions: { attack: 'attack', threadhex: 'knot', knothex: 'knot', longthread: 'knot', lifetoll: 'toll', wovenhex: 'weave', tollring: 'weave' },
     clips: { attack: { prepare: [1, 2], recover: [3, 4, 5, 6] }, knot: { prepare: [7, 8], recover: [9, 10, 11, 12] }, toll: { prepare: [13, 14], recover: [15, 16, 17, 18] }, weave: { prepare: [19, 20], recover: [21, 22, 23, 24] } },
     reactions: { hit: [25, 26, 27], block: [28, 29, 30], down: [31, 32, 33, 34] } },
-  astrid: { sheet: 'astrid', displayRatio: 1 / .42, own: true, downFrame: 34,
+  astrid: { sheet: 'astrid', displayRatio: 1 / .42, drawnIdle: { frames: [0, 1, 2, 3, 4, 5, 6, 7], frameMs: 400 }, own: true, victory: { frames: [1, 2, 3, 4, 5], frameMs: 140 }, downFrame: 34,
     actions: { attack: 'attack', starneedle: 'attack', deflectfate: 'deflect', crossing: 'deflect', turncycle: 'dial', doubledial: 'dial', readorbit: 'read' },
     clips: { attack: { prepare: [1, 2], recover: [3, 4, 5, 6] }, deflect: { prepare: [7, 8], recover: [9, 10, 11, 12] }, dial: { prepare: [13, 14], recover: [15, 16, 17, 18] }, read: { prepare: [19, 20], recover: [21, 22, 23, 24] } },
     reactions: { hit: [25, 26, 27], block: [28, 29, 30], down: [31, 32, 33, 34] } },
@@ -240,6 +248,13 @@ export const victoryAtlasUrls = (sheet: UnitSheet): [string, string] | undefined
   const entry = (victoryManifest as Record<string, { image: string; atlas: string }>)[sheet];
   return entry && [`${import.meta.env.BASE_URL}assets/units/${entry.image}`, `${import.meta.env.BASE_URL}assets/units/${entry.atlas}`];
 };
+// Optional warped standing loops (W1c): fetched like the cheers, never part of the field-ready gate.
+export const idleKey = (sheet: UnitSheet): string => `unit-idle-${sheet}`;
+export const idleSheets = (): UnitSheet[] => Object.keys(idleManifest) as UnitSheet[];
+export const idleAtlasUrls = (sheet: UnitSheet): [string, string] | undefined => {
+  const entry = (idleManifest as Record<string, { image: string; atlas: string }>)[sheet];
+  return entry && [`${import.meta.env.BASE_URL}assets/units/${entry.image}`, `${import.meta.env.BASE_URL}assets/units/${entry.atlas}`];
+};
 export const unitAtlasUrls = (name: UnitSheet): [string, string] => [unitUrl(name), `${import.meta.env.BASE_URL}assets/units/${atlasManifest[name].atlas}`];
 export function unitClip(art: string, action: string | undefined, intent: string | undefined): UnitClip | undefined {
   const definition = unitDefinition(art);
@@ -280,6 +295,11 @@ export function unitRelease(art: string, clip: UnitClip | undefined): Release | 
 // Hover loop frame at a given time, or undefined for identities without one.
 export function unitIdleFrame(art: string, elapsedMs: number): number | undefined {
   const loop = unitDefinition(art)?.idleLoop;
+  return loop ? loop.frames[Math.floor(Math.max(0, elapsedMs) / loop.frameMs) % loop.frames.length] : undefined;
+}
+// Drawn standing-loop frame at a given time (0 = the main atlas frame 0), or undefined without a `drawnIdle`.
+export function unitDrawnIdleFrame(art: string, elapsedMs: number): number | undefined {
+  const loop = unitDefinition(art)?.drawnIdle;
   return loop ? loop.frames[Math.floor(Math.max(0, elapsedMs) / loop.frameMs) % loop.frames.length] : undefined;
 }
 export interface FrameSample { from: number; to: number; mix: number }

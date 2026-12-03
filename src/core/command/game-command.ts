@@ -1,3 +1,4 @@
+import { autoTeam } from '../world/auto-team';
 import { MINE_ACTIONS, type MineAction } from '../world/mine';
 import type { ActionId, CharmPower, Command } from '../battle/types';
 import type { Game } from '../save/expedition-save';
@@ -8,19 +9,20 @@ import { craftWeapon, enhanceTo, fuse, lockEquipment, raiseItemLevel, reroll, sm
 import { applyPreset, applyRunPreset, clearPreset, renamePreset, savePreset } from '../world/presets';
 import {
   brew, buy, canWithdraw, chooseLoadout, claimGuide, claimRunGuide, claimQuest, createCommander, depart, dismiss, equip, hardReason, hire,
-  featureOpen, learnTalent, mapUnlocked, newProfile, refreshBoard, resetTalents, salvage, setArchived, setPartyLane, settle, unequip, upgrade,
+  advanceHireBoard, featureOpen, learnTalent, mapUnlocked, newProfile, refreshBoard, resetTalents, salvage, setArchived, setPartyLane, settle, unequip, upgrade,
   type Group,
 } from '../world/profile';
 import { collectOverflow, departureBlocked, expandStorage, recycleSelection, type StorageSource } from '../world/storage';
 import { chooseHuntTarget } from '../world/targeted-loot';
 import { sweep } from '../world/sweep';
-import { claimBoard, weekOf } from '../world/board';
+import { claimBoard, MAX_BOARD_DAY, weekOf } from '../world/board';
 import { gachaExchange, gachaPull, pullReason } from '../world/gacha';
 import { claimWorldBoss, craftBossItem, worldBossAttempt, type WorldBossShared } from '../world/world-boss';
 import { raiseSkill, tradeTomes } from '../world/tomes';
+import { choosePet, feedPet, hatchEgg } from '../world/pets';
 import {
-  EVENT_CHOICE_IDS, GEAR_SLOTS, POTION_IDS, SET_IDS, SHOP_ITEMS, TOME_LINES, TOME_SIZES, WB_BOSSES, type GearStat, type SetId, type WbBossId,
-  type BoardTab, type Commander, type Direction, type EventChoice, type ExpeditionState, type GearSlot, type Lane, type MapDefinition, type Point,
+  EVENT_CHOICE_IDS, GEAR_SLOTS, PET_IDS, POTION_IDS, SET_IDS, SHOP_ITEMS, TOME_LINES, TOME_SIZES, WB_BOSSES, type GearStat, type SetId, type WbBossId,
+  type BoardTab, type Commander, type Direction, type EventChoice, type ExpeditionState, type GearSlot, type Lane, type MapDefinition, type PetFood, type PetKind, type Point,
   type PotionId, type Profile, type ProfileEvent, type ProfileResult, type RunOutcome, type ShopItemId, type TalentNode, type TomeLine,
   type TomeSize, type WorldEvent, type WorldResult,
 } from '../world/types';
@@ -38,8 +40,9 @@ import type { SeedSource } from './seed-source';
 // Camp (lobby) commands: only while no expedition is running.
 export type CampCommand =
   | { kind: 'createCommander'; commander: Commander; replace: boolean }
-  | { kind: 'hire'; index: number }
-  | { kind: 'refreshBoard' }
+  | { kind: 'hire'; index: number; boardDay?: number; boardRefresh?: number }
+  | { kind: 'syncHireBoard'; day?: number }
+  | { kind: 'refreshBoard'; boardDay?: number; boardRefresh?: number }
   | { kind: 'buy'; item: ShopItemId; heroId?: string }
   | { kind: 'smelt'; dust: number }
   | { kind: 'upgrade'; heroId: string }
@@ -48,6 +51,7 @@ export type CampCommand =
   | { kind: 'placeMember'; heroId: string; group: Group; other?: string; lane?: Lane }
   | { kind: 'setPartyLane'; heroId: string; lane: Lane; other?: string }
   | { kind: 'preset'; action: 'apply' | 'save' | 'rename' | 'clear'; slot: number; name?: string }
+  | { kind: 'autoTeam' }
   | { kind: 'raiseSkill'; heroId: string; action: ActionId }
   | { kind: 'tradeTomes'; line: TomeLine; size: TomeSize; to?: TomeLine }
   | { kind: 'learnTalent'; heroId: string; node: TalentNode }
@@ -91,6 +95,11 @@ export type CampCommand =
   // `version` the player saw (another version is refused, so nothing is drawn under rules the player did not confirm).
   | { kind: 'gachaPull'; count: number; config: number }
   | { kind: 'gachaExchange'; heroId: string; config: number }
+  // PET-1 (OD-63): hatch a choice egg into the named kind, and choose the pet for the next expedition (missing = none).
+  | { kind: 'hatchEgg'; pet: PetKind }
+  | { kind: 'choosePet'; pet?: PetKind }
+  // PET-6: feed `bags` bags of food (bought with gold, or spare egg shards) to a hatched pet at the camp.
+  | { kind: 'feedPet'; pet: PetKind; bags: number; food: PetFood }
   // `day` (P05-06): the device's calendar day, for the run's quest-board progress (missing = the run counts nowhere;
   // online the server's day is used and a device day is refused).
   | { kind: 'depart'; mapId?: string; hard: boolean; day?: number };
@@ -143,10 +152,11 @@ type Spec = Record<string, Field | { optional: Field }>;
 const opt = (f: Field) => ({ optional: f });
 const DIRECTIONS = ['up', 'down', 'left', 'right'] as const, LANES = ['front', 'back'] as const, GROUPS = ['deployed', 'reserve', 'bench'] as const;
 const SPECS: Record<CommandKind, Spec> = {
-  createCommander: { commander: 'object', replace: 'bool' }, hire: { index: 'int' }, refreshBoard: {}, buy: { item: SHOP_ITEMS, heroId: opt('str') },
+  createCommander: { commander: 'object', replace: 'bool' }, hire: { index: 'int', boardDay: opt('int'), boardRefresh: opt('int') },
+  syncHireBoard: { day: opt('int') }, refreshBoard: { boardDay: opt('int'), boardRefresh: opt('int') }, buy: { item: SHOP_ITEMS, heroId: opt('str') },
   smelt: { dust: 'int' }, upgrade: { heroId: 'str' }, setArchived: { heroId: 'str', archived: 'bool' }, dismiss: { heroId: 'str' },
   placeMember: { heroId: 'str', group: GROUPS, other: opt('str'), lane: opt(LANES) }, setPartyLane: { heroId: 'str', lane: LANES, other: opt('str') },
-  preset: { action: ['apply', 'save', 'rename', 'clear'], slot: 'int', name: opt('str') }, raiseSkill: { heroId: 'str', action: 'str' },
+  preset: { action: ['apply', 'save', 'rename', 'clear'], slot: 'int', name: opt('str') }, autoTeam: {}, raiseSkill: { heroId: 'str', action: 'str' },
   tradeTomes: { line: TOME_LINES, size: TOME_SIZES, to: opt(TOME_LINES) }, learnTalent: { heroId: 'str', node: 'str' },
   chooseLoadout: { heroId: 'str', actions: 'strs' }, resetTalents: { heroId: 'str' }, claimGuide: { id: 'str', skip: 'bool' },
   equip: { heroId: 'str', uid: 'int' }, unequip: { heroId: 'str', slot: GEAR_SLOTS }, autoEquipCamp: { plan: 'object' },
@@ -157,6 +167,7 @@ const SPECS: Record<CommandKind, Spec> = {
   brew: { potion: POTION_IDS }, claimQuest: { questId: 'str' }, sweep: { mapId: 'str', hard: 'bool', day: opt('int'), serial: 'int' }, claimBoard: { tab: ['daily', 'weekly', 'contract'], id: 'str', period: 'int', day: opt('int') },
   worldBoss: { attempt: 'int', commands: 'commands', day: opt('int'), boss: opt(WB_BOSSES) }, claimWorldBoss: { id: 'str', week: 'int', day: opt('int') },
   gachaPull: { count: 'int', config: 'int' }, gachaExchange: { heroId: 'str', config: 'int' },
+  hatchEgg: { pet: PET_IDS }, choosePet: { pet: opt(PET_IDS) }, feedPet: { pet: PET_IDS, bags: 'int', food: ['gold', 'shards'] },
   depart: { mapId: opt('str'), hard: 'bool', day: opt('int') },
   move: { dir: DIRECTIONS }, mine: { action: MINE_ACTIONS }, travel: { to: 'point' }, rest: {}, waitTide: {}, revive: { heroId: 'str' }, swapMembers: { a: 'str', b: 'str' },
   setLane: { heroId: 'str', lane: LANES, other: opt('str') }, moveMember: { heroId: 'str' }, runPreset: { slot: 'int' }, withdraw: {}, openChest: {},
@@ -218,8 +229,14 @@ function onRun(game: Game, result: WorldResult, expect?: WorldEvent['type']): Co
   return { game: { profile: game.profile, run: result.state }, events: [e] };
 }
 // Settling the run into the profile happens in the same write that clears it.
+// A choice egg the settling paid (PET-1) is reported as its own event, so the server's ledger records it.
 function settled(profile: Profile, run: ExpeditionState, outcome: RunOutcome, map: MapDefinition, events: CommandEvent[]): CommandResult {
-  return { game: { profile: settle(profile, run, outcome, map), run: null }, events: [...events, { type: 'settled', outcome, run }] };
+  const home = settle(profile, run, outcome, map);
+  const eggs: CommandEvent[] = (home.pets?.from ?? []).filter(id => !profile.pets?.from.includes(id)).map(mapId => ({ type: 'petEgg', mapId }));
+  // PET-6: egg shards elites paid (settling is the only change to shards in this command).
+  const shards = (home.pets?.shards ?? 0) - (profile.pets?.shards ?? 0);
+  if (shards > 0) eggs.push({ type: 'petShards', shards, serial: home.expeditions });
+  return { game: { profile: home, run: null }, events: [...events, ...eggs, { type: 'settled', outcome, run }] };
 }
 const sameCommand = (a: Command, b: Command) => COMMAND_KEYS.every(k => a[k] === b[k]);
 
@@ -233,6 +250,13 @@ function applyCampCommand(game: Game | null, cmd: CampCommand, ctx: CommandConte
     return { game: { profile: result.profile, run: cmd.replace ? null : game?.run ?? null }, events: [result.event] };
   }
   if (!game) return reject('noGame');
+  // Explicit activation keeps historical commands replayable. A player can update the calendar while resuming a run.
+  if (cmd.kind === 'syncHireBoard') {
+    if (ctx.clock && cmd.day !== undefined) return reject('client_day');
+    const day = ctx.clock?.day ?? cmd.day ?? -1;
+    if (!Number.isInteger(day) || day < 0 || day > MAX_BOARD_DAY) return reject('day');
+    return { game: { ...game, profile: advanceHireBoard(game.profile, map, day) }, events: [] };
+  }
   if (game.run) return reject('inRun');
   const p = game.profile;
   // P09 ledger: the calendar day a dated command runs on (the server's when it gives one, else the device's).
@@ -242,8 +266,12 @@ function applyCampCommand(game: Game | null, cmd: CampCommand, ctx: CommandConte
     if (ctx.clock) { if (own !== undefined) return reject('client_day'); day = ctx.clock.day; } else day = own;
   }
   switch (cmd.kind) {
-    case 'hire': return camp(hire(p, map, lookup, cmd.index));
-    case 'refreshBoard': return camp(refreshBoard(p, map));
+    case 'hire': case 'refreshBoard': {
+      const boardDay = p.hireBoardCycle?.day;
+      const boardRefresh = boardDay === undefined ? undefined : p.refreshes;
+      if (cmd.boardDay !== boardDay || cmd.boardRefresh !== boardRefresh || (boardDay !== undefined && (ctx.clock?.day ?? boardDay) > boardDay)) return reject('hire_board_changed');
+      return camp(cmd.kind === 'hire' ? hire(p, map, lookup, cmd.index) : refreshBoard(p, map));
+    }
     case 'buy': return camp(buy(p, map, cmd.item, cmd.heroId));
     case 'smelt': return camp(smelt(p, map, cmd.dust));
     case 'upgrade': return camp(upgrade(p, map, cmd.heroId));
@@ -251,6 +279,7 @@ function applyCampCommand(game: Game | null, cmd: CampCommand, ctx: CommandConte
     case 'dismiss': return camp(dismiss(p, map, cmd.heroId));
     case 'placeMember': return camp(placeCampMember(p, map, lookup, cmd.heroId, cmd.group, cmd.other, cmd.lane));
     case 'setPartyLane': return camp(setPartyLane(p, map, lookup, cmd.heroId, cmd.lane, cmd.other));
+    case 'autoTeam': return camp(autoTeam(p, map, lookup));
     case 'preset': return camp(cmd.action === 'apply' ? applyPreset(p, map, cmd.slot) : cmd.action === 'save' ? savePreset(p, map, lookup, cmd.slot, cmd.name)
       : cmd.action === 'rename' ? renamePreset(p, cmd.slot, cmd.name ?? '') : clearPreset(p, cmd.slot));
     case 'raiseSkill': return camp(raiseSkill(p, maps, map, lookup, cmd.heroId, cmd.action));
@@ -285,6 +314,9 @@ function applyCampCommand(game: Game | null, cmd: CampCommand, ctx: CommandConte
     // The seed is drawn only for a pull the rules accept, so a refused pull uses none (the log replays the same draws).
     case 'gachaPull': { const why = pullReason(p, maps, map, cmd.count, cmd.config); return why ? reject(why) : camp(gachaPull(p, maps, map, cmd.count, cmd.config, ctx.seeds.next()), 'gacha'); }
     case 'gachaExchange': return camp(gachaExchange(p, maps, map, cmd.heroId, cmd.config), 'gacha');
+    case 'hatchEgg': return camp(hatchEgg(p, maps, map, cmd.pet), 'hatched');
+    case 'choosePet': return camp(choosePet(p, maps, cmd.pet), 'petChosen');
+    case 'feedPet': return camp(feedPet(p, maps, map, cmd.pet, cmd.bags, cmd.food), 'petFed');
     case 'depart': {
       if (departureBlocked(p)) return reject('storage');
       // The prologue always starts on the first map; otherwise the named open map (default: the furthest open one).

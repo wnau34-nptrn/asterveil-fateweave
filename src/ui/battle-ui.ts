@@ -1,6 +1,6 @@
 import { savePlace } from './save-place';
 import { setHtml } from './dom-cheap';
-import { BEAT_MAX, deflectReason, chiOf, releasePower, skillCooldown, actionReason, beginBattle, createBattle, currentHeroId, enemyIntent, plannedIntents, replay, resolveCommand, targetOptions, targetKind, upcomingTurns, skillPower, guardReductionOf } from '../core/battle/engine';
+import { BEAT_MAX, PET_SOURCE, nextPetRound, deflectReason, chiOf, releasePower, skillCooldown, actionReason, beginBattle, createBattle, currentHeroId, enemyIntent, plannedIntents, replay, resolveCommand, targetOptions, targetKind, upcomingTurns, skillPower, guardReductionOf } from '../core/battle/engine';
 import type { ActionId, BattleEntry, BattleState, Command, EncounterDefinition, Outcome, Resolution, TargetOption, TurnStage } from '../core/battle/types';
 import { gameBounds, shortcutBlocked } from '../platform/keyboard';
 import { sfx } from '../platform/sfx';
@@ -10,8 +10,10 @@ import type { BattleKind } from '../core/world/types';
 import { browserStorage } from '../platform/browser-storage';
 import type { BattleScene } from '../game/scenes/BattleScene';
 import { fatigueDot, fatigueSection } from './fatigue';
-import { actorName, eventThai, heroText, intentDelayThai, intentName, intentRuleThai, intentTargetThai, reasonThai, skillDescription } from './th';
+import { actorName, eventThai, heroText, intentDelayThai, intentName, intentRuleThai, intentTargetThai, petForecastThai, reasonThai, skillDescription } from './th';
 import { portrait } from './portraits';
+import { petSprite } from './pet-art';
+import type { PetKind } from '../core/world/types';
 import { artOf } from '../game/visuals/assets';
 import { riftBackdropFrame } from '../game/visuals/rift-backdrop';
 import { icon, lineIcon } from './icons';
@@ -32,6 +34,8 @@ const morvaneHintsKey = 'asterveil.fateweave.morvane-hints.v1';
 
 // The expedition owns persistence: every commit is handed to the session before playback.
 export interface BattleSession {
+  // `auto`: the AUTO button is unlocked for this company (owner 2026-11-28: opens with map 2); still only random battles and the World Boss.
+  auto?: boolean;
   kind: BattleKind | 'worldBoss'; roundLimit?: number; scene?: 'ruins' | 'forest' | 'riftline' | 'lake' | 'mine'; data: EncounterDefinition; entry: BattleEntry; commands: readonly Command[];
   commit(state: BattleState): boolean;
   leaveLabel(outcome: Outcome): string;
@@ -103,7 +107,7 @@ export class BattleUI {
         <div class="battle-layout">
           <section class="battle-board" aria-label="สถานการณ์การต่อสู้">
             <section class="arena" aria-label="สนามต่อสู้ แตะเป้าหมายเพื่อใช้สกิล">
-              <div id="game"></div><div id="field-statuses" aria-label="บัฟและดีบัฟในสนาม"></div><div id="field-targets" aria-label="แตะตัวละครในสนามเพื่อใช้สกิล"></div><div id="field-banner" role="status" aria-live="polite" hidden></div><p id="auto-status" class="auto-status" role="status" aria-live="polite" hidden></p>
+              <div id="game"></div><div id="battle-pet" class="battle-pet" aria-hidden="true" hidden></div><div id="field-statuses" aria-label="บัฟและดีบัฟในสนาม"></div><div id="field-targets" aria-label="แตะตัวละครในสนามเพื่อใช้สกิล"></div><div id="field-banner" role="status" aria-live="polite" hidden></div><p id="auto-status" class="auto-status" role="status" aria-live="polite" hidden></p>
               <div class="formation-labels" aria-hidden="true"><span class="back-label">แนวหลัง</span><span class="front-label">แนวหน้า</span></div>
               <div id="start-screen"></div>
             </section>
@@ -247,7 +251,7 @@ export class BattleUI {
   private live(s: BattleState = this.state): boolean { const limit = this.session?.roundLimit; return s.outcome === 'active' && !(limit && s.round > limit); }
   private get timeUp(): boolean { return this.state.outcome === 'active' && !this.live(); }
   sceneReady(): void { this.render(); }
-  fieldLayoutChanged(): void { this.renderFieldTargets(); this.renderFieldStatuses(); this.renderTutorial(); this.placeBackdrop(); }
+  fieldLayoutChanged(): void { this.syncPet(); this.renderFieldTargets(); this.renderFieldStatuses(); this.renderTutorial(); this.placeBackdrop(); }
   // The battle painting lies behind the whole view, framed to the arena so fighters stand on its floor.
   // Perf R6: measured once per frame after the DOM settles (it was read right after every render's writes, forcing layout).
   private backdropQueued = false;
@@ -468,8 +472,9 @@ export class BattleUI {
       } },
       { at: timing.contact, run: () => {
         if (this.presentation !== playback) return;
-        stopPrepare();
+        if (!lead?.ring) stopPrepare();
         playback.frame = turn.after!; playback.revealed = true;
+        this.petAct = turn.events.some(e => e.sourceId === PET_SOURCE);
         this.render(false); this.scene?.play(turn, timing.end - timing.contact, stop); this.stageSound(turn);
       } },
       { at: stop + Math.min(timing.end - 40, timing.contact + (this.combatPrefs.speed === 'fast' ? 140 : 220)), run: () => {
@@ -477,7 +482,7 @@ export class BattleUI {
       } },
       { at: timing.end + stop, run: () => {
         if (this.presentation !== playback) return;
-        this.scene?.stopEffects();
+        this.scene?.stopEffects(); this.petAct = false;
         if (++playback.index < playback.resolution.turns.length) this.showStage();
         else this.finishPresentation();
       } },
@@ -498,7 +503,7 @@ export class BattleUI {
     if (!this.presentation) return;
     this.playback.cancel(); this.scene?.stopEffects();
     if (audible && !document.hidden && !this.live()) this.playback.own(sfx.play(this.state.outcome === 'victory' ? 'victory' : this.timeUp ? 'claim' : 'defeat'));
-    this.presentation = undefined; this.busy = false;
+    this.presentation = undefined; this.busy = false; this.petAct = false;
     const nextHero = currentHeroId(this.state, this.data);
     this.heroId = nextHero ?? this.heroId;
     this.fieldInspectedActorId = nextHero ?? this.fieldInspectedActorId;
@@ -510,7 +515,7 @@ export class BattleUI {
   }
 
   // Random battles and World Boss attempts (owner 2026-11-26 “ให้บอสโลก มี Auto ด้วย”).
-  private get autoAllowed(): boolean { return this.session?.kind === 'random' || this.session?.kind === 'worldBoss'; }
+  private get autoAllowed(): boolean { return !!this.session?.auto && (this.session.kind === 'random' || this.session.kind === 'worldBoss'); }
   private get autoRunning(): boolean { return this.autoAllowed && this.auto.on && !this.autoHeld; }
   private saveAuto(): void {
     try { this.storage?.setItem(autoSettingsKey, JSON.stringify(this.auto)); } catch { /* The choice still applies to this session. */ }
@@ -615,7 +620,7 @@ export class BattleUI {
       return `<div class="enemy-card ${enemy.hp <= 0 ? 'fallen' : ''} ${this.actingActor === e.id ? 'active-actor' : ''}" data-enemy="${e.id}">${this.portrait(e.id)}<div><strong>${actorName(e.id, d)}</strong><span class="enemy-hp">HP <b>${enemy.hp} / ${e.maxHp}</b>${enemy.markedUntil > s.round ? ' · ติดตรา' : enemy.hp <= 0 ? ' · กำจัดแล้ว' : ''}</span><span class="hp-track"><span style="width:${enemy.hp / e.maxHp * 100}%"></span></span></div></div>`;
     }).join(''));
     const living = s.heroes.filter(h => h.hp > 0);
-    this.set('beat-status', `<span class="beat-chip">${this.busy ? 'กำลังแสดงผล…' : this.live(s) ? `รอบ ${s.round}${this.session?.roundLimit ? `/${this.session.roundLimit}` : ''}` : s.outcome === 'victory' ? 'ชนะแล้ว' : s.outcome === 'active' ? 'ครบรอบ' : 'แพ้แล้ว'}</span><span class="turn-title" aria-hidden="true">${escapeHtml(this.turnTitle)}</span><span class="formation-chip">หน้า ${living.filter(h => d.heroes.find(v => v.id === h.id)!.lane === 'front').length} · หลัง ${living.filter(h => d.heroes.find(v => v.id === h.id)!.lane === 'back').length}</span>`);
+    this.set('beat-status', `<span class="beat-chip">${this.busy ? 'กำลังแสดงผล…' : this.live(s) ? `รอบ ${s.round}${this.session?.roundLimit ? `/${this.session.roundLimit}` : ''}` : s.outcome === 'victory' ? 'ชนะแล้ว' : s.outcome === 'active' ? 'ครบรอบ' : 'แพ้แล้ว'}</span>${this.petChip(s)}<span class="turn-title" aria-hidden="true">${escapeHtml(this.turnTitle)}</span><span class="formation-chip">หน้า ${living.filter(h => d.heroes.find(v => v.id === h.id)!.lane === 'front').length} · หลัง ${living.filter(h => d.heroes.find(v => v.id === h.id)!.lane === 'back').length}</span>`);
     if (intent && (this.live(s) || this.presentation)) {
       const response = this.presentation?.phase === 'enemy';
       const hit = response ? this.stage?.events.find(e => e.type === 'damage') : undefined;
@@ -629,7 +634,7 @@ export class BattleUI {
       this.root.querySelector('#intent')?.setAttribute('data-kind', damageKindOf(intent) ?? 'none');
     } else this.set('intent', `<div class="intent-icon">✧</div><div class="intent-copy"><p class="eyebrow">การต่อสู้จบแล้ว</p><h2>${s.outcome === 'victory' ? 'ศัตรูถูกกำจัดแล้ว' : s.outcome === 'active' ? 'ครบจำนวนรอบ' : 'ทีมของคุณล้มทั้งหมด'}</h2><p>${this.session?.kind === 'worldBoss' ? 'ผลศึกนับดาเมจที่ลงกับบอส · ทีมไม่เสียเลือดหรืออะไรในค่าย' : s.outcome === 'victory' ? 'เลือดที่เหลือติดตัวไปศึกถัดไป' : 'ทีมจะถอยกลับไปฟื้นตัว'}</p></div>`);
     this.root.querySelector<HTMLElement>('#forecast-details')!.hidden = !this.live(s);
-    this.set('forecast', plannedIntents(s, d).map(next => `<div><b>รอบ ${next.round} · ${actorName(next.sourceId, d)} · ${intentName(next)}</b><small>${intentTargetThai(next, d)}${next.special || next.charge || next.summon ? '' : ` · พลังโจมตี ${next.damage} · ${next.kind === 'energy' ? 'เวท' : 'กายภาพ'}`}${next.special || next.charge || next.summon || next.court || next.aim || next.all || next.unstoppable || intentDelayThai(next) ? ` · ${intentRuleThai(next)}` : ''}</small></div>`).join('') + (this.live(s) ? '<p>แผนนี้สมมติว่าตัวละครยังอยู่ เปลี่ยนได้เมื่อมีใครล้ม เป้าหมายจะถูกกำหนดจริงเมื่อถึงเทิร์นศัตรู</p>' : ''));
+    this.set('forecast', plannedIntents(s, d).map(next => `<div><b>รอบ ${next.round} · ${actorName(next.sourceId, d)} · ${intentName(next)}</b><small>${intentTargetThai(next, d)}${next.special || next.charge || next.summon ? '' : ` · พลังโจมตี ${next.damage} · ${next.kind === 'energy' ? 'เวท' : 'กายภาพ'}`}${next.special || next.charge || next.summon || next.court || next.aim || next.all || next.unstoppable || intentDelayThai(next) ? ` · ${intentRuleThai(next)}` : ''}</small></div>`).join('') + (petForecastThai(s, d) ? `<div class="pet-forecast"><b>${escapeHtml(petForecastThai(s, d))}</b></div>` : '') + (this.live(s) ? '<p>แผนนี้สมมติว่าตัวละครยังอยู่ เปลี่ยนได้เมื่อมีใครล้ม เป้าหมายจะถูกกำหนดจริงเมื่อถึงเทิร์นศัตรู</p>' : ''));
     this.set('formation-info', '<div><strong>แนวหน้า 2 · แนวหลัง 2</strong><p>กายภาพโจมตีแนวหน้าก่อน · พลังงานถึงแนวหลังได้ · สกิลเฉพาะมีคูลดาวน์</p></div><div><strong>ศัตรูแถวหน้าบังแถวหลัง</strong><p>ฮีโร่แนวหน้าตีแถวหลังได้เมื่อแถวหน้าล้ม หรือใช้สกิลตีทะลุ (แทงทะลวง ติดตรา แทงข้างหลัง ท้าดวล) · ฮีโร่แนวหลังตีได้ทุกช่อง</p></div>');
     const k = this.session?.kind ?? 'random'; const fallen = s.heroes.filter(h => h.hp <= 0).length;
     this.set('start-screen', !this.started ? `<div class="start-card"><p class="eyebrow">${kindLabel[k]}</p><h2>${escapeHtml(d.name)}</h2><p>${k === 'tutorial' ? 'ศึกแรกของการเดินทาง · คำแนะนำจะพาใช้สกิลของทุกอาชีพ' : k === 'worldBoss' ? `ทีมเลือดเต็ม · สูงสุด ${this.session?.roundLimit} รอบ · นับเฉพาะเลือดที่บอสเสียจริง` : k === 'boss' ? 'บอสสลับโจมตีกายภาพและพลังงาน · อ่านแผนแล้วป้องกันให้ทัน' : 'ศัตรูขวางทาง · เลือดที่เหลือติดตัวเข้าศึกนี้'}${fallen ? `<br>${fallen} คนล้มอยู่และไม่ได้ลงมือในศึกนี้` : ''}</p><button data-ui="start" id="start" class="primary" ${!this.scene?.fieldReady ? 'disabled' : ''}>${this.scene?.fieldReady ? 'เริ่มต่อสู้ →' : 'กำลังเตรียมสนาม…'}</button></div>` : !this.presentation && !this.live(s) ? `<div class="result-card" role="status"><p class="eyebrow">${k === 'worldBoss' ? 'บอสโลก' : s.outcome === 'victory' ? 'ชนะศึก' : k === 'tutorial' ? 'ลองอีกครั้งได้' : 'ถอยกลับไปตั้งหลัก'}</p><h2>${s.outcome === 'victory' ? 'ชนะแล้ว' : s.outcome === 'active' ? `ครบ ${this.session?.roundLimit} รอบ` : 'แพ้แล้ว'}</h2>${k === 'worldBoss' ? `<p class="wb-damage">ดาเมจที่ลงกับบอส <b>${wbDamage(s, d)}</b></p>` : ''}<p>ยืนอยู่ ${s.heroes.filter(h => h.hp > 0).length} / ${s.heroes.length} คน · เลือดทีม ${s.heroes.reduce((hp, h) => hp + h.hp, 0)}<br>ใช้ ${s.commands.length} คำสั่ง</p>${s.outcome === 'victory' ? `<strong class="party-result">${s.heroes.every(h => h.hp > 0) ? 'รักษาทีมครบทุกคน' : 'ชนะ แต่สมาชิกที่ล้มต้องรอพักที่แคมป์'}</strong>` : ''}<button data-ui="leave" id="leave-battle" class="primary">${escapeHtml(this.session?.leaveLabel(s.outcome) ?? 'ไปต่อ')}</button></div>` : '');
@@ -768,9 +773,29 @@ export class BattleUI {
       + `<p>${m.kind === 'energy' ? 'พลังงาน' : 'กายภาพ'} · พลัง ${m.damage} · เล็ง ${escapeHtml(m.target)}</p></li>`).join('')}</ol></section>`;
   }
 
+  // PET-5: the run's pet stands in an empty allied cell (idle, or its assist pose while an assist plays) and a round chip counts
+  // down to its next assist, read from `nextPetRound` (the assist comes as every `every`-th round ends).
+  private petAct = false;
+  private petChip(s: BattleState): string {
+    const pet = this.data.pet, next = pet && this.live(s) ? nextPetRound(s, this.data) : undefined;
+    return pet && next !== undefined ? `<span class="beat-chip pet-chip" data-ui="pet-chip">สัตว์ ${pet.every - (next - s.round)}/${pet.every}</span>` : '';
+  }
+  private syncPet(): void {
+    const el = this.root.querySelector<HTMLElement>('#battle-pet'), pet = this.data.pet; if (!el) return;
+    const spot = this.scene?.petPosition;
+    el.hidden = !pet || !spot;
+    if (!pet) delete el.dataset.pet;
+    if (!pet || !spot) return;
+    el.style.left = `${spot.x}px`;
+    el.style.top = `${spot.y}px`;
+    el.style.setProperty('--pet-battle-size', `${Math.min(56, spot.size)}px`);
+    const pose = this.petAct ? 'assist' : 'idle', key = `${pet.kind}:${pose}`;
+    if (el.dataset.pet !== key) { el.dataset.pet = key; el.innerHTML = petSprite(pet.kind as PetKind, pose); }
+  }
   private render(repaint = true): void {
     const focus = document.activeElement instanceof HTMLElement ? document.activeElement.id : '';
     const s = this.state; const d = this.data; const disabled = !this.scene?.fieldReady || !this.started || this.busy || !this.live(s);
+    this.syncPet();
     this.set('encounter-title', escapeHtml(d.name));
     this.set('encounter-kind', kindLabel[this.session?.kind ?? 'random']);
     this.root.classList.add('mobile-layout');

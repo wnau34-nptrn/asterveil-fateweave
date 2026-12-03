@@ -51,12 +51,26 @@ describe('map 4: the tide', () => {
     expect(r.state.steps).toBe(8); expect(r.state.shore).toBeUndefined();
     const boat = go(run({ x: 5, y: 13 }, 6, { boat: true }), 'right', 'right'); expect(boat.state.position).toEqual({ x: 7, y: 13 });
   });
-  it('a camp can wait for the water to turn (no step is taken); nowhere else', () => {
+  it('a camp can wait for the water to turn without taking a step', () => {
     const camp = findTiles(map, 'camp')[0]!; const s = run(camp, 3);
     expect(canWaitTide(s, map)).toBe(true); const w = waitTide(s, map);
     expect(w.event).toEqual({ type: 'waited', low: false }); expect(w.state.steps).toBe(3); expect(w.state.tideWait).toBe(5);
     expect(waitTide(w.state, map).state.tideWait).toBe(13); expect(lowTide(waitTide(w.state, map).state, map)).toBe(true);
     expect(canWaitTide(run(startOf(map)), map)).toBe(false);
+  });
+  it('a stranded party can wait for low tide, but a party with a way out cannot', () => {
+    const island = { x: 7, y: 12 };
+    const stranded = run(island, 8);
+    for (const direction of Object.keys(dirs) as Direction[]) {
+      expect(go(stranded, direction).event).toEqual({ type: 'blocked', reason: 'tide' });
+    }
+    const waited = waitTide(stranded, map);
+    expect(waited.event).toEqual({ type: 'waited', low: true });
+    expect(waited.state.steps).toBe(8);
+    expect(waited.state.position).toEqual(island);
+    expect(canWaitTide(waited.state, map)).toBe(false);
+    expect(canWaitTide(run(island, 8, { boat: true }), map)).toBe(false);
+    expect(canWaitTide(run({ x: 5, y: 12 }, 8), map)).toBe(false);
   });
 });
 
@@ -155,7 +169,7 @@ describe('map 4: camp level cap (OD-60) and the Water Veil', () => {
 
 describe('map 4: save v68', () => {
   it('keeps the tide, lanterns, notes and journal; refuses them where they do not belong; a v67 save loads unchanged', () => {
-    expect(SAVE_VERSION).toBe(70);
+    expect(SAVE_VERSION).toBe(74);
     const profile: Profile = { ...newProfile(map, 3, company), tutorialDone: true, notes: ['note-keeper-letter'], storyQuests: [map.id] };
     const s: ExpeditionState = { ...depart(profile, map, lookup, 4).run, position: { x: 6, y: 12 }, shore: { x: 5, y: 12 }, steps: 1, tideWait: 8, lanterns: ['lantern-islet'], notes: ['note-weaver-book'] };
     const game = { profile, run: s }; const raw = currentSave(game);

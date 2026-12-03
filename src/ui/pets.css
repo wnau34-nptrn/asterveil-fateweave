@@ -1,0 +1,151 @@
+/* PET-3 (OD-63): pet sprites, the camp pet den and the pet page. Sprite sheet 4 cols × 6 rows of 256 px frames. */
+.pet-sprite { --pet-size: 64px; display: block; width: var(--pet-size); height: var(--pet-size); flex: none; pointer-events: none;
+  background: var(--sheet) calc(var(--c) * var(--pet-size) * -1) calc(var(--r) * var(--pet-size) * -1) / calc(var(--pet-size) * 4) calc(var(--pet-size) * 6) no-repeat; }
+.pet-sprite[data-pose="idle"] { animation: pet-blink 2.8s steps(1) infinite; }
+@keyframes pet-blink { 0%, 86% { background-position-x: 0; } 90%, 100% { background-position-x: calc(var(--pet-size) * -1); } }
+.pet-portrait { --pet-p: 56px; display: block; width: var(--pet-p); height: var(--pet-p); flex: none; border-radius: 50%; box-shadow: inset 0 0 0 2px #ffffff40;
+  background: var(--sheet) calc(var(--pc) * var(--pet-p) * -1) calc(var(--pr) * var(--pet-p) * -1) / calc(var(--pet-p) * 3) calc(var(--pet-p) * 2) no-repeat; }
+
+/* Camp: the den is its own hotspot (not an `.npc-hit`: the six staff keep that class) placed with the same spot variables
+   as the staff; it shows the chosen pet resting beside the fire. */
+#lobby-view .pet-den { position: absolute; left: var(--nx); bottom: calc(var(--ground) + 21cqh); width: calc(var(--unit) * .5); aspect-ratio: 1; transform: translate(-50%, 3.1%);
+  z-index: 3; pointer-events: auto; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer;
+  display: grid; place-items: start center; align-content: start; border-radius: 16px; }
+#lobby-view .pet-den:focus-visible { outline: 2px solid var(--gold-light, #f2d596); outline-offset: -6px; }
+/* On portrait phones it stands at the staff's row, like the NPCs, in the right-hand side area of the 3-screen camp. */
+@container game (max-width: 760px) and (orientation: portrait) { #lobby-view .pet-den { left: var(--npx); width: calc(var(--unit) * .8); bottom: calc(var(--ground) + 8cqh); } }
+.pet-den .pet-sprite { --pet-size: 64px; filter: drop-shadow(0 4px 6px #08121fb0); }
+.pet-den .den-badge { position: absolute; top: -6px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--gold-light, #f2d596); color: #1a1208; font: 700 12px/20px inherit; text-align: center; }
+.pet-den .den-label { margin-top: -4px; white-space: nowrap; font-size: 11px; line-height: 16px; padding: 1px 8px; border-radius: 9px; background: #0c1a2ccc; color: #e8f1ff; }
+.pet-den.no-pet .pet-sprite { opacity: .6; filter: grayscale(.6) drop-shadow(0 4px 6px #08121fb0); }
+
+/* The pet page */
+.pet-page { display: grid; gap: 10px; }
+.pet-page .pet-eggs { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pet-card { display: grid; grid-template-columns: 56px 1fr; gap: 4px 10px; align-items: center; padding: 10px; border-radius: 14px; background: #10233a99; border: 1px solid #ffffff1f; }
+.pet-card[data-chosen="true"] { border-color: var(--accent, #f0b45a); box-shadow: 0 0 0 1px var(--accent, #f0b45a) inset; }
+.pet-card[data-owned="false"] .pet-portrait { filter: grayscale(1) brightness(.6); }
+.pet-card h3 { margin: 0; font-size: 15px; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.pet-card p { margin: 0; font-size: 13px; opacity: .9; }
+.pet-card .pet-actions { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pet-card .pet-actions button { min-height: 44px; }
+.pet-card .pet-why { font-size: 12px; opacity: .75; }
+
+/* Map: the follower stands one tile behind the leader; blessing chip in the HUD; lantern sightings in the fog. */
+.pet-follower { position: absolute; left: calc((var(--x) + .5) * var(--t)); top: calc((var(--y) + 1) * var(--t)); transform: translate(-50%, -100%); pointer-events: none;
+  transition: left var(--hop-ms) var(--ease-out), top var(--hop-ms) var(--ease-out); }
+.pet-follower.instant { transition: none; }
+.pet-follower .pet-sprite { --pet-size: calc(var(--t) * .8); transform: translateY(6%); }
+.pet-follower.hidden { display: none; }
+.pet-follower.stacked { transform: translate(calc(-50% - var(--t) * .4), -100%); }
+.pet-follower.face-left .pet-sprite { transform: translateY(6%) scaleX(-1); }
+.hud-pet { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 8px 0 4px; font-size: 12px; }
+.hud-pet .pet-portrait { --pet-p: 24px; }
+.hud-pet[hidden] { display: none; }
+.pet-sighting { position: absolute; left: calc((var(--x) + .5) * var(--t)); top: calc((var(--y) + .5) * var(--t)); width: calc(var(--t) * .5); height: calc(var(--t) * .5); transform: translate(-50%, -50%);
+  border-radius: 50%; background: radial-gradient(circle, #ffe9a8 0 25%, #ffd36b66 55%, transparent 72%); pointer-events: none; animation: pet-glimmer 2.2s ease-in-out infinite; }
+.pet-sighting[data-kind="event"] { background: radial-gradient(circle, #cfe9ff 0 25%, #7fc6ff66 55%, transparent 72%); }
+@keyframes pet-glimmer { 0%, 100% { opacity: .55; scale: .9; } 50% { opacity: 1; scale: 1.1; } }
+@media (prefers-reduced-motion: reduce) {
+  .pet-sprite[data-pose="idle"], .pet-sighting { animation: none; }
+  .pet-follower { transition: none; }
+}
+
+/* PET-3b/3c: hatch sequence from ART-PET-003 (R1 gold egg, owner choice 2026-11-28). egg.webp: row 1 idle, wobble_l, wobble_r,
+   crack_1–3, open (256 px cells); row 2 six 128 px shards, then three 256 px flash beats. Timeline: wobble 0–1.4 s, cracks
+   1.4–1.76 s, open 1.88 s with shards and flash, the pet pops out 1.9 s, text 2.5 s. */
+.pet-hatch { position: absolute; inset: 0; z-index: 60; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 24px 16px; text-align: center;
+  background: radial-gradient(ellipse at 50% 42%, #1c2f4afa, #060d18 75%); }
+.hatch-stage { --e: 300px; position: relative; width: var(--e); height: var(--e); display: grid; place-items: center; }
+.hatch-glow { position: absolute; inset: 8%; border-radius: 50%; background: radial-gradient(circle, #ffe9a899, transparent 68%); animation: hatch-glow 2.6s ease-out both; }
+.hatch-egg { position: absolute; inset: 0; background: var(--esheet) 0 0 / calc(var(--e) * 7) calc(var(--e) * 2) no-repeat; filter: drop-shadow(0 10px 14px #000a);
+  animation: egg-frames 2s steps(1) both, egg-gone .12s linear 1.92s forwards; }
+.hatch-shell { position: absolute; left: 50%; top: 52%; width: calc(var(--e) * .5); height: calc(var(--e) * .5); margin: calc(var(--e) * -.25) 0 0 calc(var(--e) * -.25); opacity: 0;
+  background: var(--esheet) calc(var(--e) * -.5 * var(--s)) calc(var(--e) * -1) / calc(var(--e) * 7) calc(var(--e) * 2) no-repeat;
+  animation: shell-fly .8s ease-out 1.88s both; }
+.hatch-flash { position: absolute; inset: 0; opacity: 0; background: var(--esheet) calc(var(--e) * -3) calc(var(--e) * -1) / calc(var(--e) * 7) calc(var(--e) * 2) no-repeat; animation: hatch-flash .36s steps(1) 1.86s both; }
+.hatch-pet { position: absolute; inset: 0; display: grid; place-items: end center; padding-bottom: 4%; opacity: 0; animation: pet-pop .6s cubic-bezier(.2, 1.5, .4, 1) 1.9s both; }
+.hatch-pet .pet-sprite { --pet-size: 230px; filter: drop-shadow(0 8px 10px #000a); }
+.hatch-text { display: grid; gap: 8px; justify-items: center; max-width: 320px; animation: hatch-text .5s ease-out 2.5s both; }
+.hatch-text h2 { margin: 0; font-size: 20px; } .hatch-text p { margin: 0; font-size: 14px; opacity: .92; }
+.hatch-text button { min-width: 140px; min-height: 48px; }
+@keyframes egg-frames {
+  0% { background-position-x: calc(var(--e) * -0); }
+  4% { background-position-x: calc(var(--e) * -1); }
+  6% { background-position-x: calc(var(--e) * -0); }
+  10% { background-position-x: calc(var(--e) * -2); }
+  12% { background-position-x: calc(var(--e) * -0); }
+  16% { background-position-x: calc(var(--e) * -1); }
+  18% { background-position-x: calc(var(--e) * -0); }
+  21% { background-position-x: calc(var(--e) * -2); }
+  23% { background-position-x: calc(var(--e) * -0); }
+  26% { background-position-x: calc(var(--e) * -1); }
+  28% { background-position-x: calc(var(--e) * -0); }
+  30% { background-position-x: calc(var(--e) * -2); }
+  32% { background-position-x: calc(var(--e) * -0); }
+  34% { background-position-x: calc(var(--e) * -1); }
+  36% { background-position-x: calc(var(--e) * -0); }
+  38% { background-position-x: calc(var(--e) * -2); }
+  40% { background-position-x: calc(var(--e) * -0); }
+  42% { background-position-x: calc(var(--e) * -1); }
+  44% { background-position-x: calc(var(--e) * -0); }
+  45% { background-position-x: calc(var(--e) * -2); }
+  47% { background-position-x: calc(var(--e) * -0); }
+  48% { background-position-x: calc(var(--e) * -1); }
+  50% { background-position-x: calc(var(--e) * -0); }
+  51% { background-position-x: calc(var(--e) * -2); }
+  53% { background-position-x: calc(var(--e) * -0); }
+  54% { background-position-x: calc(var(--e) * -1); }
+  56% { background-position-x: calc(var(--e) * -0); }
+  57% { background-position-x: calc(var(--e) * -2); }
+  59% { background-position-x: calc(var(--e) * -0); }
+  60% { background-position-x: calc(var(--e) * -1); }
+  62% { background-position-x: calc(var(--e) * -0); }
+  63% { background-position-x: calc(var(--e) * -2); }
+  65% { background-position-x: calc(var(--e) * -0); }
+  66% { background-position-x: calc(var(--e) * -1); }
+  68% { background-position-x: calc(var(--e) * -0); }
+  69% { background-position-x: calc(var(--e) * -2); }
+  70% { background-position-x: calc(var(--e) * -3); }
+  71% { background-position-x: calc(var(--e) * -0); }
+  78% { background-position-x: calc(var(--e) * -4); }
+  86% { background-position-x: calc(var(--e) * -5); }
+  94% { background-position-x: calc(var(--e) * -6); }
+  100% { background-position-x: calc(var(--e) * -6); }
+}
+@keyframes egg-gone { to { opacity: 0; } }
+@keyframes shell-fly { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--d) * -1.8)) rotate(240deg); } }
+@keyframes hatch-flash { 0% { opacity: 1; background-position-x: calc(var(--e) * -3); } 33% { background-position-x: calc(var(--e) * -4); } 66% { background-position-x: calc(var(--e) * -5); } 100% { opacity: 0; background-position-x: calc(var(--e) * -5); } }
+@keyframes hatch-glow { 0% { opacity: 0; } 70% { opacity: .9; } 100% { opacity: .55; } }
+@keyframes pet-pop { 0% { opacity: 0; scale: .25; translate: 0 18px; } 100% { opacity: 1; scale: 1; translate: 0 0; } }
+@keyframes hatch-text { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+/* End state: shown when it has already played, and under reduced motion. */
+.pet-hatch.done .hatch-egg, .pet-hatch.done .hatch-shell, .pet-hatch.done .hatch-flash { display: none; }
+.pet-hatch.done .hatch-glow, .pet-hatch.done .hatch-pet, .pet-hatch.done .hatch-text { animation: none; opacity: 1; }
+.pet-hatch.done .hatch-glow { opacity: .55; }
+@media (prefers-reduced-motion: reduce) {
+  .hatch-egg, .hatch-shell, .hatch-flash { display: none; }
+  .hatch-glow, .hatch-pet, .hatch-text { animation: none; opacity: 1; } .hatch-glow { opacity: .55; }
+}
+
+/* PET-3c: walk loop on the map (ART-PET-003 pets_walk.webp, 4 frames, mirrored by `.face-left`), the den basket, blessing icons. */
+.pet-follower .follow-walk { display: none; background: var(--wsheet) 0 calc(var(--r) * var(--pet-size) * -1) / calc(var(--pet-size) * 4) calc(var(--pet-size) * 6) no-repeat;
+  animation: pet-walk .36s steps(1) infinite; }
+.pet-follower.walking .follow-idle { display: none; } .pet-follower.walking .follow-walk { display: block; }
+@keyframes pet-walk { 0% { background-position-x: 0; } 25% { background-position-x: calc(var(--pet-size) * -1); } 50% { background-position-x: calc(var(--pet-size) * -2); } 75% { background-position-x: calc(var(--pet-size) * -3); } }
+#lobby-view .pet-den::before { content: ''; position: absolute; left: 50%; bottom: -14%; width: 108%; aspect-ratio: 1; transform: translateX(-50%); pointer-events: none;
+  background: var(--dsheet) 0 0 / 200% 100% no-repeat; filter: drop-shadow(0 4px 5px #08121f99); }
+#lobby-view .pet-den[data-egg="true"]::before { background-position: 100% 0; }
+#lobby-view .pet-den .pet-sprite, #lobby-view .pet-den .den-badge, #lobby-view .pet-den .den-label { position: relative; z-index: 1; }
+#lobby-view .pet-den .den-badge { position: absolute; }
+.blessing-icon { --bs: 20px; display: inline-block; width: var(--bs); height: var(--bs); margin-right: 4px; vertical-align: -4px; flex: none;
+  background: var(--isheet) calc(var(--bi) * var(--bs) * -1) 0 / calc(var(--bs) * 6) var(--bs) no-repeat; }
+.hud-pet .blessing-icon { --bs: 24px; margin-right: 0; vertical-align: middle; }
+@media (prefers-reduced-motion: reduce) { .pet-follower .follow-walk { animation: none; } }
+
+/* The scene supplies the centre and sole line of the pet's empty field cell. */
+#battle-view .battle-pet { position: absolute; transform: translate(-50%, -100%); z-index: 3; pointer-events: none; }
+#battle-view .battle-pet[hidden] { display: none; }
+#battle-view .battle-pet .pet-sprite { --pet-size: var(--pet-battle-size); filter: drop-shadow(0 3px 4px #08121fb0); }
+#battle-view .battle-pet .pet-sprite[data-pose="assist"] { animation: none; }
+#battle-view #beat-status .pet-chip { color: #d9f2c8; }

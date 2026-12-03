@@ -63,6 +63,27 @@ describe('P09 server calendar', () => {
   });
 });
 
+describe('daily hiring board on the server', () => {
+  it('replays legacy hires, then charges the new price and rolls the board over on the server clock', () => {
+    const t = setup(midnight(D + 1) - 1000);
+    applied(t.send({ kind: 'hire', index: 0 }).answer);
+    expect(t.game().profile.bank.gold).toBe(80);
+    expect(rejected(t.send({ kind: 'syncHireBoard', day: D + 2 }).answer)).toBe('client_day');
+    applied(t.send({ kind: 'syncHireBoard' }).answer);
+    expect(t.game().profile).toMatchObject({ hireBoardCycle: { day: D }, taken: [0] });
+    applied(t.send({ kind: 'refreshBoard', boardDay: D, boardRefresh: 0 }).answer);
+    expect(t.game().profile.bank.gold).toBe(65);
+
+    t.clock.t = midnight(D + 1);
+    expect(rejected(t.send({ kind: 'hire', index: 0, boardDay: D, boardRefresh: 1 }).answer)).toBe('hire_board_changed');
+    applied(t.send({ kind: 'syncHireBoard' }).answer);
+    expect(t.game().profile).toMatchObject({ hireBoardCycle: { day: D + 1 }, refreshes: 0, taken: [], bank: { gold: 65 } });
+    applied(t.send({ kind: 'hire', index: 0, boardDay: D + 1, boardRefresh: 0 }).answer);
+    expect(t.game().profile.bank.gold).toBe(25);
+    expect(t.host.verify()).toMatchObject({ ok: true, seq: 7 });
+  });
+});
+
 describe('P09 ledger: server-stamped day', () => {
   it('a sweep runs on the server day, pays once and records one receipt', () => {
     const t = setup(); const before = t.game().profile.bank.ore;

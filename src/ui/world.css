@@ -225,7 +225,6 @@ h1, h2, h3, .primary, .secondary { font-family: var(--font-heading); font-weight
 .chest[data-tier=rare][data-open=false] { filter: drop-shadow(0 2px 2px #08121fa0) drop-shadow(0 0 6px #f2d59680); }
 .chest.lv-chest-open { animation: chest-open 520ms var(--ease-out) 1; transform-origin: 50% 92%; }
 @keyframes chest-open { 0% { transform: translate(-50%, -100%) scale(1); } 40% { transform: translate(-50%, -100%) scale(1.16); } 100% { transform: translate(-50%, -100%) scale(1); } }
-.item-art { flex: none; display: inline-block; width: 40px; height: 40px; background: url('/assets/world/items.webp') calc(var(--fx, 0) * -40px) 0 / 120px 40px no-repeat; }
 .pack-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .pack-list li { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 4px; border-bottom: 1px solid #e8f5ff14; }
 .pack-list li[data-resource=ore] > .icon { color: var(--veil-cyan); } .pack-list li[data-resource=ember] > .icon { color: #ffb27a; } .pack-list li[data-resource=seal] > .icon { color: var(--gold-light); }
@@ -405,7 +404,7 @@ h1, h2, h3, .primary, .secondary { font-family: var(--font-heading); font-weight
 .lobby-header .eyebrow { color: #c5e1e6; font-size: 12px; }
 .lobby-header h1 { font-size: 19px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lobby-bank { display: flex; gap: 12px; }
-.lobby-bank span { display: inline-flex; align-items: center; gap: 4px; font: 600 16px var(--font-heading); font-variant-numeric: tabular-nums; }
+.lobby-bank > .glass-capsule { display: inline-flex; align-items: center; gap: 4px; font: 600 16px var(--font-heading); font-variant-numeric: tabular-nums; }
 .lobby-bank span:first-child .icon { color: var(--veil-cyan); } .lobby-bank span:last-child .icon { color: var(--gold-light); }
 .lobby-bank .icon { width: 18px; height: 18px; }
 .lobby-result { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 16px; font-size: 13px; line-height: 1.5; }
@@ -625,7 +624,7 @@ h1, h2, h3, .primary, .secondary { font-family: var(--font-heading); font-weight
 #map-grid[data-art="mine"] .secret-wall { --mx: 2; --my: 2; }
 #map-grid[data-art="mine"] .secret-wall.found { --mx: 3; }
 
-.hud-summary > .hud-tide[data-mine] {
+.hud-summary > .hud-tide {
   justify-self: end;
   max-width: 100%;
   white-space: normal;

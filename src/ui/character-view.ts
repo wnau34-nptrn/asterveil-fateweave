@@ -11,7 +11,7 @@ import { heroStage, starRow } from './portraits';
 import { tomeLineText, tomeSizeText, heroText, itemLines, itemName, itemOwner, passiveText, rarityText, setText, skillDescription, specialText, bigBranches, talentBranches, talentHelp, wornSets, slotIcon, slotText, gearStatName, statText } from './th';
 import { statLines } from '../core/world/equipment';
 import { markedSkillExample, characterSkillMetric, characterStats, type CharacterState } from './character-metrics';
-import { gearArt, riftCoreArt, setEmblem, tomeArt } from './equip-art';
+import { gearArt, itemArt, riftCoreArt, setEmblem, tomeArt } from './equip-art';
 
 export const characterTabs = { overview: 'ภาพรวม', gear: 'อุปกรณ์', skills: 'สกิล', talents: 'ผังสกิล', develop: 'พัฒนา' } as const;
 export type CharacterTab = keyof typeof characterTabs;
@@ -54,7 +54,7 @@ function skillLevelRow(h: HeroDefinition, a: ActionId, template: EncounterDefini
   const next = { ...h, skillLevels: { ...h.skillLevels, [a]: level + 1 } }, now = characterSkillMetric(a, h, template), up = characterSkillMetric(a, next, template);
   const d = withParty(template, [h]), dn = withParty(template, [next]), cd = skillCooldown(d, h.id, a), cdNext = skillCooldown(dn, h.id, a), shield = levelBarrier(dn, h.id, a) - levelBarrier(d, h.id, a);
   const gain = [now.value !== undefined && up.value !== undefined && up.value !== now.value ? `${now.label} ${now.value} <em class="up">▲ ${up.value}</em>` : '', cdNext < cd ? `คูลดาวน์ ${cd} <em class="up">▲ ${cdNext}</em>` : '', shield > 0 ? `ผู้ใช้ได้โล่ <em class="up">▲ ${levelBarrier(dn, h.id, a)}</em>` : ''].filter(Boolean).join(' · ');
-  const chips = `<span class="tome-chip" data-line="${line}">${tomeArt(line, cost.size)}${tomeLineText[line]}${tomeSizeText[cost.size]} ×${cost.tomes} <small>(มี ${tomes.bag[line][cost.size]})</small></span><span class="tome-chip">${icon('gold')}${cost.gold} <small>(มี ${tomes.gold})</small></span>${cost.core ? `<span class="tome-chip">${riftCoreArt()}แก่นรอยแยก ×${cost.core} <small>(มี ${tomes.core})</small></span>` : ''}`;
+  const chips = `<span class="tome-chip" data-line="${line}">${tomeArt(line, cost.size)}${tomeLineText[line]}${tomeSizeText[cost.size]} ×${cost.tomes} <small>(มี ${tomes.bag[line][cost.size]})</small></span><span class="tome-chip">${itemArt('gold')}${cost.gold} <small>(มี ${tomes.gold})</small></span>${cost.core ? `<span class="tome-chip">${riftCoreArt()}แก่นรอยแยก ×${cost.core} <small>(มี ${tomes.core})</small></span>` : ''}`;
   return `${head}${gain ? `<p class="skill-next">Lv${level + 1}: ${gain}</p>` : ''}<details class="skill-level-preview"><summary>เทียบผล Lv${level} → Lv${level+1}</summary><p><b>ปัจจุบัน Lv${level}:</b> ${skillDescription(a,h.id,d)}</p><p><b>ถัดไป Lv${level+1}:</b> ${skillDescription(a,h.id,dn)}</p><small>คำอธิบายตามเลเวล · ผลจริงขึ้นกับเงื่อนไขการต่อสู้</small></details><div class="skill-level-cost">${chips}</div><button id="skill-up-${a}" data-world="skill-level" data-level="${a}" class="${why ? 'secondary' : 'primary'} skill-up" aria-disabled="${!!why}" aria-label="ตรวจรายการเพิ่ม Lv ${d.skills[a].name} เป็น Lv${level + 1}${why ? ` · ${levelWhy[why] ?? why}` : ''}">${icon('act-confirm')}ตรวจรายการเพิ่ม Lv${why ? `<small>${levelWhy[why] ?? why}</small>` : ''}</button>`;
 }
 // The camp's tomes and the trainer's trades (up a size in this member's line, or another line's tomes into it).
@@ -67,6 +67,23 @@ export function tomeSection(map: MapDefinition, id: string, tomes: SkillTomeView
   const swaps = TOME_LINES.filter(l => l !== line).flatMap(l => TOME_SIZES.filter(z => tomes.bag[l][z] >= r.swap).map(z => button(`tome-swap-${l}-${z}`, l, z, line, `${tomeLineText[l]}${tomeSizeText[z]} ${r.swap} → ${tomeLineText[line]}${tomeSizeText[z]} 1`))).join('');
   return `<h3>${lineIcon('tab-skills')} ตำราศึกของค่าย</h3><ul class="tome-bag">${bag}</ul><p class="camp-note">แก่นรอยแยก ${tomes.core} · เหรียญทอง ${tomes.gold} · ${heroText[id]!.name}ใช้ตำรา${tomeLineText[line]}</p>
     <details class="tome-trade"><summary>แลกตำราที่ครูฝึก</summary><div class="tome-trade-list">${ups}${swaps}</div><p class="camp-note">แลกขึ้นในสายเดียวกัน หรือเปลี่ยนสาย ${r.swap} เล่ม → 1 เล่มขนาดเดิม · แลกกลับไม่ได้</p></details>`;
+}
+// Skill page list (owner 2026-11-28): one card per skill with its numbers, a folded description and
+// level-up, and the install action on the right — no picker. `action` is the right-hand control.
+export function skillCard(h: HeroDefinition, base: HeroDefinition, a: ActionId, template: EncounterDefinition, map: MapDefinition, member: MemberProgress, tomes: SkillTomeView | undefined, action: string, selected: boolean, levelOpen = false, foot = '', canLevel = true): string {
+  const data = withParty(template, [h]), tree = isBigTree(map.talents[h.id]) ? treeSkillState(map, h, base, member, data) : undefined;
+  const metric = characterSkillMetric(a, h, template), marked = h.gear?.boss?.power === 'focus' ? markedSkillExample(a, h, template) : undefined, cd = skillCooldown(data, h.id, a);
+  const note = a === 'attack' ? 'ใช้ได้เสมอ · ไม่กินช่อง' : tree ? tree.note(a, cd).replace(' (เลือกในแท็บความถนัด)', '') : h.actions.includes(a) ? cd ? `คูลดาวน์ ${cd} รอบ` : 'ใช้ได้ทุกเทิร์น' : 'ยังล็อก · ปลดที่ ★3';
+  const level = a === 'attack' || !canLevel ? '' : `<details class="skill-level-fold"${levelOpen ? ' open' : ''}><summary>เพิ่ม Lv · Lv${skillLevelOf(member, a)}/${map.progression.skillLevels.max}</summary>${skillLevelRow(h, a, template, map, member, tomes?.open ? tomes : undefined)}</details>`;
+  return `<li id="skill-card-${a}" class="skill-card" data-skill="${a}"${selected ? ' data-selected="true"' : ''}><div class="skill-card-head">${icon(a)}<div><b>${data.skills[a].name}${a === 'attack' ? '' : ` <small>Lv${skillLevelOf(member, a)}</small>`}</b><small>${note}</small></div><div class="skill-card-action">${action}</div></div>
+    <p class="skill-metric">${metric.label}${metric.value === undefined ? '' : ` <strong>${metric.value}</strong>`} · ${metric.target}${metric.secondary ? `<br>${metric.secondary.label} <strong>${metric.secondary.value}</strong>` : ''}</p><small>${metric.scaling}</small>
+    <details class="skill-description"><summary>อ่านเงื่อนไขท่า</summary><p>${skillDescription(a, h.id, data)}</p></details>${level}${marked === undefined ? '' : `<p class="boss-skill-example">ตัวอย่างศัตรูติดตรา ยังไม่ลงมือและเล็งเพื่อน รอบแรก สิทธิ์พร้อม: ดาเมจเป้าหมายหลัก ${marked} · ไม่มีสถานะอื่น ไม่ใช่ดาเมจรับประกัน</p>`}${foot}</li>`;
+}
+// The class passive (folded) and boss-gear power shown once under the skill list.
+export function skillExtras(h: HeroDefinition, base: HeroDefinition, stars: number, template: EncounterDefinition, map: MapDefinition, member: MemberProgress): string {
+  const data = withParty(template, [h]), tree = isBigTree(map.talents[h.id]) ? treeSkillState(map, h, base, member, data) : undefined, unlock = tree ? undefined : base.unlocks;
+  const passive = unlock ? `<div class="character-passive"><strong>${passiveText[unlock.passive].name}</strong><p>${stars >= 5 ? 'ปลดล็อกแล้ว' : 'ยังล็อก · ปลดที่ ★5'}</p><p>${passiveText[unlock.passive].help(data)}</p></div>` : tree?.passive ?? '';
+  return `${h.gear?.boss ? `<h3>พลังอุปกรณ์บอส</h3><ul class="boss-power-list">${heroBossEffect(h)}</ul>` : ''}${passive ? `<details class="skill-passives"><summary>พาสซีฟประจำอาชีพ</summary>${passive}</details>` : ''}`;
 }
 export function characterSkills(h: HeroDefinition, base: HeroDefinition, stars: number, template: EncounterDefinition, map?: MapDefinition, member?: MemberProgress, tomes?: SkillTomeView, selected?:ActionId): string {
   const data = withParty(template, [h]), tree = map && member && isBigTree(map.talents[h.id]) ? treeSkillState(map, h, base, member, data) : undefined;

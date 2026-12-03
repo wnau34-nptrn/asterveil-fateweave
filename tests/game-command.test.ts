@@ -1,6 +1,7 @@
 import { sweep } from '../src/core/world/sweep';
 import { claimBoard } from '../src/core/world/board';
 import { gachaExchange, gachaPull } from '../src/core/world/gacha';
+import { choosePet, feedPet, hatchEgg } from '../src/core/world/pets';
 import { claimWorldBoss, worldBossAttempt } from '../src/core/world/world-boss';
 import { describe, expect, it } from 'vitest';
 import { encounterById as lookup } from '../src/content/encounters/catalog';
@@ -19,6 +20,7 @@ import { formation } from '../src/core/world/formation';
 import { craftBossItem } from '../src/core/world/world-boss';
 import { craftWeapon, enhanceTo, fuse, lockEquipment, raiseItemLevel, reroll, smelt, transferAffix } from '../src/core/world/forge';
 import { applyPreset, applyRunPreset, clearPreset, renamePreset, savePreset } from '../src/core/world/presets';
+import { autoTeam } from '../src/core/world/auto-team';
 import {
   activeGuides, brew, buy, canWithdraw, chooseLoadout, claimGuide, claimRunGuide, claimQuest, COMMANDER_COLORS, COMMANDER_CRESTS, createCommander, depart, dismiss,
   equip, hire, learnTalent, newProfile, refreshBoard, resetTalents, salvage, setArchived, setPartyLane, settle, unequip, upgrade,
@@ -89,6 +91,7 @@ function turns(g: Game, limit = 400): Command[] {
 }
 
 const gachaGame = (): Game => { const g = campGame(); g.profile.veteran = true; g.profile.gacha = { tickets: 10, points: 80, serial: 0, history: [] }; return g; };
+const petGame = (): Game => { const g = campGame(); g.profile.pets = { eggs: 1, shards: 0, owned: [], from: ['moon-lake'] }; return g; };
 type Direct = (g: Game) => ProfileResult | WorldResult | { game: Game } ;
 interface Case { game: () => Game; cmd: GameCommand; direct: Direct; seeds?: number[] }
 const P = (g: Game) => g.profile, R = (g: Game) => g.run!;
@@ -98,6 +101,7 @@ const CASES: Record<CommandKind, Case> = {
   createCommander: { game: () => campGame(), cmd: { kind: 'createCommander', commander, replace: true }, seeds: [99],
     direct: () => ({ game: { profile: createCommander(newProfile(home, 99, home.firstCompany), commander).profile, run: null } }) },
   hire: { game: campGame, cmd: { kind: 'hire', index: 0 }, direct: g => hire(P(g), home, lookup, 0) },
+  syncHireBoard: { game: campGame, cmd: { kind: 'syncHireBoard', day: 20_000 }, direct: g => ({ game: { ...g, profile: { ...g.profile, hireBoardCycle: { day: 20_000, legacyReturns: g.profile.returns } } } }) },
   refreshBoard: { game: campGame, cmd: { kind: 'refreshBoard' }, direct: g => refreshBoard(P(g), home) },
   buy: { game: campGame, cmd: { kind: 'buy', item: 'repel' }, direct: g => buy(P(g), home, 'repel') },
   smelt: { game: campGame, cmd: { kind: 'smelt', dust: 1 }, direct: g => smelt(P(g), home, 1) },
@@ -106,7 +110,7 @@ const CASES: Record<CommandKind, Case> = {
   dismiss: { game: campGame, cmd: { kind: 'dismiss', heroId: 'lio' }, direct: g => dismiss(P(g), home, 'lio') },
   placeMember: { game: campGame, cmd: { kind: 'placeMember', heroId: 'lio', group: 'deployed', lane: 'back' }, direct: g => placeCampMember(P(g), home, lookup, 'lio', 'deployed', undefined, 'back') },
   setPartyLane: { game: campGame, cmd: { kind: 'setPartyLane', heroId: 'guardian', lane: flip(campProfile().party, 'guardian') }, direct: g => setPartyLane(P(g), home, lookup, 'guardian', flip(P(g).party, 'guardian')) },
-  preset: presetCase('save'),
+  preset: presetCase('save'), autoTeam: { game: campGame, cmd: { kind: 'autoTeam' }, direct: g => autoTeam(P(g), home, lookup) },
   raiseSkill: { game: () => campGame({ tomes: { bulwark: { small: 30, medium: 30, large: 30 }, blade: { small: 30, medium: 30, large: 30 }, accord: { small: 30, medium: 30, large: 30 } } }),
     cmd: { kind: 'raiseSkill', heroId: 'guardian', action: 'guard' }, direct: g => raiseSkill(P(g), maps, home, lookup, 'guardian', 'guard') },
   tradeTomes: { game: () => campGame({ tomes: { bulwark: { small: 30, medium: 0, large: 0 }, blade: { small: 0, medium: 0, large: 0 }, accord: { small: 0, medium: 0, large: 0 } } }), cmd: { kind: 'tradeTomes', line: 'bulwark', size: 'small', to: 'blade' },
@@ -145,6 +149,10 @@ const CASES: Record<CommandKind, Case> = {
   craftBossItem: { game: () => campGame({ bossShards: { kragmor: 41 } }), cmd: { kind: 'craftBossItem', boss: 'kragmor', affixes: ['armour', 'regen'], set: 'dawn' }, direct: g => craftBossItem(P(g), maps, 'kragmor', ['armour', 'regen'], 'dawn') },
   claimWorldBoss: { game: campGame, cmd: { kind: 'claimWorldBoss', id: 's-50', week: 2857, day: 20000 }, direct: g => claimWorldBoss(P(g), maps, 's-50', 2857, 2857) },
   gachaPull: { game: gachaGame, cmd: { kind: 'gachaPull', count: 10, config: home.gacha.version }, seeds: [12345], direct: g => gachaPull(P(g), maps, home, 10, home.gacha.version, 12345) },
+  hatchEgg: { game: petGame, cmd: { kind: 'hatchEgg', pet: 'meadow_fox' }, direct: g => hatchEgg(P(g), maps, home, 'meadow_fox') },
+  choosePet: { game: () => { const g = petGame(); g.profile.pets!.owned.push({ kind: 'thicket_piglet', level: 1, exp: 0 }); return g; }, cmd: { kind: 'choosePet', pet: 'thicket_piglet' }, direct: g => choosePet(P(g), maps, 'thicket_piglet') },
+  feedPet: { game: () => { const g = petGame(); g.profile.pets!.owned.push({ kind: 'thicket_piglet', level: 1, exp: 0 }); g.profile.campXp = 1e6; g.profile.bank.gold = 100; return g; },
+    cmd: { kind: 'feedPet', pet: 'thicket_piglet', bags: 1, food: 'gold' }, direct: g => feedPet(P(g), maps, home, 'thicket_piglet', 1, 'gold') },
   gachaExchange: { game: gachaGame, cmd: { kind: 'gachaExchange', heroId: 'kael', config: home.gacha.version }, direct: g => gachaExchange(P(g), maps, home, 'kael', home.gacha.version) },
   depart: { game: campGame, cmd: { kind: 'depart', mapId: home.id, hard: false }, seeds: [7], direct: g => { const out = depart(P(g), home, lookup, 7); return { game: { profile: { ...out.profile, last: null }, run: out.run } }; } },
   move: { game: () => runGame(), cmd: { kind: 'move', dir: openDir() }, direct: g => move(R(g), home, openDir(), lookup) },
@@ -217,6 +225,24 @@ describe("P09-02a command layer", () => {
       { kind: 'hire', index: 1.5 }, { kind: 'hire', index: '0' }, { kind: 'travel', to: { x: 1 } }, { kind: 'salvage', uids: [1, 'a'] },
       { kind: 'battle', commands: [{ beat: 0, heroId: 'a', action: 'attack' }] }, { kind: 'battle', commands: [{ beat: 0, heroId: 'a', action: 'attack', targetId: 'b', hp: 9 }] },
       { kind: 'depart', hard: 'yes' }, { kind: '__proto__' }, { kind: 'toString' }]) expect(parseCommand(bad)).toBeUndefined();
+  });
+  it('uses the server day for rollover and refuses a hire from yesterday’s lineup', () => {
+    const day = 20_000, game = campGame();
+    expect(applyCommand(game, { kind: 'syncHireBoard', day }, { ...ctx(), clock: { day } })).toEqual({ rejected: 'client_day' });
+    const opening = applyCommand(game, { kind: 'syncHireBoard' }, { ...ctx(), clock: { day } });
+    if (isRejected(opening)) throw new Error(opening.rejected);
+    expect(applyCommand(opening.game, { kind: 'hire', index: 0, boardDay: day, boardRefresh: 0 }, { ...ctx(), clock: { day: day + 1 } })).toEqual({ rejected: 'hire_board_changed' });
+    expect(applyCommand(opening.game, { kind: 'refreshBoard', boardDay: day, boardRefresh: 0 }, { ...ctx(), clock: { day: day + 1 } })).toEqual({ rejected: 'hire_board_changed' });
+    const current = applyCommand(opening.game, { kind: 'syncHireBoard' }, { ...ctx(), clock: { day: day + 1 } });
+    if (isRejected(current)) throw new Error(current.rejected);
+    expect(applyCommand(current.game, { kind: 'hire', index: 0, boardDay: day, boardRefresh: 0 }, ctx())).toEqual({ rejected: 'hire_board_changed' });
+    const reroll = applyCommand(current.game, { kind: 'refreshBoard', boardDay: day + 1, boardRefresh: 0 }, ctx());
+    if (isRejected(reroll)) throw new Error(reroll.rejected);
+    expect(reroll.game.profile.bank.gold).toBe(current.game.profile.bank.gold - 15);
+    expect(applyCommand(reroll.game, { kind: 'hire', index: 0, boardDay: day + 1, boardRefresh: 0 }, ctx())).toEqual({ rejected: 'hire_board_changed' });
+    const recruited = applyCommand(reroll.game, { kind: 'hire', index: 0, boardDay: day + 1, boardRefresh: 1 }, ctx());
+    if (isRejected(recruited)) throw new Error(recruited.rejected);
+    expect(recruited.game.profile.bank.gold).toBe(reroll.game.profile.bank.gold - 40);
   });
   it('rejects with the rules’ reason, at commit, in the wrong place or with a stale target', () => {
     expect(applyCommand(null, { kind: 'hire', index: 0 }, ctx())).toEqual({ rejected: 'noGame' });

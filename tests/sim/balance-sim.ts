@@ -47,7 +47,9 @@ let map: MapDefinition = chapterOne;
 let checks = false;
 // Battles about to start, kept for tuning probes (`capture` set by the caller).
 export const captured: { company: string; mapId: string; label: string; hard: boolean; state: ExpeditionState }[] = []; let capture = false; let company = '';
-export const setCapture = (on: boolean) => { capture = on; captured.length = 0; };
+// `all` (PET-4 ablation) also keeps random and event fights.
+let captureAll = false;
+export const setCapture = (on: boolean, all = false) => { capture = on; captureAll = on && all; captured.length = 0; };
 export const useMap = (m: MapDefinition) => { map = m; };
 // Tuning probes: called after every battle and expedition of a campaign (unset in normal runs).
 export const hooks: { depart?: (p: Profile, mapId: string) => void; battle?: (s: ExpeditionState, label: string, won: boolean, before: number, mapId: string, company: string) => void; run?: (s: ExpeditionState, outcome: RunOutcome, mapId: string, company: string) => void } = {};
@@ -206,7 +208,7 @@ function fight(s: ExpeditionState, report: ExpeditionReport, style: Style): { st
   const b = s.battle!; const mini = b.kind === 'elite' && map.elites.find(e => e.id === b.source)?.mini;
   const label = b.kind === 'elite' ? (mini ? 'mini' : map.elites.find(e => e.id === b.source)?.forced ? 'elite-forced' : 'elite-optional') : b.kind === 'event' ? `event-${map.events.find(e => e.id === b.source)?.kind}` : b.kind;
   if (checks && (b.kind === 'boss' || b.kind === 'elite')) shadows(s, label, report);
-  if (capture && (b.kind === 'boss' || b.kind === 'elite')) captured.push({ company, mapId: map.id, label, hard: !!s.hard, state: structuredClone(s) });
+  if (capture && (captureAll || b.kind === 'boss' || b.kind === 'elite')) captured.push({ company, mapId: map.id, label, hard: !!s.hard, state: structuredClone(s) });
   const { bs, low } = playOut(s, style); const before = hpPercent(s);
   const r = finishBattle(recordBattle(s, map, lookup, bs.commands), map, lookup);
   const st = (report.battles[label] ??= { fought: 0, won: 0, hpAfter: 0, low: 0 }); st.fought++; st.low += low;

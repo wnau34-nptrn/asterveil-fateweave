@@ -2,14 +2,15 @@ import {startBossPlan} from './boss-equipment';
 import {startHunt} from './targeted-loot';
 import {storageCap,departureBlocked} from './storage';
 import { memberTalentReason, talentPoints, talentsSpent, treeClears } from './talents';
+import { runPet, settlePetEgg, settlePetShards } from './pets';
 import type { Lane, GuideDefinition, GuideKind, LobbyFeature, Commander, ShopItemId, SideQuestKind, ExpeditionState, Gear, GearSlot, Item, MapDefinition, PotionId, Potions, Profile, ProfileResult, RunOutcome, TalentNode } from './types';
 import { rollItem, salvageValue } from './equipment';
 import { addTomes, dismissTomes, emptyTomes, firstClearTomes, tomeCount } from './tomes';
 import { GEAR_SLOTS, PARTY_SLOTS, POTION_IDS, SET_IDS } from './types';
-import { draftPick, heroCatalog, levelOf, loadoutReason, memberDef, newExpedition, questComplete, storyDone, recommendedLane, rollPercent, reserveCap, rosterIds, type EncounterLookup } from './world';
+import { draftPick, heroCatalog, levelOf, loadoutReason, memberDef, newExpedition, questComplete, reveal, storyDone, recommendedLane, rollPercent, reserveCap, rosterIds, type EncounterLookup } from './world';
 import { laneReason, withLane } from './formation';
 import { dropFromPresets } from './presets';
-import { settleBoard } from './board';
+import { MAX_BOARD_DAY, settleBoard } from './board';
 import { bankFits, clampBank, clampPotions, clampTomes, potionsFit, RIFT_CORE_CAP, TOME_CAP } from './caps';
 import type { ActionId } from '../battle/types';
 
@@ -25,8 +26,7 @@ export function newProfile(map: MapDefinition, seed: number, first: readonly str
     forgeLevel: map.equipment.forge.itemLevel.baseCap, bank: { ore: 0, gold: 0, shard: 0, dust: 0 }, items: [], overflow:[],storageTier:0, nextItem: 1, forge: 0, potions: { salve: 0, tonic: 0, repel: 0, calm: 0 }, quests: {}, shop: {}, refreshes: 0, smelted: 0, taken: [], expeditions: 0, completes: 0, cleared: [], last: null,
   };
 }
-// The featured-slot lineup is stored with each board (save v47), so a game update that adds a character changes the
-// open board only at its next return/refresh.
+// Store the featured slot with the board so a content update cannot move it before the next rotation.
 export const featuredLineup = (map: MapDefinition): string[] => [...map.company.featured ?? []];
 const blocked = (profile: Profile, reason: string): ProfileResult => ({ profile, event: { type: 'blocked', reason } });
 
@@ -61,8 +61,8 @@ export function renameCamp(initial: Profile, camp: string): ProfileResult {
   return { profile, event: { type: 'commander' } };
 }
 
-// The board is derived from (seed, returns): reloads cannot re-roll it and it refreshes
-// every time an expedition comes home. Company members can be offered (duplicates).
+// Daily boards use the player seed and game day. Legacy boards use the return and paid refresh counters so
+// the initial rotation can keep the exact existing offers and already hired slots through the first day.
 // Every character a company can still take on anew: the catalog without the parked ones (OD-14).
 export const hireable = (map: MapDefinition, lookup: EncounterLookup): string[] => heroCatalog(lookup, map).map(h => h.id).filter(id => !map.company.parked?.includes(id));
 export function boardOfferCount(map: MapDefinition, lookup: EncounterLookup, frozen = false, featured?: readonly string[]): number {
@@ -72,8 +72,9 @@ export function boardOffers(profile: Profile, map: MapDefinition, lookup: Encoun
   const catalog = hireable(map, lookup);
   const featured = profile.boardPool ? [] : (profile.boardFeatured ?? map.company.featured ?? []).filter(id => catalog.includes(id));
   const pool = profile.boardPool ?? catalog.filter(id => !featured.includes(id)); const offers: string[] = [];
-  // A paid refresh (4A) redraws the board; with no refresh it is the same board as before.
-  const salt = (Math.imul(profile.returns + 1, 0x2c1b3c6d) ^ Math.imul(profile.refreshes, 0x165667b1)) >>> 0;
+  const cycle = profile.hireBoardCycle;
+  const rotation = cycle?.legacyReturns ?? cycle?.day ?? profile.returns;
+  const salt = (Math.imul(rotation + 1, 0x2c1b3c6d) ^ Math.imul(profile.refreshes, 0x165667b1)) >>> 0;
   for (let i = 0; offers.length < Math.min(map.company.offers, pool.length); i++) {
     const left = pool.filter(id => !offers.includes(id));
     offers.push(left[(rollPercent(profile.seed ^ salt, i) * 7919 + i) % left.length]!);
@@ -82,10 +83,21 @@ export function boardOffers(profile: Profile, map: MapDefinition, lookup: Encoun
   if (featured.length) offers.push(featured[(rollPercent(profile.seed ^ salt ^ 0x4f1bbcdc, 0) * 7919) % featured.length]!);
   return offers;
 }
+export function advanceHireBoard(profile: Profile, map: MapDefinition, day: number): Profile {
+  if (!Number.isInteger(day) || day < 0 || day > MAX_BOARD_DAY) return profile;
+  const cycle = profile.hireBoardCycle;
+  if (!cycle) return { ...profile, hireBoardCycle: { day, legacyReturns: profile.returns } };
+  if (day <= cycle.day) return profile;
+  const next = { ...profile, hireBoardCycle: { day }, boardFeatured: featuredLineup(map), taken: [], refreshes: 0 };
+  delete next.boardPool;
+  return next;
+}
+export const hireCost = (profile: Profile, map: MapDefinition): number =>
+  profile.hireBoardCycle ? map.company.dailyHireCost : map.company.hireCost;
 export function hireReason(profile: Profile, map: MapDefinition, lookup: EncounterLookup, index: number): string {
   const id = boardOffers(profile, map, lookup)[index];
   if (!id || profile.taken.includes(index)) return 'taken';
-  if (profile.bank.gold < map.company.hireCost) return 'gold';
+  if (profile.bank.gold < hireCost(profile, map)) return 'gold';
   return profile.members[id] && profile.members[id]!.stars >= map.company.maxStars ? 'maxed' : '';
 }
 // P02 (OD-11): the reserve unlocked by chapter: one entry of `company.reserveSlots` per map cleared (the last from then
@@ -102,7 +114,7 @@ export function hire(initial: Profile, map: MapDefinition, lookup: EncounterLook
   const reason = hireReason(initial, map, lookup, index); if (reason) return blocked(initial, reason);
   const profile = structuredClone(initial); const id = boardOffers(profile, map, lookup)[index]!;
   const duplicate = !!profile.members[id];
-  profile.bank.gold -= map.company.hireCost; profile.taken.push(index);
+  profile.bank.gold -= hireCost(profile, map); profile.taken.push(index);
   if (duplicate) addDuplicate(profile, map, id);
   else {
     profile.members[id] = { stars: 1, shards: takePending(profile, id) }; profile.company.push(id);
@@ -318,6 +330,9 @@ export function depart(initial: Profile, map: MapDefinition, lookup: EncounterLo
   run.hunt=startHunt(profile);if(map.bossCharm)run.bossLoot=startBossPlan(profile,map);
   if (hard) run.hard = true;
   if (day !== undefined) run.day = day;
+  // PET-1: the chosen pet comes along at its current level and stays for the whole expedition.
+  // PET-2: its farsight opens the starting fog too.
+  const pet = runPet(profile); if (pet) { run.pet = pet; reveal(run, map); }
   // Map 4: the ferryman's boat, once his story has paid, sails on every later run of that map.
   if (map.story?.boat && profile.storyQuests?.includes(map.id)) run.boat = true;
   // Story recruits not yet in the company (owner 2026-10-23). Before the prologue they come along as guests in free
@@ -435,6 +450,10 @@ export function settle(initial: Profile, settled: ExpeditionState, outcome: RunO
   if (outcome === 'complete' && !run.hard && !profile.cleared.includes(run.mapId) && map.firstClearTickets) {
     const g = (profile.gacha ??= { tickets: 0, points: 0, serial: 0, history: [] }); g.tickets = Math.min(map.gacha.ticketCap, g.tickets + map.firstClearTickets);
   }
+  // PET-1 (OD-63): an egg map's first normal clear pays one choice egg.
+  settlePetEgg(profile, run, outcome, map);
+  // PET-6: elites beaten on an elite-shard map pay egg shards.
+  settlePetShards(profile, run, map);
   if (outcome === 'complete' && !profile.cleared.includes(run.mapId)) profile.cleared.push(run.mapId);
   if (outcome === 'complete' && run.hard && !profile.clearedHard?.includes(run.mapId)) {
     (profile.clearedHard ??= []).push(run.mapId); const r = map.progression.hardFirstClear; profile.bank.gold += r.gold; profile.bank.shard += r.shard;
@@ -453,7 +472,10 @@ export function settle(initial: Profile, settled: ExpeditionState, outcome: RunO
   }
   // A return home cannot be refused: what passes a storage ceiling is lost (caps.ts), so the profile always saves.
   clampBank(profile.bank); clampPotions(profile.potions);
-  profile.returns++; delete profile.boardPool; profile.boardFeatured = featuredLineup(map); profile.taken = []; profile.shop = {}; profile.refreshes = 0; profile.smelted = 0;
+  profile.returns++; profile.shop = {}; profile.smelted = 0;
+  if (!profile.hireBoardCycle) {
+    delete profile.boardPool; profile.boardFeatured = featuredLineup(map); profile.taken = []; profile.refreshes = 0;
+  }
   profile.last = { outcome, ore, gold, shard, steps: run.steps, wins: run.wins, items, salvaged, ...(tomeCount(tomes) ? { tomes: Math.min(TOME_CAP, tomeCount(tomes)) } : {}),
     ...(events.length ? { events } : {}), ...(story ? { story } : {}) };
   return profile;
@@ -554,7 +576,6 @@ export function claimGuide(initial: Profile, maps: readonly MapDefinition[], id:
   return { profile, event: { type: 'guide', id, skipped: skip } };
 }
 
-// ---- Camp market and board refresh (4A): paid in gold coins, limited per return home. ----
 export function refreshReason(profile: Profile, map: MapDefinition): string {
   const cost = map.shop.refreshCosts[profile.refreshes];
   if (cost === undefined) return 'limit';

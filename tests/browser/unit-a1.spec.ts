@@ -6,7 +6,7 @@ const saved=(page:Page)=>page.evaluate(()=>localStorage.getItem('unit-a1-committ
 async function ready(page:Page,query:string){
  await page.goto(`tests/browser/fixtures/unit-a1.html?${query}`);
  await expect(page.locator('canvas')).toBeVisible();
- await expect.poll(()=>page.evaluate(()=>window.unitA1QA.frames().weaver?.[0]?.texture)).toBe('unit-pilot-eira');
+ await expect.poll(()=>page.evaluate(()=>window.unitA1QA.frames().weaver?.[0]?.texture)).toMatch(/^unit-(pilot|idle)-eira$/);
  if(await page.locator('#start').count())await page.locator('#start').click();
 }
 for(const action of eiraActions)test(`A1 ${action}: windup, release, Seed Spark and exact committed result at 390px`,async({browser},info)=>{
@@ -38,7 +38,7 @@ for(const [speed,intensity,motion] of [['fast','standard','no-preference'],['nor
  await page.locator('#action-bolt').click();await page.locator('#target-b1').click();const committed=await saved(page);
  await expect(page.locator('#skip-turn')).toBeHidden();expect(await saved(page)).toBe(committed);
  expect(await page.evaluate(()=>window.unitA1QA.state())).toEqual(await page.evaluate(()=>window.unitA1QA.expected()));
- expect(await page.evaluate(()=>window.unitA1QA.frames().weaver![0]!.frame)).toBe('0');
+ {const f=await page.evaluate(()=>window.unitA1QA.frames().weaver![0]!);expect(f.frame==='0'||f.texture==='unit-idle-eira',`${f.texture}:${f.frame}`).toBe(true);}
  }finally{await ctx.close();}
 });
 for(const change of ['skip','resize','reload','hidden'] as const)test(`A1 ${change} preserves committed command`,async({browser})=>{
@@ -58,7 +58,7 @@ for(const scenario of ['revive','enemy-down'])test(`A1 resolver-owned ${scenario
  if(scenario==='revive')expect(await page.evaluate(()=>window.unitA1QA.frames().weaver![0]!.frame)).toBe('21');
  await page.locator(`#action-${scenario==='revive'?'revive':'attack'}`).click();await page.locator(`#target-${await page.evaluate(()=>window.unitA1QA.target())}`).click();
  await expect(page.locator('#skip-turn')).toBeHidden();
- await expect.poll(()=>page.evaluate(s=>window.unitA1QA.frames()[s==='revive'?'weaver':'b1']![0]!.frame,scenario)).toBe(scenario==='revive'?'0':'21');
+ await expect.poll(async()=>{const f=await page.evaluate(s=>window.unitA1QA.frames()[s==='revive'?'weaver':'b1']![0]!,scenario);return scenario==='revive'?f.frame==='0'||f.texture==='unit-idle-eira':f.frame==='21';}).toBe(true);   // revived Eira: idle or her W1c loop
  expect(await page.evaluate(()=>window.unitA1QA.state())).toEqual(await page.evaluate(()=>window.unitA1QA.expected()));
  await page.screenshot({path:info.outputPath(`${scenario}-390.png`)});
  }finally{await ctx.close();}
@@ -75,7 +75,7 @@ test('A1 late optional textures cannot replace artwork during a committed cast',
  // No renderer frame elapsed: textures have arrived while this committed stage is active.
  expect(await page.evaluate(()=>window.unitA1QA.frames().weaver![0]!.texture)).toBe('battle-units');
  await page.clock.runFor(100);expect(await page.evaluate(()=>window.unitA1QA.frames().weaver![0]!.texture)).toBe('battle-units');
- await page.clock.runFor(3000);expect(await page.evaluate(()=>window.unitA1QA.frames().weaver![0]!.texture)).toBe('unit-pilot-eira');expect(await saved(page)).toBe(committed);
+ await page.clock.runFor(3000);expect(await page.evaluate(()=>window.unitA1QA.frames().weaver![0]!.texture)).toMatch(/^unit-(pilot|idle)-eira$/);expect(await saved(page)).toBe(committed);
  }finally{release();await ctx.close();}
 });
 

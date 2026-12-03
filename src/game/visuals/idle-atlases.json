@@ -1,0 +1,65 @@
+{
+  "lyra": {
+    "image": "lyra_idle.d5416eb7db1f.webp",
+    "atlas": "lyra_idle.d1aef83d4b1c.json",
+    "width": 258,
+    "height": 1764,
+    "frames": 7,
+    "decodedBytes": 1820448,
+    "downloadBytes": 293016
+  },
+  "eira": {
+    "image": "eira_idle.087447bf5ff7.webp",
+    "atlas": "eira_idle.9d91ee8b0b1b.json",
+    "width": 236,
+    "height": 1540,
+    "frames": 7,
+    "decodedBytes": 1453760,
+    "downloadBytes": 253139
+  },
+  "seren": {
+    "image": "seren_idle.a5d95d6db41e.webp",
+    "atlas": "seren_idle.4bca2f5a60dc.json",
+    "width": 182,
+    "height": 1302,
+    "frames": 7,
+    "decodedBytes": 947856,
+    "downloadBytes": 171835
+  },
+  "lio": {
+    "image": "lio_idle.f0621b694396.webp",
+    "atlas": "lio_idle.8ed1d63e7d54.json",
+    "width": 198,
+    "height": 1391,
+    "frames": 7,
+    "decodedBytes": 1101672,
+    "downloadBytes": 190939
+  },
+  "kael": {
+    "image": "kael_idle.f532873db042.webp",
+    "atlas": "kael_idle.b2e07bdc4d2a.json",
+    "width": 183,
+    "height": 1420,
+    "frames": 7,
+    "decodedBytes": 1039440,
+    "downloadBytes": 129991
+  },
+  "wynne": {
+    "image": "wynne_idle.d0476d674761.webp",
+    "atlas": "wynne_idle.2ebe45621f94.json",
+    "width": 147,
+    "height": 1400,
+    "frames": 7,
+    "decodedBytes": 823200,
+    "downloadBytes": 163762
+  },
+  "astrid": {
+    "image": "astrid_idle.4376ab0cbaac.webp",
+    "atlas": "astrid_idle.5c0cd9874b70.json",
+    "width": 152,
+    "height": 1378,
+    "frames": 7,
+    "decodedBytes": 837824,
+    "downloadBytes": 177904
+  }
+}

@@ -16,7 +16,7 @@ export const SESSION_HEADER = 'X-Fateweave-Session';
 export interface ServerClock { day: number; next: number; now: number }
 export interface ServerState { lastSeq: number; view: ClientGame | null; clock?: ServerClock }
 // Commands whose calendar day the server stamps itself (P09 ledger); the device leaves its own day out.
-const DATED_KINDS: ReadonlySet<string> = new Set(['sweep', 'claimBoard', 'worldBoss', 'claimWorldBoss', 'depart']);
+const DATED_KINDS: ReadonlySet<string> = new Set(['sweep', 'claimBoard', 'worldBoss', 'claimWorldBoss', 'depart', 'syncHireBoard']);
 // `deleting` (P09-02g): the account waits for deletion; the game refuses until the player cancels in the account panel.
 export type ServerFailure = 'content_version' | 'unauthorized' | 'network' | 'server' | 'deleting';
 export type ServerOutcome =
@@ -74,6 +74,11 @@ export interface SharedBoss { week: number; hp: number; left: number; accounts: 
 // P11-05: every bar of the week (`boss`: a trio boss or `warden`); `current`/`last` stay the warden's bar.
 export interface SharedBar extends SharedBoss { boss: 'warden' | 'kragmor' | 'valdrakk' | 'morvane'; attempts: number }
 export interface WorldBossStatus { week: number; current: SharedBoss | null; last: SharedBoss | null; bars?: SharedBar[]; lastBars?: SharedBar[] }
+// World Boss leaderboard (owner 2026-11-28): `GET /v1/worldboss/board?boss=&last=1`; handles only, `you` = this account.
+export type WbBoardBoss = 'all' | SharedBar['boss'];
+// `team`: camp level and fielded heroes (id, stars) of the camp's best attempt (none for attempts before 2026-11-28).
+export interface WbBoardRow { rank: number; handle: string; total: number; attempts: number; best: number; you: boolean; team?: { level: number; heroes: [string, number][] } }
+export interface WbBoard { week: number; boss: WbBoardBoss; players: number; rows: WbBoardRow[]; you: { rank: number; total: number; attempts: number; best: number } | null }
 // P11 chat (docs/design/CHAT_P11_TH.md).
 export interface ChatMessage { id: number; handle: string; text: string; at: number; mine: boolean }
 export interface ChatRead { messages: ChatMessage[]; hidden: number[]; last: number; muted: number | null; write: string | null }
@@ -128,7 +133,8 @@ export class ServerClient {
   get day(): number | undefined {
     if (!this.clock) return undefined;
     const { at, server } = this.clock;
-    return server.now + (this.now() - at) >= server.next ? server.day + 1 : server.day;
+    const afterReset = server.now + (this.now() - at) - server.next;
+    return afterReset < 0 ? server.day : server.day + 1 + Math.floor(afterReset / 86_400_000);
   }
 
   private token(): string | null { return this.read(TOKEN_KEY); }
@@ -245,6 +251,13 @@ export class ServerClient {
     if (!token) return null;
     const r = await this.request('/v1/worldboss', { method: 'GET', headers: this.headers(token, false) });
     return r?.status === 200 ? await r.json() as WorldBossStatus : null;
+  }
+  // The week's leaderboard (`null`: offline or the server has none).
+  async worldBossBoard(boss: WbBoardBoss, last: boolean): Promise<WbBoard | null> {
+    const token = this.memoryToken ?? this.token();
+    if (!token) return null;
+    const r = await this.request(`/v1/worldboss/board?boss=${boss}${last ? '&last=1' : ''}`, { method: 'GET', headers: this.headers(token, false) });
+    return r?.status === 200 ? await r.json() as WbBoard : null;
   }
 
   // ---- P09-02d account ----

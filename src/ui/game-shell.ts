@@ -7,10 +7,10 @@ import { bindInfoTabs } from './info-tabs';
 import { rosterIds } from '../core/world/world';
 import { applyCommand, isRejected, type CampCommand, type CommandEvent, type CommandResult, type GameCommand, type RunCommand } from '../core/command/game-command';
 import { clientView, type HireSlot } from '../core/command/client-view';
-import type { ReportPlace, ServerClient, ServerFailure, ServerOutcome, ServerState, WorldBossStatus } from '../platform/server-client';
+import type { ReportPlace, ServerClient, ServerFailure, ServerOutcome, ServerState, WbBoard, WorldBossStatus } from '../platform/server-client';
 import { wbBook, wbEncounter, wbWeekOf } from '../core/world/world-boss';
 import type { WbBossId } from '../core/world/types';
-import { attemptReasonText, claimText, worldBossStartReason } from './world-boss-panel';
+import { attemptReasonText, claimText, worldBossStartReason, type WbRank } from './world-boss-panel';
 import { AccountPanel } from './account-panel';
 import { FeedbackPanel } from './feedback-panel';
 import { ChatPanel } from './chat-panel';
@@ -137,13 +137,18 @@ export class GameShell {
     }, this.eliteArtOf(this.map), lookup(map.tutorialEncounterId));
     const has = <K extends string, V>(k: K, v: V | undefined) => (v !== undefined ? { [k]: v } : {}) as Partial<Record<K, V>>;
     const camp = (cmd: CampCommand) => this.campCommand(cmd);
+    const hireBoardStamp = () => {
+      const profile = this.game?.profile;
+      return profile?.hireBoardCycle ? { boardDay: profile.hireBoardCycle.day, boardRefresh: profile.refreshes } : {};
+    };
     this.lobby = new LobbyUI(views.lobby, map, lookup, heroCatalog(lookup, map), {
-      hire: i => camp({ kind: 'hire', index: i }), refresh: () => camp({ kind: 'refreshBoard' }),
+      hire: i => this.hiringCommand({ kind: 'hire', index: i, ...hireBoardStamp() }),
+      refresh: () => this.hiringCommand({ kind: 'refreshBoard', ...hireBoardStamp() }),
       buy: (item, hero) => camp({ kind: 'buy', item, ...has('heroId', hero) }), smelt: dust => camp({ kind: 'smelt', dust }), upgrade: id => camp({ kind: 'upgrade', heroId: id }),
       archive: (id, archived) => camp({ kind: 'setArchived', heroId: id, archived }),
       dismiss: id => camp({ kind: 'dismiss', heroId: id }), place: (id, group, other, lane) => camp({ kind: 'placeMember', heroId: id, group, ...has('other', other), ...has('lane', lane) }),
       lane: (id, lane, other) => camp({ kind: 'setPartyLane', heroId: id, lane, ...has('other', other) }),
-      preset: (action, slot, name) => camp({ kind: 'preset', action, slot, ...has('name', name) }),
+      preset: (action, slot, name) => camp({ kind: 'preset', action, slot, ...has('name', name) }), autoTeam: () => camp({ kind: 'autoTeam' }),
       skillLevel: (id, action) => camp({ kind: 'raiseSkill', heroId: id, action }),
       tomeTrade: (line, size, to) => camp({ kind: 'tradeTomes', line, size, ...has('to', to) }),
       talent: (id, node) => camp({ kind: 'learnTalent', heroId: id, node }), loadout: (id, actions) => camp({ kind: 'chooseLoadout', heroId: id, actions: [...actions] }), resetTalents: id => camp({ kind: 'resetTalents', heroId: id }),
@@ -158,7 +163,9 @@ export class GameShell {
       salvage: uids => camp({ kind: 'salvage', uids: [...uids] }),
       enhance: (uid,target) => camp({ kind: 'enhance', uid, target }), lock: uid=>camp({ kind: 'lockEquipment', uid }), fuse: (uid,donors) => camp({ kind: 'fuse', uid, ...has('donors', donors ? [...donors] : undefined) }), level:(uid,target)=>camp({ kind: 'raiseItemLevel', uid, target }),
       reroll: (uid, i) => camp({ kind: 'reroll', uid, index: i }), brew: potion => camp({ kind: 'brew', potion }), claim: id => camp({ kind: 'claimQuest', questId: id }), claimBoard: (tab, id, period) => camp({ kind: 'claimBoard', tab, id, period, day: this.today() }),
-      depart: (id, hard) => this.depart(id, hard), startWorldBoss: boss => this.startWorldBoss(boss), craftBossItem: (boss, affixes, set) => camp({ kind: 'craftBossItem', boss, affixes, ...(set ? { set } : {}) }), claimWorldBoss: (id, week) => this.claimWorldBoss(id, week), worldBossStatus: () => this.refreshWorldBoss(),
+      depart: (id, hard) => this.depart(id, hard), startWorldBoss: boss => this.startWorldBoss(boss), craftBossItem: (boss, affixes, set) => camp({ kind: 'craftBossItem', boss, affixes, ...(set ? { set } : {}) }), claimWorldBoss: (id, week) => this.claimWorldBoss(id, week), worldBossStatus: () => this.refreshWorldBoss(), worldBossBoard: rank => this.refreshWorldBossBoard(rank),
+      hatchEgg: pet => camp({ kind: 'hatchEgg', pet }), choosePet: pet => camp({ kind: 'choosePet', ...(pet ? { pet } : {}) }),
+      feedPet: (pet, bags, food) => camp({ kind: 'feedPet', pet, bags, food }),
       gachaPull: count => this.gachaCommand({ kind: 'gachaPull', count, config: this.home.gacha.version }), gachaExchange: heroId => this.gachaCommand({ kind: 'gachaExchange', heroId, config: this.home.gacha.version }),
       sweep: (id, hard) => this.campCommand({ kind: 'sweep', mapId: id, hard, day: this.today(), serial: this.game?.profile.sweep?.count ?? 0 }), home: () => this.showTitle(),
     }, maps);
@@ -183,7 +190,7 @@ export class GameShell {
       if (button.dataset.title === 'continue' && this.game) {
         const s = this.state, g = this.game;
         this.afterImages(s ? s.battle ? this.battleMain() : this.worldMain() : !g.profile.commander ? [lobbyArt('lobby_bg')] : campImages(g.profile).main,
-          () => { if (!this.game) return; if (this.state) this.resume(); else if (!this.game.profile.commander) this.showCommander(false); else this.showLobby(); }, button);
+          () => { if (!this.game) return; if (this.state) this.syncHireBoard(() => this.resume()); else if (!this.game.profile.commander) this.showCommander(false); else this.showLobby(); }, button);
       }
       if (button.dataset.title === 'new') {
         if (this.game && button.dataset.confirm !== 'yes') { button.dataset.confirm = 'yes'; button.textContent = 'ยืนยัน: ลบค่ายและทีมทั้งหมดแล้วเริ่มใหม่'; return; }
@@ -227,6 +234,8 @@ export class GameShell {
       window.addEventListener('error', () => server.report('js_error', this.place()));
       window.addEventListener('unhandledrejection', () => server.report('promise_error', this.place()));
     }
+    // Finish the offline calendar update before the title lets the player open a read-only panel.
+    if (!server) this.syncHireBoard();
     this.showTitle();
     if (server) this.connect();
     document.addEventListener('keydown', e => {
@@ -266,7 +275,7 @@ export class GameShell {
     if (!g || !['world', 'lobby', 'battle'].includes(view ?? '')) { this.lessons.show(undefined); return; }
     if (view === 'world' && g.run) this.lessons.show(worldLesson(g.profile, g.run, this.map, this.maps, this.lessons.seen, id => memberDef(this.lookup, this.map, g.run!, id)?.maxHp ?? 1));
     else if (view === 'lobby' && !g.run) this.lessons.show(lobbyLesson(g.profile, this.maps, this.lessons.seen, this.lobby.openSheet, this.lobby.pickedMap));
-    else if (view === 'battle' && g.run?.battle) this.lessons.show(battleLessonTip(g.profile, g.run.battle.kind, this.lessons.seen));
+    else if (view === 'battle' && g.run?.battle) this.lessons.show(battleLessonTip(g.profile, g.run.battle.kind, this.lessons.seen, this.maps));
     else this.lessons.show(undefined);
   }
   private lessonToggle(): string {
@@ -331,7 +340,13 @@ export class GameShell {
     // The battle view keeps its layout while hidden so Phaser never sizes to zero.
     this.views.battle.classList.toggle('view-off', view !== 'battle');
     if (this.views.battle.inert !== (view !== 'battle')) this.views.battle.inert = view !== 'battle';
-    if (this.root.dataset.view !== view) this.root.dataset.view = view;
+    if (this.root.dataset.view !== view) {
+      this.root.dataset.view = view;
+      clearInterval(this.hireTimer);
+      if (view === 'lobby') this.hireTimer = setInterval(() => {
+        if (!document.hidden && !this.switching) this.syncHireBoard();
+      }, 1000);
+    }
     this.chat?.showOnCamp(view === 'lobby');
     this.music.play(this.trackFor(view));
     this.onBattleVisibility(view === 'battle');
@@ -486,6 +501,32 @@ export class GameShell {
     if (!this.game || this.game.run) return;
     this.exec(cmd, r => { if (isRejected(r)) return; this.profileChange({ profile: r.game.profile, event: r.events[0] as ProfileEvent }); });
   }
+  private hireTimer: ReturnType<typeof setInterval> | undefined;
+  private syncHireBoard(then?: () => void, force = false): void {
+    const p = this.game?.profile, day = this.today();
+    if (!p || !featureOpen(p, this.maps, 'hire') || !force && (p.hireBoardCycle?.day ?? -1) >= day) { then?.(); return; }
+    if (this.waiting) return;
+    this.exec({ kind: 'syncHireBoard', day }, result => {
+      if (!isRejected(result)) {
+        this.game = result.game;
+        this.persist();
+        if (this.root.dataset.view === 'lobby' && !this.game.run) this.drawLobby();
+      }
+      then?.();
+    });
+  }
+  private hiringCommand(cmd: Extract<CampCommand, { kind: 'hire' | 'refreshBoard' }>): void {
+    if (!this.game || this.game.run || this.waiting) return;
+    const changed = () => {
+      this.lobbyMessage = 'ป้ายจ้างเปลี่ยนแล้ว · กรุณาเลือกอีกครั้ง';
+      this.syncHireBoard(undefined, true);
+    };
+    if ((cmd.boardDay ?? -1) < this.today()) { changed(); return; }
+    this.exec(cmd, result => {
+      if (isRejected(result)) { if (result.rejected === 'hire_board_changed') changed(); return; }
+      this.profileChange({ profile: result.game.profile, event: result.events[0] as ProfileEvent });
+    });
+  }
   // Perf R7: the same incremental battle replay the Durable Object uses (P09-02f): each committed turn resolves only the
   // new turn instead of replaying the whole battle; results are bit-identical (tests/server-perf.test.ts).
   private readonly battles = battleMemo();
@@ -559,7 +600,7 @@ export class GameShell {
     // As a local load does: recruits already on the roster have had their scene.
     this.markRecruits(); this.banner = undefined; this.locked = false; this.saved = true;
     if (screen === 'title' || !this.game) { this.showTitle(); return; }
-    if (this.game.run) { this.migrationNote = note; this.resume(); } else { this.lobbyMessage = note; this.showLobby(); }
+    if (this.game.run) { this.migrationNote = note; this.syncHireBoard(() => this.resume()); } else { this.lobbyMessage = note; this.showLobby(); }
   }
   // Entering the game on this page (also after another device took over): guest account, take over, read the state.
   private connect(screen: 'title' | 'current' = 'title'): void {
@@ -632,6 +673,15 @@ export class GameShell {
     if (!this.server) return;
     void this.server.worldBoss().then(status => { this.wbStatus = status; if (this.root.dataset.view === 'lobby' && !this.game?.run && !this.wbRun) this.showLobby(); });
   }
+  // World Boss leaderboard (owner 2026-11-28): the rank tab's board; offline it stays `null` (the tab says so).
+  private wbBoard: { rank: WbRank; board: WbBoard | null } | undefined;
+  private refreshWorldBossBoard(rank: WbRank): void {
+    if (!this.server) { this.wbBoard = { rank, board: null }; return; }
+    void this.server.worldBossBoard(rank.boss, rank.last).then(board => {
+      this.wbBoard = { rank, board };
+      if (this.root.dataset.view === 'lobby' && !this.game?.run && !this.wbRun) this.showLobby();
+    });
+  }
   // `boss`: the trio boss picked on the World Boss page (none while the warden stands, weeks before `trio.from`).
   private startWorldBoss(boss?: WbBossId): void {
     const g = this.game; if (!g || g.run || this.wbRun || this.waiting) return;
@@ -645,7 +695,7 @@ export class GameShell {
     if (!this.wbRun) return;
     this.show('battle');
     this.battle.open({
-      kind: 'worldBoss', roundLimit: this.home.worldBoss.maxRounds, scene: 'riftline', data, entry: { hp: {} }, commands: [],
+      kind: 'worldBoss', auto: featureOpen(this.game!.profile, this.maps, 'auto'), roundLimit: this.home.worldBoss.maxRounds, scene: 'riftline', data, entry: { hp: {} }, commands: [],
       commit: state => this.commitWorldBoss(state),
       leaveLabel: () => 'กลับค่าย →', leave: () => this.leaveWorldBoss(),
     });
@@ -681,10 +731,14 @@ export class GameShell {
     this.migrationNote = '';
     const entering = this.root.dataset.view !== 'lobby';
     this.show('lobby');
-    this.lobby.render({ profile: this.game!.profile, board: this.server ? this.board : clientView(this.game!, { home: this.home, lookup: this.lookup }).hireBoard, message: this.lobbyMessage, day: this.today(), worldBoss: this.wbStatus, online: !!this.server, cheer: this.lobbyCheer, saved: this.saved && (!!this.storage || !!this.server), ...(this.npcCheer ? { npcCheer: this.npcCheer } : {}) });
-    this.npcCheer = undefined;
+    this.drawLobby();
+    this.syncHireBoard();
     // Arriving in the camp opens on the fire; later redraws keep where the player panned to.
     if (entering) { revealHud(this.views.lobby); this.lobby.centreScene(); const w = worldImages(this.game!.profile.party.deployed, this.map.id); prefetchImagesIdle([...w.main, ...w.extra]); }
+  }
+  private drawLobby(): void {
+    this.lobby.render({ profile: this.game!.profile, board: this.server ? this.board : clientView(this.game!, { home: this.home, lookup: this.lookup }).hireBoard, message: this.lobbyMessage, day: this.today(), worldBoss: this.wbStatus, ...(this.wbBoard ? { wbBoard: this.wbBoard } : {}), online: !!this.server, cheer: this.lobbyCheer, saved: this.saved && (!!this.storage || !!this.server), ...(this.npcCheer ? { npcCheer: this.npcCheer } : {}) });
+    this.npcCheer = undefined;
   }
   private guide(id: string, skip: boolean): void {
     if (!this.game || this.game.run) return;
@@ -693,6 +747,11 @@ export class GameShell {
       this.game = result.game; this.persist();
       this.lobbyMessage = skip ? 'ข้ามงานแนะนำแล้ว' : 'รับรางวัลงานแนะนำแล้ว'; this.showLobby();
     });
+  }
+  // Auto team (owner 2026-11-28): who now plays, or that the team already matched.
+  private autoTeamText(p: Profile, changed: boolean): string {
+    const names = (ids: readonly string[]) => ids.map(id => heroText[id]?.name ?? id).join(' ');
+    return changed ? `จัดทีมอัตโนมัติแล้ว · ตัวจริง ${names(p.party.deployed)}${p.party.reserve.length ? ` · สำรอง ${names(p.party.reserve)}` : ''}` : 'ทีมตอนนี้ตรงกับที่จัดอัตโนมัติอยู่แล้ว';
   }
   private presetText(p: Profile, slot: number, action: 'apply' | 'save' | 'rename' | 'clear', left?: string[]): string {
     const name = p.presets?.[slot]?.name ?? `ชุด ${slot + 1}`;
@@ -714,10 +773,13 @@ export class GameShell {
       : e.type === 'boardClaimed' ? `ได้รับรางวัล${e.tab === 'contract' ? `สัญญาจ้าง${contractText[this.map.board.contracts.find(c => c.id === e.id)!.kind].name}` : boardTaskName[e.id] ?? 'เควสต์'} · ${sweepText(e.reward, partyLine(this.map, result.profile.party.deployed))}`
       : e.type === 'wbClaimed' ? `ได้รับรางวัลส่วนรวมบอสโลก · ${sweepText(e.reward, partyLine(this.map, result.profile.party.deployed))}`
       : e.type === 'gacha' ? `${e.entry.kind === 'pull' ? `ทอชะตา ${e.entry.results.length} ครั้ง` : 'แลกแต้ม'} · ${e.entry.results.filter(r => r.full).map(r => `${name(r.heroId)} ตัวเต็ม`).join(' ') || 'ได้เศษ'} · ตั๋วเหลือ ${result.profile.gacha?.tickets ?? 0} แต้ม ${result.profile.gacha?.points ?? 0}`
-      : e.type === 'claimed' ? `ได้รับรางวัลเควสต์ · ${rewardText(this.map.sideQuests.find(q => q.id === e.questId)!.reward)}` : e.type === 'party' && e.heroId && e.lane ? `จัดแผนแล้ว · ${name(e.heroId)}ยืน${laneName(e.lane)}` : e.type === 'party' && e.presetAction ? this.presetText(result.profile, e.preset!, e.presetAction, e.left) : 'จัดทีมแล้ว';
+      : e.type === 'hatched' ? `ไข่ฟักเป็น${this.map.pets.kinds.find(k => k.id === e.kind)?.name ?? ''}แล้ว${result.profile.pets?.chosen === e.kind ? ' · พาไปเดินทางครั้งหน้า' : ''}`
+      : e.type === 'petFed' ? `${this.map.pets.kinds.find(k => k.id === e.kind)?.name ?? ''}กินอาหาร ${e.bags} ถุง${e.gold ? ` (${e.gold} ทอง)` : ` (เศษไข่ ${e.shards})`} · Lv${e.level}${e.level < this.map.pets.maxLevel ? ` อาหาร ${e.exp}/${e.level}` : ' เต็มแล้ว'}`
+      : e.type === 'petChosen' ? (e.kind ? `พา${this.map.pets.kinds.find(k => k.id === e.kind)?.name ?? ''}ไปเดินทางครั้งหน้า` : 'เดินทางโดยไม่พาสัตว์')
+      : e.type === 'claimed' ? `ได้รับรางวัลเควสต์ · ${rewardText(this.map.sideQuests.find(q => q.id === e.questId)!.reward)}` : e.type === 'party' && e.heroId && e.lane ? `จัดแผนแล้ว · ${name(e.heroId)}ยืน${laneName(e.lane)}` : e.type === 'party' && e.auto ? this.autoTeamText(result.profile, !!e.changed) : e.type === 'party' && e.presetAction ? this.presetText(result.profile, e.preset!, e.presetAction, e.left) : 'จัดทีมแล้ว';
     this.lobbyCheer = e.type === 'hired' || e.type === 'upgraded' ? e.heroId : '';
     // The camp NPC whose service just succeeded cheers once.
-    sfx.play(({ hired: 'coin', upgraded: 'upgrade', dismissed: 'close', talent: 'buff', equipped: 'guard', salvaged: 'anvil', forged: 'anvil', smelted: 'anvil', brewed: 'potion', claimed: 'claim', bought: 'coin', refreshed: 'coin', swept: 'claim', boardClaimed: 'claim', wbClaimed: 'claim' } as Partial<Record<string, SfxName>>)[e.type] ?? 'click');
+    sfx.play(({ hired: 'coin', upgraded: 'upgrade', dismissed: 'close', talent: 'buff', equipped: 'equip', salvaged: 'anvil', forged: 'anvil', smelted: 'anvil', brewed: 'potion', hatched: 'claim', petFed: 'potion', claimed: 'claim', bought: 'coin', refreshed: 'coin', swept: 'claim', boardClaimed: 'claim', wbClaimed: 'claim' } as Partial<Record<string, SfxName>>)[e.type] ?? 'click');
     this.npcCheer = e.type === 'bought' || e.type === 'refreshed' ? 'broker' : e.type === 'claimed' ? this.map.sideQuests.find(q => q.id === e.questId)!.npc as NpcId
       : ({ hired: 'broker', talent: 'trainer', equipped: 'keeper', salvaged: 'keeper', forged: 'smith', smelted: 'smith', brewed: 'herbalist' } as Partial<Record<string, NpcId>>)[e.type];
     if(e.type==='forged'&&e.action==='enhance')this.lobby.forgeEnhanced(this.game.profile,e.uid);
@@ -1023,7 +1085,7 @@ export class GameShell {
       this.playRecruits(() => {});
     });
   }
-  // Map 4: wait at a camp for the water to turn.
+  // Map 4: wait for the water to turn at camp or when stranded.
   private waitTide(): void {
     if (!this.state || this.locked) return;
     this.step({ kind: 'waitTide' }, result => {
@@ -1064,7 +1126,7 @@ export class GameShell {
   // Map bag gear (2026-10-17): saved at once, like every other map action.
   private gear(result: { state: ExpeditionState; event: WorldEvent }): void {
     if (!this.state || this.locked || result.event.type !== 'equipped') return;
-    this.state = result.state; this.persist(); sfx.play('guard');
+    this.state = result.state; this.persist(); sfx.play('equip');
     this.message = `เปลี่ยนอุปกรณ์${heroText[result.event.heroId]?.name ?? ''}แล้ว`;
     this.renderWorld();
   }
@@ -1115,7 +1177,7 @@ export class GameShell {
     const s = this.state!; const b = s.battle!; const data = battleData(s, this.map, this.lookup)!;
     this.show('battle');
     this.battle.open({
-      kind: b.kind, scene: this.battleScene(), data, entry: { hp: b.entry }, commands: b.commands,
+      kind: b.kind, auto: !!this.game && featureOpen(this.game.profile, this.maps, 'auto'), scene: this.battleScene(), data, entry: { hp: b.entry }, commands: b.commands,
       commit: (state: BattleState) => this.commitBattle(state),
       leaveLabel: (outcome: Outcome) => outcome === 'victory' ? (b.kind === 'boss' ? `ไปยัง${this.map.goalName} →` : 'กลับสู่แผนที่ →') : b.kind === 'tutorial' ? 'ลองศึกแรกอีกครั้ง ↻' : !this.state ? 'ทีมล้มหมด · กลับค่าย →' : this.state.camp ? 'กลับแคมป์ →' : 'กลับทางเข้าด่าน →',
       leave: () => this.leaveBattle(),

@@ -122,7 +122,7 @@ export function fieldSlots(width: number, height: number, layout: SlotLayout = n
   });
 }
 
-export interface SlotPlan extends SlotLayout { heroSlots: Map<string, number>; used: number[]; centre: Set<number> }
+export interface SlotPlan extends SlotLayout { heroSlots: Map<string, number>; petSlot: number | undefined; used: number[]; centre: Set<number> }
 /** Which cell each actor stands in. Heroes fill their own lane's column first (at most three per column). Foe
  * columns count every foe that can stand there in this encounter, including reserves its phases can call, so nobody
  * moves when a foe falls or is summoned. */
@@ -135,10 +135,18 @@ export function slotPlan(heroes: readonly { id: string; lane: HeroColumn }[], fo
   const standing = foes.filter(e => !e.reserve || called.has(e.id));
   const used = [...heroSlots.values(), ...standing.map(e => FOE_SLOT_INDEX[e.id]!)];
   const rows = new Map<number, Row>(), large = new Set<number>();
+  let petSlot: number | undefined;
   // Heroes: one → middle, two → top/bottom, three → all rows.
   for (const column of ['back', 'front'] as const) {
-    const ids = TRIO_SLOTS[column].filter(i => used.includes(i));
+    const cells = TRIO_SLOTS[column];
+    const ids = cells.filter(i => used.includes(i));
     ids.forEach((slot, k) => rows.set(slot, ids.length === 1 ? 1 : ids.length === 2 ? (k ? 2 : 0) : k as Row));
+    // The unused slot ids also need distinct rows: a lone hero uses the middle
+    // row even though it was assigned the column's first slot id.
+    const empty = cells.filter(i => !rows.has(i));
+    const remaining = ([0, 1, 2] as const).filter(row => !ids.some(id => rows.get(id) === row));
+    empty.forEach((slot, k) => rows.set(slot, remaining[k]!));
+    petSlot ??= empty.at(-1);
   }
   // Foes stand by line (owner 2026-11-20, `foeLineRows`): the front and back foe of a line share a row, so a spear's
   // pierce and shove read straight across, and every line keeps its row through summons, falls and shoves.
@@ -152,7 +160,7 @@ export function slotPlan(heroes: readonly { id: string; lane: HeroColumn }[], fo
     if (column.filter(i => used.includes(i)).length === 3) trio.add(name);
   // A boss with nobody behind it in its line stands at the centre of the foes' half.
   const centre = new Set(foes.filter(e => (e.boss || e.leader) && !foes.some(o => o !== e && foeLine(o.id) === foeLine(e.id))).map(e => FOE_SLOT_INDEX[e.id]!));
-  return { heroSlots, used, rows, large, trio, centre };
+  return { heroSlots, petSlot, used, rows, large, trio, centre };
 }
 
 /** The slot a foe stands in now: its own, or while a spear's shove (save v50) holds it, its column partner's (the back slot

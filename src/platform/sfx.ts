@@ -1,19 +1,105 @@
 import type { StoragePort } from '../core/save/expedition-save';
 
-// Sound effects (owner chose code-synthesised placeholders, 2026-10-16): every sound is built with Web Audio
-// oscillators and filtered noise, so there are no files to load. A sound can later be replaced by a recorded file
-// under the same name. Sounds start only after the first user gesture and never affect game state.
+// Recorded cues and synthesised effects share one Web Audio output.
+// Sounds start only after the first user gesture and never affect game state.
 export type SfxName =
   | 'click' | 'open' | 'close' | 'step' | 'bump' | 'encounter' | 'chest' | 'chestRare' | 'rest' | 'rune' | 'runeReset' | 'lever' | 'push' | 'door' | 'secret' | 'herb'
   | 'swing' | 'charge' | 'arrowRelease' | 'flaskRelease' | 'orbRelease' | 'rhythmLead' | 'hit' | 'bluntHit' | 'rhythmHit' | 'zap' | 'crit' | 'guard' | 'barrier' | 'steelBlock' | 'heal' | 'buff' | 'debuff' | 'miss' | 'down' | 'cancel' | 'victory' | 'defeat'
-  | 'coin' | 'upgrade' | 'anvil' | 'clang' | 'claim' | 'potion';
+  | 'coin' | 'upgrade' | 'anvil' | 'equip' | 'clang' | 'claim' | 'potion' | 'bladeSwing' | 'bladeHit' | 'heavyHit'
+  | 'foeVoiceSoldier' | 'foeVoiceBrute' | 'foeVoiceStone' | 'foeVoiceBeast' | 'foeVoiceSpirit'
+  | 'foeHitSoldier' | 'foeHitBrute' | 'foeHitStone' | 'foeHitBeast' | 'foeHitSpirit'
+  | 'bossVoiceDemon' | 'bossVoiceStone' | 'bossVoiceSpirit'
+  | 'bossHitSoldier' | 'bossHitBrute' | 'bossHitStone' | 'bossHitBeast' | 'bossHitSpirit';
+type SampleOnly = 'bladeSwing' | 'bladeHit' | 'heavyHit'
+  | 'foeVoiceSoldier' | 'foeVoiceBrute' | 'foeVoiceStone' | 'foeVoiceBeast' | 'foeVoiceSpirit'
+  | 'foeHitSoldier' | 'foeHitBrute' | 'foeHitStone' | 'foeHitBeast' | 'foeHitSpirit'
+  | 'bossVoiceDemon' | 'bossVoiceStone' | 'bossVoiceSpirit'
+  | 'bossHitSoldier' | 'bossHitBrute' | 'bossHitStone' | 'bossHitBeast' | 'bossHitSpirit';
+type SynthSound = Exclude<SfxName, SampleOnly>;
+// Recorded cues fall back to (and report through data-sfx as) these synth recipes.
+const fallback: Record<SampleOnly, SynthSound> = { bladeSwing: 'swing', bladeHit: 'hit', heavyHit: 'crit',
+  foeVoiceSoldier: 'swing', foeVoiceBrute: 'swing', foeVoiceStone: 'swing', foeVoiceBeast: 'swing', foeVoiceSpirit: 'charge',
+  foeHitSoldier: 'hit', foeHitBrute: 'hit', foeHitStone: 'hit', foeHitBeast: 'hit', foeHitSpirit: 'zap',
+  bossVoiceDemon: 'swing', bossVoiceStone: 'swing', bossVoiceSpirit: 'charge',
+  bossHitSoldier: 'crit', bossHitBrute: 'crit', bossHitStone: 'crit', bossHitBeast: 'crit', bossHitSpirit: 'zap' };
+const sampleUrls = new Map<SfxName, string>([
+  ['bladeSwing', new URL('./blade-samples/swing.wav', import.meta.url).href],
+  ['bladeHit', new URL('./blade-samples/impact.wav', import.meta.url).href],
+  ['steelBlock', new URL('./blade-samples/block.wav', import.meta.url).href],
+  ['heavyHit', new URL('./blade-samples/heavy.wav', import.meta.url).href],
+  // Recorded CC0 replacements for the synth cues (docs/AUDIO.md); each keeps its recipe as the loading/failure fallback.
+  ['click', new URL('./sfx-samples/click.wav', import.meta.url).href],
+  ['charge', new URL('./sfx-samples/charge.wav', import.meta.url).href],
+  ['orbRelease', new URL('./sfx-samples/orb-release.wav', import.meta.url).href],
+  ['arrowRelease', new URL('./sfx-samples/arrow-release.wav', import.meta.url).href],
+  ['flaskRelease', new URL('./sfx-samples/flask-release.wav', import.meta.url).href],
+  ['hit', new URL('./sfx-samples/hit.wav', import.meta.url).href],
+  ['bluntHit', new URL('./sfx-samples/blunt-hit.wav', import.meta.url).href],
+  ['zap', new URL('./sfx-samples/zap.wav', import.meta.url).href],
+  ['guard', new URL('./sfx-samples/guard.wav', import.meta.url).href],
+  ['barrier', new URL('./sfx-samples/barrier.wav', import.meta.url).href],
+  ['heal', new URL('./sfx-samples/heal.wav', import.meta.url).href],
+  ['buff', new URL('./sfx-samples/buff.wav', import.meta.url).href],
+  ['debuff', new URL('./sfx-samples/debuff.wav', import.meta.url).href],
+  ['miss', new URL('./sfx-samples/miss.wav', import.meta.url).href],
+  ['down', new URL('./sfx-samples/down.wav', import.meta.url).href],
+  ['cancel', new URL('./sfx-samples/cancel.wav', import.meta.url).href],
+  ['coin', new URL('./sfx-samples/coin.wav', import.meta.url).href],
+  ['claim', new URL('./sfx-samples/claim.wav', import.meta.url).href],
+  ['door', new URL('./sfx-samples/door.wav', import.meta.url).href],
+  ['potion', new URL('./sfx-samples/potion.wav', import.meta.url).href],
+  ['swing', new URL('./sfx-samples/swing.wav', import.meta.url).href],
+  ['clang', new URL('./sfx-samples/clang.wav', import.meta.url).href],
+  // SFX-INTAKE-002 (docs/AUDIO.md): rhythm, outcome, map and camp cues.
+  ['rhythmLead', new URL('./sfx-samples/rhythm-lead.wav', import.meta.url).href],
+  ['rhythmHit', new URL('./sfx-samples/rhythm-hit.wav', import.meta.url).href],
+  ['victory', new URL('./sfx-samples/victory.wav', import.meta.url).href],
+  ['defeat', new URL('./sfx-samples/defeat.wav', import.meta.url).href],
+  ['step', new URL('./sfx-samples/world/step.wav', import.meta.url).href],
+  ['bump', new URL('./sfx-samples/world/bump.wav', import.meta.url).href],
+  ['encounter', new URL('./sfx-samples/world/encounter.wav', import.meta.url).href],
+  ['chest', new URL('./sfx-samples/world/chest.wav', import.meta.url).href],
+  ['chestRare', new URL('./sfx-samples/world/chest-rare.wav', import.meta.url).href],
+  ['rest', new URL('./sfx-samples/world/rest.wav', import.meta.url).href],
+  ['rune', new URL('./sfx-samples/world/rune.wav', import.meta.url).href],
+  ['runeReset', new URL('./sfx-samples/world/rune-reset.wav', import.meta.url).href],
+  ['lever', new URL('./sfx-samples/world/lever.wav', import.meta.url).href],
+  ['push', new URL('./sfx-samples/world/push.wav', import.meta.url).href],
+  ['secret', new URL('./sfx-samples/world/secret.wav', import.meta.url).href],
+  ['herb', new URL('./sfx-samples/world/herb.wav', import.meta.url).href],
+  ['open', new URL('./sfx-samples/world/open.wav', import.meta.url).href],
+  ['close', new URL('./sfx-samples/world/close.wav', import.meta.url).href],
+  ['upgrade', new URL('./sfx-samples/camp/upgrade.wav', import.meta.url).href],
+  ['anvil', new URL('./sfx-samples/camp/anvil.wav', import.meta.url).href],
+  ['equip', new URL('./sfx-samples/camp/equip.wav', import.meta.url).href],
+  // Foe families (combat-effects foeFamily): a creature voice for the wind-up and the family's own hit.
+  ['foeVoiceSoldier', new URL('./sfx-samples/foe/voice-soldier.wav', import.meta.url).href],
+  ['foeHitSoldier', new URL('./sfx-samples/foe/hit-soldier.wav', import.meta.url).href],
+  ['foeVoiceBrute', new URL('./sfx-samples/foe/voice-brute.wav', import.meta.url).href],
+  ['foeHitBrute', new URL('./sfx-samples/foe/hit-brute.wav', import.meta.url).href],
+  ['foeVoiceStone', new URL('./sfx-samples/foe/voice-stone.wav', import.meta.url).href],
+  ['foeHitStone', new URL('./sfx-samples/foe/hit-stone.wav', import.meta.url).href],
+  ['foeVoiceBeast', new URL('./sfx-samples/foe/voice-beast.wav', import.meta.url).href],
+  ['foeHitBeast', new URL('./sfx-samples/foe/hit-beast.wav', import.meta.url).href],
+  ['foeVoiceSpirit', new URL('./sfx-samples/foe/voice-spirit.wav', import.meta.url).href],
+  ['foeHitSpirit', new URL('./sfx-samples/foe/hit-spirit.wav', import.meta.url).href],
+  // Bosses: a bigger roar by body type and the family hit layered with a low boss thump.
+  ['bossVoiceDemon', new URL('./sfx-samples/foe/boss-voice-demon.wav', import.meta.url).href],
+  ['bossVoiceStone', new URL('./sfx-samples/foe/boss-voice-stone.wav', import.meta.url).href],
+  ['bossVoiceSpirit', new URL('./sfx-samples/foe/boss-voice-spirit.wav', import.meta.url).href],
+  ['bossHitSoldier', new URL('./sfx-samples/foe/boss-hit-soldier.wav', import.meta.url).href],
+  ['bossHitBrute', new URL('./sfx-samples/foe/boss-hit-brute.wav', import.meta.url).href],
+  ['bossHitStone', new URL('./sfx-samples/foe/boss-hit-stone.wav', import.meta.url).href],
+  ['bossHitBeast', new URL('./sfx-samples/foe/boss-hit-beast.wav', import.meta.url).href],
+  ['bossHitSpirit', new URL('./sfx-samples/foe/boss-hit-spirit.wav', import.meta.url).href],
+]);
 const prefKey = 'asterveil.fateweave.sfx.v1';
 export interface SfxPrefs { muted: boolean; volume: number }
 
 interface Tone { type?: OscillatorType; freq: number; to?: number; at?: number; dur: number; gain?: number; attack?: number }
 interface Noise { at?: number; dur: number; freq: number; q?: number; gain?: number; type?: BiquadFilterType; to?: number }
 // Recipes: tones and noise bursts, times in seconds from the start of the sound.
-const recipes: Record<SfxName, { tones?: Tone[]; noise?: Noise[] }> = {
+const recipes: Record<SynthSound, { tones?: Tone[]; noise?: Noise[] }> = {
   swing: { noise: [{ dur: .12, freq: 800, to: 2400, q: .6, gain: .08, type: 'bandpass' }] },
   charge: { tones: [{ type: 'sine', freq: 330, to: 880, dur: .18, gain: .045, attack: .04 }] },
   arrowRelease: { noise: [{ dur: .06, freq: 2900, to: 1300, q: 1.5, gain: .08, type: 'bandpass' }] },
@@ -59,6 +145,8 @@ const recipes: Record<SfxName, { tones?: Tone[]; noise?: Noise[] }> = {
   anvil: { tones: [{ type: 'square', freq: 1760, dur: .12, gain: .05 }, { type: 'triangle', freq: 880, dur: .3, gain: .08 }], noise: [{ dur: .04, freq: 4000, q: 2, gain: .15, type: 'bandpass' }] },
   // Hammer on steel: a hard noise tick, then an inharmonic ringing metal tail (the forge strike effect plays it twice).
   clang: { tones: [{ type: 'triangle', freq: 1568, dur: .5, gain: .1 }, { type: 'sine', freq: 2349, dur: .4, gain: .06 }, { type: 'sine', freq: 3322, dur: .3, gain: .04 }, { type: 'sine', freq: 180, to: 90, dur: .12, gain: .18 }], noise: [{ dur: .05, freq: 3500, q: 1.5, gain: .3, type: 'bandpass' }] },
+  // Cloth rustle and a buckle tick: equipping gear, kept apart from the battle guard cue.
+  equip: { noise: [{ dur: .1, freq: 1600, q: .7, gain: .1, type: 'bandpass' }, { at: .09, dur: .03, freq: 3600, q: 3, gain: .12, type: 'bandpass' }] },
   claim: { tones: [{ type: 'triangle', freq: 659, dur: .1, gain: .12 }, { type: 'triangle', freq: 880, at: .09, dur: .1, gain: .12 }, { type: 'triangle', freq: 1319, at: .18, dur: .3, gain: .13 }] },
   potion: { tones: [{ type: 'sine', freq: 300, to: 900, dur: .2, gain: .08 }, { type: 'sine', freq: 500, to: 1200, at: .1, dur: .2, gain: .06 }] },
 };
@@ -70,6 +158,8 @@ export class Sfx {
   private prefs: SfxPrefs = { muted: false, volume: 0.7 };
   private storage: StoragePort | undefined;
   private last = new Map<SfxName, number>();
+  private readonly samples = new Map<SfxName, AudioBuffer>();
+  private samplesRequested = false;
   private unlocked = false;
   init(storage: StoragePort | undefined): void {
     this.storage = storage;
@@ -108,7 +198,21 @@ export class Sfx {
       if (session && session.type !== 'playback') session.type = 'playback';
     } catch { /* optional platform support */ }
     const ctx = this.context();
-    if (ctx && ctx.state !== 'running') void ctx.resume().catch(() => { /* retry on the next gesture */ });
+    if (!ctx) return;
+    if (ctx.state !== 'running') void ctx.resume().catch(() => { /* retry on the next gesture */ });
+    if (!this.samplesRequested) {
+      this.samplesRequested = true;
+      for (const [name, url] of sampleUrls) {
+        void fetch(url)
+          .then(response => {
+            if (!response.ok) throw new Error('Sound unavailable');
+            return response.arrayBuffer();
+          })
+          .then(bytes => (this.ctx ?? ctx).decodeAudioData(bytes))
+          .then(buffer => this.samples.set(name, buffer))
+          .catch(() => { /* Use the synth recipe if the sample cannot be loaded. */ });
+      }
+    }
   }
   private context(): AudioContext | undefined {
     if (this.ctx && this.ctx.state !== 'closed') return this.ctx;
@@ -128,13 +232,23 @@ export class Sfx {
   // Plays a sound now; the same sound within 40 ms is dropped so bursts of events do not stack into noise.
   play(name: SfxName): () => void {
     const silent = () => {};
-    document.documentElement.dataset.sfx = name;
+    const recipeName: SynthSound = name in fallback ? fallback[name as SampleOnly] : name as SynthSound;
+    document.documentElement.dataset.sfx = recipeName;
     if (this.prefs.muted || document.hidden) return silent;
     const ctx = this.ctx;
     if (!ctx || !this.out || ctx.state !== 'running') { this.resume(); return silent; }
     const now = ctx.currentTime; if (now - (this.last.get(name) ?? -1) < .04) return silent; this.last.set(name, now);
+    const sample = this.samples.get(name);
+    if (sample) {
+      const source = ctx.createBufferSource();
+      source.buffer = sample;
+      source.connect(this.out);
+      source.addEventListener('ended', () => source.disconnect(), { once: true });
+      source.start(now);
+      return () => { try { source.stop(); } catch { /* Already ended or closed. */ } };
+    }
     const voices: AudioScheduledSourceNode[] = [];
-    const r = recipes[name];
+    const r = recipes[recipeName];
     for (const t of r.tones ?? []) {
       const o = ctx.createOscillator(); const g = ctx.createGain(); const start = now + (t.at ?? 0); const end = start + t.dur;
       o.type = t.type ?? 'sine'; o.frequency.setValueAtTime(t.freq, start); if (t.to) o.frequency.exponentialRampToValueAtTime(t.to, end);

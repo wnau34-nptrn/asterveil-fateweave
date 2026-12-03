@@ -13,7 +13,7 @@ import type { EnemySlot, IntentDefinition } from '../../core/battle/types';
 // `art` picks the illustrated Veil Frontier foe (ART-CHAR-MERC-ENEMY-001); without it the
 // original Raider/Brute frames are shown. Physical foes use physical moves, energy foes energy moves.
 export const rearAmbush: EncounterDefinition = {
-  ...veilSiege, id: 'rear-ambush', version: 17, level: 8, name: 'ศึกเงาล่าแนวหลัง',
+  ...veilSiege, id: 'rear-ambush', version: 18, level: 8, name: 'ศึกเงาล่าแนวหลัง',
   enemies: [
     { id: 'b1', row: 'back', speed: 110, name: 'Rift Weaver', displayName: 'ผู้ทอรอยแยก', maxHp: 75, color: 0x5b63c9, art: 'foe_riftweaver' },
     { id: 'f1', row: 'front', large: true, speed: 70, name: 'Rift Channeler', displayName: 'อสูรส่งพลัง', maxHp: 180, color: 0x9785f2, art: 'foe_rift_channeler' },
@@ -50,7 +50,7 @@ const wardenWisps = foes(10, [['b2', SPECIES.riftWisp, { reserve: true }], ['f2'
 // P11-04: the World Boss copy's HP (draft; tests/probe/p1104-world-boss.test.ts).
 export const WORLD_BOSS_HP = 2400;
 export const riftWarden: EncounterDefinition = {
-  ...veilSiege, heroes: fiveHeroes, id: 'rift-warden', version: 22, level: 10, name: 'ศึกผู้คุมรอยแยก',
+  ...veilSiege, heroes: fiveHeroes, id: 'rift-warden', version: 23, level: 10, name: 'ศึกผู้คุมรอยแยก',
   phases: [{ sourceId: 'f1', below: 70, summon: ['b2', 'f3'], name: 'Call the Rift' }, { sourceId: 'f1', below: 35, name: 'Rift Awakening' }],
   rules: barkRules,
   // The Veilbound Sentinel, an ancient gate guardian cracked by the rift (mini boss art: gold and violet).
@@ -73,7 +73,7 @@ export const riftWarden: EncounterDefinition = {
 // R1 Mark → physical hit on Lyra → Ward/Guard the energy blast → Heal; R2 consume Mark → Bash the physical.
 export const firstClash: EncounterDefinition = {
   // The prologue fight: Vargoth's vanguard attacks the ruined frontier fort as the commander wakes (lore 2026-10-16).
-  ...veilSiege, id: 'first-clash', version: 16, level: 1, name: 'กองหน้าของวาร์กอธ',
+  ...veilSiege, id: 'first-clash', version: 17, level: 1, name: 'กองหน้าของวาร์กอธ',
   enemies: [
     { id: 'b1', row: 'back', speed: 110, name: 'Vargoth Hunter', displayName: 'นักล่าเผ่าอสูร', maxHp: 56, color: 0xee80bd, art: 'foe_hunter' },
     { id: 'f1', row: 'front', large: true, speed: 70, name: 'Vargoth Guard', displayName: 'องครักษ์อสูร', maxHp: 100, color: 0x9785f2, art: 'foe_vargoth_guard' },
@@ -89,7 +89,7 @@ export const firstClash: EncounterDefinition = {
 };
 
 export const scoutPatrol: EncounterDefinition = {
-  ...veilSiege, id: 'scout-patrol', version: 15, level: 2, name: 'ภูตเมล็ดลม',
+  ...veilSiege, id: 'scout-patrol', version: 16, level: 2, name: 'ภูตเมล็ดลม',
   enemies: [{ id: 'b1', row: 'back', speed: 110, name: 'Dandelion Sprite', displayName: 'ภูตแดนดิไลออน', maxHp: 64, color: 0xa6dfce, art: 'foe_sprite' }],
   intents: [
     { sourceId: 'b1', targetSlot: 1, name: 'Seed Spark', damage: 11, kind: 'energy' },
@@ -99,7 +99,7 @@ export const scoutPatrol: EncounterDefinition = {
 };
 
 export const riftWhelp: EncounterDefinition = {
-  ...veilSiege, id: 'rift-whelp', version: 15, level: 2, name: 'หมูป่าหลังตะไคร่',
+  ...veilSiege, id: 'rift-whelp', version: 16, level: 2, name: 'หมูป่าหลังตะไคร่',
   enemies: [{ id: 'f1', row: 'front', large: true, speed: 70, name: 'Mossback Tusker', displayName: 'หมูป่าหลังตะไคร่', maxHp: 120, color: 0x718746, art: 'foe_tusker' }],
   intents: [
     { sourceId: 'f1', targetSlot: 1, name: 'Tusk Charge', damage: 18, kind: 'physical' },
@@ -110,7 +110,7 @@ export const riftWhelp: EncounterDefinition = {
 
 const matriarchBeetle = foes(5, [['f2', SPECIES.thornBeetle]]);
 export const thicketAmbush: EncounterDefinition = {
-  ...veilSiege, id: 'thicket-ambush', version: 15, level: 5, name: 'ราชินีแห่งพงหนาม',
+  ...veilSiege, id: 'thicket-ambush', version: 16, level: 5, name: 'ราชินีแห่งพงหนาม',
   // Elite art (gold crown): the Thorn Matriarch fights with briars (physical) and blooms (energy).
   enemies: [...matriarchBeetle.enemies,
     { id: 'b1', row: 'back', speed: 110, name: 'Hollow Mycon', displayName: 'เห็ดหมอผีกลวง', maxHp: 66, color: 0x427f87, art: 'foe_mycon' },
@@ -127,7 +127,7 @@ export const thicketAmbush: EncounterDefinition = {
 };
 
 export const shadowStalker: EncounterDefinition = {
-  ...veilSiege, id: 'shadow-stalker', version: 15, level: 5, name: 'ลิงซ์หนามพราง',
+  ...veilSiege, id: 'shadow-stalker', version: 16, level: 5, name: 'ลิงซ์หนามพราง',
   enemies: [{ id: 'f1', row: 'front', speed: 110, name: 'Briar Stalker', displayName: 'ลิงซ์หนามพราง', maxHp: 96, color: 0x397e77, art: 'foe_stalker' }],
   intents: [
     { sourceId: 'f1', targetSlot: 1, name: 'Thorn Pounce', damage: 18, kind: 'physical' },
@@ -138,7 +138,7 @@ export const shadowStalker: EncounterDefinition = {
 
 // Rift Scar: a Shard Golem (normal) with a Crystal Juggernaut (elite art: gold banding), both mostly physical.
 export const crystalStampede: EncounterDefinition = {
-  ...veilSiege, id: 'crystal-stampede', version: 10, level: 8, name: 'ฝูงผลึกบุกตะลุย',
+  ...veilSiege, id: 'crystal-stampede', version: 11, level: 8, name: 'ฝูงผลึกบุกตะลุย',
   enemies: [
     { id: 'f2', row: 'front', speed: 75, name: 'Shard Golem', displayName: 'โกเลมเศษผลึก', maxHp: 100, color: 0x9454d6, art: 'foe_golem' },
     { id: 'f1', row: 'front', large: true, speed: 60, name: 'Crystal Juggernaut', displayName: 'ด้วงเกราะผลึก', maxHp: 180, color: 0x9454d6, art: 'foe_juggernaut' },
@@ -158,7 +158,7 @@ export const crystalStampede: EncounterDefinition = {
 // (blind attacks pay for not bashing or guarding them; answering parties leave the gate with more HP).
 const chiefSprite = foes(5, [['b2', SPECIES.sporePuff]]);
 export const eliteTuskChief: EncounterDefinition = {
-  ...veilSiege, id: 'elite-tusk-chief', version: 8, level: 5, name: 'จ่าฝูงแห่งทุ่ง',
+  ...veilSiege, id: 'elite-tusk-chief', version: 9, level: 5, name: 'จ่าฝูงแห่งทุ่ง',
   enemies: [...chiefSprite.enemies,
     { id: 'b1', row: 'back', speed: 110, name: 'Dandelion Sprite', displayName: 'ภูตแดนดิไลออน', maxHp: 70, color: 0xa6dfce, art: 'foe_sprite' },
     { id: 'f1', row: 'front', large: true, speed: 70, name: 'Tusker Chief', displayName: 'จ่าฝูงหมูป่าหลังตะไคร่', maxHp: 190, color: 0x718746, art: 'foe_tusker' },
@@ -178,7 +178,7 @@ export const eliteTuskChief: EncounterDefinition = {
 // the stalker's pounce ~20% softer, so blind attacks no longer win the forest boss and the map 3 gate most of the time.
 const lordSpore = foes(8, [['b3', SPECIES.sporePuff], ['b2', SPECIES.sporePuff, { reserve: true }]]);
 export const eliteBriarLord: EncounterDefinition = {
-  ...veilSiege, id: 'elite-briar-lord', version: 12, level: 8, name: 'เจ้าป่าหนาม',
+  ...veilSiege, id: 'elite-briar-lord', version: 13, level: 8, name: 'เจ้าป่าหนาม',
   phases: [{ sourceId: 'f1', below: 50, hardSummon: ['b2'], name: 'Thorn Rage' }],
   rules: barkRules,
   enemies: [...lordSpore.enemies,
@@ -204,7 +204,7 @@ export const eliteBriarLord: EncounterDefinition = {
 // Mini-boss (3B): a stone golem guarding the scar's side pocket with a rift weaver. Optional, but beating it is one of
 // the rift seal's three objectives. Physical golem, energy weaver. P05-04 (v11): hard mode keeps its bark (traits merge).
 export const miniVeilGolem: EncounterDefinition = {
-  ...veilSiege, rules: barkRules, id: 'mini-veil-golem', version: 12, level: 9, name: 'ยักษ์หินแห่งรอยแผล',
+  ...veilSiege, rules: barkRules, id: 'mini-veil-golem', version: 13, level: 9, name: 'ยักษ์หินแห่งรอยแผล',
   enemies: [
     { id: 'b3', row: 'back', speed: 105, name: 'Rift Weaver', displayName: 'ผู้ถักรอยแยก', maxHp: 80, color: 0x8a6cc7, art: 'foe_riftweaver' },
     // Owner 2026-11-20: the weaver moved from behind the golem (b1) to b3, so a spear's pierce on the golem no longer runs
@@ -229,7 +229,7 @@ export const miniVeilGolem: EncounterDefinition = {
 const captainGuard = foes(3, [['f2', SPECIES.vargothGuard]]);
 const captainHunter = { id: 'b2', row: 'back', reserve: true, speed: 110, name: 'Vargoth Hunter', displayName: 'นักล่าเผ่าอสูร', maxHp: 60, color: 0xee80bd, art: 'foe_hunter' } as const;
 export const vanguardCaptain: EncounterDefinition = {
-  ...veilSiege, id: 'vanguard-captain', version: 8, level: 3, name: 'หัวหน้ากองหน้าของวาร์กอธ',
+  ...veilSiege, id: 'vanguard-captain', version: 9, level: 3, name: 'หัวหน้ากองหน้าของวาร์กอธ',
   phases: [{ sourceId: 'f1', below: 60, summon: ['b2'], name: 'Call the Hunt' }],
   enemies: [...captainGuard.enemies, captainHunter,
     { id: 'b3', row: 'back', speed: 110, name: 'Vargoth Hunter', displayName: 'นักล่าเผ่าอสูร', maxHp: 60, color: 0xee80bd, art: 'foe_hunter' },
@@ -250,29 +250,29 @@ export const vanguardCaptain: EncounterDefinition = {
 
 // ---- Four-slot sets (A7 step 2). Map 1 ซากชายแดน at Lv2. ----
 const S = SPECIES;
-export const slimePair: EncounterDefinition = { ...veilSiege, id: 'slime-pair', version: 4, level: 2, name: 'สไลม์คู่',
+export const slimePair: EncounterDefinition = { ...veilSiege, id: 'slime-pair', version: 5, level: 2, name: 'สไลม์คู่',
   ...foes(2, [['f1', S.dewSlime], ['b1', S.emberSlime]]) };
-export const batSwarm: EncounterDefinition = { ...veilSiege, id: 'bat-swarm', version: 4, level: 2, name: 'ค้างคาวรุม',
+export const batSwarm: EncounterDefinition = { ...veilSiege, id: 'bat-swarm', version: 5, level: 2, name: 'ค้างคาวรุม',
   ...foes(2, [['f1', S.dewSlime], ['b1', S.ruinBat], ['b2', S.ruinBat]]) };
-export const slimeNest: EncounterDefinition = { ...veilSiege, id: 'slime-nest', version: 4, level: 2, name: 'รังสไลม์',
+export const slimeNest: EncounterDefinition = { ...veilSiege, id: 'slime-nest', version: 5, level: 2, name: 'รังสไลม์',
   ...foes(2, [['f1', S.dewSlime], ['f2', S.dewSlime], ['b1', S.emberSlime], ['b2', S.ruinBat]]) };
-export const tuskerBats: EncounterDefinition = { ...veilSiege, id: 'tusker-bats', version: 4, level: 2, name: 'หมูป่ากับค้างคาว',
+export const tuskerBats: EncounterDefinition = { ...veilSiege, id: 'tusker-bats', version: 5, level: 2, name: 'หมูป่ากับค้างคาว',
   ...foes(2, [['f1', S.tusker], ['b1', S.ruinBat]]) };
 // Map 2 เส้นทางป่าทึบ at Lv5.
-export const beetleSpore: EncounterDefinition = { ...veilSiege, id: 'beetle-spore', version: 4, level: 5, name: 'ด้วงกับสปอร์',
+export const beetleSpore: EncounterDefinition = { ...veilSiege, id: 'beetle-spore', version: 5, level: 5, name: 'ด้วงกับสปอร์',
   ...foes(5, [['f1', S.thornBeetle], ['b1', S.sporePuff]]) };
-export const beetleWall: EncounterDefinition = { ...veilSiege, id: 'beetle-wall', version: 4, level: 5, name: 'กำแพงด้วง',
+export const beetleWall: EncounterDefinition = { ...veilSiege, id: 'beetle-wall', version: 5, level: 5, name: 'กำแพงด้วง',
   ...foes(5, [['f1', S.thornBeetle], ['f2', S.thornBeetle], ['b1', S.sporePuff]]) };
-export const stalkerSpore: EncounterDefinition = { ...veilSiege, id: 'stalker-spore', version: 4, level: 5, name: 'ลิงซ์ซุ่ม',
+export const stalkerSpore: EncounterDefinition = { ...veilSiege, id: 'stalker-spore', version: 5, level: 5, name: 'ลิงซ์ซุ่ม',
   ...foes(5, [['f1', S.stalker], ['b1', S.sporePuff]]) };
-export const forestSwarm: EncounterDefinition = { ...veilSiege, id: 'forest-swarm', version: 4, level: 5, name: 'ป่าคืนชีพ',
+export const forestSwarm: EncounterDefinition = { ...veilSiege, id: 'forest-swarm', version: 5, level: 5, name: 'ป่าคืนชีพ',
   ...foes(5, [['f1', S.thornBeetle], ['f2', S.thornBeetle], ['b1', S.sporePuff], ['b2', S.sporePuff]]) };
 // Map 3 แนวรอยแยก at Lv8.
-export const channelerWisps: EncounterDefinition = { ...veilSiege, id: 'channeler-wisps', version: 4, level: 8, name: 'อสูรส่งพลังกับวิญญาณ',
+export const channelerWisps: EncounterDefinition = { ...veilSiege, id: 'channeler-wisps', version: 5, level: 8, name: 'อสูรส่งพลังกับวิญญาณ',
   ...foes(8, [['f1', S.riftChanneler], ['b1', S.riftWisp], ['b2', S.riftWisp]]) };
-export const crawlerPack: EncounterDefinition = { ...veilSiege, id: 'crawler-pack', version: 4, level: 8, name: 'ฝูงแมงมุม',
+export const crawlerPack: EncounterDefinition = { ...veilSiege, id: 'crawler-pack', version: 5, level: 8, name: 'ฝูงแมงมุม',
   ...foes(8, [['f1', S.shardCrawler], ['f2', S.shardCrawler], ['b1', S.riftWisp]]) };
-export const riftHost: EncounterDefinition = { ...veilSiege, id: 'rift-host', version: 4, level: 8, name: 'ทัพรอยแยก',
+export const riftHost: EncounterDefinition = { ...veilSiege, id: 'rift-host', version: 5, level: 8, name: 'ทัพรอยแยก',
   ...foes(8, [['f1', S.riftChanneler], ['f2', S.shardCrawler], ['b1', S.riftWisp]]) };
 
 // P02 (OD-05, draft): five-foe sets that use the appended slots `f3`/`b3` (3 front/2 back and 2 front/3 back). The last
@@ -283,16 +283,16 @@ const fifth = (set: Pick<EncounterDefinition, 'enemies' | 'intents'>): Pick<Enco
   return { ...set, intents: set.intents.map((i, n) => n === first ? { ...i, targetSlot: 4 } : i) };
 };
 // Map 2 at Lv5: a thorn host, three front.
-export const thornHost: EncounterDefinition = { ...veilSiege, heroes: fiveHeroes, id: 'thorn-host', version: 2, level: 5, name: 'ทัพหนามป่าลึก',
+export const thornHost: EncounterDefinition = { ...veilSiege, heroes: fiveHeroes, id: 'thorn-host', version: 3, level: 5, name: 'ทัพหนามป่าลึก',
   ...fifth(foes(5, [['f1', S.thornBeetle], ['f2', S.stalker], ['f3', S.thornBeetle], ['b1', S.sporePuff], ['b2', S.sporePuff]])) };
 // Map 3 at Lv8: a rift legion, three back.
-export const riftLegion: EncounterDefinition = { ...veilSiege, heroes: fiveHeroes, id: 'rift-legion', version: 2, level: 8, name: 'กองทัพวิญญาณรอยแยก',
+export const riftLegion: EncounterDefinition = { ...veilSiege, heroes: fiveHeroes, id: 'rift-legion', version: 3, level: 8, name: 'กองทัพวิญญาณรอยแยก',
   ...fifth(foes(8, [['f1', S.shardCrawler], ['f2', S.shardCrawler], ['b1', S.riftWisp], ['b2', S.riftWisp], ['b3', S.riftWisp]])) };
 
 // P11-04 World Boss (draft): the rift warden's field with a warden that cannot fall inside an attempt's eight rounds, so
 // every attempt counts the damage it lands (the warden's own phases still come at 70% / 35% of this copy's HP).
 export const worldBossWarden: EncounterDefinition = {
-  ...riftWarden, id: 'world-boss-warden', version: 2, name: 'บอสโลก: ผู้คุมรอยแยก',
+  ...riftWarden, id: 'world-boss-warden', version: 3, name: 'บอสโลก: ผู้คุมรอยแยก',
   enemies: riftWarden.enemies.map(e => e.id === 'f1' ? { ...e, maxHp: WORLD_BOSS_HP } : e),
 };
 
@@ -308,7 +308,7 @@ const mv = (name: string, slot: number, damage: number, kind: 'physical' | 'ener
 // front slot (Guard/taunt/stone/barriers or a Seer delay answer it), a quake on the whole party (healing answers it).
 const kragAdds = foes(10, [['f2', SPECIES.shardCrawler], ['b3', SPECIES.riftWisp]]);
 export const wbKragmor: EncounterDefinition = {
-  ...riftWarden, id: 'wb-kragmor', version: 1, name: 'บอสโลก: คราก์มอร์',
+  ...riftWarden, id: 'wb-kragmor', version: 2, name: 'บอสโลก: คราก์มอร์',
   phases: [{ sourceId: 'f1', below: 70, name: 'Fault Awakening' }],
   enemies: [...kragAdds.enemies, boss('Kragmor', 'คราก์มอร์', 60, { traits: ['veilguard'], art: 'foe_kragmor' })],
   intents: [...kragAdds.intents,
@@ -323,7 +323,7 @@ export const wbKragmor: EncounterDefinition = {
 // staggers the dive that follows; otherwise the dive strikes the whole party (Ward/Halo/healing answer it).
 const valdAdds = foes(10, [['b3', SPECIES.riftWisp], ['b2', SPECIES.riftWisp]]);
 export const wbValdrakk: EncounterDefinition = {
-  ...riftWarden, id: 'wb-valdrakk', version: 2, name: 'บอสโลก: วัลดรัค',
+  ...riftWarden, id: 'wb-valdrakk', version: 3, name: 'บอสโลก: วัลดรัค',
   phases: [{ sourceId: 'f1', below: 70, name: 'Sky Rend' }],
   enemies: [...valdAdds.enemies, boss('Valdrakk', 'วัลดรัค', 125, { art: 'foe_valdrakk' })],
   intents: [...valdAdds.intents,
@@ -340,7 +340,7 @@ export const wbValdrakk: EncounterDefinition = {
 const COURT = ['f2', 'f3', 'b2'] as const;
 const court = foes(10, [['f2', SPECIES.shardCrawler], ['f3', SPECIES.shardCrawler], ['b2', SPECIES.riftWisp]]);
 export const wbMorvane: EncounterDefinition = {
-  ...riftWarden, id: 'wb-morvane', version: 2, name: 'บอสโลก: มอร์เวน',
+  ...riftWarden, id: 'wb-morvane', version: 3, name: 'บอสโลก: มอร์เวน',
   phases: [{ sourceId: 'f1', below: 70, name: 'Severed Crown' }],
   enemies: [...court.enemies, boss('Morvane', 'มอร์เวน', 80, { court: { percent: 10, by: COURT }, art: 'foe_morvane' })],
   intents: [...court.intents.map(m => ({ ...m, damage: Math.round(m.damage * 0.7) })),
@@ -356,21 +356,21 @@ export const wbMorvane: EncounterDefinition = {
 const at80 = (e: EncounterDefinition): EncounterDefinition => ({ ...e, enemies: e.enemies.map(f => ({ ...f, maxHp: Math.round(f.maxHp * 0.8) })),
   intents: e.intents.map(i => ({ ...i, damage: Math.round(i.damage * 0.8) })) });
 // Random sets at the lake's reference level 11 (random battles take the tile's level). Shore → isles → moon pavilion.
-export const lakeSlimes: EncounterDefinition = { ...veilSiege, id: 'lake-slimes', version: 1, level: 11, name: 'สไลม์ริมน้ำ',
+export const lakeSlimes: EncounterDefinition = { ...veilSiege, id: 'lake-slimes', version: 2, level: 11, name: 'สไลม์ริมน้ำ',
   ...foes(11, [['f1', S.stoneCrab], ['b1', S.tideSlime], ['b2', S.tideSlime]]) };
-export const lakeMist: EncounterDefinition = { ...veilSiege, id: 'lake-mist', version: 1, level: 11, name: 'หมอกเหนือน้ำ',
+export const lakeMist: EncounterDefinition = { ...veilSiege, id: 'lake-mist', version: 2, level: 11, name: 'หมอกเหนือน้ำ',
   ...foes(11, [['f1', S.stoneCrab], ['b1', S.mistWisp], ['b2', S.tideSlime]]) };
-export const crabWall: EncounterDefinition = { ...veilSiege, id: 'crab-wall', version: 1, level: 11, name: 'แนวปูเกราะหิน',
+export const crabWall: EncounterDefinition = { ...veilSiege, id: 'crab-wall', version: 2, level: 11, name: 'แนวปูเกราะหิน',
   ...foes(11, [['f1', S.stoneCrab], ['f2', S.stoneCrab], ['b1', S.mistWisp]]) };
-export const isleHost: EncounterDefinition = { ...veilSiege, heroes: fiveHeroes, id: 'isle-host', version: 1, level: 11, name: 'ฝูงเกาะกลางน้ำ',
+export const isleHost: EncounterDefinition = { ...veilSiege, heroes: fiveHeroes, id: 'isle-host', version: 2, level: 11, name: 'ฝูงเกาะกลางน้ำ',
   ...fifth(foes(11, [['f1', S.stoneCrab], ['f2', S.stoneCrab], ['b1', S.mistWisp], ['b2', S.tideSlime]])) };
-export const pavilionMist: EncounterDefinition = { ...veilSiege, heroes: fiveHeroes, id: 'pavilion-mist', version: 1, level: 11, name: 'หมอกศาลาจันทร์',
+export const pavilionMist: EncounterDefinition = { ...veilSiege, heroes: fiveHeroes, id: 'pavilion-mist', version: 2, level: 11, name: 'หมอกศาลาจันทร์',
   ...fifth(foes(11, [['f1', S.stoneCrab], ['b1', S.mistWisp], ['b2', S.mistWisp], ['b3', S.tideSlime]])) };
 // Forced elite on the great bridge: the Shadow Serpent coils (a breakable charge: Bash/Sigil that cancels it staggers the
 // crushing coil that follows; otherwise Guard, a taunt or barriers answer it). A mist wisp hangs behind it.
 const serpentWisp = foes(12, [['b2', S.mistWisp]]);
 export const eliteShadowSerpent: EncounterDefinition = {
-  ...veilSiege, id: 'elite-shadow-serpent', version: 1, level: 12, name: 'อสรพิษเงา',
+  ...veilSiege, id: 'elite-shadow-serpent', version: 2, level: 12, name: 'อสรพิษเงา',
   rules: barkRules,
   enemies: [...serpentWisp.enemies,
     { id: 'f1', row: 'front', large: true, boss: true, speed: 95, name: 'Shadow Serpent', displayName: 'อสรพิษเงา', maxHp: 260, color: 0x3b4f7a, art: 'foe_shadow_serpent', traits: ['veilguard'] }],
@@ -385,7 +385,7 @@ export const eliteShadowSerpent: EncounterDefinition = {
 // Optional elite on the small isle: the Weeping Siren sings at the whole party (healing answers it) behind a stone crab.
 const sirenCrab = foes(12, [['f1', S.stoneCrab]]);
 export const eliteWeepingSiren: EncounterDefinition = at80({
-  ...veilSiege, id: 'elite-weeping-siren', version: 1, level: 12, name: 'นางเงือกร้องไห้',
+  ...veilSiege, id: 'elite-weeping-siren', version: 2, level: 12, name: 'นางเงือกร้องไห้',
   enemies: [...sirenCrab.enemies,
     { id: 'b1', row: 'back', large: true, speed: 105, name: 'Weeping Siren', displayName: 'นางเงือกร้องไห้', maxHp: 170, color: 0x7fb0d8, art: 'foe_weeping_siren' }],
   intents: [...sirenCrab.intents,
@@ -400,7 +400,7 @@ export const eliteWeepingSiren: EncounterDefinition = at80({
 const spiritGuard = foes(13, [['f2', S.stoneCrab], ['b3', S.mistWisp]]);
 const mirrorShade = { id: 'b2', row: 'back', reserve: true, speed: 100, name: 'Mirror Shade', displayName: 'เงาสะท้อน', maxHp: 70, color: 0x5a6b8c, art: 'foe_mirror_shade' } as const;
 export const waterSpirit: EncounterDefinition = at80({
-  ...veilSiege, heroes: fiveHeroes, id: 'water-spirit', version: 1, level: 13, name: 'ศึกภูตธารา',
+  ...veilSiege, heroes: fiveHeroes, id: 'water-spirit', version: 2, level: 13, name: 'ศึกภูตธารา',
   phases: [{ sourceId: 'f1', below: 50, summon: ['b2'], name: 'Reflection' }],
   rules: barkRules,
   enemies: [...spiritGuard.enemies, mirrorShade,
@@ -430,12 +430,12 @@ const mineWorker = { ...S.vargothGuard, name: 'Possessed Worker', displayName: '
 const mineShard = { ...S.shardCrawler, name: 'Crystal Fragment', displayName: 'ผลึกย่อย', art: 'foe_crystal_fragment', hp: 29,
   moves: [{ name: 'Shard Prick', damage: 22, kind: 'physical', slot: 1 }] } as const;
 
-export const mineYardEncounter: EncounterDefinition = { ...veilSiege, id: 'mine-yard-patrol', version: 1, level: 13, name: 'กองเฝ้าลานคนงาน',
+export const mineYardEncounter: EncounterDefinition = { ...veilSiege, id: 'mine-yard-patrol', version: 2, level: 13, name: 'กองเฝ้าลานคนงาน',
   ...foes(13, [['f1', oreGolem], ['b1', mineBat], ['f2', mineWorker, { surrenderOre: 4 }]]) };
-export const mineTunnelEncounter: EncounterDefinition = { ...veilSiege, id: 'mine-tunnel-patrol', version: 1, level: 14, name: 'ฝูงอุโมงค์แร่',
+export const mineTunnelEncounter: EncounterDefinition = { ...veilSiege, id: 'mine-tunnel-patrol', version: 2, level: 14, name: 'ฝูงอุโมงค์แร่',
   ...foes(14, [['f1', oreGolem], ['b1', mineBat], ['b2', mineBat]]) };
 export const eliteMineOverseer: EncounterDefinition = {
-  ...veilSiege, id: 'elite-mine-overseer', version: 1, level: 14, name: 'หัวหน้าคุมเหมือง',
+  ...veilSiege, id: 'elite-mine-overseer', version: 2, level: 14, name: 'หัวหน้าคุมเหมือง',
   enemies: [{ id: 'f1', row: 'front', large: true, speed: 80, name: 'Mine Overseer', displayName: 'หัวหน้าคุมเหมือง', maxHp: 440, color: 0x99857c, art: 'foe_mine_overseer' },
     ...foes(14, [['f2', mineWorker, { surrenderOre: 4 }]]).enemies],
   intents: [{ sourceId: 'f1', targetSlot: 0, name: 'Overseer Hammer', damage: 40, kind: 'physical' },
@@ -443,14 +443,14 @@ export const eliteMineOverseer: EncounterDefinition = {
     ...foes(14, [['f2', mineWorker, { surrenderOre: 4 }]]).intents],
 };
 export const eliteCrystalEater: EncounterDefinition = {
-  ...veilSiege, id: 'elite-crystal-eater', version: 1, level: 15, name: 'ตัวกินผลึก',
+  ...veilSiege, id: 'elite-crystal-eater', version: 2, level: 15, name: 'ตัวกินผลึก',
   enemies: [{ id: 'f1', row: 'front', large: true, speed: 88, name: 'Crystal Eater', displayName: 'ตัวกินผลึก', maxHp: 520, color: 0xa778c9, art: 'foe_crystal_eater' }, ...foes(15, [['b2', mineBat]]).enemies],
   intents: [{ sourceId: 'f1', targetSlot: 0, name: 'Crystal Bite', damage: 46, kind: 'physical' },
     { sourceId: 'f1', targetSlot: 0, name: 'Shard Eruption', damage: 28, kind: 'energy', all: true }, ...foes(15, [['b2', mineBat]]).intents],
 };
 const giantFragments = foes(16, [['f2', mineShard, { reserve: true }], ['f3', mineShard, { reserve: true }]]);
 export const crystalGiant: EncounterDefinition = {
-  ...veilSiege, heroes: fiveHeroes, id: 'crystal-giant', version: 2, level: 16, name: 'ศึกยักษ์ผลึก',
+  ...veilSiege, heroes: fiveHeroes, id: 'crystal-giant', version: 3, level: 16, name: 'ศึกยักษ์ผลึก',
   phases: [{ sourceId: 'f1', below: 50, summon: ['f2', 'f3'], immediate: true, name: 'Crystal Split' }],
   enemies: [
     { id: 'f1', row: 'front', boss: true, large: true, speed: 86, name: 'Crystal Giant', displayName: 'ยักษ์ผลึก',

@@ -120,7 +120,7 @@ describe('P11-04 World Boss rules (offline and server alike)', () => {
 
   it('save v65 keeps the book; a v63 save loads unchanged; a broken book is refused', () => {
     const p = attempts(base(), 2); const game: Game = { profile: p, run: null };
-    const raw = currentSave(game); expect(JSON.parse(raw).version).toBe(SAVE_VERSION); expect(SAVE_VERSION).toBe(70);
+    const raw = currentSave(game); expect(JSON.parse(raw).version).toBe(SAVE_VERSION); expect(SAVE_VERSION).toBe(74);
     expect(parseGame(raw, home, lookup, MAPS).profile.worldBoss).toEqual(p.worldBoss);
     const v63: Profile = { ...p }; delete v63.worldBoss;
     expect(parseGame(JSON.stringify({ version: 63, profile: v63, run: null }), home, lookup, MAPS).profile.worldBoss).toBeUndefined();
@@ -176,7 +176,7 @@ describe('P11-04 World Boss on the server', () => {
     const first = s.send(cmd); const reply = body(first.answer) as Extract<CommandReply, { status: 'applied' }>;
     expect(reply.status).toBe('applied'); expect(reply.receipts).toEqual([`wb:w${W}:a1`]);
     const ev = reply.events.find(e => e.type === 'wbAttempt') as unknown as { damage: number };
-    expect(s.store.pendingHits()).toEqual([{ id: `w${W}:a1`, week: W, damage: ev.damage }]);
+    expect(s.store.pendingHits()).toEqual([{ id: `w${W}:a1`, week: W, damage: ev.damage, team: expect.objectContaining({ level: expect.any(Number) }) }]);
     // A new request repeating the attempt number is refused as stale.
     expect(body(s.send(cmd).answer)).toMatchObject({ status: 'rejected', reason: 'stale' });
     // Retry after midnight of the next week: the same stored answer; no second receipt or hit.

@@ -145,6 +145,8 @@ export interface EncounterDefinition {
   // Monster level (2D-1): the content numbers are this level's; `withLevel` rescales a copy.
   level?: number;
   heroes: readonly HeroDefinition[]; enemies: readonly EnemyDefinition[]; intents: readonly IntentDefinition[];
+  // PET-4: the expedition's pet (`withPet`); missing = no pet, every round ends as before.
+  pet?: BattlePet;
   phases?: readonly BossPhase[];
   skills: Record<ActionId, SkillDefinition>;
   // corrode*: alchemist acid adds a flat bonus to every hero hit on the target for corrodeDuration rounds.
@@ -168,6 +170,7 @@ export interface EncounterDefinition {
 // `empowered` = the alchemist fury tonic adds a percent to hits until the end of `round`;
 // `baton` = the alchemist's haste (save v52): this hero's next action deals/heals/shields this percent more, then it is spent.
 export interface HeroState { id: string; hp: number; barrier: number; cooldowns: Partial<Record<ActionId, number>>; bossUsedRound?:number; hastedRound?: number; evading?: boolean; evadeExtra?: number; evadePhysical?: boolean; reflect?: { heroId: string; amount: number };
+  petBarrier?: { amount: number; through: number };
   fell?: boolean; revivedRound?: number; empowered?: { percent: number; round: number }; baton?: number;
   // Knight challenge (save v53): damage `enemyId` dealt this knight since; added to his next hit (capped), then spent.
   grudge?: { enemyId: string; amount: number };
@@ -204,6 +207,12 @@ export interface HeroState { id: string; hp: number; barrier: number; cooldowns:
 // (archer heavy hinder). `dispelledUntil`: a mage's dispel switches off its veilguard while the round is below this.
 // `staggerRound` (P11-05 R1): its move in that round is staggered (a breakable charge was cancelled). `summonedRound`: a
 // summon move brought it back that round, so it acts from the next.
+// PET-4 (OD-63, docs/design/PET_SYSTEM_ANALYSIS_TH.md §5.1/§5.2b/§5.4): one pet per expedition assists as every
+// `every`-th round ends (3, 6, 9 …) with a fixed `power` (content value at the pet's level, already resolved by the world).
+// It is never in the SPD queue, has no HP, is never a target, and never takes fatigue, crits or randomness.
+export type PetAssist = 'strike' | 'heal' | 'expose' | 'shield' | 'hasten' | 'groupHeal';
+export interface BattlePet { kind: string; assist: PetAssist; power: number; every: number; level?: number }
+// `exposed` (PET-4 moth): every hero hit on this foe adds `amount` while `until` > the round.
 export interface EnemyState { id: string; hp: number; markedUntil: number; absent?: boolean; staggerRound?: number; summonedRound?: number; phase?: number; phaseRound?: number; interruptedRound?: number; interruptedBy?: string; steadyRound?: number; delayedRound?: number; corrodedUntil?: number; corrodeBonus?: number;
   // `clash`: a martial stored fist (save v54) takes `amount` off this foe's next hit on that hero.
   clash?: { heroId: string; amount: number };
@@ -214,6 +223,9 @@ export interface EnemyState { id: string; hp: number; markedUntil: number; absen
   mended?: number;
   crystalArmor?: { until: number; hits: number };
   surrendered?: true;
+  exposed?: { amount: number; until: number };
+  // PET-6: HP this foe lost to the pet's own strikes (missing = none), so a World Boss attempt can leave it uncounted.
+  petDealt?: number;
   // P03 Hexer curses: stacks (1–3) per hexer, ticking as each round up to `until` ends (a pull ticks one at once). `threaded`: hexers whose first-thread
   // bonus (Wynne p1) this foe has already received.
   hexes?: { heroId: string; stacks: number; until: number }[]; threaded?: string[];
@@ -301,7 +313,7 @@ export type SongId = 'valor' | 'mend' | 'dread';
 export interface BattleEvent {
   type: 'damage' | 'guard' | 'mark' | 'barrier' | 'heal' | 'interrupt' | 'cancel' | 'down' | 'outcome' | 'brace' | 'counter' | 'delay' | 'corrode' | 'haste' | 'evade' | 'dodge' | 'taunt' | 'song' | 'rally' | 'sigil' | 'sanctuary' | 'stand' | 'finale' | 'resist' | 'phase' | 'summon' | 'charge'
     | 'parry' | 'revive' | 'buff' | 'shove' | 'pin' | 'dispel' | 'weaken' | 'cooldown' | 'chi' | 'hex' | 'deflect' | 'dial' | 'meteor' | 'beat' | 'clash' | 'arcane' | 'venom' | 'stagger';
-  text: string; sourceId?: string; targetId?: string; action?: ActionId; amount?: number; absorbed?: number; cause?: 'defeated' | 'interrupted' | 'sealed';
+  text: string; sourceId?: string; targetId?: string; action?: ActionId; amount?: number; absorbed?: number; duration?: number; cause?: 'defeated' | 'interrupted' | 'sealed';
 }
 // One frame per real actor turn. Only Resolution.state is committed/saved.
 export interface TurnStage {

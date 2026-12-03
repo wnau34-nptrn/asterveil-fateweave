@@ -5,7 +5,7 @@ import { TOME_LINES, TOME_SIZES, type BoardKind, type ContractKind, type SweepRe
 import type { EquipmentRules, ExpGain, ExpeditionState, Gear, GearSlot, GearStat, Item, PotionId, PotionRules, ResourceId, Resources, SetDefinition, SetId, TalentNodeDef, MapEventKind, EventChoice, EventRules, QuestObjective, SideQuestDefinition, SideQuestKind, ShopItemId, MapEventDefinition, Profile } from '../core/world/types';
 import type { GearSpecial, HeroDefinition } from '../core/battle/types';
 import { setCounts, statLines } from '../core/world/equipment';
-import { BEAT_MAX, braceStrikePower, CHARGE_EXPOSED, PIERCE_BEHIND, PIN_PERCENT, SHOVE_LOCK, SPEARWALL_MAX, SPEARWALL_STEP, DEEP_BEAT_LOW, ROUND_PAIR_BONUS, HEX_MAX, hexTickPower, CHI_MAX, RELEASE_PER_CHI, releasePower, saintRatioOf, CATALYST_PER_ROUND, CATALYST_SPLASH, HASTE_BATON, SLAM_GRUDGE, SLAM_GRUDGE_MAX, AEGIS_SHARD, ARCANE_MAX, DISPEL_PER_CHARGE, CIRCLE_HP_PERCENT, SOLO_NOTE, FINALE_PER_ROUND, NOTE_MAX_ROUNDS, CHALLENGE_GRUDGE_MAX, ROUSE_CUT, SANCTUARY_HEAL, BLADE_HITS, COAT_HITS, VENOM_MAX, VENOM_TICK, VENOM_ROUNDS, VENOM_BURST, DREAD_FINALE, FURY_EXPOSED, GUARD_STONE_HEAL, SOLO_TIMES, PARRY_REDUCTION, levelBarrier, rallyReductionOf, skillCooldown, skillLevel, ambushBonusOf, capAmount, corrodeBonusOf, finaleHealPower, guardReductionOf, hasCap, skillPower, songPower, talentRule, tauntReductionOf } from '../core/battle/engine';
+import { BEAT_MAX, braceStrikePower, CHARGE_EXPOSED, PIERCE_BEHIND, PIN_PERCENT, SHOVE_LOCK, SPEARWALL_MAX, SPEARWALL_STEP, DEEP_BEAT_LOW, ROUND_PAIR_BONUS, HEX_MAX, hexTickPower, PET_SOURCE, petPlan, CHI_MAX, RELEASE_PER_CHI, releasePower, saintRatioOf, CATALYST_PER_ROUND, CATALYST_SPLASH, HASTE_BATON, SLAM_GRUDGE, SLAM_GRUDGE_MAX, AEGIS_SHARD, ARCANE_MAX, DISPEL_PER_CHARGE, CIRCLE_HP_PERCENT, SOLO_NOTE, FINALE_PER_ROUND, NOTE_MAX_ROUNDS, CHALLENGE_GRUDGE_MAX, ROUSE_CUT, SANCTUARY_HEAL, BLADE_HITS, COAT_HITS, VENOM_MAX, VENOM_TICK, VENOM_ROUNDS, VENOM_BURST, DREAD_FINALE, FURY_EXPOSED, GUARD_STONE_HEAL, SOLO_TIMES, PARRY_REDUCTION, levelBarrier, rallyReductionOf, skillCooldown, skillLevel, ambushBonusOf, capAmount, corrodeBonusOf, finaleHealPower, guardReductionOf, hasCap, skillPower, songPower, talentRule, tauntReductionOf } from '../core/battle/engine';
 import type { IconName } from './icons';
 export const thaiFont = '"Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif';
 export const heroText: Record<string, { name: string; role: string; help: string; icon: string }> = {
@@ -27,7 +27,7 @@ export const heroText: Record<string, { name: string; role: string; help: string
   wila: { name: 'อิโซลด์', role: 'นักเต้นรำ', help: 'กระจายจังหวะให้สกิลของทีมพร้อมเร็วขึ้น', icon: '♪' },
   healer: { name: 'เซเรน', role: 'นักบวช', help: 'รักษาคนเดียวหรือฟื้นฟูทั้งทีม', icon: '✚' },
 };
-const names: Record<string, string> = { lio: 'ลิโอ', brann: 'แบรนน์', sefa: 'เซฟา', toma: 'โทมะ', mira: 'มิร่า', garran: 'การ์แรน', guardian: 'เอกิส', tracer: 'ไลรา', weaver: 'ไอรา', healer: 'เซเรน', party: 'ทั้งทีม' };
+const names: Record<string, string> = { lio: 'ลิโอ', brann: 'แบรนน์', sefa: 'เซฟา', toma: 'โทมะ', mira: 'มิร่า', garran: 'การ์แรน', guardian: 'เอกิส', tracer: 'ไลรา', weaver: 'ไอรา', healer: 'เซเรน', party: 'ทั้งทีม', pet: 'สัตว์เลี้ยง' };
 const foeLabel = (e: EncounterDefinition['enemies'][number]) => e.displayName ?? e.name;
 export function actorName(id: string | undefined, data: EncounterDefinition): string {
   // Enemies carry the battle's monster level (2D-1).
@@ -416,6 +416,31 @@ export function reasonThai(reason: string): string {
     'The preview is stale. Select an action again.': 'จังหวะเปลี่ยนแล้ว กรุณาเลือกใหม่',
   } as Record<string, string>)[reason] ?? 'คำสั่งนี้ยังใช้ไม่ได้ กรุณาเลือกใหม่';
 }
+// PET-4: the pet's round-end assist, in words (events from the resolver; the forecast reads the same `petPlan`).
+function petEventThai(event: BattleEvent, target: string, data: EncounterDefinition): string {
+  switch (event.type) {
+    case 'counter': return `สัตว์เลี้ยงงับ${target} ${event.amount ?? 0}`;
+    case 'weaken': return `สัตว์เลี้ยงเปิดจุดอ่อน${target} ${event.duration ?? 1} รอบ · ทุกการตีแรงขึ้น ${event.amount ?? 0}`;
+    case 'heal': return `สัตว์เลี้ยงฮีล${target} ${event.amount ?? 0}`;
+    case 'barrier': return `สัตว์เลี้ยงให้โล่${target} ${event.amount ?? 0}`;
+    case 'cooldown': return `สัตว์เลี้ยงเร่ง${target} · ${event.action ? data.skills[event.action].name : 'สกิล'} พร้อมเร็วขึ้น ${event.amount ?? 0} รอบ`;
+    default: return 'สัตว์เลี้ยงช่วย';
+  }
+}
+const PET_ASSIST_THAI: Record<NonNullable<EncounterDefinition['pet']>['assist'], string> = {
+  strike: 'งับศัตรู HP น้อยสุด', heal: 'ฮีลฮีโร่ HP% น้อยสุด', expose: 'เปิดจุดอ่อนศัตรู HP มากสุด 1 รอบ',
+  shield: 'โล่ให้ฮีโร่ HP% น้อยสุด', hasten: 'ลดคูลดาวน์ฮีโร่ที่สกิลรอนานสุด', groupHeal: 'ฮีลทุกคนที่ยังยืน',
+};
+// The forecast line: which round's end brings the next assist and, from the current state, whom it would touch.
+export function petForecastThai(state: BattleState, data: EncounterDefinition): string {
+  const plan = petPlan(state, data); const pet = data.pet; if (!plan || !pet) return '';
+  const who = plan.targets.length ? plan.targets.map((id, i) => {
+    const action = plan.actions[i], barrier = plan.barriers[i];
+    return `${actorName(id, data)}${action ? ` (${data.skills[action].name})` : ''}${plan.amounts[i] ? ` ${plan.amounts[i]}` : ''}${barrier ? ` + โล่ ${barrier}` : ''}`;
+  }).join(', ') : 'ยังไม่มีเป้า (ข้าม)';
+  const when = plan.round === state.round ? 'จบรอบนี้' : `จบรอบ ${plan.round}`;
+  return `สัตว์เลี้ยง ${when} · ${pet.assist === 'expose' && plan.duration === 2 ? 'เปิดจุดอ่อนศัตรู HP มากสุด 2 รอบ' : PET_ASSIST_THAI[pet.assist]} (${pet.power}) · ตอนนี้: ${who}`;
+}
 export function eventThai(event: BattleEvent, after: BattleState, data: EncounterDefinition): string {
   const target = actorName(event.targetId, data); const source = actorName(event.sourceId, data);
   if (event.text === 'Crystal armor reflects magic.') return `เกราะสะท้อนเวทใส่${target} · เสียเลือด ${event.amount ?? 0}${event.absorbed ? ` (โล่รับ ${event.absorbed})` : ''}`;
@@ -423,6 +448,7 @@ export function eventThai(event: BattleEvent, after: BattleState, data: Encounte
   if (event.text === 'Crystal armor expires.') return 'เกราะผลึกหมดเวลา';
   if (event.text === 'Crystal armor rises.') return 'ยักษ์กางเกราะสะท้อนเวท';
   if (event.text === 'The worker surrenders.') return 'คนงานวางอาวุธและยอมแพ้';
+  if (event.sourceId === PET_SOURCE) return petEventThai(event, target, data);
   switch (event.type) {
     case 'cooldown': return `${target} · ${event.action ? data.skills[event.action].name : 'สกิล'} พร้อมเร็วขึ้น ${event.amount ?? 0} รอบ (ไม่เพิ่มเทิร์น)`;
     case 'deflect': return event.text === 'Fate is bent.' ? `${source}เบนท่าถัดไปของ${target}ไปลงศัตรูอีกตัว` : `ท่าของ${target}ถูกเบนออกจากฝ่ายเรา`;

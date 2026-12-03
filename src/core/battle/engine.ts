@@ -1,4 +1,4 @@
-import type { SongId, BossPhase, IntentDefinition, EnemyTrait, HeroGear, TrioPower, ActionId, BattleEntry, GearSpecial, HeroDefinition, PassiveId, TalentCap, TalentRule, HeroState, EnemyState, BattleEvent, BattleState, Command, EncounterDefinition, Intent, Resolution, TargetOption, TurnSlot, TurnStage } from './types';
+import type { BattlePet, PetAssist, SongId, BossPhase, IntentDefinition, EnemyTrait, HeroGear, TrioPower, ActionId, BattleEntry, GearSpecial, HeroDefinition, PassiveId, TalentCap, TalentRule, HeroState, EnemyState, BattleEvent, BattleState, Command, EncounterDefinition, Intent, Resolution, TargetOption, TurnSlot, TurnStage } from './types';
 import { SUPPORT_ROLES } from './types';
 import { foeLine, foeLineRows } from './foe-lines';
 
@@ -77,8 +77,12 @@ export const corrodeBonusOf = (data: EncounterDefinition, heroId: string | undef
   Math.round(data.rules.corrodeBonus * (100 + (data.heroes.find(h => h.id === heroId)?.skillBonus ?? 0)) / 100) + talentRule(data, heroId, 'corrodeBonus');
 export const ambushBonusOf = (data: EncounterDefinition, heroId: string | undefined): number => data.rules.ambushBonus + talentRule(data, heroId, 'ambushBonus');
 // Every hero hit adds the target's corrosion and the bard's song of valor while it plays.
+// A foe exposed by the moth takes its extra damage while the exposure lasts.
 export const hitBonus = (state: BattleState, data: EncounterDefinition, enemyId: string): number =>
-  corrodeBonus(state, data, enemyId) + (state.song?.action === 'valor' ? songPower(data, state.song.heroId, 'valor') : 0);
+  corrodeBonus(state, data, enemyId) + (state.song?.action === 'valor' ? songPower(data, state.song.heroId, 'valor') : 0) + exposedBonus(state, enemyId);
+const exposedBonus = (state: BattleState, enemyId: string): number => {
+  const x = state.enemies.find(e => e.id === enemyId)?.exposed; return x && x.until > state.round ? x.amount : 0;
+};
 // ★5 passives are read from the deployed hero definition (world `starred`).
 export const hasPassive = (data: EncounterDefinition, heroId: string | undefined, passive: PassiveId): boolean =>
   !!heroId && data.heroes.find(h => h.id === heroId)?.passive === passive;
@@ -635,6 +639,172 @@ function fallingStars(state: BattleState, data: EncounterDefinition, events: Bat
     }
   }
 }
+// ---- Pet assist (OD-63, docs/design/PET_SYSTEM_ANALYSIS_TH.md §5.1/§5.2b/§5.4; numbers are drafts) ----
+// The pet is not an actor: events carry `sourceId` PET_SOURCE, it never enters `order`, has no HP and is never a target.
+// Its value is a fixed number from content and the pet's level (`withPet`): no Attack, fatigue, crit or randomness.
+// It acts after venom, as every `every`-th round ends, so a heal or shield is there for the next round. Targets are
+// deterministic: heroes by HP% (ties: lane/party order), foes by HP (ties: slot order).
+export const PET_SOURCE = 'pet';
+export function withPet(data: EncounterDefinition, pet: BattlePet | undefined): EncounterDefinition {
+  if (!pet) return data;
+  if (!Number.isInteger(pet.power) || pet.power < 0 || !Number.isInteger(pet.every) || pet.every < 1) throw new Error('Invalid pet.');
+  return { ...data, version: data.version + 1, pet };
+}
+// The round whose end brings the next assist (this round's end if it is one); undefined without a pet or once settled.
+export function nextPetRound(state: BattleState, data: EncounterDefinition): number | undefined {
+  return data.pet && state.outcome === 'active' ? Math.ceil(state.round / data.pet.every) * data.pet.every : undefined;
+}
+// The forecast and resolver share the same targets and amounts. Auxiliary values align by target index.
+export interface PetPlan {
+  assist: PetAssist; round: number; targets: string[]; amounts: number[];
+  actions: (ActionId | undefined)[]; barriers: number[]; duration?: number;
+}
+const slotIndex = (id: string): number => (ENEMY_SLOTS as readonly string[]).indexOf(id);
+const belowPetThreshold = (hp: number, maxHp: number): boolean => hp * 10 < maxHp * 3;
+export function petPlan(state: BattleState, data: EncounterDefinition, round = nextPetRound(state, data)): PetPlan | undefined {
+  const pet = data.pet; if (!pet || round === undefined) return undefined;
+  const lv5 = (pet.level ?? 1) >= 5, lv10 = (pet.level ?? 1) >= 10;
+  const plan: PetPlan = { assist: pet.assist, round, targets: [], amounts: [], actions: [], barriers: [] };
+  const maxOf = (id: string) => data.heroes.find(d => d.id === id)!.maxHp;
+  const heroes = state.heroes.filter(h => h.hp > 0).map((h, i) => ({ h, i }))
+    .sort((a, b) => a.h.hp * maxOf(b.h.id) - b.h.hp * maxOf(a.h.id) || a.i - b.i).map(x => x.h);
+  const foes = state.enemies.filter(e => e.hp > 0 && !e.absent);
+  const add = (id: string, amount: number, barrier = 0, action?: ActionId) => {
+    if (amount <= 0 && barrier <= 0) return;
+    plan.targets.push(id); plan.amounts.push(amount); plan.barriers.push(barrier); plan.actions.push(action);
+  };
+  switch (pet.assist) {
+    case 'strike': {
+      const [first, next] = foes.sort((a, b) => a.hp - b.hp || slotIndex(a.id) - slotIndex(b.id));
+      if (!first) break;
+      const maxHp = data.enemies.find(e => e.id === first.id)!.maxHp;
+      const extra = lv5 && first.hp * 10 <= maxHp * 3 ? 2 : 0;
+      const damage = (foe: EnemyState, power: number) => Math.min(foe.hp, veiled({ ...state, round }, data, foe, power));
+      const amount = damage(first, pet.power + extra);
+      add(first.id, amount);
+      if (lv10 && next && amount === first.hp) add(next.id, damage(next, Math.floor(pet.power / 2)));
+      break;
+    }
+    case 'expose':
+      plan.duration = lv5 ? 2 : 1;
+      for (const foe of foes.sort((a, b) => b.hp - a.hp || slotIndex(a.id) - slotIndex(b.id)).slice(0, lv10 ? 2 : 1)) add(foe.id, pet.power);
+      break;
+    case 'heal': {
+      const h = heroes[0]; if (!h) break;
+      const maxHp = maxOf(h.id);
+      const power = lv5 && belowPetThreshold(h.hp, maxHp) ? Math.floor(pet.power * 1.5) : pet.power;
+      const amount = Math.min(power, maxHp - h.hp);
+      add(h.id, amount, lv10 ? Math.min(5, power - amount) : 0);
+      break;
+    }
+    case 'groupHeal':
+      for (const h of state.heroes) {
+        if (h.hp <= 0) continue;
+        const maxHp = maxOf(h.id);
+        const power = lv5 && belowPetThreshold(h.hp, maxHp) ? pet.power * 2 : pet.power;
+        add(h.id, Math.min(power, maxHp - h.hp));
+      }
+      break;
+    case 'shield': {
+      plan.duration = lv10 ? 2 : 1;
+      const [first, second] = heroes;
+      if (first) add(first.id, pet.power);
+      if (lv5 && second) add(second.id, Math.floor(pet.power / 2));
+      break;
+    }
+    case 'hasten': {
+      const waits = data.heroes.flatMap(d => {
+        const h = state.heroes.find(x => x.id === d.id)!;
+        if (h.hp <= 0) return [];
+        const cooling = d.actions.filter(a => a !== 'attack' && a !== 'revive' && (h.cooldowns[a] ?? 0) > round + 1);
+        if (!cooling.length) return [];
+        const wait = (a: ActionId) => h.cooldowns[a]! - round - 1;
+        const longest = cooling.reduce((best, a) => wait(a) > wait(best) ? a : best);
+        const action = lv5 ? longest : cooling[0]!;
+        return [{ id: h.id, action, wait: wait(longest), amount: Math.min(pet.power, wait(action)) }];
+      });
+      for (const pick of waits.sort((a, b) => b.wait - a.wait).slice(0, lv10 ? 2 : 1)) add(pick.id, pick.amount, 0, pick.action);
+      break;
+    }
+  }
+  return plan;
+}
+function petHeal(hero: HeroState, amount: number, events: BattleEvent[]): void {
+  if (amount <= 0) return;
+  hero.hp += amount;
+  events.push({ type: 'heal', sourceId: PET_SOURCE, targetId: hero.id, amount, text: 'Pet heal.' });
+}
+function petShield(hero: HeroState, amount: number, events: BattleEvent[]): void {
+  if (amount <= 0) return;
+  hero.barrier += amount;
+  events.push({ type: 'barrier', sourceId: PET_SOURCE, targetId: hero.id, amount, text: 'Pet shield.' });
+}
+function petAssist(state: BattleState, data: EncounterDefinition, events: BattleEvent[]): void {
+  const pet = data.pet; if (!pet || state.round % pet.every) return;
+  const plan = petPlan(state, data, state.round)!;
+  plan.targets.forEach((id, i) => {
+    const amount = plan.amounts[i]!;
+    switch (plan.assist) {
+      case 'strike': {
+        const foe = state.enemies.find(e => e.id === id)!; foe.hp -= amount; foe.petDealt = (foe.petDealt ?? 0) + amount;
+        events.push({ type: 'counter', sourceId: PET_SOURCE, targetId: id, amount, text: 'Pet strike.' });
+        if (!foe.hp) { events.push({ type: 'down', targetId: id, text: 'Enemy falls.' }); chainReaction(state, data, foe, events); }
+        break;
+      }
+      case 'expose':
+        state.enemies.find(e => e.id === id)!.exposed = { amount, until: state.round + 1 + plan.duration! };
+        events.push({ type: 'weaken', sourceId: PET_SOURCE, targetId: id, amount, duration: plan.duration, text: 'Pet expose.' });
+        break;
+      case 'heal': case 'groupHeal': {
+        const h = state.heroes.find(h => h.id === id)!;
+        petHeal(h, amount, events);
+        petShield(h, plan.barriers[i]!, events);
+        break;
+      }
+      case 'shield': {
+        const h = state.heroes.find(h => h.id === id)!;
+        petShield(h, amount, events);
+        // Only the secondary shield has a time limit; the original barrier remains persistent.
+        if (i === 1) h.petBarrier = { amount: amount + (h.petBarrier?.amount ?? 0), through: state.round + plan.duration! };
+        break;
+      }
+      case 'hasten': {
+        const h = state.heroes.find(h => h.id === id)!;
+        const action = plan.actions[i]!;
+        for (let n = 0; n < amount; n++) shorten(h, action, state.round + 1);
+        events.push({ type: 'cooldown', sourceId: PET_SOURCE, targetId: id, action, amount, text: 'Pet hasten.' });
+        break;
+      }
+    }
+  });
+}
+function expirePetBarriers(state: BattleState): void {
+  for (const h of state.heroes) {
+    if (!h.petBarrier || h.petBarrier.through > state.round) continue;
+    h.barrier -= h.petBarrier.amount;
+    delete h.petBarrier;
+    if (!h.barrier) { delete h.reflect; delete h.shard; }
+  }
+}
+function useBarrier(hero: HeroState, incoming: number): number {
+  const absorbed = Math.min(hero.barrier, incoming);
+  hero.barrier -= absorbed;
+  if (hero.petBarrier) {
+    hero.petBarrier.amount = Math.max(0, hero.petBarrier.amount - absorbed);
+    if (!hero.petBarrier.amount) delete hero.petBarrier;
+  }
+  return absorbed;
+}
+function petHealEcho(state: BattleState, data: EncounterDefinition, events: BattleEvent[]): void {
+  const pet = data.pet;
+  if (!pet || pet.assist !== 'groupHeal' || (pet.level ?? 1) < 10 || (state.round - 1) % pet.every) return;
+  const power = Math.floor(pet.power / 2);
+  for (const h of state.heroes) {
+    if (h.hp <= 0) continue;
+    const maxHp = data.heroes.find(d => d.id === h.id)!.maxHp;
+    petHeal(h, Math.min(power, maxHp - h.hp), events);
+  }
+}
 function finishOrAdvance(state: BattleState, data: EncounterDefinition, events: BattleEvent[]): void {
   if (settled(state, data, events)) return;
   state.beat++;
@@ -645,7 +815,10 @@ function finishOrAdvance(state: BattleState, data: EncounterDefinition, events: 
       fallingStars(state, data, events); if (settled(state, data, events)) return;
       hexTicks(state, data, events); if (settled(state, data, events)) return;
       venomTicks(state, data, events); if (settled(state, data, events)) return;
+      expirePetBarriers(state);
+      petAssist(state, data, events); if (settled(state, data, events)) return;
       state.round++; state.order = roundOrder(state, data); state.turnIndex = 0;
+      petHealEcho(state, data, events);
       // A priest's long prayer (or dawn) heals every standing ally again as its round begins.
       const echo = state.prayerEcho;
       if (echo && echo.round === state.round) {
@@ -663,7 +836,7 @@ function finishOrAdvance(state: BattleState, data: EncounterDefinition, events: 
         }
         if (renew.until <= state.round || h.hp <= 0 || !living(state, renew.heroId)) delete h.renew;
       }
-      for (const e of state.enemies) if (e.markedUntil <= state.round) e.markedUntil = 0;
+      for (const e of state.enemies) { if (e.markedUntil <= state.round) e.markedUntil = 0; if (e.exposed && e.exposed.until <= state.round) delete e.exposed; }
       // A song of mending heals every standing ally as each new round begins.
       if (state.song?.action === 'mend' && living(state, state.song.heroId)) {
         const power = songPower(data, state.song.heroId, 'mend');
@@ -741,7 +914,7 @@ function strikeBack(state: BattleState, data: EncounterDefinition, heroId: strin
 // `protector`: the knight whose Guard or Rally reduced this hit (his ★5 stand may keep the recipient up once).
 function hit(state: BattleState, data: EncounterDefinition, enemy: EnemyState, intent: Intent, recipient: HeroState, incoming: number, events: BattleEvent[], protector?: string): void {
   const actorId = enemy.id;
-  const absorbed = Math.min(recipient.barrier, incoming); recipient.barrier -= absorbed;
+  const absorbed = useBarrier(recipient, incoming);
   let saved: string | undefined;
   // A mage's reflecting ward (talent) strikes back once when it absorbs a hit.
   const reflect = absorbed ? recipient.reflect : undefined; if (absorbed || !recipient.barrier) delete recipient.reflect;
@@ -1796,8 +1969,7 @@ export function resolveCommand(initial: BattleState, data: EncounterDefinition, 
     if (crystalMagic.has(command.action)) {
       const reflected = Math.min(Math.floor(amount * armor.reflect / 100), Math.floor(hero.maxHp * armor.cap / 100));
       if (reflected <= 0 || actor.hp <= 0) continue;
-      const absorbed = Math.min(actor.barrier, reflected);
-      actor.barrier -= absorbed;
+      const absorbed = useBarrier(actor, reflected);
       if (!actor.barrier) { delete actor.reflect; delete actor.shard; }
       const lost = Math.min(actor.hp, reflected - absorbed);
       actor.hp -= lost;

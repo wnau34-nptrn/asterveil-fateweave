@@ -20,18 +20,21 @@ import type { ActionId, EncounterDefinition, HeroDefinition } from '../core/batt
 import type { Direction, EventChoice, ExpeditionState, GearSlot, MapDefinition, Point, PotionId, Profile } from '../core/world/types';
 import { matchesPreset, runPresetPlan } from '../core/world/presets';
 import { lowTide, stepsToTurn, waterAt } from '../core/world/tide';
-import { canWaitTide, objectiveDone, canManage, fatigueCut, fatigueOf, reserveCap, wear, type BagList, travelTargets, atCamp, atMuster, canOpenChest, canRest, canRevive, chestAt, eliteBlocks, bossSealed, questDone, encounterChance, eventChoiceReason, isRevealed, levelOf, monsterLevelAt, pendingEvent, rosterIds, starred, tileAt, visibleMineCells, wounded, zoneOf } from '../core/world/world';
+import { canWaitTide, trappedByTide, objectiveDone, canManage, fatigueCut, fatigueOf, reserveCap, wear, type BagList, travelTargets, atCamp, atMuster, canOpenChest, canRest, canRevive, chestAt, eliteBlocks, bossSealed, questDone, encounterChance, eventChoiceReason, isRevealed, levelOf, monsterLevelAt, pendingEvent, rosterIds, starred, tileAt, visibleMineCells, wounded, zoneOf } from '../core/world/world';
 import { PARTY_SLOTS, POTION_IDS, type Lane, type TeamPreset } from '../core/world/types';
 import { formation } from '../core/world/formation';
 import { formationGrid, formationTap, laneName } from './formation-grid';
 import { heroArt, portrait, starRow } from './portraits';
 import { fateRevealMs, fateWeave, infoButton } from './gacha-panel';
 import { unitsUrl } from '../game/visuals/assets';
-import { SOURCE_TILE, openingFrame, chestFrame, decorAt, itemFrame, floorFrame, fogLayers, landmarkAt, tileSizeFor, tileFrame, lakeHighFrame, mapArt, mineDecor, mineRails, railAt, worldArtUrl, type Landmark } from '../game/visuals/world-art';
+import { petBlessing, petSightings } from '../core/world/pet-blessings';
+import { blessingIcon, petFollowerSprite } from './pet-art';
+import { petBlessingText } from './pet-panel';
+import { SOURCE_TILE, openingFrame, chestFrame, decorAt, floorFrame, fogLayers, landmarkAt, tileSizeFor, tileFrame, lakeHighFrame, mapArt, mineDecor, mineRails, railAt, worldArtUrl, type Landmark } from '../game/visuals/world-art';
 import { questLine, rewardText, storyQuestText, mapQuestText, sideQuestText, choiceText, eventChoices, eventReasonText, eventText, heroText, itemLines, itemName, itemOwner, potionText, resourceOrder, resourceText, tomeThai } from './th';
 import { tomeCount } from '../core/world/tomes';
-import { icon, lineIcon } from './icons';
-import { gearArt, potionArt } from './equip-art';
+import { icon } from './icons';
+import { gearArt, itemArt, potionArt, riftCoreArt, tomeCollectionArt } from './equip-art';
 import { fatigueDot } from './fatigue';
 import { boulderPosition, doorOpen, openPit, secretAt } from '../core/world/puzzles';
 
@@ -50,12 +53,6 @@ const shards: readonly [string, string, string, string, string][] = [
   ['10%', '66%', '-60px', '40px', '22deg'], ['32%', '70%', '-25px', '55px', '-26deg'], ['58%', '68%', '25px', '55px', '18deg'], ['80%', '60%', '60px', '40px', '-28deg'],
 ];
 
-// Painted item frame (ART-WORLD-LOOT-001) for the pack and camp sheets.
-// The universal shard (P04-02) keeps the contract-seal painting until it has its own art.
-export function itemArt(id: 'ore' | 'ember' | 'shard'): string {
-  const f = itemFrame(id === 'shard' ? 'seal' : id);
-  return `<span class="item-art" data-item="${id}" style="--fx:${f.x / f.w}" aria-hidden="true"></span>`;
-}
 export { portrait, starRow } from './portraits';
 // The rift seal (3B) sits between the camp and the boss: any `need` of its objectives break it.
 const goals = (s: ExpeditionState, map: MapDefinition) => {
@@ -101,9 +98,10 @@ export class WorldUI {
       <section class="map-view" id="map-viewport" aria-label="แผนที่ ใช้ปุ่มลูกศรหรือแตะช่องที่ไฮไลต์เพื่อเดินทีละช่อง">
         <div class="map-grid" id="map-grid" data-art="${mapArt(map)}" aria-hidden="true" style="--cols:${this.width};--rows:${map.rows.length}">
           <div class="floor-layer">${this.floorCells()}</div>
-          <div class="sprite-layer" id="sprite-layer">${this.staticSprites()}<div class="party-token" id="party-token"><span class="token-portrait">${portrait('guardian')}</span></div></div>
+          <div class="sprite-layer" id="sprite-layer">${this.staticSprites()}<div class="party-token" id="party-token"><span class="token-portrait">${portrait('guardian')}</span></div><div class="pet-follower hidden" id="pet-follower" aria-hidden="true"></div></div>
           <div class="fog-layer" id="fog-layer"></div>
           <div class="beacon-layer" id="beacon-layer" aria-hidden="true"></div>
+          <div class="beacon-layer" id="sighting-layer" aria-hidden="true"></div>
           <div class="hint-layer" id="hint-layer"></div>
           <div id="mine-beam-layer" aria-hidden="true"></div>
         </div>
@@ -115,11 +113,12 @@ export class WorldUI {
         <div class="hud-summary">
         <div class="hud-heading"><div class="hud-location glass-capsule"><span class="location-mark">${icon('map')}</span><div><p class="eyebrow" id="map-name">${map.name}</p><h1 id="zone-name"></h1></div></div>
         <div class="hud-top-right">
+          <div id="pet-chip" class="hud-pet glass-capsule" role="status" hidden></div>
           <div id="danger-chip" class="hud-danger glass-capsule" role="status" aria-live="polite"></div>
-          <div id="tide-chip" class="hud-tide glass-capsule" role="status" hidden></div>
           <button id="world-info-button" data-world="info" class="hud-info round-glass" aria-haspopup="dialog" aria-controls="world-info" aria-label="ข้อมูลการเดินทางและวิธีเล่น">${icon('info')}</button>
         </div>
         </div>
+        <div id="tide-chip" class="hud-tide glass-capsule" role="status" hidden></div>
         <div class="hud-party" id="world-party" aria-label="เลือดและความล้าของทีม"></div>
         <div class="hud-tools">
         <button id="objective-button" data-world="goals" class="hud-objective glass-capsule" aria-haspopup="dialog" aria-controls="world-goals"></button>
@@ -242,6 +241,7 @@ export class WorldUI {
     }
     else if (canOpenChest(s, this.map)) this.host.openChest();
     else if (pendingEvent(s, this.map)) this.openEvent();
+    else if (trappedByTide(s, this.map)) this.host.waitTide();
     else { const action = mineActionAt(s, this.map); if (action) this.host.mine(action); }
   }
   // Starter recruitment (owner 2026-10-23): a modal choice that cannot be dismissed; each pick joins the party at once.
@@ -289,7 +289,8 @@ export class WorldUI {
     const rows = eventChoices[ev.kind].map(choice => {
       const reason = this.view!.locked ? 'busy' : eventChoiceReason(s, this.map, choice); const t = choiceText(choice, r);
       const help = choice === 'fight' ? (ev.kind === 'bandits' ? `สู้กับโจรที่แข็งกว่าโซนนี้ ${r.banditLevelBonus} เลเวล · ชนะแล้วได้อุปกรณ์แน่นอน` : `ชนะแล้วได้ฝุ่นดาว ${r.riftDust}`) : t.help;
-      return `<li><div><b>${t.label}</b>${help ? `<small>${help}</small>` : ''}</div><button id="event-${choice}" data-world="event-choice" data-choice="${choice}" class="${choice === 'fight' ? 'primary' : 'secondary'}"${reason ? ' disabled' : ''}>${reason ? eventReasonText[reason] ?? '' : t.label}</button></li>`;
+      const potion = POTION_IDS.find(id => choice === `buy-${id}`);
+      return `<li${potion ? ' class="event-item"' : ''}>${potion ? potionArt(potion) : ''}<div><b>${t.label}</b>${help ? `<small>${help}</small>` : ''}</div><button id="event-${choice}" data-world="event-choice" data-choice="${choice}" class="${choice === 'fight' ? 'primary' : 'secondary'}"${reason ? ' disabled' : ''}>${reason ? eventReasonText[reason] ?? '' : t.label}</button></li>`;
     }).join('');
     this.root.querySelector('#event-content')!.innerHTML = `<p class="event-scene">${text.scene}</p><ul class="event-choices">${rows}</ul>
       <p class="world-stats">${ev.kind === 'ore-merchant' ? `มีแร่ดาว ${s.resources.ore} · ทอง ${s.resources.gold} · ขายแล้ว ${s.sold ?? 0}/${r.oreTrade.limit} · พ่อค้ารอตรงนี้ตลอดรอบ` : ev.kind === 'merchant' ? `มีแร่ดาว ${s.resources.ore} · พ่อค้ารอตรงนี้ตลอดรอบ` : 'ปิดหน้าต่างเพื่อเดินต่อ กลับมาตัดสินใจทีหลังได้'}</p>`;
@@ -339,7 +340,7 @@ export class WorldUI {
     grid.style.setProperty('--cols', String(this.width)); grid.dataset.art = mapArt(map); grid.style.setProperty('--rows', String(map.rows.length));
     grid.querySelector('.floor-layer')!.innerHTML = this.floorCells();
     const token = this.root.querySelector('#party-token')!;
-    const sprites = this.root.querySelector('#sprite-layer')!; sprites.innerHTML = this.staticSprites(); sprites.append(token);
+    const sprites = this.root.querySelector('#sprite-layer')!; const pet = this.root.querySelector('#pet-follower')!; sprites.innerHTML = this.staticSprites(); sprites.append(token, pet); this.petTile = undefined;
     this.root.querySelector('#fog-layer')!.innerHTML = ''; this.fogCells = []; setHtml(this.root.querySelector('#hint-layer')!, '');
     setHtml(this.root.querySelector('#beacon-layer')!, '');
     setHtml(this.root.querySelector('#mine-beam-layer')!, '');
@@ -498,6 +499,7 @@ export class WorldUI {
     if (this.root.querySelector<HTMLDialogElement>('#camp-dialog')!.open) { if (atMuster(s, this.map) && !view.locked) this.renderCamp(); else this.root.querySelector<HTMLDialogElement>('#camp-dialog')!.close(); }
     if (this.map.mine || !prev || prev.revealed !== s.revealed) this.renderFog(s);
     this.renderSprites(s, prev);
+    this.renderPet(s, prev);
     this.renderPuzzles(s);
     this.renderHints(s, view.locked);
     this.renderBanner(view);
@@ -509,16 +511,17 @@ export class WorldUI {
   private renderAction(s: ExpeditionState, locked: boolean): void {
     const camp = atCamp(s, this.map); const entrance = !camp && atMuster(s, this.map); const chest = !camp && !entrance && canOpenChest(s, this.map);
     const ev = !camp && !entrance && !chest ? pendingEvent(s, this.map) : undefined;
+    const tide = !camp && !entrance && !chest && !ev && trappedByTide(s, this.map);
     const mineAction = !camp && !entrance && !chest && !ev ? mineActionAt(s, this.map) : undefined;
-    const available = !locked && (camp || entrance || chest || !!ev || !!mineAction);
+    const available = !locked && (camp || entrance || chest || !!ev || tide || !!mineAction);
     const fallen = rosterIds(s).filter(id => s.hp[id] === 0).length;
     const action = this.root.querySelector<HTMLButtonElement>('#rest')!;
     action.disabled = !available; action.classList.toggle('available', available);
-    action.dataset.context = camp ? 'camp' : entrance ? 'entrance' : chest ? 'chest' : ev ? 'event' : mineAction ? 'mine' : 'none';
-    const label = camp ? 'พัก' : entrance ? 'ทางออก' : chest ? 'เปิด' : ev ? 'ดู' : mineAction ? mineActionText[mineAction].label : 'โต้ตอบ';
-    setHtml(action, `${icon(camp ? 'rest' : entrance ? 'flag' : chest ? 'chest' : 'talk')}<span>${label}</span>${available ? '<i class="context-dot"></i>' : ''}`);
-    const caption = camp ? (canRest(s, this.map) ? 'พักฟื้นหรือชุบคนที่ล้ม' : fallen ? 'ชุบคนที่ล้มด้วยถ่าน' : `ไฟแคมป์ติดอีก ${this.map.camp.relightWins - (s.restWins ?? 0)} ศึก`) : entrance ? 'จัดทีมหรือถอนตัวกลับค่าย' : chest ? 'เปิดกล่องสมบัติ' : ev ? eventText[ev.kind].name : mineAction ? mineActionText[mineAction].help : 'ยืนบนแคมป์หรือกล่องสมบัติ';
-    action.setAttribute('aria-label', camp ? `แคมป์ · เปิดหน้าต่างพักและชุบ · ${caption}` : entrance ? `ทางเข้าด่าน · ${caption}` : chest ? 'เปิดกล่องสมบัติ' : ev ? `${eventText[ev.kind].name} · เปิดหน้าต่างตัวเลือก` : mineAction ? caption : 'โต้ตอบ · ยังไม่มีจุดให้โต้ตอบ ยืนบนแคมป์หรือกล่องสมบัติ');
+    action.dataset.context = camp ? 'camp' : entrance ? 'entrance' : chest ? 'chest' : ev ? 'event' : tide ? 'tide' : mineAction ? 'mine' : 'none';
+    const label = camp ? 'พัก' : entrance ? 'ทางออก' : chest ? 'เปิด' : ev ? 'ดู' : tide ? 'รอน้ำลง' : mineAction ? mineActionText[mineAction].label : 'โต้ตอบ';
+    setHtml(action, `${icon(camp || tide ? 'rest' : entrance ? 'flag' : chest ? 'chest' : 'talk')}<span>${label}</span>${available ? '<i class="context-dot"></i>' : ''}`);
+    const caption = camp ? (canRest(s, this.map) ? 'พักฟื้นหรือชุบคนที่ล้ม' : fallen ? 'ชุบคนที่ล้มด้วยถ่าน' : `ไฟแคมป์ติดอีก ${this.map.camp.relightWins - (s.restWins ?? 0)} ศึก`) : entrance ? 'จัดทีมหรือถอนตัวกลับค่าย' : chest ? 'เปิดกล่องสมบัติ' : ev ? eventText[ev.kind].name : tide ? 'น้ำขึ้นปิดทางเดิน · รอให้น้ำลง' : mineAction ? mineActionText[mineAction].help : 'ยืนบนแคมป์หรือกล่องสมบัติ';
+    action.setAttribute('aria-label', camp ? `แคมป์ · เปิดหน้าต่างพักและชุบ · ${caption}` : entrance ? `ทางเข้าด่าน · ${caption}` : chest ? 'เปิดกล่องสมบัติ' : ev ? `${eventText[ev.kind].name} · เปิดหน้าต่างตัวเลือก` : tide || mineAction ? caption : 'โต้ตอบ · ยังไม่มีจุดให้โต้ตอบ ยืนบนแคมป์หรือกล่องสมบัติ');
     this.root.querySelector('#action-caption')!.textContent = caption;
   }
 
@@ -564,7 +567,7 @@ export class WorldUI {
   }
   private bagItems(s: ExpeditionState): string {
     const opened = s.openedChests.length;
-    return `<div role="tabpanel">${this.potionSection(s)}<ul class="pack-list">${resourceOrder.map(id => `<li data-resource="${id}">${id === 'gold' ? potionArt('gold') : itemArt(id)}<div><b>${resourceText[id].name}</b><small>${resourceText[id].use}</small></div><strong>${s.resources[id]}</strong></li>`).join('')}${s.dust ? `<li data-resource="dust">${potionArt('dust')}<div><b>ฝุ่นดาว</b><small>วัตถุดิบตีอุปกรณ์ · นำกลับค่ายเมื่อจบการเดินทาง</small></div><strong>${s.dust}</strong></li>` : ''}${tomeCount(s.tomes) || s.riftCore ? `<li data-resource="tomes">${lineIcon('tab-skills')}<div><b>ตำราศึก</b><small>${tomeThai(s.tomes, s.riftCore)} · ใช้เพิ่มเลเวลสกิลที่ค่าย</small></div><strong>${tomeCount(s.tomes)}</strong></li>` : ''}</ul>
+    return `<div role="tabpanel">${this.potionSection(s)}<ul class="pack-list">${resourceOrder.map(id => `<li data-resource="${id}">${itemArt(id)}<div><b>${resourceText[id].name}</b><small>${resourceText[id].use}</small></div><strong>${s.resources[id]}</strong></li>`).join('')}${s.dust ? `<li data-resource="dust">${potionArt('dust')}<div><b>ฝุ่นดาว</b><small>วัตถุดิบตีอุปกรณ์ · นำกลับค่ายเมื่อจบการเดินทาง</small></div><strong>${s.dust}</strong></li>` : ''}${tomeCount(s.tomes) || s.riftCore ? `<li data-resource="tomes">${tomeCount(s.tomes) ? tomeCollectionArt() : riftCoreArt()}<div><b>ตำราศึก</b><small>${tomeThai(s.tomes, s.riftCore)} · ใช้เพิ่มเลเวลสกิลที่ค่าย</small></div><strong>${tomeCount(s.tomes)}</strong></li>` : ''}</ul>
       ${s.found.length ? `<h3 class="pack-gear-title">${icon('gearBody')} อุปกรณ์ที่เจอ ${s.found.length} ชิ้น</h3><ul class="pack-gear">${s.found.map(i => `<li data-rarity="${i.rarity}">${gearArt(i)}<div><b>${itemName(i)} Lv${i.level}</b><small>${itemLines(this.map.equipment, i).join(' · ')}</small></div></li>`).join('')}</ul><p class="world-stats">เลือกผู้สวมใส่ได้ที่แท็บอุปกรณ์ · ถ้าทีมล้มหมดจะเก็บกลับได้แค่ชิ้นที่ดีที่สุด 1 ชิ้น</p>` : ''}
       <p class="world-stats">เปิดกล่องสมบัติแล้ว ${opened}/${this.map.chests.length} กล่อง · ของตกจากศึกที่ชนะและกล่องสมบัติ</p></div>`;
   }
@@ -584,14 +587,10 @@ export class WorldUI {
   // Map 4: the water level for the board (root `data-tide`, drives the water tiles) and the HUD chip with the steps left.
   private renderTide(s: ExpeditionState): void {
     const chip = this.root.querySelector<HTMLElement>('#tide-chip')!;
-    const before = this.root.querySelector(this.map.mine ? '#world-party' : '#world-info-button')!;
-    if (chip.parentElement !== before.parentElement) before.before(chip);
-    if (!this.map.mine) delete chip.dataset.mine;
     if (!this.map.tide) {
       delete this.root.dataset.tide;
       if (!this.map.mine) { chip.hidden = true; return; }
       chip.hidden = false;
-      chip.dataset.mine = '';
       const left = mineCrystalStepsLeft({ steps: s.steps, crystalExpiresAt: s.mine?.crystalExpiresAt });
       const following = s.mine?.rescue.following.length ?? 0;
       const text = left ? `แสงพกพา ${left} ก้าว` : `ตะเกียง ${s.lanterns?.length ?? 0}/${this.map.lanterns?.length ?? 0}`;
@@ -638,7 +637,7 @@ export class WorldUI {
       <section class="camp-section" role="tabpanel"><h3>${icon('rest')} พักฟื้น</h3>
         <p>ทุกคนในทีมและตัวสำรองที่ยังยืนอยู่ฟื้นเลือด ${this.map.camp.restHealPercent}% ของเลือดสูงสุด และลดความเหนื่อย ${this.map.camp.fatigue.rest} แต้ม ไฟแคมป์ใช้ได้ 1 ครั้ง แล้วต้องชนะศึก ${this.map.camp.relightWins} ครั้งจึงจุดใหม่ได้ (ใช้ร่วมทุกแคมป์) · ระหว่างนั้นใช้ยาและสลับตัวสำรอง</p>
         <button id="camp-rest" data-world="camp-rest" class="primary"${ready ? '' : ' disabled'}>${ready ? `พักฟื้น +${this.map.camp.restHealPercent}%` : `ไฟแคมป์มอด · ชนะอีก ${this.map.camp.relightWins - (s.restWins ?? 0)} ศึก`}</button></section>
-      <section class="camp-section"><h3>${icon('ember')} ชุบชีวิต <span class="camp-embers">ถ่านคืนชีพ ${embers}</span></h3>
+      <section class="camp-section"><h3>${itemArt('ember')} ชุบชีวิต <span class="camp-embers">ถ่านคืนชีพ ${embers}</span></h3>
         ${fallen.length ? `<ul class="revive-list">${fallen.map(h => { const ok = canRevive(s, this.map, h.id); return `<li>${portrait(h.id)}<span><b>${heroText[h.id]!.name}</b><small>ฟื้นด้วยเลือด ${reviveHp(h.maxHp)}/${h.maxHp}</small></span><button id="camp-revive-${h.id}" data-world="camp-revive" data-hero="${h.id}" class="secondary"${ok ? '' : ' disabled'} aria-label="ชุบ${heroText[h.id]!.name} ใช้ถ่านคืนชีพ 1">${ok ? 'ชุบ · ใช้ 1' : 'ไม่มีถ่าน'}</button></li>`; }).join('')}</ul>`
           : '<p>ไม่มีใครล้ม</p>'}
         <p class="camp-note">ชุบได้ครั้งละ 1 คน ต่อถ่านคืนชีพ 1 ก้อน หาได้จากศึกและกล่องสมบัติ</p></section>${tide}`;
@@ -693,7 +692,7 @@ export class WorldUI {
     chip.dataset.level = level;
     const fill = level === 'safe' ? 1 : Math.min(1, chance / 40);
     const repel = this.view?.state.repel ?? 0;
-    setHtml(chip, `<span class="danger-label">${icon(level === 'safe' ? (repel ? 'potionRepel' : 'safe') : 'danger')}<span>${repel ? `ไล่อสูร ${repel} ก้าว` : level === 'safe' ? 'ปลอดภัย' : 'ก้าวถัดไป'}</span><strong>${chance}%</strong></span><span class="gauge"><span style="width:${fill * 100}%"></span></span>`);
+    setHtml(chip, `<span class="danger-label">${level === 'safe' && repel ? potionArt('repel') : icon(level === 'safe' ? 'safe' : 'danger')}<span>${repel ? `ไล่อสูร ${repel} ก้าว` : level === 'safe' ? 'ปลอดภัย' : 'ก้าวถัดไป'}</span><strong>${chance}%</strong></span><span class="gauge"><span style="width:${fill * 100}%"></span></span>`);
     chip.setAttribute('aria-label', level === 'safe' ? 'พื้นที่ปลอดภัย โอกาสพบศัตรู 0 เปอร์เซ็นต์' : `โอกาสพบศัตรูในก้าวถัดไป ${chance} เปอร์เซ็นต์`);
     // A rise re-renders the gauge (the percentage changed), and a fresh gauge plays the rise on insertion: no reflow trick.
     chip.classList.toggle('rise', before !== undefined && chance > before && !this.reduced.matches);
@@ -781,6 +780,38 @@ export class WorldUI {
       dust.addEventListener('animationend', () => dust.remove());
       this.root.querySelector('#sprite-layer')!.append(dust);
     }
+  }
+
+  // PET-3: the pet the run brought (fixed at departure) trails the leader by one tile (look only), the HUD chip names its
+  // blessing, and the lantern's sightings (`petSightings`, a pure view) mark unopened chests / unfinished events in the fog.
+  private petTile: Point | undefined;
+  private petWalkTimer = 0;
+  // The walk loop plays while the leader steps (a chain of hops keeps it going) and stops a moment after the last one.
+  private petWalk(el: HTMLElement): void {
+    el.classList.add('walking'); window.clearTimeout(this.petWalkTimer);
+    const hop = parseFloat(getComputedStyle(this.root).getPropertyValue('--hop-ms')) || 180;
+    this.petWalkTimer = window.setTimeout(() => el.classList.remove('walking'), hop + 220);
+  }
+  private renderPet(s: ExpeditionState, prev: typeof this.previous): void {
+    const el = this.root.querySelector<HTMLElement>('#pet-follower')!; const chip = this.root.querySelector<HTMLElement>('#pet-chip')!;
+    const layer = this.root.querySelector<HTMLElement>('#sighting-layer')!;
+    const pet = s.pet; const def = pet ? this.map.pets.kinds.find(k => k.id === pet.kind) : undefined;
+    if (!pet || !def) { el.classList.add('hidden'); chip.hidden = true; setHtml(layer, ''); this.petTile = undefined; return; }
+    const moved = !!prev && (prev.position.x !== s.position.x || prev.position.y !== s.position.y);
+    const hop = moved && Math.abs(prev!.position.x - s.position.x) + Math.abs(prev!.position.y - s.position.y) === 1;
+    const tile = hop ? { ...prev!.position } : !this.petTile || moved ? { ...s.position } : this.petTile; this.petTile = tile;
+    const stacked = tile.x === s.position.x && tile.y === s.position.y;
+    el.classList.remove('hidden'); el.classList.toggle('instant', moved && !hop); el.classList.toggle('stacked', stacked);
+    el.classList.toggle('face-left', s.position.x < tile.x || (stacked && el.classList.contains('face-left')));
+    el.style.setProperty('--x', String(tile.x)); el.style.setProperty('--y', String(tile.y)); el.style.zIndex = String(tile.y * 3 + 1);
+    if (hop && !this.reduced.matches) this.petWalk(el);
+    if (el.dataset.pet !== pet.kind) { el.dataset.pet = pet.kind; el.innerHTML = petFollowerSprite(pet.kind); }
+    const b = petBlessingText(def.blessing.kind, petBlessing(s, this.map, def.blessing.kind));
+    chip.hidden = false; chip.setAttribute('aria-label', `สัตว์เลี้ยง ${def.name} เลเวล ${pet.level} · พา${b.name}: ${b.text}`);
+    setHtml(chip, `${blessingIcon(def.blessing.kind)}<span>${b.name}</span>`);
+    const seen = petSightings(s, this.map);
+    const at = (id: string, kind: 'chest' | 'event') => { const p = kind === 'chest' ? this.map.chests.find(c => c.id === id) : this.map.events.find(e => e.id === id); return p ? `<span class="pet-sighting" data-kind="${kind}" style="--x:${p.x};--y:${p.y}"></span>` : ''; };
+    setHtml(layer, seen.chests.map(id => at(id, 'chest')).join('') + seen.events.map(id => at(id, 'event')).join(''));
   }
 
   // Only legal neighbours get a hint; a boss tile is a legal step that starts its fight.

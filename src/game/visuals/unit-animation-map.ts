@@ -1,3 +1,4 @@
+import { PET_SOURCE } from '../../core/battle/engine';
 import type { ActionId, EncounterDefinition, TurnStage } from '../../core/battle/types';
 import { artOf } from './assets';
 import { unitDefinition } from './unit-frames';
@@ -58,7 +59,7 @@ export function unitReactions(turn: TurnStage, data?: EncounterDefinition): Map<
   for (const e of turn.events) {
     if (e.type === 'damage' || e.type === 'counter') {
       add(e.targetId, (e.amount ?? 0) > 0 ? 'hit' : 'block', e.sourceId);
-      if (e.type === 'counter' && e.sourceId !== turn.actorId) add(e.sourceId, 'counter', e.targetId);
+      if (e.type === 'counter' && e.sourceId !== turn.actorId && e.sourceId !== PET_SOURCE) add(e.sourceId, 'counter', e.targetId);
     } else if (e.type === 'dodge') add(e.targetId, 'dodge', e.sourceId);
     else if (e.type === 'down') add(e.targetId, 'down', e.sourceId);
   }

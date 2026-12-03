@@ -49,10 +49,10 @@ test('enhancement shows all shortages, cap, and returns to the inventory item',a
   const p=newProfile(map,22);p.commander={name:'อารี',crest:'star',color:'gold',camp:'ค่ายอารี'};p.tutorialDone=true;p.veteran=true;p.campXp=xpAt(6);
   p.items=[{uid:1,slot:'body',rarity:0,level:1,affixes:[],plus:2},{uid:2,slot:'head',rarity:0,level:1,affixes:[],plus:5}];p.nextItem=3;
   await page.addInitScript(({key,raw})=>localStorage.setItem(key,raw),{key,raw:currentSave({profile:p,run:null})});
-  await page.goto('./');await page.locator('#continue').click();await page.locator('#lobby-tab-gear').click();await page.locator('#forge-open-1').click();
+  await page.goto('./');await page.locator('#continue').click();const initial=await page.evaluate(k=>localStorage.getItem(k),key);await page.locator('#lobby-tab-gear').click();await page.locator('#forge-open-1').click();
   await expect(page.locator('.forge-reason')).toContainText('แร่ดาวขาด 6');await expect(page.locator('.forge-reason')).toContainText('ฝุ่นดาวขาด 2');await expect(page.locator('#forge-enhance')).toBeDisabled();
   await page.keyboard.press('Escape');await expect(page.locator('#forge-open-1')).toBeFocused();
-  await page.locator('#forge-open-2').click();await expect(page.locator('.forge-step')).toContainText('ขั้นสูงสุด');await expect(page.locator('#forge-enhance')).toHaveCount(0);await expect(page.locator('#forge-change-item-cap')).toBeVisible();expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(currentSave({profile:p,run:null}));
+  await page.locator('#forge-open-2').click();await expect(page.locator('.forge-step')).toContainText('ขั้นสูงสุด');await expect(page.locator('#forge-enhance')).toHaveCount(0);await expect(page.locator('#forge-change-item-cap')).toBeVisible();expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(initial);
 });
 
 test('baseline star and skill routes remain readonly before selecting a command',async({browser})=>{
@@ -62,7 +62,7 @@ test('baseline star and skill routes remain readonly before selecting a command'
   await page.goto('./');await page.locator('#continue').click();const initial=await page.evaluate(k=>localStorage.getItem(k),key);
   await page.locator('#lobby-tab-team').click();await page.locator('#lobby-member-guardian').click();await expect(page.locator('#lobby-upgrade')).toBeEnabled();
   await page.screenshot({path:'/tmp/uxd-01/baseline/star-route-390.png'});
-  await page.locator('#lobby-character-open').click();await page.locator('#camp-character-tab-skills').click();await expect(page.locator('.character-skills')).toBeVisible();
+  await page.locator('#lobby-character-open').click();await page.locator('#camp-character-tab-skills').click();await expect(page.locator('.character-skills').first()).toBeVisible();
   await page.screenshot({path:'/tmp/uxd-01/baseline/skill-route-390.png'});
   await page.locator('#camp-character-tab-skills').click(); await page.locator('#camp-character-tab-talents').click();await expect(page.locator('.talent-tree')).toBeVisible();await expect(page.locator('.skills-slots')).toHaveCount(0);
   expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(initial);await context.close();

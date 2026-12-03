@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { canonicalJson } from '../src/core/command/command-envelope';
 import { MAX_PAYLOAD_BYTES } from '../src/core/cloud/cloud-save';
+import { SAVE_VERSION } from '../src/core/save/expedition-save';
 import { COMMANDER_COLORS, COMMANDER_CRESTS } from '../src/core/world/profile';
 import { SESSION_HEADER } from '../src/server/account-object';
 import { sha256Hex } from '../src/server/accounts';
@@ -63,12 +64,12 @@ describe('P09-02e one-time import of a local save (D11)', () => {
     const first = await importSave(s, b.token, body);
     expect(first.status).toBe(201);
     const out = await first.json() as { lastSeq: number; view: { run: { battle: unknown } | null } | null; from: number };
-    expect(out.from).toBe(70); expect(out.lastSeq).toBe(0); expect(out.view?.run?.battle).toBeTruthy();
+    expect(out.from).toBe(SAVE_VERSION); expect(out.lastSeq).toBe(0); expect(out.view?.run?.battle).toBeTruthy();
     // The stored game is the save as `parseGame` read it; the raw save and its fingerprint are kept.
     expect(canonicalJson(JSON.parse(currentSave(storedGame(s, b.accountId)!)))).toBe(canonicalJson(JSON.parse(raw)));
     expect(fingerprint(s, b.accountId)).toBe(body.payloadSha256);
     const kept = s.objects.get(b.accountId)!.state.db.prepare('SELECT payload, save_version AS v FROM legacy_import').get() as { payload: string; v: number };
-    expect(kept).toEqual({ payload: raw, v: 70 });
+    expect(kept).toEqual({ payload: raw, v: SAVE_VERSION });
     // A retry (lost answer) is the same request: same answer, nothing written twice.
     const again = await importSave(s, b.token, body);
     expect(again.status).toBe(201); expect(await again.json()).toEqual(out);
@@ -129,7 +130,7 @@ describe('P09-02e one-time import of a local save (D11)', () => {
     await bad({ ...(await envelope(raw)), payloadSha256: 'f'.repeat(64) }, 422, 'digestMismatch');
     await bad({ ...(await envelope(raw)), payloadBytes: 3 }, 422, 'bytes');
     await bad({ ...(await envelope(raw)), extra: 1 }, 422, 'shape');
-    await bad(await envelope(JSON.stringify({ ...(JSON.parse(raw) as object), version: 71 })), 422, 'saveVersion');
+    await bad(await envelope(JSON.stringify({ ...(JSON.parse(raw) as object), version: SAVE_VERSION + 1 })), 422, 'saveVersion');
     const huge = JSON.stringify({ version: 58, pad: 'x'.repeat(MAX_PAYLOAD_BYTES) });
     await bad(await envelope(huge), 413, 'too_large');
     // A battle whose recorded turns no longer replay (a foe's turn was rewritten) is refused by `parseGame`.

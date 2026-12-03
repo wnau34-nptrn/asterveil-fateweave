@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SFX-INTAKE-002 | Asterveil Fateweave</title>
+  <style>
+    html { color-scheme: dark; }
+    body { margin: 0 auto; max-width: 48rem; padding: 1.2rem; background: #121721; color: #f1f3f6; font: 1rem/1.55 system-ui, sans-serif; }
+    h1, h2 { line-height: 1.2; }
+    h1 { margin: 0 0 .4rem; font-size: clamp(1.65rem, 5vw, 2.1rem); }
+    header p, small, code { color: #b9c6d9; }
+    a { color: #b7d7fe; }
+    .player { position: sticky; top: 0; z-index: 1; padding: .65rem .85rem; border: 1px solid #485b76; border-radius: .6rem; background: #202a39; }
+    .player p { margin: 0 0 .3rem; overflow-wrap: anywhere; }
+    audio { display: block; width: 100%; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .65rem 0; border-bottom: 1px solid #354155; }
+    code { display: block; }
+    .options { display: flex; flex-wrap: wrap; gap: .4rem; }
+    button { min-height: 44px; padding: .45rem .75rem; border: 1px solid #526984; border-radius: .4rem; background: #243753; color: inherit; cursor: pointer; font: inherit; }
+    button:focus-visible, a:focus-visible { outline: 2px solid #b7d7fe; outline-offset: 2px; }
+    button[aria-pressed="true"] { background: #3c5380; border-color: #b7d7fe; }
+  </style>
+</head>
+<body>
+  <header><h1>SFX-INTAKE-002</h1><p>Asterveil Fateweave · 54 คลิปเสียง CC0</p><p><a href="README.md">แหล่งที่มาและผลวัดเสียง</a></p></header>
+  <main>
+  <div class="player"><p id="status" role="status">เลือกเสียงหลักหรือสำรอง</p><audio controls preload="none" aria-label="ตัวเล่นตัวอย่างเสียง"></audio></div>
+  <section aria-labelledby="battle"><h2 id="battle">ต่อสู้</h2><ul>
+      <li><div><strong>กวีหรือนักรำเริ่มท่า · ดีดสายหนึ่งโน้ต</strong><code>rhythm-lead.wav</code></div><div class="options">
+          <button type="button" data-track="battle/rhythm-lead.wav" aria-label="เล่น rhythm-lead ตัวหลัก">หลัก <small>0.12 วิ</small></button>
+          <button type="button" data-track="battle/rhythm-lead-alt.wav" aria-label="เล่น rhythm-lead ตัวสำรอง">สำรอง <small>0.10 วิ</small></button>
+        </div></li>
+      <li><div><strong>ท่าดนตรีกระทบ · กลองมือหนึ่งที</strong><code>rhythm-hit.wav</code></div><div class="options">
+          <button type="button" data-track="battle/rhythm-hit.wav" aria-label="เล่น rhythm-hit ตัวหลัก">หลัก <small>0.17 วิ</small></button>
+          <button type="button" data-track="battle/rhythm-hit-alt.wav" aria-label="เล่น rhythm-hit ตัวสำรอง">สำรอง <small>0.15 วิ</small></button>
+        </div></li>
+      <li><div><strong>ชนะศึกหรือจบการเดินทาง · สายดีดไล่ขึ้น</strong><code>victory.wav</code></div><div class="options">
+          <button type="button" data-track="battle/victory.wav" aria-label="เล่น victory ตัวหลัก">หลัก <small>1.29 วิ</small></button>
+          <button type="button" data-track="battle/victory-alt.wav" aria-label="เล่น victory ตัวสำรอง">สำรอง <small>1.13 วิ</small></button>
+        </div></li>
+      <li><div><strong>แพ้ศึกหรือทีมล้ม · สายดีดไล่ลง</strong><code>defeat.wav</code></div><div class="options">
+          <button type="button" data-track="battle/defeat.wav" aria-label="เล่น defeat ตัวหลัก">หลัก <small>1.28 วิ</small></button>
+          <button type="button" data-track="battle/defeat-alt.wav" aria-label="เล่น defeat ตัวสำรอง">สำรอง <small>1.12 วิ</small></button>
+        </div></li>
+      <li><div><strong>ท่าถูกยกเลิก · เวทดับหรือแตกสั้น</strong><code>cancel.wav</code></div><div class="options">
+          <button type="button" data-track="battle/cancel.wav" aria-label="เล่น cancel ตัวหลัก">หลัก <small>0.32 วิ</small></button>
+          <button type="button" data-track="battle/cancel-alt.wav" aria-label="เล่น cancel ตัวสำรอง">สำรอง <small>0.28 วิ</small></button>
+        </div></li>
+      <li><div><strong>ปล่อยขวดยา · ลมเหวี่ยงและแก้วแตะกัน</strong><code>flask-release.wav</code></div><div class="options">
+          <button type="button" data-track="battle/flask-release.wav" aria-label="เล่น flask-release ตัวหลัก">หลัก <small>0.20 วิ</small></button>
+          <button type="button" data-track="battle/flask-release-alt.wav" aria-label="เล่น flask-release ตัวสำรอง">สำรอง <small>0.19 วิ</small></button>
+        </div></li>
+      <li><div><strong>เวทอาร์เคนกระทบ · แรงกระแทกมนตร์</strong><code>zap.wav</code></div><div class="options">
+          <button type="button" data-track="battle/zap.wav" aria-label="เล่น zap ตัวหลัก">หลัก <small>0.46 วิ</small></button>
+          <button type="button" data-track="battle/zap-alt.wav" aria-label="เล่น zap ตัวสำรอง">สำรอง <small>0.43 วิ</small></button>
+        </div></li>
+      <li><div><strong>เสริมพลัง · เสียงไล่ขึ้นสว่าง</strong><code>buff.wav</code></div><div class="options">
+          <button type="button" data-track="battle/buff.wav" aria-label="เล่น buff ตัวหลัก">หลัก <small>0.46 วิ</small></button>
+          <button type="button" data-track="battle/buff-alt.wav" aria-label="เล่น buff ตัวสำรอง">สำรอง <small>0.43 วิ</small></button>
+        </div></li>
+      <li><div><strong>ติดสถานะ · โทนต่ำและมืด</strong><code>debuff.wav</code></div><div class="options">
+          <button type="button" data-track="battle/debuff.wav" aria-label="เล่น debuff ตัวหลัก">หลัก <small>0.47 วิ</small></button>
+          <button type="button" data-track="battle/debuff-alt.wav" aria-label="เล่น debuff ตัวสำรอง">สำรอง <small>0.43 วิ</small></button>
+        </div></li>
+    </ul></section>
+  <section aria-labelledby="world"><h2 id="world">แผนที่</h2><ul>
+      <li><div><strong>ก้าวหนึ่งครั้งบนหญ้า</strong><code>step.wav</code></div><div class="options">
+          <button type="button" data-track="world/step.wav" aria-label="เล่น step ตัวหลัก">หลัก <small>0.12 วิ</small></button>
+          <button type="button" data-track="world/step-alt.wav" aria-label="เล่น step ตัวสำรอง">สำรอง <small>0.10 วิ</small></button>
+        </div></li>
+      <li><div><strong>ก้าวหนึ่งครั้งบนพื้นแข็ง</strong><code>step-stone.wav</code></div><div class="options">
+          <button type="button" data-track="world/step-stone.wav" aria-label="เล่น step-stone ตัวหลัก">หลัก <small>0.12 วิ</small></button>
+          <button type="button" data-track="world/step-stone-alt.wav" aria-label="เล่น step-stone ตัวสำรอง">สำรอง <small>0.10 วิ</small></button>
+        </div></li>
+      <li><div><strong>เดินติดกำแพงหรือหิน · ทึบสั้น</strong><code>bump.wav</code></div><div class="options">
+          <button type="button" data-track="world/bump.wav" aria-label="เล่น bump ตัวหลัก">หลัก <small>0.14 วิ</small></button>
+          <button type="button" data-track="world/bump-alt.wav" aria-label="เล่น bump ตัวสำรอง">สำรอง <small>0.13 วิ</small></button>
+        </div></li>
+      <li><div><strong>เจอศัตรู · จังหวะกลองเตือนก่อนเข้าไฟต์</strong><code>encounter.wav</code></div><div class="options">
+          <button type="button" data-track="world/encounter.wav" aria-label="เล่น encounter ตัวหลัก">หลัก <small>0.66 วิ</small></button>
+          <button type="button" data-track="world/encounter-alt.wav" aria-label="เล่น encounter ตัวสำรอง">สำรอง <small>0.52 วิ</small></button>
+        </div></li>
+      <li><div><strong>เปิดหีบ · ตัวสลักและบานไม้</strong><code>chest.wav</code></div><div class="options">
+          <button type="button" data-track="world/chest.wav" aria-label="เล่น chest ตัวหลัก">หลัก <small>0.57 วิ</small></button>
+          <button type="button" data-track="world/chest-alt.wav" aria-label="เล่น chest ตัวสำรอง">สำรอง <small>0.46 วิ</small></button>
+        </div></li>
+      <li><div><strong>เปิดหีบหายาก · กลไกและประกายตาม</strong><code>chest-rare.wav</code></div><div class="options">
+          <button type="button" data-track="world/chest-rare.wav" aria-label="เล่น chest-rare ตัวหลัก">หลัก <small>0.78 วิ</small></button>
+          <button type="button" data-track="world/chest-rare-alt.wav" aria-label="เล่น chest-rare ตัวสำรอง">สำรอง <small>0.65 วิ</small></button>
+        </div></li>
+      <li><div><strong>พักแรม · เสียงฟื้นพลังที่มีหางนุ่ม</strong><code>rest.wav</code></div><div class="options">
+          <button type="button" data-track="world/rest.wav" aria-label="เล่น rest ตัวหลัก">หลัก <small>1.24 วิ</small></button>
+          <button type="button" data-track="world/rest-alt.wav" aria-label="เล่น rest ตัวสำรอง">สำรอง <small>0.90 วิ</small></button>
+        </div></li>
+      <li><div><strong>กดแผ่นรูน · แตะกลไกแล้วกังวานสั้น</strong><code>rune.wav</code></div><div class="options">
+          <button type="button" data-track="world/rune.wav" aria-label="เล่น rune ตัวหลัก">หลัก <small>0.26 วิ</small></button>
+          <button type="button" data-track="world/rune-alt.wav" aria-label="เล่น rune ตัวสำรอง">สำรอง <small>0.23 วิ</small></button>
+        </div></li>
+      <li><div><strong>รูนผิดลำดับ · เสียงลดลงและกลไกคืนตำแหน่ง</strong><code>rune-reset.wav</code></div><div class="options">
+          <button type="button" data-track="world/rune-reset.wav" aria-label="เล่น rune-reset ตัวหลัก">หลัก <small>0.30 วิ</small></button>
+          <button type="button" data-track="world/rune-reset-alt.wav" aria-label="เล่น rune-reset ตัวสำรอง">สำรอง <small>0.27 วิ</small></button>
+        </div></li>
+      <li><div><strong>โยกคันโยกหนึ่งครั้ง</strong><code>lever.wav</code></div><div class="options">
+          <button type="button" data-track="world/lever.wav" aria-label="เล่น lever ตัวหลัก">หลัก <small>0.30 วิ</small></button>
+          <button type="button" data-track="world/lever-alt.wav" aria-label="เล่น lever ตัวสำรอง">สำรอง <small>0.29 วิ</small></button>
+        </div></li>
+      <li><div><strong>ดันก้อนหินหนึ่งช่อง · หินครูด</strong><code>push.wav</code></div><div class="options">
+          <button type="button" data-track="world/push.wav" aria-label="เล่น push ตัวหลัก">หลัก <small>0.39 วิ</small></button>
+          <button type="button" data-track="world/push-alt.wav" aria-label="เล่น push ตัวสำรอง">สำรอง <small>0.39 วิ</small></button>
+        </div></li>
+      <li><div><strong>ค้นพบทางลับ · สัญญาณเวทสั้น</strong><code>secret.wav</code></div><div class="options">
+          <button type="button" data-track="world/secret.wav" aria-label="เล่น secret ตัวหลัก">หลัก <small>0.66 วิ</small></button>
+          <button type="button" data-track="world/secret-alt.wav" aria-label="เล่น secret ตัวสำรอง">สำรอง <small>0.58 วิ</small></button>
+        </div></li>
+      <li><div><strong>เก็บสมุนไพร · ใบไม้เสียดสีใกล้มือ</strong><code>herb.wav</code></div><div class="options">
+          <button type="button" data-track="world/herb.wav" aria-label="เล่น herb ตัวหลัก">หลัก <small>0.17 วิ</small></button>
+          <button type="button" data-track="world/herb-alt.wav" aria-label="เล่น herb ตัวสำรอง">สำรอง <small>0.16 วิ</small></button>
+        </div></li>
+      <li><div><strong>เปิดช่องเหตุการณ์ · กระดาษหรือฝาพับสั้น</strong><code>open.wav</code></div><div class="options">
+          <button type="button" data-track="world/open.wav" aria-label="เล่น open ตัวหลัก">หลัก <small>0.14 วิ</small></button>
+          <button type="button" data-track="world/open-alt.wav" aria-label="เล่น open ตัวสำรอง">สำรอง <small>0.14 วิ</small></button>
+        </div></li>
+      <li><div><strong>ปิดหน้าต่างหรือปลดลูกจ้าง · เสียงปิดเบา</strong><code>close.wav</code></div><div class="options">
+          <button type="button" data-track="world/close.wav" aria-label="เล่น close ตัวหลัก">หลัก <small>0.14 วิ</small></button>
+          <button type="button" data-track="world/close-alt.wav" aria-label="เล่น close ตัวสำรอง">สำรอง <small>0.14 วิ</small></button>
+        </div></li>
+    </ul></section>
+  <section aria-labelledby="camp"><h2 id="camp">ค่าย</h2><ul>
+      <li><div><strong>อัปดาวหรือเลื่อนขั้น · สายดีดไล่ขึ้น</strong><code>upgrade.wav</code></div><div class="options">
+          <button type="button" data-track="camp/upgrade.wav" aria-label="เล่น upgrade ตัวหลัก">หลัก <small>0.76 วิ</small></button>
+          <button type="button" data-track="camp/upgrade-alt.wav" aria-label="เล่น upgrade ตัวสำรอง">สำรอง <small>0.68 วิ</small></button>
+        </div></li>
+      <li><div><strong>ค้อนกระทบทั่งหนึ่งครั้ง</strong><code>anvil.wav</code></div><div class="options">
+          <button type="button" data-track="camp/anvil.wav" aria-label="เล่น anvil ตัวหลัก">หลัก <small>0.30 วิ</small></button>
+          <button type="button" data-track="camp/anvil-alt.wav" aria-label="เล่น anvil ตัวสำรอง">สำรอง <small>0.34 วิ</small></button>
+        </div></li>
+      <li><div><strong>สวมอุปกรณ์ · ผ้าและหัวเข็มขัด</strong><code>equip.wav</code></div><div class="options">
+          <button type="button" data-track="camp/equip.wav" aria-label="เล่น equip ตัวหลัก">หลัก <small>0.24 วิ</small></button>
+          <button type="button" data-track="camp/equip-alt.wav" aria-label="เล่น equip ตัวสำรอง">สำรอง <small>0.24 วิ</small></button>
+        </div></li>
+    </ul></section>
+  </main>
+  <script>
+    const player = document.querySelector("audio");
+    const status = document.querySelector("#status");
+    let active;
+    for (const button of document.querySelectorAll("button[data-track]")) {
+      button.setAttribute("aria-pressed", "false");
+      button.addEventListener("click", async () => {
+        if (active) active.setAttribute("aria-pressed", "false");
+        active = button;
+        active.setAttribute("aria-pressed", "true");
+        player.src = button.dataset.track;
+        status.textContent = button.dataset.track;
+        try { await player.play(); }
+        catch { if (active === button) status.textContent = "เปิดไฟล์ไม่ได้ " + button.dataset.track; }
+      });
+    }
+  </script>
+</body>
+</html>

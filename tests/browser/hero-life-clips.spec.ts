@@ -8,7 +8,13 @@ test.skip(!process.env.FX_CLIPS, 'owner clip capture only');
 const cases = [
   { name: 'idle-turn-owner', query: '' },
   { name: 'victory', query: '?end=victory&cast=cheer' },
+  { name: 'victory-lio', query: '?end=victory&cast=lio' },
+  { name: 'victory-kael', query: '?end=victory&cast=kael' },
+  { name: 'victory-wynne', query: '?end=victory&cast=wynne' },
+  { name: 'victory-astrid', query: '?end=victory&cast=astrid' },
   { name: 'defeat', query: '?end=defeat' },
+  { name: 'idle-w1c', query: '?cast=idle' },
+  { name: 'idle-w1d', query: '?cast=idle2' },
 ];
 for (const { name, query } of cases) test(`hero life clip ${name}`, async ({ browser }, info) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'no-preference' });
@@ -23,11 +29,12 @@ for (const { name, query } of cases) test(`hero life clip ${name}`, async ({ bro
     await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 90, everyNthFrame: 1 });
     await page.locator('#start').click();
     await page.waitForTimeout(1200);
-    if (name === 'idle-turn-owner') {
+    if (name.startsWith('idle-w1')) await page.waitForTimeout(9000);   // three 3.2 s loops, nobody acts
+    else if (name === 'idle-turn-owner') {
       await page.waitForTimeout(4500);
       // Aegis acts; the light at the feet passes to the next hero.
       await page.locator('#target-f1').click(); await page.waitForTimeout(4500);
-    } else if (name === 'victory') {
+    } else if (name.startsWith('victory')) {
       await page.locator('#target-f1').click(); await page.waitForTimeout(4500);
     } else await page.waitForTimeout(5000);
     await cdp.send('Page.stopScreencast'); writeFileSync(info.outputPath('stamps.txt'), stamps.join('\n'));

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { COMMANDER_COLORS, COMMANDER_CRESTS } from '../src/core/world/profile';
-import type { StoragePort } from '../src/core/save/expedition-save';
+import { SAVE_VERSION, type StoragePort } from '../src/core/save/expedition-save';
 import { SESSION_HEADER } from '../src/server/account-object';
 import { CONTENT_HEADER, handle } from '../src/server/api';
 import { SEND_ATTEMPTS, ServerClient, serverSwitch, type ServerPort } from '../src/platform/server-client';
@@ -169,7 +169,7 @@ describe('P09-02c server switch', () => {
     s.clock.t += 60_000;
     const out = await c.importSave(raw);
     if (out.kind !== 'imported') throw new Error(JSON.stringify(out));
-    expect(out.from).toBe(70); expect(out.state.view?.profile.commander?.name).toBe('ทดสอบ');
+    expect(out.from).toBe(SAVE_VERSION); expect(out.state.view?.profile.commander?.name).toBe('ทดสอบ');
     const imports = w.seen.filter(x => x.path === '/v1/import').map(x => (JSON.parse(x.body) as { requestId: string }).requestId);
     expect(imports).toHaveLength(2); expect(new Set(imports).size).toBe(1);
     // The game goes on from the imported save; the same save cannot go into a second account.

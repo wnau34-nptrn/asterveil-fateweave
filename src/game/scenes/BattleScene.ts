@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { REWORK_ATLAS, reworkCues, reworkMarks, reworkContact } from '../visuals/rework-fx';
-import { unitDownFrame, unitSoleOrigin, unitKey, unitDisplayRatio, unitAtlasUrls, victoryAtlasUrls, victoryKey, victorySheets, unitClip, unitDefinition, unitRelease, CORPSE_ALPHA, type Release, type UnitClip, type UnitSheet } from '../visuals/unit-frames';
+import { unitDownFrame, unitSoleOrigin, unitKey, unitDisplayRatio, unitAtlasUrls, victoryAtlasUrls, victoryKey, victorySheets, idleAtlasUrls, idleKey, idleSheets, unitClip, unitDefinition, unitRelease, CORPSE_ALPHA, type Release, type UnitClip, type UnitSheet } from '../visuals/unit-frames';
 import { SHAKE, addTrauma, shakeMs, shakeOffset } from '../visuals/impact-shake';
 import { basicCues, basicPrepare, basicContact, type BasicCue } from '../visuals/basic-attack-fx';
 import { artPalette, auraPalette, bossPalette, paintBossAura, type BossAura } from '../visuals/boss-aura';
@@ -17,6 +17,7 @@ import { effectFamily, effectCaption, hitLift, type CombatPrefs } from '../visua
 import { thaiFont } from '../../ui/th';
 import { palette } from '../visuals/palette';
 import { boltCast, boltImpact, type FxContext } from '../visuals/bolt-fx';
+import { PET_FX_ATLAS, petAssistPlay, petCues, petFxAtlasUrls } from '../visuals/pet-assist-fx';
 import { executeCast, executeImpact, wardCast, wardSettle } from '../visuals/exec-ward-fx';
 import { bladeCast, bladeImpact, bladeStance, bladeCues, bladePalettes, isBladeSkill } from '../visuals/blade-fx';
 import { DEFENSE_ATLAS, defenseCast, defenseContact, defenseCues, isDefenseSkill } from '../visuals/defense-fx';
@@ -35,7 +36,7 @@ import { actorArt, actorFootOrigins, artCellSize, staticActorGeometry, staticDis
 // The unit's own sprite in its body container. Song/shadow floor layers and boss holds also live in the body (some
 // inserted before the sprite), so never take simply the first image.
 const bodySprite = (body: Phaser.GameObjects.Container | undefined): Phaser.GameObjects.Image | undefined =>
-  body?.list.find((c): c is Phaser.GameObjects.Image => c instanceof Phaser.GameObjects.Image && /^(unit-pilot-|unit-victory-|battle-)/.test(c.texture.key));
+  body?.list.find((c): c is Phaser.GameObjects.Image => c instanceof Phaser.GameObjects.Image && /^(unit-pilot-|unit-victory-|unit-idle-|battle-)/.test(c.texture.key));
 // Device pixels per CSS pixel for the canvas buffer (capped: 3x covers current phones).
 export const pixelRatio = (): number => Math.min(3, Math.max(1, window.devicePixelRatio || 1));
 // A held charge sits this share of the figure width forward (toward the other side) of the body centre: on the body.
@@ -52,6 +53,7 @@ export class BattleScene extends Phaser.Scene {
   private positions = new Map<string, { x: number; y: number }>();
   readonly actorTargets = new Map<string, ActorTarget>();
   readonly actorPanels = new Map<string, FieldSlot>();
+  petPosition: Pick<FieldSlot, 'x' | 'y' | 'size'> | undefined;
   private bodies = new Map<string, Phaser.GameObjects.Container>();
   private effects: Phaser.GameObjects.Container | undefined;
   private healingLayer: Phaser.GameObjects.Container | undefined;
@@ -125,8 +127,10 @@ export class BattleScene extends Phaser.Scene {
   setEncounter(data: EncounterDefinition): void {
     this.stopEffects(); this.encounter = data; this.view = undefined;
     this.actorTargets.clear(); this.actorPanels.clear();
+    this.petPosition = undefined;
     this.optionalUnits.setEncounter(data);
     this.optionalRequest = true; this.assetsSettled = false;
+    if (!this.lazyAssets && this.ready && data.pet && this.queueAssets([{ key: PET_FX_ATLAS, urls: petFxAtlasUrls() }]) && !this.load.isLoading()) this.load.start();
     // Lazy mode: start the encounter's own artwork at once, even while the battle view is still hidden.
     if (this.ready && this.queueAssets(this.missingAssets()) && !this.load.isLoading()) this.load.start();
   }
@@ -164,6 +168,7 @@ export class BattleScene extends Phaser.Scene {
     this.textures.on('addtexture', () => this.checkField());
     if (this.lazyAssets) return;
     for (const r of allBattleAtlases()) this.load.atlas(r.key, ...r.urls);
+    if (this.encounter.pet) this.load.atlas(PET_FX_ATLAS, ...petFxAtlasUrls());
     for (const sheet of ALL_SHEETS) this.load.spritesheet(sheetKey(sheet), unitsUrl(sheet), { frameWidth: artCellSize(sheet), frameHeight: artCellSize(sheet) });
   }
   create(): void {
@@ -202,6 +207,11 @@ export class BattleScene extends Phaser.Scene {
       const urls = victoryAtlasUrls(sheet), key = victoryKey(sheet);
       if (urls && !this.textures.exists(key) && !this.queuedAssets.has(key)) { this.load.atlas(key, ...urls); this.queuedAssets.add(key); cheers = true; }
     }
+    // Warped standing loops (W1c) the same way: until one lands its hero keeps the code breath.
+    for (const sheet of this.idleNeeded()) {
+      const urls = idleAtlasUrls(sheet), key = idleKey(sheet);
+      if (urls && !this.textures.exists(key) && !this.queuedAssets.has(key)) { this.load.atlas(key, ...urls); this.queuedAssets.add(key); cheers = true; }
+    }
     // AV07: the boss-signature atlas is only fetched for encounters that use those moves; until then the code-drawn
     // telegraph and the older generic cues stand in.
     // Foe-signature and Saint/Dance layers are fetched the same way: only for encounters whose foes or heroes use them,
@@ -211,8 +221,16 @@ export class BattleScene extends Phaser.Scene {
     if (this.queueAssets(this.missingAssets())) fetching = true;
     if ((names.length || fetching || cheers) && !this.load.isLoading()) this.load.start();
   }
-  private victoryNeeded(): UnitSheet[] {
-    const have = new Set(victorySheets());
+  private drawnIdle(art: string, main: string | undefined) {
+    const sheet = unitDefinition(art)?.drawnIdle && unitDefinition(art)?.sheet as UnitSheet | undefined;
+    if (!sheet || !main) return undefined;
+    const key = idleKey(sheet);
+    return { main, key, ready: () => this.textures.exists(key) };
+  }
+  private idleNeeded(): UnitSheet[] { return this.optionalSheets(idleSheets()); }
+  private victoryNeeded(): UnitSheet[] { return this.optionalSheets(victorySheets()); }
+  private optionalSheets(sheets: UnitSheet[]): UnitSheet[] {
+    const have = new Set(sheets);
     return [...new Set(this.encounter.heroes.map(h => unitDefinition(artOf(this.encounter, h.id))?.sheet as UnitSheet | undefined))].filter((s): s is UnitSheet => !!s && have.has(s));
   }
   // Encounter-only VFX atlases and whether the current encounter uses them (W8: released like unit sheets when unused).
@@ -262,7 +280,7 @@ export class BattleScene extends Phaser.Scene {
       const current = this.auras.get(foe.id);
       if (current && current.objects.every(o => o.active) && this.auraKeys.get(foe.id) === key) continue;
       this.dropAura(foe.id);
-      const sprites = body.list.filter((c): c is Phaser.GameObjects.Image => c instanceof Phaser.GameObjects.Image && /^(unit-pilot-|battle-)/.test(c.texture.key));
+      const sprites = body.list.filter((c): c is Phaser.GameObjects.Image => c instanceof Phaser.GameObjects.Image && /^(unit-pilot-|unit-idle-|battle-)/.test(c.texture.key));
       const moves = [...this.encounter.intents.filter(i => i.sourceId === foe.id).map(i => i.name), ...(this.encounter.phases ?? []).filter(p => p.sourceId === foe.id).map(p => p.name)];
       this.auras.set(foe.id, paintBossAura(this, body, sprites, {
         level: hold && emblem ? 'charge' : 'ambient', palette: artPalette(foe.art) ?? (hold ? auraPalette(hold.frame) : bossPalette(moves)), kind: hold?.kind ?? 'normal',
@@ -442,7 +460,7 @@ export class BattleScene extends Phaser.Scene {
     this.stopEffects(); this.unitAnimation.clear(); this.heroLife.clear(); this.bodies.clear();
     for (const child of this.finaleLayer?.list ?? []) this.tweens.killTweensOf(child);
     this.barrierGlow.clear(); this.readyRing.clear(); this.finaleLayer = undefined;
-    if (this.view.state.outcome === 'active') this.finale = undefined;
+    if (this.view.state.outcome === 'active') { this.finale = undefined; this.unitAnimation.setLoops(!(this.reducedMotion || this.quiet)); }
     for (const t of this.idle) t.remove(); this.idle = [];
     // The camera only carries the pixel-ratio zoom; clear any effect so art and DOM targets share one origin.
     // The camera stays at its defaults; the root container alone carries the pixel-ratio scale,
@@ -455,6 +473,8 @@ export class BattleScene extends Phaser.Scene {
     for (const name of this.optionalUnits.unused(this.hasOptionalUnit)) this.textures.remove(`unit-pilot-${name}`);
     const cheers = new Set(this.victoryNeeded());
     for (const sheet of victorySheets()) if (!cheers.has(sheet) && this.textures.exists(victoryKey(sheet))) { this.textures.remove(victoryKey(sheet)); this.queuedAssets.delete(victoryKey(sheet)); }
+    const loops = new Set(this.idleNeeded());
+    for (const sheet of idleSheets()) if (!loops.has(sheet) && this.textures.exists(idleKey(sheet))) { this.textures.remove(idleKey(sheet)); this.queuedAssets.delete(idleKey(sheet)); }
     // W8 (A11): the same for encounter-only VFX atlases, so a run of different encounters never accumulates them.
     // Holds live inside the destroyed bodies; effects were stopped by setEncounter.
     if (!this.load.isLoading()) for (const [key, , used] of this.encounterFx()) if (!used && this.textures.exists(key)) {
@@ -477,6 +497,7 @@ export class BattleScene extends Phaser.Scene {
       if (reach !== undefined) rightReach.set(FOE_SLOT_INDEX[at(e.id)]!, reach);
     }
     const slots = fieldSlots(w, h, { ...plan, rise, rightReach }), heroSlots = plan.heroSlots;
+    this.petPosition = this.encounter.pet && plan.petSlot !== undefined ? slots[plan.petSlot] : undefined;
     for (const [i, hero] of this.encounter.heroes.entries()) {
       const slot = slots[heroSlots.get(hero.id)!]!;
       this.actorPanels.set(hero.id, slot);
@@ -557,7 +578,8 @@ export class BattleScene extends Phaser.Scene {
       ring.fillStyle(0xffd36b, .16).fillEllipse(0, 0, size * .7, size * .16);
       ring.lineStyle(2, 0xffe29a, .8).strokeEllipse(0, 0, size * .7, size * .16);
       body.addAt(ring, 1); this.readyRing.set(id, ring);
-      this.heroLife.bind(id, sprite, !unitDefinition(key)?.idleLoop);
+      const definition = unitDefinition(key), loopKey = definition?.drawnIdle && idleKey(definition.sheet as UnitSheet);
+      this.heroLife.bind(id, sprite, definition?.idleLoop ? false : loopKey ? () => !this.textures.exists(loopKey) : true);
     }
     this.unitAnimation.bind(id, body, size, paused => {
       this.heroLife.pause(id, paused || !alive());
@@ -565,7 +587,7 @@ export class BattleScene extends Phaser.Scene {
     }, nextFrame ? unitFrameView(key, sprite, nextFrame, alive, () => {
       nextFrame.setPosition(sprite.x, sprite.y).setScale(sprite.scaleX, sprite.scaleY).setRotation(sprite.rotation).setFlipX(sprite.flipX);
       nextFrame.setTint(sprite.tintTopLeft).setTintMode(sprite.tintMode);
-    }) : undefined);
+    }, this.drawnIdle(key, pilot)) : undefined);
     const hitWidth = Math.max(44, Math.min(72, size * .7));
     const hitHeight = Math.max(44, size * .9);
     this.actorTargets.set(id, { x: x - hitWidth / 2, y: y + sprite.y - hitHeight, width: hitWidth, height: hitHeight });
@@ -680,6 +702,8 @@ export class BattleScene extends Phaser.Scene {
     this.finale = outcome;
     if (!this.ready || !this.lifeOn) return;
     if (outcome === 'defeat') { this.slump(true); return; }
+    // Drawn idle loops stop (back on the idle frame) before any cheer takes over its sprite; the next battle restores them.
+    this.unitAnimation.setLoops(false);
     this.finaleLayer?.destroy();
     this.finaleLayer = this.add.container(0, 0).setDepth(this.viewH + 2); this.layer?.add(this.finaleLayer);
     const standing = this.encounter.heroes.filter((_, i) => (this.view?.state.heroes[i]?.hp ?? 0) > 0)
@@ -690,7 +714,7 @@ export class BattleScene extends Phaser.Scene {
       const delay = 120 + n * 170;
       const definition = unitDefinition(artOf(this.encounter, hero.id)), cheer = definition?.victory, sprite = bodySprite(body);
       const key = definition && victoryKey(definition.sheet as UnitSheet);
-      if (cheer && key && sprite?.texture.key.startsWith('unit-pilot-') && this.textures.exists(key)) {
+      if (cheer && key && sprite && /^unit-(pilot|idle)-/.test(sprite.texture.key) && this.textures.exists(key)) {
         // Drawn cheer: played once from the idle, then held on its last frame until the field is repainted. The cheer cells
         // share the idle's 512 source size, so the sprite keeps its display size and sole origin.
         this.tweens.addCounter({ from: 0, to: cheer.frames.length - .001, delay, duration: cheer.frames.length * cheer.frameMs,
@@ -746,7 +770,7 @@ export class BattleScene extends Phaser.Scene {
     const sprite=bodySprite(body) as Phaser.GameObjects.Image|undefined;
     if(!sprite||!slot)return;
     const knife=this.encounter.heroes.find(h=>h.id===id)?.role==='Scout';
-    const matrix=sprite.getWorldTransformMatrix(),framed=sprite.texture.key.startsWith('unit-pilot-');
+    const matrix=sprite.getWorldTransformMatrix(),framed=/^unit-(pilot|idle)-/.test(sprite.texture.key);
     const ratio=framed?unitDisplayRatio(artOf(this.encounter,id)):staticDisplayRatio(artOf(this.encounter,id));
     const point=(x:number,y:number)=>{const p=matrix.transformPoint(x*sprite.width/ratio,y*sprite.height/ratio);return {x:p.x/this.dpr,y:p.y/this.dpr};};
     const at=framed&&from?from.point:[knife?-.4:.36,-(knife?.58:.86)] as const;
@@ -757,7 +781,7 @@ export class BattleScene extends Phaser.Scene {
     const body=this.bodies.get(id),slot=this.actorPanels.get(id);
     const sprite=bodySprite(body) as Phaser.GameObjects.Image|undefined;
     if(!sprite||!slot)return;
-    const ratio=sprite.texture.key.startsWith('unit-pilot-')?unitDisplayRatio(artOf(this.encounter,id)):staticDisplayRatio(artOf(this.encounter,id));
+    const ratio=/^unit-(pilot|idle)-/.test(sprite.texture.key)?unitDisplayRatio(artOf(this.encounter,id)):staticDisplayRatio(artOf(this.encounter,id));
     const x=prepare?.10:skill==='bash'?-.31:skill==='slam'?-.30:0;
     const y=prepare?-.98:skill==='bash'?-.80:skill==='slam'?-.62:.04;
     const p=sprite.getWorldTransformMatrix().transformPoint(x*sprite.width/ratio,y*sprite.height/ratio);
@@ -767,7 +791,7 @@ export class BattleScene extends Phaser.Scene {
     const body=this.bodies.get(id),slot=this.actorPanels.get(id);
     const sprite=bodySprite(body) as Phaser.GameObjects.Image|undefined;
     if(!sprite||!slot)return;
-    const ratio=sprite.texture.key.startsWith('unit-pilot-')?unitDisplayRatio(artOf(this.encounter,id)):staticDisplayRatio(artOf(this.encounter,id)),matrix=sprite.getWorldTransformMatrix();
+    const ratio=/^unit-(pilot|idle)-/.test(sprite.texture.key)?unitDisplayRatio(artOf(this.encounter,id)):staticDisplayRatio(artOf(this.encounter,id)),matrix=sprite.getWorldTransformMatrix();
     const sole=matrix.transformPoint(0,0),support=skill==='haste'||skill==='fury';
     const rightEdge=sole.x/this.dpr>this.viewW*.76;
     const x=prepare?.10:support?.40:rightEdge?.33:-.46,y=prepare?-.98:support?-.35:-.64;
@@ -779,7 +803,7 @@ export class BattleScene extends Phaser.Scene {
     const body=this.bodies.get(id),slot=this.actorPanels.get(id);
     const sprite=bodySprite(body) as Phaser.GameObjects.Image|undefined;
     if(!sprite||!slot)return;
-    const ratio=sprite.texture.key.startsWith('unit-pilot-')?unitDisplayRatio(artOf(this.encounter,id)):staticDisplayRatio(artOf(this.encounter,id)),matrix=sprite.getWorldTransformMatrix();
+    const ratio=/^unit-(pilot|idle)-/.test(sprite.texture.key)?unitDisplayRatio(artOf(this.encounter,id)):staticDisplayRatio(artOf(this.encounter,id)),matrix=sprite.getWorldTransformMatrix();
     const x=spot==='hand'?.36:0,y=spot==='hand'?-.86:spot==='centre'?-.40:.04;
     const p=matrix.transformPoint(x*sprite.width/ratio,y*sprite.height/ratio),sole=matrix.transformPoint(0,0);
     return {x:p.x/this.dpr,y:p.y/this.dpr,size:slot.size,side:(sole.x/this.dpr>this.viewW*.76?-1:1) as 1|-1};
@@ -789,7 +813,7 @@ export class BattleScene extends Phaser.Scene {
     const body=this.bodies.get(id),slot=this.actorPanels.get(id);
     const sprite=bodySprite(body) as Phaser.GameObjects.Image|undefined;
     if(!sprite||!slot)return;
-    const ratio=sprite.texture.key.startsWith('unit-pilot-')?unitDisplayRatio(artOf(this.encounter,id)):staticDisplayRatio(artOf(this.encounter,id)),matrix=sprite.getWorldTransformMatrix();
+    const ratio=/^unit-(pilot|idle)-/.test(sprite.texture.key)?unitDisplayRatio(artOf(this.encounter,id)):staticDisplayRatio(artOf(this.encounter,id)),matrix=sprite.getWorldTransformMatrix();
     const at={chest:[.08,-.58],forward:[.24,-.60],shield:[.30,-.50],crown:[.28,-.68],foe:[0,-.55]}[spot];
     const p=matrix.transformPoint(at[0]!*sprite.width/ratio,at[1]!*sprite.height/ratio),sole=matrix.transformPoint(0,0);
     return {x:p.x/this.dpr,y:p.y/this.dpr,size:slot.size,side:(sole.x/this.dpr>this.viewW*.76?-1:1) as 1|-1};
@@ -799,7 +823,7 @@ export class BattleScene extends Phaser.Scene {
     const body=this.bodies.get(id),slot=this.actorPanels.get(id);
     const sprite=bodySprite(body) as Phaser.GameObjects.Image|undefined;
     if(!sprite||!slot)return;
-    const ratio=sprite.texture.key.startsWith('unit-pilot-')?unitDisplayRatio(artOf(this.encounter,id)):staticDisplayRatio(artOf(this.encounter,id));
+    const ratio=/^unit-(pilot|idle)-/.test(sprite.texture.key)?unitDisplayRatio(artOf(this.encounter,id)):staticDisplayRatio(artOf(this.encounter,id));
     const at={chest:[0,-.50],hand:[-.34,-.62],feet:[0,.04]}[spot];
     const p=sprite.getWorldTransformMatrix().transformPoint(at[0]!*sprite.width/ratio,at[1]!*sprite.height/ratio);
     return {x:p.x/this.dpr,y:p.y/this.dpr,size:slot.size};
@@ -810,7 +834,7 @@ export class BattleScene extends Phaser.Scene {
     // Floor layers live inside the body (flagged `songLocal`); the unit's own sprite is the first image that is not one of them.
     const sprite=bodySprite(body) as Phaser.GameObjects.Image|undefined;
     if(!sprite||!slot)return;
-    const ratio=sprite.texture.key.startsWith('unit-pilot-')?unitDisplayRatio(artOf(this.encounter,id)):staticDisplayRatio(artOf(this.encounter,id)),matrix=sprite.getWorldTransformMatrix();
+    const ratio=/^unit-(pilot|idle)-/.test(sprite.texture.key)?unitDisplayRatio(artOf(this.encounter,id)):staticDisplayRatio(artOf(this.encounter,id)),matrix=sprite.getWorldTransformMatrix();
     const x=spot==='hand'?.36:0,y=spot==='hand'?-.86:spot==='waist'?-.40:.04;
     const p=matrix.transformPoint(x*sprite.width/ratio,y*sprite.height/ratio),sole=matrix.transformPoint(0,0);
     return {x:p.x/this.dpr,y:p.y/this.dpr,size:slot.size,side:(sole.x/this.dpr>this.viewW*.76?-1:1) as 1|-1};
@@ -1026,6 +1050,9 @@ export class BattleScene extends Phaser.Scene {
     this.resolvedActor = turn.actorId; this.paintHolds();
     this.paintReworkMarks(turn.after ?? turn.state);
     const events = turn.events, life = Math.max(100, remainingMs - 20), family = effectFamily(turn);
+    // PET-5: the pet's assist, drawn on each real recipient of an event it emitted (sourceId PET_SOURCE).
+    const pet = this.encounter.pet;
+    if (pet && this.textures.exists(PET_FX_ATLAS)) for (const cue of petCues(turn)) { const at = this.anchor(cue.targetId), slot = this.actorPanels.get(cue.targetId); if (at && slot) petAssistPlay(this.fx(cue.targetId), pet.kind, at, slot.size, life); }
     // Sanctuary at 1 HP can prevent HP loss without absorbing a barrier point.
     const savedWithoutDamage = (event:BattleEvent) => event.type==='damage'&&!event.amount&&!event.absorbed&&events.some(e=>e.type==='sanctuary'&&e.targetId===event.targetId);
     const paintedBasic:BasicCue[] = basicCues(turn,this.encounter), basicEvents = new Set(paintedBasic.map(c=>c.event));

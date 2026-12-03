@@ -4,7 +4,7 @@ import { rosterBatch1Skills } from '../heroes/roster-batch1';
 import { rosterP03Skills } from '../heroes/roster-p03';
 import { enemies } from '../enemies/veilbound';
 export const veilSiege: EncounterDefinition = {
-  id: 'veil-siege', version: 18, level: 8, name: 'ศึกปิดรอยแยก', heroes,
+  id: 'veil-siege', version: 19, level: 8, name: 'ศึกปิดรอยแยก', heroes,
   enemies,
   intents: [
     { sourceId: 'b1', targetSlot: 1, name: 'Raking Slash', damage: 12, kind: 'physical' },

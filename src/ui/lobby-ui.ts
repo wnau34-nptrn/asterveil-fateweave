@@ -14,45 +14,51 @@ import { newGearFilters, changeGearFilter, filteredEquipment, gearEmpty, gearFil
 import { shortcutBlocked } from '../platform/keyboard';
 import type { CharmPower as BossPower, ActionId, HeroDefinition } from '../core/battle/types';
 import { withParty } from '../core/battle/engine';
-import { hardReason, reserveSlots, activeGuides, guideDone, featureMap, featureOpen, mapUnlocked, brewReason, buyReason, claimReason, refreshReason, shopLeft, dismissReason, equip, groupOf, talentPoints, talentsSpent, treeClears, type Group } from '../core/world/profile';
+import { hardReason, reserveSlots, activeGuides, guideDone, featureMap, featureOpen, mapUnlocked, brewReason, buyReason, claimReason, hireCost, refreshReason, shopLeft, dismissReason, equip, groupOf, talentPoints, talentsSpent, treeClears, type Group } from '../core/world/profile';
 import { isBigTree } from '../core/world/talents';
 import { salvageValue } from '../core/world/equipment';
 import { campPresetPlan, matchesPreset, presetOf, presetSlots } from '../core/world/presets';
-import { PARTY_SLOTS, POTION_IDS, SHOP_ITEMS, type GearStat, type SetId, type WbBossId, type BoardTab, type GearSlot, type GuideKind, type Lane, type LobbyFeature, type ShopItemId, type MapDefinition, type PotionId, type Profile, type ProfileEvent, type TalentNode } from '../core/world/types';
+import { LANE_SLOTS, PARTY_SLOTS, POTION_IDS, SHOP_ITEMS, type GearStat, type SetId, type WbBossId, type BoardTab, type GearSlot, type GuideKind, type Lane, type LobbyFeature, type ShopItemId, type MapDefinition, type PotionId, type Profile, type ProfileEvent, type TalentNode } from '../core/world/types';
 import { levelOf, recommendedLane, starred, type EncounterLookup } from '../core/world/world';
 import { emptyTomes, raiseSkill, tradeTomes, levelableSkills, skillLevelReason, tradeReason } from '../core/world/tomes';
-import type { TomeLine, TomeSize } from '../core/world/types';
+import type { PetFood, PetKind, TomeLine, TomeSize } from '../core/world/types';
 import { formation } from '../core/world/formation';
 import type { HireSlot } from '../core/command/client-view';
 import { formationGrid, formationTap, laneName } from './formation-grid';
 import { actorArt, actorFootOrigins, lobbyArt, lobbyPose, NPC_IDS, npcAtlasUrl, npcBustsUrl, npcStationsUrl, unitsUrl, type LobbyPose, type NpcId } from '../game/visuals/assets';
-import { type IconName, icon } from './icons';
+import { icon } from './icons';
 import region from '../content/world/region_ch1.json';
 import { worldArtUrl } from '../game/visuals/world-art';
-import { gearArt, potionArt } from './equip-art';
+import { gearArt, itemArt, marketItemArt, potionArt, type MaterialArtId } from './equip-art';
 import { sweepBook, sweepReason, sweepsLeft } from '../core/world/sweep';
 import { partyLine } from '../core/world/tomes';
 import { boardReady, questBoardBody, questTabs, type QuestTab } from './quest-board';
 import { weekOf } from '../core/world/board';
 import { trioLive } from '../core/world/world-boss';
-import { worldBossBanner, worldBossPage, type WbCraft, type WbTab } from './world-boss-panel';
+import { worldBossBanner, worldBossPage, type WbCraft, type WbRank, type WbTab } from './world-boss-panel';
+import { petPage, petBlessingText } from './pet-panel';
+import { petSprite, PET_DEN_URL, PET_EGG_URL } from './pet-art';
 import { gachaBannerUrl, gachaPage, gachaTicketUrl, type GachaState, type GachaView } from './gacha-panel';
-import type { WorldBossStatus } from '../platform/server-client';
+import type { WbBoard, WorldBossStatus } from '../platform/server-client';
 import { sweepReasonText, sweepText, campLines, skillDescription, heroText, npcText, rewardText, shopText, journalText, mapQuestText, sideQuestText, itemLines, itemName, itemOwner, passiveText, potionText, resourceText } from './th';
 
 import { heroArt, portrait, starRow } from './portraits';
 
-export interface LobbyHost { archive(id: string, archived: boolean): void; autoEquip(plan: AutoEquipmentPlan): void; hire(index: number): void; refresh(): void; buy(item: ShopItemId, heroId?: string): void; smelt(dust: number): void; upgrade(id: string): void; dismiss(id: string): void; preset(action: 'apply' | 'save' | 'rename' | 'clear', slot: number, name?: string): void; place(id: string, group: Group, other?: string, lane?:Lane): void; lane(id: string, lane: Lane, other?: string): void; talent(id: string, node: TalentNode): void; loadout(id: string, actions: ActionId[]): void; resetTalents(id: string): void;
+export interface LobbyHost { archive(id: string, archived: boolean): void; autoTeam?(): void; autoEquip(plan: AutoEquipmentPlan): void; hire(index: number): void; refresh(): void; buy(item: ShopItemId, heroId?: string): void; smelt(dust: number): void; upgrade(id: string): void; dismiss(id: string): void; preset(action: 'apply' | 'save' | 'rename' | 'clear', slot: number, name?: string): void; place(id: string, group: Group, other?: string, lane?:Lane): void; lane(id: string, lane: Lane, other?: string): void; talent(id: string, node: TalentNode): void; loadout(id: string, actions: ActionId[]): void; resetTalents(id: string): void;
   skillLevel(id: string, action: ActionId): void; tomeTrade(line: TomeLine, size: TomeSize, to?: TomeLine): void;
   transfer(uid:number,index:number,donor:number,sourceIndex:number):void; huntTarget(target?:string):void; bossTarget(target:BossPower):void; craft(hero:string,level:number,crystal?:boolean):void;
   collect(ids:number[]):void; recycleStored(source:StorageSource,ids:number[]):void; expandStorage():void;
   equip(id: string, uid: number): void; unequip(id: string, slot: GearSlot): void; salvage(uids: number[]): void; guide(id: string, skip: boolean): void;
+  // World Boss leaderboard (owner 2026-11-28): asks the server for the rank tab's board; the answer comes back in `LobbyView.wbBoard`.
+  worldBossBoard?(rank: WbRank): void;
+  // PET-3: hatch a choice egg into a kind; choose the pet for the next expedition (no kind = none).
+  hatchEgg(kind: PetKind): void; choosePet(kind?: PetKind): void; feedPet(kind: PetKind, bags: number, food: PetFood): void;
   enhance(uid: number, target: number): void; lock(uid:number):void; fuse(uid: number, donors:number[]): void; level(uid:number,target:number):void; reroll(uid: number, index: number): void; brew(potion: PotionId): void; claim(questId: string): void; claimBoard(tab: BoardTab, id: string, period: number): void; depart(mapId?: string, hard?: boolean): void; sweep(mapId: string, hard: boolean): void; startWorldBoss(boss?: WbBossId): void; claimWorldBoss(id: string, week: number): void; craftBossItem(boss: WbBossId, affixes: GearStat[], set?: SetId): void; worldBossStatus(): void; gachaPull(count: number): void; gachaExchange(heroId: string): void; home(): void }
 // `npcCheer`: the camp NPC whose service just succeeded (plays its cheer once).
 // `board`: the hiring board from the seed-free client view (`core/command/client-view.ts`), never worked out here.
 // `day` (P05-05): the device's calendar day, for the sweep supplies and the day's sweeps.
-export interface LobbyView { profile: Profile; board: readonly HireSlot[]; message: string; saved: boolean; day: number; cheer?: string; npcCheer?: NpcId; worldBoss?: WorldBossStatus | null; online?: boolean }
-type Sheet = 'team' | 'hire' | 'tree' | 'gear' | 'forge' | 'brew' | 'hunt' | 'maps' | 'board' | 'wboss' | 'gacha';
+export interface LobbyView { profile: Profile; board: readonly HireSlot[]; message: string; saved: boolean; day: number; cheer?: string; npcCheer?: NpcId; worldBoss?: WorldBossStatus | null; wbBoard?: { rank: WbRank; board: WbBoard | null }; online?: boolean }
+type Sheet = 'team' | 'hire' | 'tree' | 'gear' | 'forge' | 'brew' | 'hunt' | 'maps' | 'board' | 'wboss' | 'gacha' | 'pets';
 // Each camp NPC stands at a fixed spot along the back of the camp (x %, left half faces right) and runs one service.
 // `px`: the spot on portrait phones, where the camp is wider than the screen (3×) and pans sideways: the staff
 // stand in the side areas and the team stays around the fire in the middle.
@@ -60,6 +66,9 @@ const npcSpots: Readonly<Record<NpcId, { x: number; px: number; sheet: Sheet }>>
   smith: { x: 7, px: 4.5, sheet: 'forge' }, keeper: { x: 21, px: 15.5, sheet: 'gear' }, trainer: { x: 35, px: 26.5, sheet: 'tree' },
   broker: { x: 65, px: 73.5, sheet: 'hire' }, herbalist: { x: 79, px: 84.5, sheet: 'brew' }, scout: { x: 93, px: 95.5, sheet: 'team' },
 };
+// PET-3: the pet den stands with the staff on the right side of the camp, between the broker and the herbalist (the middle of the
+// camp, around the fire, belongs to the team; a basket there covered the firepit).
+const petDenSpot = { x: 72, px: 79 };
 const npcOfSheet = (sheet: Sheet | null): NpcId | undefined => NPC_IDS.find(id => npcSpots[id].sheet === sheet);
 const outcomeText = { complete: 'สำเร็จการเดินทาง', withdrawn: 'ถอนตัวกลับค่าย', wiped: 'ทีมล้มหมด · การเดินทางล้มเหลว' } as const;
 const groupName: Record<Group, string> = { deployed: 'ลงสนาม', reserve: 'สำรอง', bench: 'ในค่าย' };
@@ -112,6 +121,8 @@ export class LobbyUI {
   private confirmSalvage: number | undefined;
   private sceneDrawn = '';
   private picked: string | undefined;
+  // The camp toast sits behind an open sheet: after the auto-team tap its result shows in the button's own bar instead.
+  private autoAsked = false;
   // The member picked in the formation grid (separate from the team-card pick).
   private readonly presets:CampPresetDialog;
   private confirmDismiss = false;
@@ -123,7 +134,9 @@ export class LobbyUI {
   private questTab: QuestTab = 'daily';
   private npcOpen = false;
   // P11-05 step 4: the World Boss page's open tab, the picked trio boss and the craft sheet.
-  private wbTab: WbTab = 'fight'; private wbPick: WbBossId = 'kragmor'; private wbCraft: WbCraft | undefined;
+  // The server's board for the rank tab's current pick (`undefined` while it loads).
+  private rankBoard(): WbBoard | null | undefined { const b = this.view?.wbBoard; return b && b.rank.boss === this.wbRank.boss && b.rank.last === this.wbRank.last ? b.board : undefined; }
+  private wbTab: WbTab = 'fight'; private wbPick: WbBossId = 'kragmor'; private wbCraft: WbCraft | undefined; private wbRank: WbRank = { boss: 'all', last: false };
   private lane: 'all' | 'front' | 'back' = 'all';
   // The hiring offer being previewed (stats, skills and star unlocks) before hiring.
   private preview: number | undefined;
@@ -161,6 +174,7 @@ export class LobbyUI {
       const b = el.closest<HTMLButtonElement>('button[data-lobby]');
       if (!b || b.disabled) return;
       const id = b.dataset.hero;
+      this.autoAsked = b.dataset.lobby === 'auto-team';
       switch (b.dataset.lobby) {
         case 'npc': { this.forgeStorageReturn=false;const npc = b.dataset.npc as NpcId; const sheet = npcSpots[npc].sheet;this.teamNpc=sheet==='team';
           if(sheet==='tree'&&!this.open('tree')){this.sheet='tree';this.draw();this.act(npc,'greet',1400);this.focus(`#npc-${npc}`);break;}
@@ -182,6 +196,8 @@ export class LobbyUI {
         }
         case 'close': this.closeSheet(); break;
         case 'pick': this.pick(id, b.dataset.group as Group); break;
+        // Auto team (owner 2026-11-28): one tap fills the field and the reserve (core/world/auto-team.ts).
+        case 'auto-team': this.picked = undefined; this.confirmDismiss = false; this.host.autoTeam?.(); this.focus('#team-auto'); break;
         case 'quick-place': if (this.picked) { const target = this.picked; this.picked = undefined; this.confirmDismiss = false; this.host.place(target, b.dataset.group as Group); this.focus(`#lobby-member-${target}`); } break;
         case 'preset-open': this.presets.openFor();break;
         case 'preset': {const slot=Number(b.dataset.slot),p=this.view!.profile;this.picked=undefined;
@@ -237,8 +253,20 @@ export class LobbyUI {
         case 'quest-tab': this.questTab = b.dataset.tab as QuestTab; this.draw(); this.focus(`#quest-tab-${this.questTab}`); break;
         // OD-59: the cabinet has its own camp banner and sheet (it opens after map 1, before the hiring board).
         case 'gacha': this.forgeStorageReturn = false; this.huntUI.cancel(); this.preview = undefined; this.confirmDismiss = false; this.sheet = 'gacha'; this.gachaState = { ...this.gachaState, view: 'home' }; this.draw(); this.focus('#lobby-sheet-title'); break;
+        // PET-3: the pet den hotspot opens the pet page (hatch an egg, choose the pet to bring).
+        case 'pets': this.forgeStorageReturn = false; this.huntUI.cancel(); this.preview = undefined; this.confirmDismiss = false; this.sheet = 'pets'; this.draw(); this.focus('#lobby-sheet-title'); break;
+        case 'pet-hatch': this.hatchPending = b.dataset.pet as PetKind; this.host.hatchEgg(b.dataset.pet as PetKind); this.focus(`#pet-${b.dataset.pet}`); break;
+        case 'pet-hatch-ok': { const kind = this.hatchShow?.kind; this.hatchShow = undefined; this.draw(); this.focus(kind ? `#pet-${kind}` : '#lobby-sheet-title'); break; }
+        case 'pet-feed': this.host.feedPet(b.dataset.pet as PetKind, Number(b.dataset.bags), b.dataset.food as PetFood); this.focus(`#pet-${b.dataset.pet}`); break;
+        case 'pet-choose': this.host.choosePet((b.dataset.pet || undefined) as PetKind | undefined); this.focus(b.dataset.pet ? `#pet-${b.dataset.pet}` : '#lobby-sheet-title'); break;
         case 'wboss': this.forgeStorageReturn = false; this.huntUI.cancel(); this.preview = undefined; this.confirmDismiss = false; this.sheet = 'wboss'; this.host.worldBossStatus(); this.draw(); this.focus('#lobby-sheet-title'); break;
-        case 'wb-tab': this.wbTab = b.dataset.tab as WbTab; this.wbCraft = undefined; if (this.wbTab !== 'bosses') this.host.worldBossStatus(); this.draw(); this.focus(`#wb-tab-${this.wbTab}`); break;
+        case 'wb-tab': this.wbTab = b.dataset.tab as WbTab; this.wbCraft = undefined; if (this.wbTab !== 'bosses') this.host.worldBossStatus(); if (this.wbTab === 'rank') this.host.worldBossBoard?.(this.wbRank); this.draw(); this.focus(`#wb-tab-${this.wbTab}`); break;
+        case 'wb-rank': {
+          const last = b.dataset.last === undefined ? this.wbRank.last : b.dataset.last === '1';
+          // Another week may not have the trio's bars: a single-boss pick falls back to every boss there.
+          this.wbRank = { boss: (b.dataset.boss as WbRank['boss'] | undefined) ?? (last === this.wbRank.last ? this.wbRank.boss : 'all'), last };
+          this.host.worldBossBoard?.(this.wbRank); this.draw(); this.focus(`#${b.id}`); break;
+        }
         case 'wb-pick': {
           this.wbPick = b.dataset.boss as WbBossId;
           this.draw(); this.focus(`#wb-pick-${this.wbPick}`);
@@ -369,7 +397,7 @@ export class LobbyUI {
   // The scene and the NPC tap targets pan together (portrait phones); the HUD stays put above them.
   private build(): void {
     this.root.innerHTML = `<div class="lobby-shell"><div class="lobby-backdrop" aria-hidden="true" style="background-image:url(${lobbyArt('lobby_bg')})"></div><div class="lobby-pan"><div class="lobby-world"><div class="lobby-scene-host"></div>
-      <div class="lobby-npcs">${NPC_IDS.map(id => `<button id="npc-${id}" data-lobby="npc" data-npc="${id}" class="npc-hit" style="--nx:${npcSpots[id].x}%;--npx:${npcSpots[id].px}%" aria-label="${npcText[id].name} ${npcText[id].role}"></button>`).join('')}</div></div></div><div class="lobby-hud"></div></div>`;
+      <div class="lobby-npcs">${NPC_IDS.map(id => `<button id="npc-${id}" data-lobby="npc" data-npc="${id}" class="npc-hit" style="--nx:${npcSpots[id].x}%;--npx:${npcSpots[id].px}%" aria-label="${npcText[id].name} ${npcText[id].role}"></button>`).join('')}<button id="pet-den" data-lobby="pets" class="pet-den no-pet" style="--nx:${petDenSpot.x}%;--npx:${petDenSpot.px}%" aria-label="รังสัตว์เลี้ยง"></button></div></div></div><div class="lobby-hud"></div></div>`;
     const pan = this.root.querySelector<HTMLElement>('.lobby-pan')!; const shell = this.root.querySelector<HTMLElement>('.lobby-shell')!;
     const edges = () => { const max = pan.scrollWidth - pan.clientWidth; shell.classList.toggle('pan-start', pan.scrollLeft <= 4); shell.classList.toggle('pan-end', pan.scrollLeft >= max - 4); };
     // The camp painting is drawn on a screen-sized backdrop that follows the pan, not on the 3-screen-wide world:
@@ -424,6 +452,7 @@ export class LobbyUI {
   }
   render(view: LobbyView): void {
     const cheer = view.npcCheer && view !== this.view ? view.npcCheer : undefined;
+    if (this.view && (this.view.profile.hireBoardCycle?.day !== view.profile.hireBoardCycle?.day || this.view.profile.refreshes !== view.profile.refreshes)) this.preview = undefined;
     this.view = view;
     if (this.gachaAwait !== undefined) {
       const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -501,6 +530,7 @@ export class LobbyUI {
     const scene = this.scene(p);
     // A ready side quest puts a "!" over its NPC.
     for (const q of this.map.sideQuests) this.root.querySelector(`#npc-${q.npc}`)?.classList.toggle('quest-ready', !claimReason(p, this.map, q.id));
+    this.drawDen(p);
     if (scene !== this.sceneDrawn) { this.root.querySelector('.lobby-scene-host')!.innerHTML = scene; this.sceneDrawn = scene; }
     const menu = (id: Exclude<Sheet,'tree'>, glyph: Parameters<typeof icon>[0], label: string, shown: string, badge = this.locked(id) ? '🔒' : shown) =>
       `<button id="lobby-tab-${id}" data-lobby="tab" data-tab="${id}" class="lobby-menu-button${this.sheet === id || id === 'team' && this.sheet === 'tree' ? ' active' : ''}" aria-expanded="${this.sheet === id || id === 'team' && this.sheet === 'tree'}" aria-controls="lobby-sheet">${icon(glyph)}<span>${label}</span>${badge ? `<small>${badge}</small>` : ''}</button>`;
@@ -510,15 +540,16 @@ export class LobbyUI {
       <button class="lobby-pan-button" data-lobby="pan" data-dir="-1" aria-label="เลื่อนดูค่ายทางซ้าย" tabindex="-1">${icon('left')}</button><button class="lobby-pan-button" data-lobby="pan" data-dir="1" aria-label="เลื่อนดูค่ายทางขวา" tabindex="-1">${icon('right')}</button>
       <header class="lobby-top"><button data-lobby="home" class="round-glass" aria-label="กลับหน้าแรก">${icon('left')}</button>${this.musicButton()}
         <div class="lobby-who"><p class="eyebrow">${p.commander ? 'ผู้บัญชาการ' : 'ค่ายทหารรับจ้าง'} · ${savePlace() === 'server' ? 'บันทึกบนเซิร์ฟเวอร์' : this.view!.saved ? 'บันทึกอัตโนมัติ' : 'บันทึกบนเครื่องนี้ไม่ได้'}</p><h1 id="lobby-commander">${p.commander ? this.escape(p.commander.name) : 'ค่ายทหารรับจ้าง'} <small>· ค่าย Lv${levelOf(this.map,p)}</small></h1></div><button id="lobby-tab-hunt" data-lobby="tab" data-tab="hunt" class="lobby-farm round-glass" aria-controls="lobby-sheet" aria-expanded="${this.sheet==='hunt'}">${icon('goal')}<span>แผนฟาร์ม${this.locked('hunt')?' 🔒':''}</span></button>
-        <button id="lobby-bank" class="lobby-bank" data-lobby="bank" aria-expanded="${this.bankInfo}" aria-controls="lobby-bank-legend" aria-label="คลัง เหรียญทอง ${p.bank.gold} แร่ดาว ${p.bank.ore} เศษกลาง ${p.bank.shard} ฝุ่นดาว ${p.bank.dust} · แตะเพื่อดูชื่อและการใช้งาน"><span class="glass-capsule" data-bank="gold">${icon('gold')}<b>${p.bank.gold}</b></span><span class="glass-capsule" data-bank="ore">${icon('ore')}<b>${p.bank.ore}</b></span><span class="glass-capsule">${icon('seal')}<b>${p.bank.shard}</b></span><span class="glass-capsule">${icon('dust')}<b>${p.bank.dust}</b></span></button></header>${this.bankInfo ? this.bankLegend(p) : ''}
+        <button id="lobby-bank" class="lobby-bank" data-lobby="bank" aria-expanded="${this.bankInfo}" aria-controls="lobby-bank-legend" aria-label="คลัง เหรียญทอง ${p.bank.gold} แร่ดาว ${p.bank.ore} เศษกลาง ${p.bank.shard} ฝุ่นดาว ${p.bank.dust} · แตะเพื่อดูชื่อและการใช้งาน"><span class="glass-capsule" data-bank="gold">${itemArt('gold')}<b>${p.bank.gold}</b></span><span class="glass-capsule" data-bank="ore">${itemArt('ore')}<b>${p.bank.ore}</b></span><span class="glass-capsule">${itemArt('shard')}<b>${p.bank.shard}</b></span><span class="glass-capsule">${itemArt('dust')}<b>${p.bank.dust}</b></span></button></header>${this.bankInfo ? this.bankLegend(p) : ''}
       ${this.topBoards(p)}${this.chatEntry()}
       ${p.overflow?.length?`<button id="lobby-overflow" data-lobby="overflow" class="secondary storage-notice">ของรอจัด ${p.overflow.length} ชิ้น · เปิดถาดก่อนออกเดินทาง</button>`:""}
       ${last ? `<p class="lobby-result glass-capsule ${toast}" data-outcome="${last.outcome}" role="status">${icon(last.outcome === 'wiped' ? 'danger' : last.outcome === 'complete' ? 'star' : 'camp')}<span><b>${outcomeText[last.outcome]}</b> · เดิน ${last.steps} ก้าว ชนะ ${last.wins} ศึก · ได้แร่ดาว ${last.ore}${last.gold ? ` เหรียญทอง ${last.gold}` : ''}${last.shard ? ` เศษกลาง ${last.shard}` : ''}${last.outcome === 'wiped' ? ' (เก็บได้ครึ่งเดียว)' : ''}${last.items ? ` · อุปกรณ์ ${last.items} ชิ้น` : ''}${last.salvaged ? ` (คลังเต็ม แยกชิ้นอัตโนมัติ ${last.salvaged})` : ''}${this.campLines(p)}</span></p>`
         : this.view!.message ? `<p class="lobby-result glass-capsule ${toast}" role="status"><span>${this.view!.message}</span></p>` : ''}
       ${this.sheet ? `<section id="lobby-sheet" class="lobby-sheet" role="dialog" aria-modal="false" aria-labelledby="lobby-sheet-title">
-        <div class="lobby-sheet-head">${this.sheet==='forge'&&forgeBody&&this.forgeUI.taskNavigation?`<button id="forge-open-tasks" data-forge="tasks" class="round-glass" aria-label="เลือกงานโรงตีเหล็ก">${icon('left')}</button>`:''}${this.sheet === 'tree' || this.sheet === 'gear' ? `<button id="lobby-sub-back" data-lobby="sub-back" class="round-glass" aria-label="${this.forgeStorageReturn?'กลับไปสร้างอาวุธ':'กลับไปจัดทีม'}">${icon('left')}</button>` : ''}<h2 id="lobby-sheet-title" tabindex="-1">${this.sheet === 'team' ? `${icon('flag')} จัดทีม <small>ถือครอง ${p.company.length}/${this.catalogSize(p)}</small>` : this.sheet === 'tree' ? `${icon('starFilled')} ผังสกิล` : this.sheet === 'gear' ? `${icon('gearBody')} อุปกรณ์ <small>คลัง ${p.items.length}/${storageCap(p,this.map)}</small>` : this.sheet === 'forge' ? `${icon('forge')} ${this.forgeUI.heading}` : this.sheet === 'hunt'?`${icon('goal')} แผนฟาร์ม`:this.sheet === 'brew' ? `${icon('brew')} นักปรุงยา` : this.sheet === 'maps' ? `${icon('map')} เลือกแผนที่` : this.sheet === 'board' ? `${icon('flag')} กระดานเควสต์ <small>รับได้ ${this.readyAll(p)}</small>` : this.sheet === 'wboss' ? `${icon('flag')} บอสโลก` : this.sheet === 'gacha' ? `${icon('reroll')} ทอชะตา` : `${icon('gold')} ป้ายจ้างทหารรับจ้าง`}</h2>
+        <div class="lobby-sheet-head">${this.sheet==='forge'&&forgeBody&&this.forgeUI.taskNavigation?`<button id="forge-open-tasks" data-forge="tasks" class="round-glass" aria-label="เลือกงานโรงตีเหล็ก">${icon('left')}</button>`:''}${this.sheet === 'tree' || this.sheet === 'gear' ? `<button id="lobby-sub-back" data-lobby="sub-back" class="round-glass" aria-label="${this.forgeStorageReturn?'กลับไปสร้างอาวุธ':'กลับไปจัดทีม'}">${icon('left')}</button>` : ''}<h2 id="lobby-sheet-title" tabindex="-1">${this.sheet === 'team' ? `${icon('flag')} จัดทีม <small>ถือครอง ${p.company.length}/${this.catalogSize(p)}</small>` : this.sheet === 'tree' ? `${icon('starFilled')} ผังสกิล` : this.sheet === 'gear' ? `${icon('gearBody')} อุปกรณ์ <small>คลัง ${p.items.length}/${storageCap(p,this.map)}</small>` : this.sheet === 'forge' ? `${icon('forge')} ${this.forgeUI.heading}` : this.sheet === 'hunt'?`${icon('goal')} แผนฟาร์ม`:this.sheet === 'brew' ? `${icon('brew')} นักปรุงยา` : this.sheet === 'maps' ? `${icon('map')} เลือกแผนที่` : this.sheet === 'board' ? `${icon('flag')} กระดานเควสต์ <small>รับได้ ${this.readyAll(p)}</small>` : this.sheet === 'wboss' ? `${icon('flag')} บอสโลก` : this.sheet === 'gacha' ? `${icon('reroll')} ทอชะตา` : this.sheet === 'pets' ? `${icon('star')} รังสัตว์เลี้ยง` : `${icon('gold')} ป้ายจ้างทหารรับจ้าง`}</h2>
           <button data-lobby="close" class="round-glass" aria-label="ปิด">${icon('close')}</button></div>
-        <div class="lobby-content">${this.sheet==='forge'||this.sheet==='board'||this.sheet==='wboss'||this.sheet==='gacha'||this.sheet==='team'?'':this.sheet==='hire'&&!this.market&&this.preview===undefined?this.npcFold(p, 'hire'):this.sheet==='gear'?`<details class="storage-keeper"><summary>มิมี่ · งานผู้ดูแลคลัง</summary>${this.npcLine(this.sheet)}</details>`:this.npcFold(p, this.sheet as Sheet | null)}${this.locked(this.sheet) ? this.lockedPanel(this.locked(this.sheet)!) : this.sheet==='hunt'?this.huntUI.render(p,this.map,this.open('bossCharm')):this.sheet === 'team' ? this.team(p) : this.sheet === 'gear' && this.picked ? this.gear(p, this.picked) : this.sheet === 'forge' ? forgeBody : this.sheet === 'brew' ? this.brewing(p) : this.sheet === 'maps' ? this.mapList(p) : this.sheet === 'board' ? this.questBoard(p) : this.sheet === 'gacha' ? gachaPage(p, this.maps, this.map, this.gachaState) : this.sheet === 'wboss' ? worldBossPage(p, this.maps, this.view!.day, this.view!.worldBoss, !!this.view!.online, { tab: this.wbTab, pick: this.wbPick, ...(this.wbCraft ? { craft: this.wbCraft } : {}) }) : this.board(p)}</div>${this.sheet==='team'&&!this.locked('team')?this.presetSaveBar(p):''}</section>` : ''}
+        <div class="lobby-content">${this.sheet==='forge'||this.sheet==='board'||this.sheet==='wboss'||this.sheet==='gacha'||this.sheet==='team'?'':this.sheet==='hire'&&!this.market&&this.preview===undefined?this.npcFold(p, 'hire'):this.sheet==='gear'?`<details class="storage-keeper"><summary>มิมี่ · งานผู้ดูแลคลัง</summary>${this.npcLine(this.sheet)}</details>`:this.npcFold(p, this.sheet as Sheet | null)}${this.locked(this.sheet) ? this.lockedPanel(this.locked(this.sheet)!) : this.sheet==='hunt'?this.huntUI.render(p,this.map,this.open('bossCharm')):this.sheet === 'team' ? this.team(p) : this.sheet === 'gear' && this.picked ? this.gear(p, this.picked) : this.sheet === 'forge' ? forgeBody : this.sheet === 'brew' ? this.brewing(p) : this.sheet === 'maps' ? this.mapList(p) : this.sheet === 'board' ? this.questBoard(p) : this.sheet === 'gacha' ? gachaPage(p, this.maps, this.map, this.gachaState) : this.sheet === 'pets' ? petPage(p, this.maps, this.map) : this.sheet === 'wboss' ? worldBossPage(p, this.maps, this.view!.day, this.view!.worldBoss, !!this.view!.online, { tab: this.wbTab, pick: this.wbPick, rank: this.wbRank, ...(this.rankBoard() !== undefined ? { board: this.rankBoard() } : {}), ...(this.wbCraft ? { craft: this.wbCraft } : {}) }) : this.board(p)}</div>${this.sheet==='team'&&!this.locked('team')?this.presetSaveBar(p):''}</section>` : ''}
+      ${this.hatchOverlay()}
       <footer class="lobby-bottom">
         ${this.guideCard(p)}
         <section class="lobby-trip" aria-label="การเดินทาง"><div class="trip-head"><div><b>${this.openMaps().at(-1)?.name ?? this.map.name}</b><span class="trip-team" data-ready="${ready}">${ready ? 'ทีมพร้อม' : 'ทีมยังไม่พร้อม'} · ลงสนาม ${p.party.deployed.length} · สำรอง ${p.party.reserve.length}</span></div><div class="trip-actions">${this.openMaps().length > 1 ? `<button id="lobby-maps" data-lobby="maps" class="secondary" aria-label="เลือกแผนที่">${icon('map')}</button>` : ''}</div></div>
@@ -555,13 +586,13 @@ export class LobbyUI {
     return `<div class="lobby-scene" aria-hidden="true" style="--lobby-bg:url(${lobbyArt('lobby_bg')});--lobby-fg:url(${lobbyArt('lobby_fg')});--lobby-pit:url(${lobbyArt('lobby_firepit')})"><div class="lobby-fire"><b></b><span class="lobby-flame"><i></i></span></div>${staff}${units}<div class="lobby-fg"></div><div class="lobby-embers">${'<i></i>'.repeat(7)}</div></div>`;
   }
   private bankLegend(p: Profile): string {
-    const rows: readonly [IconName, string, number, string][] = [
+    const rows: readonly [MaterialArtId, string, number, string][] = [
       ['gold', resourceText.gold.name, p.bank.gold, 'จ้างทหารรับจ้างและซื้อของที่ตลาด'],
       ['ore', resourceText.ore.name, p.bank.ore, 'อัปดาว ปรุงยา และตีอุปกรณ์'],
-      ['seal', resourceText.shard.name, p.bank.shard, 'ใช้แทนเศษของใครก็ได้ตอนอัปดาว'],
+      ['shard', resourceText.shard.name, p.bank.shard, 'ใช้แทนเศษของใครก็ได้ตอนอัปดาว'],
       ['dust', 'ฝุ่นดาว', p.bank.dust, 'ต้นทุนงานโรงตีเหล็ก ได้จากแปรรูปแร่'],
     ];
-    return `<section id="lobby-bank-legend" class="bank-legend" aria-label="ทรัพยากรของค่าย"><ul>${rows.map(([ic, name, n, use]) => `<li>${icon(ic)}<span><b>${name} ${n}</b><small>${use}</small></span></li>`).join('')}</ul><button class="secondary bank-close" data-lobby="bank">ปิด</button></section>`;
+    return `<section id="lobby-bank-legend" class="bank-legend" aria-label="ทรัพยากรของค่าย"><ul>${rows.map(([ic, name, n, use]) => `<li>${itemArt(ic)}<span><b>${name} ${n}</b><small>${use}</small></span></li>`).join('')}</ul><button class="secondary bank-close" data-lobby="bank">ปิด</button></section>`;
   }
   private lanes(p: Profile): Record<string, Lane> { return formation(p.party, recommendedLane(this.lookup, this.map)); }
   private card(p: Profile, id: string | undefined, group: Group, slot: number): string {
@@ -616,7 +647,8 @@ export class LobbyUI {
     const empty = this.benchFilter === 'archived' ? 'ยังไม่มีใครอยู่ในคลังสมาชิก' : all.length ? 'ไม่พบสมาชิกตามตัวกรอง' : 'ทุกคนอยู่ในทีมที่จะพาไปแล้ว';
     const pickedGroup = this.picked && groupOf(p, this.picked);
     const panel = this.picked ? `${this.memberPanel(p, this.picked)}<p class="camp-note picked-hint" id="lobby-hint">เลือก${heroText[this.picked]!.name}แล้ว · ใช้ปุ่มด้านบน หรือแตะคน/ช่องว่างบนแผนและในกลุ่มอื่นเพื่อสลับ แตะซ้ำเพื่อยกเลิก</p>` : '';
-    return `${formationGrid({prefix:'lobby',attr:'lobby',deployed:p.party.deployed,lanes:this.lanes(p),recommended:recommendedLane(this.lookup,this.map),picked:this.picked,externalPick:!!this.picked&&groupOf(p,this.picked)!=='deployed',memberIds:true,detail:id=>`<small class="field-stat">Lv${levelOf(this.map,p)} · HP ${this.hero(id).maxHp}</small>`})}
+    const auto = `<section class="team-auto-bar" aria-labelledby="team-auto"><button id="team-auto" data-lobby="auto-team" class="primary">${icon('act-confirm')}จัดทีมอัตโนมัติ</button><small>เลือกตัวจริง ${PARTY_SLOTS} และสำรอง ${reserveSlots(p, this.map)} จากคนที่แข็งที่สุด (ดาว เลเวล สกิล อุปกรณ์) · ให้มีคนรักษาและแทงก์ในสนามถ้ามี · แนวละไม่เกิน ${LANE_SLOTS} · ไม่ดึงคนในคลังสมาชิก</small>${this.autoAsked && this.view?.message ? `<p class="team-auto-note" role="status">${this.view.message}</p>` : ''}</section>`;
+    return `${auto}${formationGrid({prefix:'lobby',attr:'lobby',deployed:p.party.deployed,lanes:this.lanes(p),recommended:recommendedLane(this.lookup,this.map),picked:this.picked,externalPick:!!this.picked&&groupOf(p,this.picked)!=='deployed',memberIds:true,detail:id=>`<small class="field-stat">Lv${levelOf(this.map,p)} · HP ${this.hero(id).maxHp}</small>`})}
       ${pickedGroup==='deployed'?panel:''}${this.presetBar(p)}${this.teamNpc?this.npcFold(p,'team'):''}
       <h3>${icon('camp')} สำรอง <span class="camp-embers">${p.party.reserve.length}/${reserveSlots(p, this.map)} · พาเข้าด่าน ยังไม่ลงสนาม</span></h3><div class="team-grid">${row(p.party.reserve, 'reserve', reserveSlots(p, this.map))}</div>
       ${pickedGroup==='reserve'?panel:''}
@@ -668,7 +700,7 @@ export class LobbyUI {
   // Map potions (2D-5): brew for ore and veil dust; each departure packs up to `carry` of each.
   private brewing(p: Profile): string {
     const rules = this.map.potions; const why: Record<string, string> = { ore: 'แร่ดาวไม่พอ', dust: 'ฝุ่นดาวไม่พอ', full: 'ยาเต็มคลัง' };
-    return `<p class="hire-cost">${icon('ore')} ${p.bank.ore} · ${icon('dust')} ${p.bank.dust} · ออกเดินทางแล้วพายาไปอย่างละไม่เกิน ${rules.carry} ขวด ที่เหลือเก็บไว้ที่ค่าย</p>
+    return `<p class="hire-cost">${itemArt('ore')} ${p.bank.ore} · ${itemArt('dust')} ${p.bank.dust} · ออกเดินทางแล้วพายาไปอย่างละไม่เกิน ${rules.carry} ขวด ที่เหลือเก็บไว้ที่ค่าย</p>
       <ul class="hire-list brew-list">${POTION_IDS.map(id => { const cost = rules.brew[id]; const reason = brewReason(p, this.map, id);
         return `<li>${potionArt(id)}<span><b>${potionText[id].name}</b><small>${potionText[id].help(rules)}</small><small class="hire-status">มีที่ค่าย ${p.potions[id]} ขวด · จะพาไป ${Math.min(rules.carry, p.potions[id])}</small></span>
           <button id="brew-${id}" data-lobby="brew" data-potion="${id}" class="secondary"${reason ? ' disabled' : ''}>${reason ? why[reason] : `ปรุง · แร่ ${cost.ore} ผง ${cost.dust}`}</button></li>`; }).join('')}</ul>
@@ -687,14 +719,15 @@ export class LobbyUI {
     if (this.preview !== undefined && this.offers[this.preview]) return this.hirePreview(p, this.preview);
     const why: Record<string, string> = { taken: 'จ้างแล้ว', gold: 'เหรียญทองไม่พอ', maxed: 'ดาวเต็มแล้ว' };
     const costs = this.map.shop.refreshCosts; const left = costs.length - p.refreshes; const rr = refreshReason(p, this.map);
-    const refresh = `<button id="hire-refresh" data-lobby="refresh" class="secondary hire-refresh"${rr ? ' disabled' : ''}>${icon('reroll')}<span>${rr === 'limit' ? 'สุ่มป้ายครบแล้วรอบนี้' : `สุ่มป้ายใหม่ · ${costs[p.refreshes]} เหรียญทอง`}<small>เหลือ ${left}/${costs.length} ครั้ง${rr === 'gold' ? ' · เหรียญทองไม่พอ' : ''}</small></span></button>`;
+    const period = p.hireBoardCycle ? 'วันนี้' : 'รอบนี้';
+    const refresh = `<button id="hire-refresh" data-lobby="refresh" class="secondary hire-refresh"${rr ? ' disabled' : ''}>${icon('reroll')}<span>${rr === 'limit' ? `สุ่มป้ายครบแล้ว${period}` : `สุ่มป้ายใหม่ · ${costs[p.refreshes]} เหรียญทอง`}<small>เหลือ ${left}/${costs.length} ครั้ง${p.hireBoardCycle ? ` · ${period}` : ''}${rr === 'gold' ? ' · เหรียญทองไม่พอ' : ''}</small></span></button>`;
     const lanes = (['all', 'front', 'back'] as const).map(l => `<button id="hire-lane-${l}" class="ui-chip" data-lobby="hire-lane" data-lane="${l}" aria-pressed="${this.lane === l}">${{ all: 'ทั้งหมด', front: 'แนวหน้า', back: 'แนวหลัง' }[l]}</button>`).join('');
-    return `${tabs}<div class="hire-top"><p class="hire-cost">จ้างคนละ ${this.map.company.hireCost} เหรียญทอง · ป้ายเปลี่ยนใหม่เมื่อกลับจากการเดินทาง</p><span class="ui-pill" aria-label="มีเหรียญทอง ${p.bank.gold}">${icon('gold')}${p.bank.gold}</span></div><div class="hire-lanes" role="group" aria-label="กรองตามแนว">${lanes}</div>${refresh}
+    return `${tabs}<div class="hire-top"><p class="hire-cost">จ้างคนละ ${hireCost(p, this.map)} เหรียญทอง · ${p.hireBoardCycle ? 'ป้ายเปลี่ยนเมื่อขึ้นวันใหม่ 06:00 น.' : 'ป้ายเปลี่ยนใหม่เมื่อกลับจากการเดินทาง'}</p><span class="ui-pill" aria-label="มีเหรียญทอง ${p.bank.gold}">${itemArt('gold')}${p.bank.gold}</span></div><div class="hire-lanes" role="group" aria-label="กรองตามแนว">${lanes}</div>${refresh}
       <ul class="hire-list hire-board">${this.offers.map(({ heroId: id, reason }, i) => ({ id, i, reason })).filter(({ id }) => this.lane === 'all' || this.hero(id).lane === this.lane).map(({ id, i, reason }) => {
         const h = this.hero(id); const text = heroText[id]!; const m = p.members[id];
         const status = m ? `${this.stars(m.stars)} เศษ ${m.shards} · มีในค่าย` : 'ใหม่ · ★1';
         return `<li class="${reason === 'taken' ? 'taken' : ''}"><button id="hire-open-${i}" data-lobby="hire-preview" data-index="${i}" class="hire-open" aria-label="ดูข้อมูล${text.name}ก่อนจ้าง">${heroArt(id)}<span>${this.stars(m?.stars ?? 1)}<b>${text.name}</b><small>${text.role} · ${h.lane === 'front' ? 'แนวหน้า' : 'แนวหลัง'} · ${text.help}</small><small class="hire-status">${status} · แตะเพื่อดูสกิล</small></span></button>
-          <button id="hire-${i}" data-lobby="hire" data-index="${i}" class="secondary"${reason ? ' disabled' : ''} aria-label="จ้าง${text.name} ใช้เหรียญทอง ${this.map.company.hireCost}">${reason ? why[reason] ?? 'จ้างไม่ได้' : `จ้าง · ${this.map.company.hireCost}`}</button></li>`;
+          <button id="hire-${i}" data-lobby="hire" data-index="${i}" class="secondary"${reason ? ' disabled' : ''} aria-label="จ้าง${text.name} ใช้เหรียญทอง ${hireCost(p, this.map)}">${reason ? why[reason] ?? 'จ้างไม่ได้' : `จ้าง · ${hireCost(p, this.map)}`}</button></li>`;
       }).join('')}</ul>
       <details class="lobby-help"><summary>${icon('info')} วิธีจ้างและอัปดาว</summary><p>ทุกคนเริ่ม ★1 · จ้างคนที่มีอยู่แล้วจะได้เศษของคนนั้นไว้อัปดาวในแท็บทีม · ป้ายเปลี่ยนใหม่ทุกครั้งที่กลับจากการเดินทาง และสุ่มใหม่ได้ ${costs.length} ครั้งต่อรอบโดยจ่ายเหรียญทอง</p></details>`;
   }
@@ -710,7 +743,7 @@ export class LobbyUI {
       <dl class="hire-stats"><div><dt>เลือด</dt><dd>${h.maxHp}</dd></div><div><dt>พลังโจมตี</dt><dd>${h.attack}</dd></div><div><dt>ความเร็ว</dt><dd>${h.speed}</dd></div></dl>
       <h4>สกิล</h4><ul class="hire-skills">${skills}</ul>
       <h4>ปลดล็อกด้วยดาว</h4>${this.unlocks(id, m?.stars ?? 1)}
-      <button id="hire-${index}" data-lobby="hire" data-index="${index}" class="primary hire-preview-hire"${reason ? ' disabled' : ''}>${reason ? why[reason] ?? 'จ้างไม่ได้' : `${m ? 'จ้างรับเศษ' : 'จ้าง'} · ${this.map.company.hireCost} เหรียญทอง`}</button></div>`;
+      <button id="hire-${index}" data-lobby="hire" data-index="${index}" class="primary hire-preview-hire"${reason ? ' disabled' : ''}>${reason ? why[reason] ?? 'จ้างไม่ได้' : `${m ? 'จ้างรับเศษ' : 'จ้าง'} · ${hireCost(p, this.map)} เหรียญทอง`}</button></div>`;
   }
   // Chapters (2026-10-17): the campaign in order; a map opens once the one before it is cleared.
   // Guided tasks (A4): the first open task, with its NPC, what to do and the reward; claim once done, or skip.
@@ -720,10 +753,37 @@ export class LobbyUI {
     return `<section class="lobby-guide glass-capsule" id="guide-${g.id}" data-done="${done}" aria-label="งานแนะนำ"><p>${icon('flag')}<span><b>${npc?.name ?? ''} · งานแนะนำ</b>${guideText[g.kind]} · รางวัล ${rewardText(g.reward)}</span></p>
       <div><button id="guide-claim" data-lobby="guide" data-guide="${g.id}" class="primary"${done ? '' : ' disabled'}>${done ? 'รับรางวัล' : 'ยังไม่เสร็จ'}</button><button id="guide-skip" data-lobby="guide" data-guide="${g.id}" data-skip="true" class="secondary">ข้าม</button></div></section>`;
   }
+  // PET-3b: hatching plays a code-drawn egg (wobble → crack → burst → the pet pops out). Presentation only: it starts
+  // when the profile really owns the pet just asked for, plays once (a later redraw shows the end state) and is skipped
+  // by tapping the button; reduced motion shows the end state at once.
+  private hatchPending: PetKind | undefined;
+  private hatchShow: { kind: PetKind; played: boolean } | undefined;
+  private hatchOverlay(): string {
+    const p = this.view?.profile;
+    if (this.hatchPending && p?.pets?.owned.some(o => o.kind === this.hatchPending)) { this.hatchShow = { kind: this.hatchPending, played: false }; this.hatchPending = undefined; setTimeout(() => this.focus('#pet-hatch-ok'), 0); }
+    const show = this.hatchShow; if (!show || !p) return '';
+    const def = this.map.pets.kinds.find(k => k.id === show.kind); if (!def) return '';
+    const level = p.pets?.owned.find(o => o.kind === show.kind)?.level ?? 1;
+    const b = petBlessingText(def.blessing.kind, level >= this.map.pets.blessingLevel ? def.blessing.at6 : def.blessing.at1);
+    const done = show.played || this.reduced(); show.played = true;
+    return `<div class="pet-hatch${done ? ' done' : ''}" role="dialog" aria-modal="true" aria-labelledby="pet-hatch-title">
+      <div class="hatch-stage" aria-hidden="true" style="--esheet:url(${PET_EGG_URL})"><span class="hatch-glow"></span><span class="hatch-egg"></span>${Array.from({ length: 6 }, (_, i) => `<i class="hatch-shell" style="--s:${i};--a:${i * 60 - 150}deg;--d:${60 + (i % 3) * 22}px"></i>`).join('')}<span class="hatch-flash"></span><span class="hatch-pet">${petSprite(show.kind, 'happy')}</span></div>
+      <div class="hatch-text"><h2 id="pet-hatch-title">ไข่ฟักเป็น${def.name}!</h2><p><b>พร${b.name}</b> · ${b.text}</p><button id="pet-hatch-ok" data-lobby="pet-hatch-ok" class="primary">ตกลง</button></div></div>`;
+  }
+  // PET-3: the den shows the chosen pet resting; unlocked after map 4. A dot counts the eggs waiting to hatch.
+  private drawDen(p: Profile): void {
+    const den = this.root.querySelector<HTMLElement>('#pet-den'); if (!den) return;
+    const open = this.open('pets'); den.hidden = !open; if (!open) return;
+    const book = p.pets; const chosen = book?.chosen; const eggs = book?.eggs ?? 0;
+    const html = `${chosen ? petSprite(chosen, 'happy') : ''}${eggs ? `<i class="den-badge" aria-hidden="true">${eggs}</i>` : ''}<span class="den-label">${chosen ? this.map.pets.kinds.find(k => k.id === chosen)?.name ?? '' : 'รังสัตว์'}</span>`;
+    if (den.dataset.drawn !== html) { den.innerHTML = html; den.dataset.drawn = html; }
+    den.classList.toggle('no-pet', !chosen); den.dataset.egg = String(eggs > 0); den.style.setProperty('--dsheet', `url(${PET_DEN_URL})`);
+    den.setAttribute('aria-label', `รังสัตว์เลี้ยง${chosen ? ` · พา${this.map.pets.kinds.find(k => k.id === chosen)?.name}` : ' · ยังไม่ได้เลือกสัตว์'}${eggs ? ` · มีไข่ ${eggs} ใบรอฟัก` : ''}`);
+  }
   // Lobby systems by chapter (A3). A locked sheet still opens, showing which map opens it.
   private open(feature: LobbyFeature): boolean { const p = this.view?.profile; return !p || featureOpen(p, this.maps, feature); }
   private locked(sheet: Sheet | null): LobbyFeature | undefined {
-    const feature: Partial<Record<Sheet, LobbyFeature>> = { team: 'team', hire: 'hire', gear: 'gear', forge: 'forge', brew: 'brew', hunt: 'hunt', tree: 'tree', board: 'quests', wboss: 'quests', gacha: 'gacha' };
+    const feature: Partial<Record<Sheet, LobbyFeature>> = { team: 'team', hire: 'hire', gear: 'gear', forge: 'forge', brew: 'brew', hunt: 'hunt', tree: 'tree', board: 'quests', wboss: 'worldBoss', gacha: 'gacha', pets: 'pets' };
     const f = sheet ? feature[sheet] : undefined; return f && !this.open(f) ? f : undefined;
   }
   private lockedPanel(feature: LobbyFeature): string {
@@ -761,16 +821,13 @@ export class LobbyUI {
   // 4A market: gold-coin goods, each with a limit per return home.
   private marketList(p: Profile): string {
     const why: Record<string, string> = { limit: 'หมดแล้วรอบนี้', gold: 'เหรียญทองไม่พอ', bag: 'คลังเต็ม', maxed: 'ดาวเต็มแล้ว', hero: 'เลือกคน', full: 'เกินเพดานคลัง' };
-    const glyph: Record<ShopItemId, Parameters<typeof icon>[0]> = { shard: 'seal', contract: 'starBadge', gearbox: 'chest', repel: 'potionRepel' };
     const pickable = p.company.filter(id => (p.members[id]?.stars ?? 1) < this.map.company.maxStars);
-    return `<p class="hire-cost"><span class="icon-gold">${icon('gold')}</span> มี ${p.bank.gold} เหรียญทอง · ของในตลาดเติมใหม่ทุกครั้งที่กลับจากการเดินทาง</p>
+    return `<p class="hire-cost market-stock">${itemArt('gold')} มี ${p.bank.gold} เหรียญทอง · ของในตลาดเติมใหม่ทุกครั้งที่กลับจากการเดินทาง</p>
       <ul class="hire-list market-list">${SHOP_ITEMS.map(item => {
         const def = this.map.shop.items[item]; const left = shopLeft(p, this.map, item); const t = shopText[item];
         const reason = item === 'contract' ? buyReason(p, this.map, item, pickable[0]) : buyReason(p, this.map, item);
         const pick = item === 'contract' ? `<label class="contract-pick"><span>ให้</span><select id="contract-hero" aria-label="เลือกสมาชิกที่จะรับเศษ">${pickable.map(id => `<option value="${id}">${heroText[id]?.name ?? id} ${'★'.repeat(p.members[id]!.stars)} · เศษ ${p.members[id]!.shards}</option>`).join('')}</select></label>` : '';
-        // ART-WORLD-PROPS-002: the contract and gear box are painted (2-cell atlas); seals and repel keep their icons.
-        const art = item === 'contract' || item === 'gearbox' ? `<i class="market-art" data-item="${item}"></i>` : icon(glyph[item]);
-        return `<li class="market-item" data-item="${item}"><span class="market-icon" aria-hidden="true">${art}</span><span><b>${t.name}</b><small>${t.help}</small><small class="hire-status">เหลือ ${left}/${def.limit} ในรอบนี้</small>${pick}</span>
+        return `<li class="market-item" data-item="${item}"><span class="market-icon" aria-hidden="true">${marketItemArt(item)}</span><span><b>${t.name}</b><small>${t.help}</small><small class="hire-status">เหลือ ${left}/${def.limit} ในรอบนี้</small>${pick}</span>
           <button id="buy-${item}" data-lobby="buy" data-item="${item}" class="secondary"${reason ? ' disabled' : ''} aria-label="ซื้อ${t.name} ใช้เหรียญทอง ${def.price}">${reason ? why[reason] ?? 'ซื้อไม่ได้' : `ซื้อ · ${def.price}`}</button></li>`;
       }).join('')}</ul>`;
   }

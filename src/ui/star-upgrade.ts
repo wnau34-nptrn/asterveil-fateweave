@@ -3,7 +3,7 @@ import { upgrade, upgradeCost, upgradeReason } from '../core/world/profile';
 import { isBigTree } from '../core/world/talents';
 import type { MapDefinition, Profile, ProfileEvent } from '../core/world/types';
 import { levelOf, starred, wounded } from '../core/world/world';
-import { icon } from './icons';
+import { itemArt } from './equip-art';
 import { portrait, starRow } from './portraits';
 import { heroText } from './th';
 
@@ -66,8 +66,8 @@ export class StarUpgrade {
     const effects=[...newActions.map(a=>`ปลด ${this.template.skills[a].name}`),...(next.passive&&next.passive!==old.passive?['ปลดพาสซีฟประจำอาชีพ']:[])];
     const ledger=cost?[
       {label:`เศษ${name}`,have:m.shards,use:cost.shards,left:after?.members[this.id]?.shards??m.shards-cost.shards,glyph:portrait(this.id)},
-      {label:'เศษกลาง',have:before.bank.shard,use:cost.universal,left:after?.bank.shard??before.bank.shard-cost.universal,glyph:icon('seal')},
-      {label:'แร่ดาว',have:before.bank.ore,use:cost.ore,left:after?.bank.ore??before.bank.ore-cost.ore,glyph:icon('ore')},
+      {label:'เศษกลาง',have:before.bank.shard,use:cost.universal,left:after?.bank.shard??before.bank.shard-cost.universal,glyph:itemArt('shard')},
+      {label:'แร่ดาว',have:before.bank.ore,use:cost.ore,left:after?.bank.ore??before.bank.ore-cost.ore,glyph:itemArt('ore')},
     ]:[];
     const stats=`<section class="star-box"><h4>ผล${receipt?'ที่ได้รับ':'หลังอัปดาว'}</h4><table class="star-stats"><thead><tr><th>ค่าสถานะ</th><th>เดิม</th><th>${receipt?'ผลจริง':'หลังอัป'}</th></tr></thead><tbody>${fields.map(([label,a,b,unit])=>`<tr><th>${label}</th><td>${a}${unit}</td><td>${b}${unit}</td></tr>`).join('')}</tbody></table>
       ${effects.map(e=>`<p class="star-effect">${e}</p>`).join('')}<p class="star-note">คงเลเวลค่าย อุปกรณ์ บาดแผล และการจัดทีมเดิม${isBigTree(this.map.talents[this.id])?' · สกิล/พาสซีฟปลดในผังความถนัด':''}</p></section>`;
