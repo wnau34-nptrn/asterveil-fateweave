@@ -56,7 +56,8 @@ test('pet home visit: a friend opens the home from the friend list, writes the g
   const pa = await camp(browser, s, a.token, base); pa.setDefaultTimeout(10_000);
   await pa.locator('#lobby-chat').click(); await pa.locator('[data-chat-tab="dm"]').click();
   const visit = pa.locator('[data-friend="visit"]'); await expect(visit).toHaveCount(1);
-  expect((await visit.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  // The list re-renders on every poll (the button is replaced), so measure with a retry.
+  await expect.poll(async () => (await visit.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
   await visit.click();
   await expect(pa.locator('#pet-home.visiting')).toBeVisible(); await expect(pa.locator('#chat-dialog')).toBeHidden();
   await expect(pa.locator('#pet-home-title')).toContainText('บ้านของ'); await expect(pa.locator('.home-hud')).toBeHidden();
