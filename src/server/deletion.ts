@@ -1,5 +1,6 @@
 import { GOOGLE, type D1Like } from './accounts';
 import { FRIEND_PURGE } from './friends';
+import { HOME_PURGE } from './home';
 
 // P09-02g: account deletion with a grace period (docs/design/p09/SAFETY_P09_02G_TH.md, ACCOUNT_FLOW_TH.md).
 // Request: status `deleting`, `delete_after` = now + DELETE_GRACE_MS, every other device signed out, one audit row. The
@@ -66,7 +67,7 @@ export async function purgeDue(db: D1Like, purgeGame: PurgeGame, now: number, li
       db.prepare(`DELETE FROM admins WHERE account_id = ? AND EXISTS ${guard}`).bind(id, id, now - PURGE_MARGIN_MS),
       db.prepare(`DELETE FROM feedback WHERE account_id = ? AND EXISTS ${guard}`).bind(id, id, now - PURGE_MARGIN_MS),
       // OD-56: the friend code, friendships, requests and blocks on either side (the other side's list loses it too).
-      ...FRIEND_PURGE.map(([table, cond]) => db.prepare(`DELETE FROM ${table} WHERE (${cond}) AND EXISTS (SELECT 1 FROM accounts WHERE id = ?1 AND status = 'deleting' AND delete_after <= ?2)`).bind(id, now - PURGE_MARGIN_MS)),
+      ...[...FRIEND_PURGE, ...HOME_PURGE].map(([table, cond]) => db.prepare(`DELETE FROM ${table} WHERE (${cond}) AND EXISTS (SELECT 1 FROM accounts WHERE id = ?1 AND status = 'deleting' AND delete_after <= ?2)`).bind(id, now - PURGE_MARGIN_MS)),
       db.prepare(`INSERT INTO account_audit (account_id, action, detail, at) SELECT ?, 'purged', '', ? WHERE EXISTS ${guard}`).bind(id, now, id, now - PURGE_MARGIN_MS),
       db.prepare("DELETE FROM accounts WHERE id = ? AND status = 'deleting' AND delete_after <= ?").bind(id, now - PURGE_MARGIN_MS),
     ]);

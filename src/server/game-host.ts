@@ -1,3 +1,4 @@
+import { homeVisitView, type HomeVisitView } from '../core/world/home-visit';
 import { clientView, type ClientGame } from '../core/command/client-view';
 import { telemetryOf, type TelemetryItem } from './telemetry';
 import { canonicalJson, emptyBook, processCommand, type CommandBook, type CommandReply, type CommandRequest } from '../core/command/command-envelope';
@@ -178,6 +179,10 @@ export class GameHost {
   markHits(ids: readonly string[]): void { this.store.markHits(ids); }
 
   // What a device may read: the seed-free view and the last sequence number.
+  // PET-HOME H4: what a visiting friend sees of this account's home (the Worker checked the friendship). No session is
+  // needed: the owner may be offline or playing on another device.
+  homeView(): HomeVisitView { return homeVisitView(this.current().game?.profile ?? null, this.ctx.home, this.ctx.maps); }
+
   view(): { lastSeq: number; view: ClientGame | null } {
     const { game, book } = this.current();
     return { lastSeq: book.lastSeq, view: game ? clientView(game, this.ctx) : null };

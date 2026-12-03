@@ -137,6 +137,9 @@
 .friends-unread, .chat-badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #e2603f; color: #fff; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; flex: none; }
 .friends-danger { border-color: #e2603f99 !important; color: #ffb39c !important; }
 .friends-row .chat-more { min-width: 44px; min-height: 44px; }
+/* PET-HOME H4: a friend row with the visit button has three columns (name, 🏠, ⋯). */
+.friends-row:has(.friends-visit) { grid-template-columns: minmax(0, 1fr) auto auto; }
+.friends-visit { font-size: 18px; }
 .friends-blocked-list { display: grid; gap: 6px; }
 .dm-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; }
 .dm-head h3 { margin: 0; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--gold-light, #f2d596); }

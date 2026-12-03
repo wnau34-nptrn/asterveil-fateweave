@@ -178,6 +178,8 @@ export async function handleAccountRequest(host: GameHost, request: Request, opt
     return reply({ purged: true });
   }
   if (path === '/verify' && request.method === 'POST') return reply(host.verify());
+  // PET-HOME H4: the home a friend visits (Worker-internal; the Worker checked the friendship). Not a session route.
+  if (path === '/home' && request.method === 'GET') return reply(host.homeView());
   // P11-04: the Worker reports the hits the shared World Boss object has taken.
   if (path === '/hits/taken' && request.method === 'POST') {
     let ids: unknown;

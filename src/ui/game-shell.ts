@@ -24,6 +24,7 @@ import { type createCommander, featureOpen } from '../core/world/profile';
 import type { Point, Direction, EventChoice, ExpeditionState, MapDefinition, PotionId, Profile, ProfileEvent, ProfileResult, ShopItemId, WorldEvent, WorldResult } from '../core/world/types';
 import { stepsToTurn } from '../core/world/tide';
 import { tileAt, questDone, battleData, heroCatalog, memberDef, type EncounterLookup } from '../core/world/world';
+import { parseHomeVisit } from '../core/world/home-visit';
 import { LessonGuide, battleLessonTip, lobbyLesson, worldLesson } from './lessons';
 import { Music, type Track } from '../platform/music';
 import { firstClearStory, runSummary, SummaryUI, type RunSummary } from './summary-ui';
@@ -226,7 +227,8 @@ export class GameShell {
       for (const id of ['#world-panel-settings', '#battle-panel-settings']) this.root.querySelector(id)?.insertAdjacentHTML('beforeend', entry);
       root.addEventListener('click', e => { if ((e.target as HTMLElement).closest('[data-feedback-open]')) this.feedback?.open(this.place()); });
       // P11: the world chat (camp button; docs/design/CHAT_P11_TH.md).
-      this.chat = new ChatPanel(root, server, this.storage);
+      this.chat = new ChatPanel(root, server, this.storage, (ref, handle) => void this.visitHome(ref, handle));
+      this.lobby.setGuestbook(server);
       root.addEventListener('click', e => { if ((e.target as HTMLElement).closest('[data-chat-open]:not(:disabled)')) this.chat?.open(); });
       // The camp's feed button (the chat window and Setup have their own); every toggle shows the same state.
       root.addEventListener('click', e => { if ((e.target as HTMLElement).closest('#chat-feed-camp')) this.chat?.setFeed(!this.chat.feedEnabled); });
@@ -726,6 +728,20 @@ export class GameShell {
       if (isRejected(r)) { this.lobbyMessage = `รับรางวัลไม่ได้ · ${claimText[r.rejected] ?? r.rejected}`; this.refreshWorldBoss(); this.showLobby(); return; }
       this.profileChange({ profile: r.game.profile, event: r.events[0] as ProfileEvent }); this.refreshWorldBoss();
     });
+  }
+  // PET-HOME H4: a friend's pet home, opened from the friend list (mutual friends only; the server checks). It opens over
+  // the camp; anywhere else the camp shows why it did not.
+  private async visitHome(ref: string, handle: string): Promise<void> {
+    if (!this.server) return;
+    this.chat?.close();
+    const out = await this.server.homeVisit(ref);
+    const view = out.kind === 'ok' ? parseHomeVisit(out.value.home, this.home, heroCatalog(this.lookup, this.home).map(h => h.id)) : undefined;
+    if (!view || this.root.dataset.view !== 'lobby' || !this.game) {
+      this.lobbyMessage = out.kind === 'refused' && out.error === 'not_friends' ? 'เยี่ยมบ้านได้เฉพาะเพื่อนที่ยอมรับกันทั้งสองฝ่าย' : out.kind === 'refused' && out.error === 'home_closed' ? 'เพื่อนยังไม่ได้เปิดบ้านสัตว์เลี้ยง (เปิดหลังผ่านแผนที่ 4)' : view ? 'เยี่ยมบ้านเพื่อนได้จากค่าย' : 'เปิดบ้านของเพื่อนไม่ได้ตอนนี้ · ลองอีกครั้ง';
+      if (this.root.dataset.view === 'lobby' && this.game) this.drawLobby();
+      return;
+    }
+    this.lobby.openVisit({ ref, handle: out.kind === 'ok' ? out.value.handle : handle, view });
   }
   private showLobby(): void {
     this.migrationNote = '';

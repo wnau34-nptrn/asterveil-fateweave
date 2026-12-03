@@ -47,7 +47,7 @@ export class ChatPanel {
   private blocked: Set<string>;
   private tab: 'world' | 'dm' = 'world'; private readonly friends: FriendsPanel; private unread = 0;
   private readonly feed: HTMLButtonElement; private feedOn = feedPref(); private campShown = false; private feedTimer: ReturnType<typeof setInterval> | undefined; private readonly seenAt = new Map<number, number>();
-  constructor(parent: HTMLElement, private readonly client: ServerClient, private readonly storage: StoragePort | undefined) {
+  constructor(parent: HTMLElement, private readonly client: ServerClient, private readonly storage: StoragePort | undefined, onVisit?: (ref: string, handle: string) => void) {
     this.blocked = new Set(this.loadBlocked());
     this.dialog = el('dialog', 'feedback-dialog chat-dialog');
     this.dialog.id = 'chat-dialog'; this.dialog.setAttribute('aria-labelledby', 'chat-title');
@@ -62,7 +62,7 @@ export class ChatPanel {
       + `<form class="chat-form"><label for="chat-text" class="chat-sr">ข้อความ</label><input id="chat-text" type="text" maxlength="${CHAT_MAX}" autocomplete="off" enterkeyhint="send" placeholder="พิมพ์ข้อความถึงทุกค่าย…"><button type="submit" class="primary" id="chat-send" data-chat="send">ส่ง</button></form>`
       + `<p class="feedback-count" id="chat-count">0 / ${CHAT_MAX}</p></div><div id="chat-admin"></div></div>`;
     parent.append(this.dialog);
-    this.friends = new FriendsPanel(client, n => this.setUnread(n));
+    this.friends = new FriendsPanel(client, n => this.setUnread(n), onVisit);
     this.dialog.querySelector('#chat-world')!.after(this.friends.root);
     this.feed = el('button', 'chat-feed'); this.feed.id = 'chat-feed'; this.feed.type = 'button'; this.feed.hidden = true; this.feed.dataset.chatOpen = '';
     this.feed.setAttribute('aria-label', 'แชทโลก · ข้อความล่าสุด · แตะเพื่อเปิดแชท'); parent.append(this.feed);

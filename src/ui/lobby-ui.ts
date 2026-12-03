@@ -38,7 +38,7 @@ import { trioLive } from '../core/world/world-boss';
 import { worldBossBanner, worldBossPage, type WbCraft, type WbRank, type WbTab } from './world-boss-panel';
 import { petPage, petBlessingText } from './pet-panel';
 import { petSprite, PET_DEN_URL, PET_EGG_URL } from './pet-art';
-import { PetHome, type HomeCommand } from './pet-home';
+import { PetHome, type GuestbookPort, type HomeCommand, type HomeVisit } from './pet-home';
 import { gachaBannerUrl, gachaPage, gachaTicketUrl, type GachaState, type GachaView } from './gacha-panel';
 import type { WbBoard, WorldBossStatus } from '../platform/server-client';
 import { sweepReasonText, sweepText, campLines, skillDescription, heroText, npcText, rewardText, shopText, journalText, mapQuestText, sideQuestText, itemLines, itemName, itemOwner, passiveText, potionText, resourceText } from './th';
@@ -467,6 +467,13 @@ export class LobbyUI {
     if ((this.sheet === 'tree' || this.sheet === 'gear') && !this.picked) this.sheet = 'team';
     this.draw(); this.characters.refresh();
     if (cheer) this.act(cheer, 'cheer', 1600);
+  }
+  // PET-HOME H4: the guestbook calls (online only) and a friend's home opened from the friend list.
+  setGuestbook(port: GuestbookPort): void { this.home.setGuestbook(port); }
+  openVisit(visit: HomeVisit): void {
+    if (!this.view) return;
+    this.forgeStorageReturn = false; this.huntUI.cancel(); this.preview = undefined; this.confirmDismiss = false; this.sheet = null; this.draw();
+    this.home.visit(this.view.profile, visit);
   }
   skillCommitted(p:Profile,event:ProfileEvent,saved:boolean):void {this.characters.skillCommitted(p,event,saved);}
   starUpgraded(p:Profile,event:ProfileEvent,saved:boolean):void {this.characters.upgraded(p,event,saved);}
