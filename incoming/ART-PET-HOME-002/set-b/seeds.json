@@ -1,0 +1,50 @@
+{
+  "referenceCommit": "7dd2e5573121ebe9ddf5ca0c3f470b9507ad0770",
+  "publishedHashPrefixLength": 16,
+  "canvasOffset": [
+    128,
+    256
+  ],
+  "heroes": {
+    "garran": {
+      "source": "incoming/ART-UNIT-ANIMATION-A5-001/heroes/seeds/garran-seed.png",
+      "sha256": "653fb5efb1f4b1bc4529300a9686f80577361c9f73ba294b301fe90e1b25107b",
+      "copy": "seeds/garran.png",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "lowestSeedAlpha128Row": 496
+    },
+    "mira": {
+      "source": "incoming/ART-UNIT-ANIMATION-A4-001/heroes/seeds/mira-seed.png",
+      "sha256": "c0dfe376ceb6d507e915322c26a2f353b0c48e1c89a4ccadc1a67178d3d1451a",
+      "copy": "seeds/mira.png",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "lowestSeedAlpha128Row": 496
+    },
+    "toma": {
+      "source": "incoming/ART-UNIT-ANIMATION-A4-001/heroes/seeds/toma-seed.png",
+      "sha256": "39edb773bacfd7a2e5335b8a204ad2157b8007b1b8655883860b8ccbd82cdc8e",
+      "copy": "seeds/toma.png",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "lowestSeedAlpha128Row": 496
+    },
+    "sefa": {
+      "source": "incoming/ART-UNIT-ANIMATION-A6-001/heroes/seeds/sefa-seed.png",
+      "sha256": "6cb511ce3ac8badd15e28fafecd44f8f940a718eff6a4c15adccc10a241584bc",
+      "copy": "seeds/sefa.png",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "lowestSeedAlpha128Row": 496
+    }
+  }
+}

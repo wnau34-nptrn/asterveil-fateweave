@@ -1,0 +1,549 @@
+{
+  "manifestCoverage": "All files except validation.json, checked separately after fetch.",
+  "files": {
+    "NOTES.md": {
+      "sha256": "d9324d62284048d0d6cae5c5be1600a8e994333959e5cc8b63811514d4b2f7d1",
+      "bytes": 3278
+    },
+    "build_assets.py": {
+      "sha256": "17e07dd1088f5b6fc9d13561c1daeb1f04c431ee19bf8fab5fa525dbc5cc9cf6",
+      "bytes": 24706
+    },
+    "preview-390/garran-edges-dark.png": {
+      "sha256": "b95be73c5eb9fa8869148cf7815a0c0f801dfd050cacedf03663fb3fd37dadfe",
+      "bytes": 160668,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/garran-edges-light.png": {
+      "sha256": "d8b0113f9f03d357bd9a7e015939299deb9f22c4a11224f26340fc53898bbe4e",
+      "bytes": 164458,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/garran-sit.png": {
+      "sha256": "715eee6e7a2345de56e92df9385d436ca299d37a49fa28da7c30f2f5865f77a0",
+      "bytes": 21086,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/garran-sit.webp": {
+      "sha256": "ed8db0a9a2cdfb85b8d768f38f7ef0fb793be276af24141c4e993d43d194d40c",
+      "bytes": 44692,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 2
+    },
+    "preview-390/garran-walk.png": {
+      "sha256": "691ff0e2ef1f1a5c0f44ab580db2862ca78d5755b3cdfba9d9f9650ad314edfa",
+      "bytes": 21015,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/garran-walk.webp": {
+      "sha256": "1002d574fb7fddb9c73c3bb8418389d5ea0433e809f09a155e52b3fcdf96f5d0",
+      "bytes": 125314,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 6
+    },
+    "preview-390/mira-edges-dark.png": {
+      "sha256": "6d44eb28d053c71a197e953bb8787d150fb7e65f0f5badb49f2d3cd489079e5c",
+      "bytes": 142795,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/mira-edges-light.png": {
+      "sha256": "4d1db2a178b1b2f66a4522d42ce5423de821126d3d607e0fb7d8457d496f9065",
+      "bytes": 147159,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/mira-sit.png": {
+      "sha256": "5b6e9a6de67fd51aa0efaddccb820d04215e75cdbd8d60e590bbb87842641356",
+      "bytes": 19971,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/mira-sit.webp": {
+      "sha256": "c77b0f8805bf5c3f869ee9f6361d6b4d0ca1f392aa1252d7469f110142041685",
+      "bytes": 40026,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 2
+    },
+    "preview-390/mira-walk.png": {
+      "sha256": "21f19fd851d79580e4f152bf99ba12b1d55cff39fe6f438328b56fbb797c3ca4",
+      "bytes": 19875,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/mira-walk.webp": {
+      "sha256": "a6c62fc73de404dabd9ed7abee79c48d13d98a5aedf0a1efd37b8ca18e2cdb1a",
+      "bytes": 109486,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 6
+    },
+    "preview-390/sefa-edges-dark.png": {
+      "sha256": "9c376348cc4740af6d352d6d76d7b94cebd2fb96060c42cc123a9801e8512cf4",
+      "bytes": 135331,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/sefa-edges-light.png": {
+      "sha256": "a2fd1830804ae6b164ac7840cb15d17c31230a9f00cadb2ed7e3a8dfc299ad18",
+      "bytes": 139031,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/sefa-sit.png": {
+      "sha256": "bab51eec30e48b79714035d9dd3ca51ec25ae40a088d35defbacc696eb6e4f98",
+      "bytes": 20167,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/sefa-sit.webp": {
+      "sha256": "84b5c81fcc9417ed679451f385c06f352266a56ea0188e148ff14245e2d56f06",
+      "bytes": 35542,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 2
+    },
+    "preview-390/sefa-walk.png": {
+      "sha256": "dbcaf2ec65e1cc854479358efe7b540155bd74b0d8cb4d17b00b85adbae0421f",
+      "bytes": 19784,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/sefa-walk.webp": {
+      "sha256": "b28ad37ef69875bdfd8edc8e21774e778c50ce2a518b6c3fefaacdbb9767b83e",
+      "bytes": 103034,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 6
+    },
+    "preview-390/set-b-sit-review.png": {
+      "sha256": "db1e6dd0fce65973b934ee9f715d93a7c1dd2c0880955515dbf6cc2caa29d472",
+      "bytes": 147485,
+      "size": [
+        390,
+        744
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/set-b-walk-loop.webp": {
+      "sha256": "d64d4acb3303fc63141ede307a9cd53cb3dfff308fc7e372fe3b88b0d537af24",
+      "bytes": 483124,
+      "size": [
+        390,
+        342
+      ],
+      "mode": "RGBA",
+      "frames": 6
+    },
+    "preview-390/toma-edges-dark.png": {
+      "sha256": "425a663f74d6e9de6938d3fc5f00520fec3ed81fb5eed40d729181731542cdb1",
+      "bytes": 127563,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/toma-edges-light.png": {
+      "sha256": "a8676c63ce0b1713ded8107cd6762bbbb297f497903bf7c81075459976d8ddc0",
+      "bytes": 131419,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/toma-sit.png": {
+      "sha256": "d7c2f61bbed0c2d528f308f892cabb0818fb15bff53bc9e61b29795bf6d7d13c",
+      "bytes": 17822,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/toma-sit.webp": {
+      "sha256": "e0101aaf6495a7759ea9133624e9c346d8bbeb9bec6a88191e559e0709cb2b0c",
+      "bytes": 35394,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 2
+    },
+    "preview-390/toma-walk.png": {
+      "sha256": "b968907c5ec9a5a05779258d30475e3e1b195cf42162bcd12d7ab32f7f5bf847",
+      "bytes": 17430,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/toma-walk.webp": {
+      "sha256": "92d406c4a78ab25ac995bfc87aa9e14a30ffae1af430364ee991388c3f149c6a",
+      "bytes": 97382,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 6
+    },
+    "prompts.json": {
+      "sha256": "5c348030df3f35bca464d769619223060addabaf273967a3f9466ec566b8843a",
+      "bytes": 12789
+    },
+    "props/garran-shield.png": {
+      "sha256": "c3406865618ae70531a690845f5027653dfea213200f017ef6870842837ed70e",
+      "bytes": 40785,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "props/garran-spear.png": {
+      "sha256": "7d59903e6ce3d5a9139991765b2fa10fb40da49e1243df4a1761fab05fd6c764",
+      "bytes": 45930,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "props/mira-bow.png": {
+      "sha256": "38763bb67887b4f7be369b5dc827e85e684e36e807d721e1330f322db6eb50cd",
+      "bytes": 27390,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "props/sefa-dagger-left.png": {
+      "sha256": "1a1762f437b0ec89fd1832f593e6b72a228943b6cfd0035d6a9c08c645b0d876",
+      "bytes": 12272,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "props/sefa-dagger-right.png": {
+      "sha256": "152bb6a795e77dc134fa18b1b56ecceba5360139c456d43e5ca1a2d102fdcbf5",
+      "bytes": 11433,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "props/toma-flask.png": {
+      "sha256": "bb54512494fc5d6400e818358009db90b6a8dbbb13942299bdc7b25e935e8289",
+      "bytes": 19442,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "raw/garran-keys.png": {
+      "sha256": "2f3ffe913fb1d96e41a385803a467cd97e224931310814e84ffb4640a2c1bd4e",
+      "bytes": 1960153,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/garran-transitions.png": {
+      "sha256": "c6d33fe89410785e3390861f85f9d9b63c1bf5ac201a6ada75a7d4df9c893d89",
+      "bytes": 1990900,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/mira-keys.png": {
+      "sha256": "1cfc2d0ee46f244a9f52cf51e09d4bc4ee0ed72145125ade432070234c2793cb",
+      "bytes": 2041716,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/mira-transitions.png": {
+      "sha256": "291b5420f8a1c5187a7a63f2fee935d0594cb2aceb860ffba236f2a8fb5b24ef",
+      "bytes": 2058075,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/sefa-keys.png": {
+      "sha256": "d754e6862a45cba9f00dd835acedb0ec66b0bf42cc664233ff8a8417510fe4ac",
+      "bytes": 1995703,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/sefa-transitions.png": {
+      "sha256": "8db8ad2d14ae1a7a3d05d12791a2f7e05342a6c9bb9cd227c05e597b438b19a7",
+      "bytes": 2010351,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/toma-keys.png": {
+      "sha256": "fdcb6f73ce98ee9fc54d795ef23bbafacec7f787eed24d8d4bad9b437cb9cbe6",
+      "bytes": 1969233,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/toma-transitions.png": {
+      "sha256": "b987b94043651322a5d8e269df53407880476a054dd8c60b144eeaf232f24e47",
+      "bytes": 2142171,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "rig.json": {
+      "sha256": "689225863a586aaf6809c86fe2d570a43f07666a12993f8ccead6db9c58d448b",
+      "bytes": 26985
+    },
+    "seeds/garran.png": {
+      "sha256": "653fb5efb1f4b1bc4529300a9686f80577361c9f73ba294b301fe90e1b25107b",
+      "bytes": 325402,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "seeds/mira.png": {
+      "sha256": "c0dfe376ceb6d507e915322c26a2f353b0c48e1c89a4ccadc1a67178d3d1451a",
+      "bytes": 330533,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "seeds/sefa.png": {
+      "sha256": "6cb511ce3ac8badd15e28fafecd44f8f940a718eff6a4c15adccc10a241584bc",
+      "bytes": 295164,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "seeds/toma.png": {
+      "sha256": "39edb773bacfd7a2e5335b8a204ad2157b8007b1b8655883860b8ccbd82cdc8e",
+      "bytes": 264267,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "seeds.json": {
+      "sha256": "c2838cb3aba2bf557fe3337453b33938723f83b5b1aa75c226189eff3207f51e",
+      "bytes": 1405
+    },
+    "strips/garran_sit.png": {
+      "sha256": "df8b93090cba901171bede5dc083b8c6412fbfce5a16e1555eefbdb881402afb",
+      "bytes": 610657,
+      "size": [
+        1536,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips/garran_walk.png": {
+      "sha256": "059e8f2ee58a8f391d55e468386927895f11ec6591b14989db2300a0a8929d39",
+      "bytes": 1763446,
+      "size": [
+        4608,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips/mira_sit.png": {
+      "sha256": "2e9fbaf62a26893b0d00d1c23529ef5999111c957a999cda367f3c1e5ae4656f",
+      "bytes": 537172,
+      "size": [
+        1536,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips/mira_walk.png": {
+      "sha256": "2f833379e631e14af07df7fbf188dba2473b244cd8bc2cb0429e17078e01c3fe",
+      "bytes": 1526730,
+      "size": [
+        4608,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips/sefa_sit.png": {
+      "sha256": "bb311e1ded2c6b384829bf6922bb59139b1b95c1d2433c89d6914c95af573518",
+      "bytes": 525906,
+      "size": [
+        1536,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips/sefa_walk.png": {
+      "sha256": "b4408169be55d31b5c13cdc54b181dcbfeac0c9b391a1c4f5480ea780a5bea4e",
+      "bytes": 1431014,
+      "size": [
+        4608,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips/toma_sit.png": {
+      "sha256": "ce4fcf37a66149aa5819ab7d912b1866e23b2ce1771f7c8b63625d10da095734",
+      "bytes": 496978,
+      "size": [
+        1536,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips/toma_walk.png": {
+      "sha256": "e8d2073602fff1ba91464650d92a0cc62b60a40ee35e3cf9aaccd745e2d221a4",
+      "bytes": 1429975,
+      "size": [
+        4608,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips.json": {
+      "sha256": "d40d44075c743347814f71a9b5f18083789d150d51244e5b72a3a2f2c56da8be",
+      "bytes": 64027
+    }
+  }
+}

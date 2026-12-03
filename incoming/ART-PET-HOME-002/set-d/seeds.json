@@ -1,0 +1,40 @@
+{
+  "referenceCommit": "7dd2e5573121ebe9ddf5ca0c3f470b9507ad0770",
+  "publishedHashPrefixLength": 16,
+  "canvasOffset": [
+    128,
+    256
+  ],
+  "heroes": {
+    "kael": {
+      "source": "incoming/ART-UNIT-ANIMATION-A12-001/seeds/kael.png",
+      "sha256": "5d9f344d4d44cad32c169e74780c2ff10bed401fd9f9dd43ea27f4c2171dde1c",
+      "copy": "seeds/kael.png",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "lowestSeedAlpha128Row": 496
+    },
+    "wynne": {
+      "source": "incoming/ART-UNIT-ANIMATION-A12-001/seeds/wynne.png",
+      "sha256": "b2888ab61fcb39fc5e4fc508c0a6695efae1c74224c5460d32f724a24fa091e6",
+      "copy": "seeds/wynne.png",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "lowestSeedAlpha128Row": 496
+    },
+    "astrid": {
+      "source": "incoming/ART-UNIT-ANIMATION-A12-001/seeds/astrid.png",
+      "sha256": "a2d2ac7833818ff62cc877ecd0e90e87f24d8f56365f57e6c32d9321b36f1b29",
+      "copy": "seeds/astrid.png",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "lowestSeedAlpha128Row": 496
+    }
+  }
+}
