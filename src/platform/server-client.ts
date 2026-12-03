@@ -1,3 +1,4 @@
+import { BEARER_PROTOCOL, LIVE_PROTOCOL } from '../core/world/home-live';
 import type { ClientGame } from '../core/command/client-view';
 import type { CommandReply, CommandRequest } from '../core/command/command-envelope';
 import type { GameCommand } from '../core/command/game-command';
@@ -43,9 +44,12 @@ export interface ServerPort {
   sleep(ms: number): Promise<void>;
   randomHex(bytes: number): string;
   now?(): number;
+  // PET-HOME H5: opens a WebSocket (absent: no live rooms on this port).
+  socket?(url: string, protocols: string[]): WebSocket;
 }
 export const browserServerPort = (): ServerPort => ({
   fetch: (url, init) => fetch(url, init),
+  socket: (url, protocols) => new WebSocket(url, protocols),
   sleep: ms => new Promise(resolve => setTimeout(resolve, ms)),
   randomHex: bytes => Array.from(crypto.getRandomValues(new Uint8Array(bytes)), b => b.toString(16).padStart(2, '0')).join(''),
 });
@@ -384,6 +388,13 @@ export class ServerClient {
   homeVisit(friend: string): Promise<AccountOutcome<HomeVisitAnswer>> { return this.once(`/v1/home/visit?friend=${encodeURIComponent(friend)}`, undefined, [200], b => b as HomeVisitAnswer); }
   guestbook(friend?: string): Promise<AccountOutcome<GuestbookView>> { return this.once(`/v1/home/guestbook${friend ? `?friend=${encodeURIComponent(friend)}` : ''}`, undefined, [200], b => b as GuestbookView); }
   guestbookWrite(friend: string, text: string): Promise<AccountOutcome<string>> { return this.once('/v1/home/guestbook/write', { friend, text }, [201], b => (b as { text: string }).text); }
+  // PET-HOME H5: the home's live room (own home without `friend`). The browser cannot put headers on a WebSocket, so the
+  // credential goes as a subprotocol next to `fateweave.home`; the Worker checks it and the friendship before the room.
+  openHomeRoom(friend?: string): WebSocket | undefined {
+    const token = this.memoryToken ?? this.token(); if (!token || !this.port.socket) return undefined;
+    const url = `${this.base.replace(/^http/, 'ws')}/v1/home/room${friend ? `?friend=${encodeURIComponent(friend)}` : ''}`;
+    try { return this.port.socket(url, [LIVE_PROTOCOL, BEARER_PROTOCOL + token]); } catch { return undefined; }
+  }
   guestbookDelete(id: number): Promise<AccountOutcome<true>> { return this.once('/v1/home/guestbook/delete', { id }, [200], () => true as const); }
   async chatAdmin(): Promise<AccountOutcome<ChatAdmin>> {
     const headers = this.bearer(false);

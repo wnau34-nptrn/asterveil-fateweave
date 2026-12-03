@@ -11,6 +11,10 @@ import { GOOGLE_JWKS_URL, googleVerifier, type GoogleVerifier } from './google';
 import { ChatHost, handleChatRequest } from './chat';
 import type { ChatWrite } from './api';
 import { handleBossRequest, sqlBossStore, WorldBossHost } from './world-boss';
+import { HomeRoomHost, joinInfo, type RoomSocket, type SocketTag } from './home-room';
+import { LIVE_PROTOCOL, PING, PONG, REFUSAL_CLOSE } from '../core/world/home-live';
+import type { HomeVisitView } from '../core/world/home-visit';
+import { roomRefusal } from './api';
 
 // P09-02b Cloudflare entry (bundled by Wrangler from cloudflare/wrangler.json): the Worker and the per-account
 // Durable Object class `GameAccount` (SQLite storage). Bindings and vars are declared in wrangler.json.
@@ -21,6 +25,7 @@ interface DurableObjectNamespaceLike {
 }
 export interface Env {
   DB: D1Like; GAME: DurableObjectNamespaceLike; LIMIT?: DurableObjectNamespaceLike; WORLD_BOSS?: DurableObjectNamespaceLike; CHAT?: DurableObjectNamespaceLike; CHAT_WRITE?: string; FRIENDS?: string;
+  HOME_ROOM?: DurableObjectNamespaceLike; PET_HOME?: string;
   CONTENT_VERSION?: string; ALLOWED_ORIGINS?: string; GOOGLE_CLIENT_ID?: string; LEGACY_IMPORT?: string; LEGACY_IMPORT_UNTIL?: string; CONTENT_PREVIOUS?: string; CONTENT_PREVIOUS_UNTIL?: string;
 }
 interface ExecutionContextLike { waitUntil(promise: Promise<unknown>): void }
@@ -92,6 +97,55 @@ export class Chat {
   constructor(state: DurableStateLike) { this.host = new ChatHost(state); }
   fetch(request: Request): Promise<Response> { return handleChatRequest(this.host, request); }
 }
+// PET-HOME H5: one live room per home (name = the owner's account id), on the WebSocket Hibernation API. The socket's
+// person is its attachment; away people, the layout and the pets' seed are in the object's storage (home-room.ts).
+interface HibernatingSocket { send(text: string): void; close(code?: number, reason?: string): void; accept?(): void; serializeAttachment(v: unknown): void; deserializeAttachment(): unknown }
+interface RoomState {
+  acceptWebSocket(ws: HibernatingSocket): void; getWebSockets(): HibernatingSocket[]; setWebSocketAutoResponse?(pair: unknown): void;
+  storage: { get<T>(key: string): Promise<T | undefined>; put(key: string, value: unknown): Promise<void>; delete(key: string): Promise<boolean>; setAlarm(at: number): Promise<void> };
+}
+declare const WebSocketPair: { new(): { 0: HibernatingSocket; 1: HibernatingSocket } };
+declare const WebSocketRequestResponsePair: { new(request: string, response: string): unknown };
+const roomSocket = (ws: HibernatingSocket): RoomSocket => ({
+  send: t => ws.send(t), close: (c, r) => ws.close(c, r),
+  tag: () => (ws.deserializeAttachment() as SocketTag | null) ?? null, setTag: tag => ws.serializeAttachment(tag),
+});
+export class HomeRoom {
+  private readonly host: HomeRoomHost;
+  constructor(private readonly state: RoomState, env: Env) {
+    this.host = new HomeRoomHost(
+      { get: k => state.storage.get(k), put: (k, v) => state.storage.put(k, v), delete: async k => { await state.storage.delete(k); }, setAlarm: at => state.storage.setAlarm(at) },
+      () => state.getWebSockets().map(roomSocket),
+      async owner => { const r = await env.GAME.get(env.GAME.idFromName(owner)).fetch(new Request('https://game/home')); return r.ok ? await r.json() as HomeVisitView : null; },
+      chapterOne.home, () => Date.now(), () => crypto.getRandomValues(new Uint32Array(1))[0]! / 2 ** 32);
+    // Keep-alive pings are answered without waking the object (they do not count against the message pace).
+    state.setWebSocketAutoResponse?.(new WebSocketRequestResponsePair(PING, PONG));
+  }
+  async fetch(request: Request): Promise<Response> {
+    const info = joinInfo(request);
+    if (!info || request.headers.get('Upgrade') !== 'websocket') return Response.json({ error: 'not_found' }, { status: 404 });
+    const pair = new WebSocketPair(); const server = pair[1];
+    this.state.acceptWebSocket(server);
+    await this.host.join(roomSocket(server), info);
+    return new Response(null, { status: 101, webSocket: pair[0], headers: { 'Sec-WebSocket-Protocol': LIVE_PROTOCOL } } as ResponseInit);
+  }
+  webSocketMessage(ws: HibernatingSocket, message: string | ArrayBuffer): Promise<void> {
+    return typeof message === 'string' ? this.host.message(roomSocket(ws), message) : Promise.resolve();
+  }
+  webSocketClose(ws: HibernatingSocket, code: number): Promise<void> { return this.host.closed(roomSocket(ws), code); }
+  webSocketError(ws: HibernatingSocket): Promise<void> { return this.host.closed(roomSocket(ws), 1006); }
+  alarm(): Promise<void> { return this.host.alarm(); }
+}
+// The browser never sees why an upgrade was refused (only that it failed), so a refusal is a socket that says why.
+async function refusedSocket(answer: Response): Promise<Response> {
+  let code: string | undefined; try { code = (await answer.clone().json() as { error?: string }).error; } catch { /* none */ }
+  const reason = roomRefusal(answer.status, code);
+  const pair = new WebSocketPair(); const server = pair[1];
+  server.accept?.(); server.send(JSON.stringify({ t: 'refused', reason })); server.close(REFUSAL_CLOSE[reason], reason);
+  return new Response(null, { status: 101, webSocket: pair[0], headers: { 'Sec-WebSocket-Protocol': LIVE_PROTOCOL } } as ResponseInit);
+}
+export const petHomeOn = (raw: string | undefined): boolean => raw?.trim() === 'on';
+
 const chatObject = (env: Env) => env.CHAT?.get(env.CHAT.idFromName('chat'));
 // OD-56: friends and private chat are on unless `FRIENDS` is `off` (a Worker variable, no code deploy needed).
 export const friendsOn = (raw: string | undefined): boolean => raw?.trim() !== 'off';
@@ -108,25 +162,33 @@ async function purgeGame(env: Env, accountId: string): Promise<boolean> {
   return r.status === 200;
 }
 
+function apiFetch(request: Request, env: Env, ctx?: ExecutionContextLike): Promise<Response> {
+  const verify = googleFor(env);
+  return handle(request, {
+    db: env.DB,
+    game: accountId => env.GAME.get(env.GAME.idFromName(accountId)),
+    contentVersion: contentVersion(env),
+    ...contentGrace(env),
+    allowedOrigins: (env.ALLOWED_ORIGINS ?? '').split(',').map(s => s.trim()).filter(Boolean),
+    now: () => Date.now(),
+    limiter,
+    ...(env.LIMIT ? { gate: durableGate(env.LIMIT) } : {}),
+    ...(env.WORLD_BOSS ? { boss: env.WORLD_BOSS.get(env.WORLD_BOSS.idFromName('world-boss')) } : {}),
+    ...(env.CHAT ? { chat: chatObject(env)!, chatWrite: chatWrite(env.CHAT_WRITE) } : {}),
+    friends: friendsOn(env.FRIENDS),
+    petHome: petHomeOn(env.PET_HOME),
+    ...(env.HOME_ROOM ? { homeRoom: (owner: string) => env.HOME_ROOM!.get(env.HOME_ROOM!.idFromName(owner)) } : {}),
+    legacyImport: legacyImportOpen(env, Date.now()),
+    ...(ctx ? { defer: (work: Promise<unknown>) => ctx.waitUntil(work) } : {}),
+    ...(verify ? { google: verify } : {}),
+  });
+}
+
 export default {
-  fetch(request: Request, env: Env, ctx?: ExecutionContextLike): Promise<Response> {
-    const verify = googleFor(env);
-    return handle(request, {
-      db: env.DB,
-      game: accountId => env.GAME.get(env.GAME.idFromName(accountId)),
-      contentVersion: contentVersion(env),
-      ...contentGrace(env),
-      allowedOrigins: (env.ALLOWED_ORIGINS ?? '').split(',').map(s => s.trim()).filter(Boolean),
-      now: () => Date.now(),
-      limiter,
-      ...(env.LIMIT ? { gate: durableGate(env.LIMIT) } : {}),
-      ...(env.WORLD_BOSS ? { boss: env.WORLD_BOSS.get(env.WORLD_BOSS.idFromName('world-boss')) } : {}),
-      ...(env.CHAT ? { chat: chatObject(env)!, chatWrite: chatWrite(env.CHAT_WRITE) } : {}),
-      friends: friendsOn(env.FRIENDS),
-      legacyImport: legacyImportOpen(env, Date.now()),
-      ...(ctx ? { defer: (work: Promise<unknown>) => ctx.waitUntil(work) } : {}),
-      ...(verify ? { google: verify } : {}),
-    });
+  async fetch(request: Request, env: Env, ctx?: ExecutionContextLike): Promise<Response> {
+    const answer = await apiFetch(request, env, ctx);
+    const upgrade = (request.headers.get('Upgrade') ?? '').toLowerCase() === 'websocket' && new URL(request.url).pathname === '/v1/home/room';
+    return upgrade && answer.status !== 101 ? refusedSocket(answer) : answer;
   },
   // P09-02g: the hourly Cron removes accounts whose deletion grace period has passed.
   scheduled(_event: unknown, env: Env, ctx: ExecutionContextLike): void {

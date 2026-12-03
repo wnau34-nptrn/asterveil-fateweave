@@ -1,3 +1,12 @@
+## 2026-12-03 — PET-HOME H5 ห้องสดเรียลไทม์ (Claude · `claude/pet-home-h5`)
+
+- เจ้าของสั่ง “เปิด session ใหม่ ทำ H5 ต่อ” (OD-64: เพื่อนสองฝ่าย แขก ≤4 + เจ้าของ) รายละเอียด [แผน §H5](../design/PET_HOME_PLAN_TH.md)
+- เซิร์ฟเวอร์: `GET /v1/home/room` (WebSocket, token เป็น subprotocol) ตรวจสวิตช์ `PET_HOME` เพื่อน บล็อก บ้านเปิด Origin อัตราเข้า แล้วส่ง `JoinInfo` ให้ DO `HomeRoom` ใหม่ (hibernation, migration v5, binding `HOME_ROOM`, dev เปิด `PET_HOME=on`); ปฏิเสธเป็น socket ที่บอกเหตุผล
+- ห้อง (`server/home-room.ts`) ตรวจพื้น เฟอร์นิเจอร์ ความเร็ว อัตราข้อความ; หลุด = away 8 วิ (alarm) ต่อกลับ id เดิม; หน้าที่สองแทนหน้าแรก; สัตว์เดินตาม `PetRoute` จาก seed ห้อง (`core/world/home-live.ts`)
+- เครื่อง: `ui/home-live-link.ts` + `PetHome` (ป้ายห้องสด ชื่อแฝง ไหลตำแหน่ง แก้ตำแหน่งจากห้อง refresh เมื่อเจ้าของแต่งห้อง); ออฟไลน์ไม่เปลี่ยน ไม่แตะเซฟ (v75)
+- เทสต์: Vitest 2,521 ผ่าน (ใหม่ `tests/home-live.test.ts` 9 เคส: pure + Worker/ห้องผ่าน fake socket ใน `server-fakes.ts`), Playwright `pet-home-live.spec.ts` สองบัญชีเห็นกันเดิน/สัตว์ตรงกัน + spec บ้านเดิมผ่าน, typecheck/lint/build, `wrangler deploy --dry-run` เห็น `HomeRoom`
+- ยังไม่ได้ลองบน Cloudflare จริงสองเครื่อง; ตัวเลข `LIVE` เป็นร่าง [ภาพ 390 px](../validation/pets/pet-home/README_TH.md)
+
 ## 2026-12-03 — PET-HOME H4 เยี่ยมบ้านเพื่อน + สมุดเยี่ยม (Claude · `claude/pet-home-h4`)
 
 - เจ้าของสั่ง “ทำ H4 ต่อ” (OD-64: เพื่อนสองฝ่ายเท่านั้น) รายละเอียด [แผน §H4](../design/PET_HOME_PLAN_TH.md)
