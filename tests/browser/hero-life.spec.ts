@@ -165,3 +165,32 @@ test('Aegis W1 idle loop plays its warped frames (code breath steps aside) and s
     } finally { await ctx.close(); }
   }
 });
+
+test('W1c: Lyra, Eira and Seren play their warped loops from the optional idle atlases and stay on frame 0 under reduced motion', async ({ browser }) => {
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion });
+    const page = await ctx.newPage(); const issues: string[] = [];
+    page.on('pageerror', e => issues.push(e.message)); page.on('console', m => { if (m.type() === 'error') issues.push(m.text()); });
+    try {
+      await open(page, '?cast=idle');
+      const heroes = { tracer: 'lyra', weaver: 'eira', healer: 'seren' } as const;
+      if (reducedMotion === 'no-preference') await expect.poll(async () => (await life(page)).heroes.tracer?.texture, { timeout: 8000 }).toBe('unit-idle-lyra');
+      else await page.waitForTimeout(1500);
+      const seen: Record<string, Set<string>> = { tracer: new Set(), weaver: new Set(), healer: new Set() }, scales = new Set<string>();
+      for (let i = 0; i < 14; i++) {
+        const now = (await life(page)).heroes;
+        for (const [id, sheet] of Object.entries(heroes)) {
+          const h = now[id]!; seen[id]!.add(`${h.texture}:${h.frame}`); scales.add(`${id}:${h.sx}:${h.sy}`);
+          expect(h.texture, id).toMatch(new RegExp(`^unit-(pilot|idle)-${sheet}$`));
+        }
+        await page.waitForTimeout(250);
+      }
+      for (const [id, sheet] of Object.entries(heroes)) {
+        if (reducedMotion === 'reduce') expect([...seen[id]!], id).toEqual([`unit-pilot-${sheet}:0`]);
+        else expect([...seen[id]!].filter(f => f.startsWith(`unit-idle-${sheet}:`)).length, id).toBeGreaterThan(3);
+      }
+      expect(scales.size).toBe(3);   // no code breath on top of a drawn loop
+      expect(issues).toEqual([]);
+    } finally { await ctx.close(); }
+  }
+});

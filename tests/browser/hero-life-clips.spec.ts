@@ -13,6 +13,7 @@ const cases = [
   { name: 'victory-wynne', query: '?end=victory&cast=wynne' },
   { name: 'victory-astrid', query: '?end=victory&cast=astrid' },
   { name: 'defeat', query: '?end=defeat' },
+  { name: 'idle-w1c', query: '?cast=idle' },
 ];
 for (const { name, query } of cases) test(`hero life clip ${name}`, async ({ browser }, info) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'no-preference' });
@@ -27,7 +28,8 @@ for (const { name, query } of cases) test(`hero life clip ${name}`, async ({ bro
     await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 90, everyNthFrame: 1 });
     await page.locator('#start').click();
     await page.waitForTimeout(1200);
-    if (name === 'idle-turn-owner') {
+    if (name === 'idle-w1c') await page.waitForTimeout(9000);   // three 3.2 s loops, nobody acts
+    else if (name === 'idle-turn-owner') {
       await page.waitForTimeout(4500);
       // Aegis acts; the light at the feet passes to the next hero.
       await page.locator('#target-f1').click(); await page.waitForTimeout(4500);

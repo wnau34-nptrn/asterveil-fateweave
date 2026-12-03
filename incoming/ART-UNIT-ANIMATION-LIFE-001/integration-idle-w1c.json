@@ -1,0 +1,173 @@
+{
+  "lyra": {
+    "mapping": {
+      "scale": 0.497,
+      "offset": [
+        129,
+        241
+      ],
+      "alphaError": 1.003
+    },
+    "supersample": 4,
+    "cels": [
+      {
+        "frame": 1,
+        "changedPixels": 19481,
+        "maxShiftPx": 1.902
+      },
+      {
+        "frame": 2,
+        "changedPixels": 11724,
+        "maxShiftPx": 2.69
+      },
+      {
+        "frame": 3,
+        "changedPixels": 19597,
+        "maxShiftPx": 2.037
+      },
+      {
+        "frame": 4,
+        "changedPixels": 11620,
+        "maxShiftPx": 2.386
+      },
+      {
+        "frame": 5,
+        "changedPixels": 19743,
+        "maxShiftPx": 2.624
+      },
+      {
+        "frame": 6,
+        "changedPixels": 19851,
+        "maxShiftPx": 2.69
+      },
+      {
+        "frame": 7,
+        "changedPixels": 19636,
+        "maxShiftPx": 1.902
+      }
+    ],
+    "atlas": {
+      "image": "lyra_idle.d5416eb7db1f.webp",
+      "atlas": "lyra_idle.d1aef83d4b1c.json",
+      "width": 258,
+      "height": 1764,
+      "frames": 7,
+      "decodedBytes": 1820448,
+      "downloadBytes": 293016
+    }
+  },
+  "eira": {
+    "mapping": {
+      "scale": 0.43786,
+      "offset": [
+        145,
+        276
+      ],
+      "alphaError": 4.329
+    },
+    "supersample": 4,
+    "cels": [
+      {
+        "frame": 1,
+        "changedPixels": 13839,
+        "maxShiftPx": 1.727
+      },
+      {
+        "frame": 2,
+        "changedPixels": 9657,
+        "maxShiftPx": 2.442
+      },
+      {
+        "frame": 3,
+        "changedPixels": 13914,
+        "maxShiftPx": 1.727
+      },
+      {
+        "frame": 4,
+        "changedPixels": 6410,
+        "maxShiftPx": 1.779
+      },
+      {
+        "frame": 5,
+        "changedPixels": 14039,
+        "maxShiftPx": 2.147
+      },
+      {
+        "frame": 6,
+        "changedPixels": 14058,
+        "maxShiftPx": 2.442
+      },
+      {
+        "frame": 7,
+        "changedPixels": 13970,
+        "maxShiftPx": 1.727
+      }
+    ],
+    "atlas": {
+      "image": "eira_idle.087447bf5ff7.webp",
+      "atlas": "eira_idle.9d91ee8b0b1b.json",
+      "width": 236,
+      "height": 1540,
+      "frames": 7,
+      "decodedBytes": 1453760,
+      "downloadBytes": 253139
+    }
+  },
+  "seren": {
+    "mapping": {
+      "scale": 0.35877,
+      "offset": [
+        183,
+        312
+      ],
+      "alphaError": 0.926
+    },
+    "supersample": 4,
+    "cels": [
+      {
+        "frame": 1,
+        "changedPixels": 9812,
+        "maxShiftPx": 1.362
+      },
+      {
+        "frame": 2,
+        "changedPixels": 6969,
+        "maxShiftPx": 1.926
+      },
+      {
+        "frame": 3,
+        "changedPixels": 9847,
+        "maxShiftPx": 1.362
+      },
+      {
+        "frame": 4,
+        "changedPixels": 4509,
+        "maxShiftPx": 1.569
+      },
+      {
+        "frame": 5,
+        "changedPixels": 9902,
+        "maxShiftPx": 1.894
+      },
+      {
+        "frame": 6,
+        "changedPixels": 9925,
+        "maxShiftPx": 1.926
+      },
+      {
+        "frame": 7,
+        "changedPixels": 9885,
+        "maxShiftPx": 1.362
+      }
+    ],
+    "atlas": {
+      "image": "seren_idle.a5d95d6db41e.webp",
+      "atlas": "seren_idle.4bca2f5a60dc.json",
+      "width": 182,
+      "height": 1302,
+      "frames": 7,
+      "decodedBytes": 947856,
+      "downloadBytes": 171835
+    }
+  }
+}

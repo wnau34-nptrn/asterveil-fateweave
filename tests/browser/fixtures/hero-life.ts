@@ -32,6 +32,8 @@ const clipCasts: Record<string, string[]> = {
   kael: ['guardian', 'kael'],
   wynne: ['guardian', 'wynne'],
   astrid: ['guardian', 'astrid'],
+  // LIFE-001 W1c: the three warped standing loops in their optional `<sheet>_idle` atlases (Aegis W1b beside them).
+  idle: ['guardian', 'tracer', 'weaver', 'healer'],
 };
 const cast = end === 'defeat' ? ['guardian'] :
   clipCasts[requestedCast ?? ''] ?? ['guardian', 'weaver', 'lalin', 'mira', 'lio'];
