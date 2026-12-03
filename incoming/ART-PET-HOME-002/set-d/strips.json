@@ -1,0 +1,3148 @@
+{
+  "cell": [
+    768,
+    768
+  ],
+  "seedOffset": [
+    128,
+    256
+  ],
+  "facing": "right",
+  "cropBoxInclusive": [
+    40,
+    224,
+    727,
+    767
+  ],
+  "strips": {
+    "kael_walk": {
+      "file": "strips/kael_walk.png",
+      "frameOrder": [
+        "contact",
+        "down",
+        "passing",
+        "up",
+        "other-contact",
+        "other-passing"
+      ],
+      "status": "pass",
+      "loop": true,
+      "frameMs": 100,
+      "groundRow": 752,
+      "seedHeadWidthPx": 127,
+      "uniformKeyScale": 0.875,
+      "transitionSheetRescale": 1.054,
+      "frames": [
+        {
+          "pose": "contact",
+          "source": "key",
+          "panel": 0,
+          "headWidthPx": 126.88,
+          "headWidthDeltaPercent": -0.1,
+          "eyeReferenceXY": [
+            399,
+            420
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 15,
+          "groundContactXRuns": [
+            [
+              412,
+              425
+            ],
+            [
+              428,
+              428
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            216,
+            270,
+            513,
+            754
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.1,
+            "status": "ok",
+            "inliers": 101
+          },
+          "props": {}
+        },
+        {
+          "pose": "down",
+          "source": "between",
+          "panel": 0,
+          "headWidthPx": 126.35,
+          "headWidthDeltaPercent": -0.51,
+          "eyeReferenceXY": [
+            400,
+            424
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 34,
+          "groundContactXRuns": [
+            [
+              431,
+              464
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            204,
+            272,
+            526,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.107,
+            "status": "ok",
+            "inliers": 143
+          },
+          "props": {}
+        },
+        {
+          "pose": "passing",
+          "source": "key",
+          "panel": 1,
+          "headWidthPx": 126.0,
+          "headWidthDeltaPercent": -0.79,
+          "eyeReferenceXY": [
+            401,
+            420
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 2,
+          "groundContactXRuns": [
+            [
+              354,
+              354
+            ],
+            [
+              366,
+              366
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            226,
+            271,
+            530,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.103,
+            "status": "ok",
+            "inliers": 86
+          },
+          "props": {}
+        },
+        {
+          "pose": "up",
+          "source": "tween",
+          "panel": null,
+          "headWidthPx": 126.0,
+          "headWidthDeltaPercent": -0.79,
+          "eyeReferenceXY": [
+            400,
+            417
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 2,
+          "groundContactXRuns": [
+            [
+              353,
+              353
+            ],
+            [
+              365,
+              365
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            220,
+            268,
+            532,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.103,
+            "status": "ok",
+            "inliers": 86
+          },
+          "props": {}
+        },
+        {
+          "pose": "other-contact",
+          "source": "between",
+          "panel": 1,
+          "headWidthPx": 126.35,
+          "headWidthDeltaPercent": -0.51,
+          "eyeReferenceXY": [
+            399,
+            421
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 12,
+          "groundContactXRuns": [
+            [
+              430,
+              441
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            197,
+            269,
+            544,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.104,
+            "status": "ok",
+            "inliers": 171
+          },
+          "props": {}
+        },
+        {
+          "pose": "other-passing",
+          "source": "between",
+          "panel": 2,
+          "headWidthPx": 126.35,
+          "headWidthDeltaPercent": -0.51,
+          "eyeReferenceXY": [
+            398,
+            421
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 11,
+          "groundContactXRuns": [
+            [
+              333,
+              343
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            237,
+            269,
+            511,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.1,
+            "status": "ok",
+            "inliers": 142
+          },
+          "props": {}
+        }
+      ]
+    },
+    "kael_sit": {
+      "file": "strips/kael_sit.png",
+      "frameOrder": [
+        "settling",
+        "held"
+      ],
+      "status": "pass",
+      "loop": false,
+      "frameMs": [
+        170,
+        "hold"
+      ],
+      "groundRow": 752,
+      "seedHeadWidthPx": 127,
+      "uniformKeyScale": 0.875,
+      "transitionSheetRescale": 1.054,
+      "frames": [
+        {
+          "pose": "settling",
+          "source": "settling-retry",
+          "panel": 0,
+          "headWidthPx": 126.95,
+          "headWidthDeltaPercent": -0.04,
+          "eyeReferenceXY": [
+            400,
+            448
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 37,
+          "groundContactXRuns": [
+            [
+              256,
+              292
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            223,
+            306,
+            535,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.043,
+            "status": "ok",
+            "inliers": 118
+          },
+          "props": {}
+        },
+        {
+          "pose": "held",
+          "source": "held-retry",
+          "panel": 0,
+          "headWidthPx": 126.88,
+          "headWidthDeltaPercent": -0.1,
+          "eyeReferenceXY": [
+            403,
+            483
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 65,
+          "groundContactXRuns": [
+            [
+              278,
+              291
+            ],
+            [
+              339,
+              342
+            ],
+            [
+              344,
+              390
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            224,
+            346,
+            555,
+            754
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.038,
+            "status": "ok",
+            "inliers": 147
+          },
+          "props": {},
+          "seatContactXY": [
+            366,
+            752
+          ]
+        }
+      ]
+    },
+    "wynne_walk": {
+      "file": "strips/wynne_walk.png",
+      "frameOrder": [
+        "contact",
+        "down",
+        "passing",
+        "up",
+        "other-contact",
+        "other-passing"
+      ],
+      "status": "pass",
+      "loop": true,
+      "frameMs": 100,
+      "groundRow": 752,
+      "seedHeadWidthPx": 127,
+      "uniformKeyScale": 0.758,
+      "transitionSheetRescale": 1.16,
+      "frames": [
+        {
+          "pose": "contact",
+          "source": "key",
+          "panel": 0,
+          "headWidthPx": 127.34,
+          "headWidthDeltaPercent": 0.27,
+          "eyeReferenceXY": [
+            409,
+            421
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 7,
+          "groundContactXRuns": [
+            [
+              449,
+              455
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            220,
+            279,
+            534,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 0.936,
+            "status": "ok",
+            "inliers": 278
+          },
+          "props": {
+            "hood-talisman-left": {
+              "sourceAnchor": [
+                147,
+                157
+              ],
+              "targetAnchor": [
+                290,
+                409
+              ],
+              "rotationDegreesClockwise": -2,
+              "scale": 1,
+              "alphaBbox": [
+                250,
+                390,
+                314,
+                542
+              ],
+              "inverseAffine": [
+                0.9993908,
+                -0.0348995,
+                -128.5494457,
+                0.0348995,
+                0.9993908,
+                -261.8717023
+              ]
+            },
+            "hood-talisman-right": {
+              "sourceAnchor": [
+                373,
+                180
+              ],
+              "targetAnchor": [
+                502,
+                428
+              ],
+              "rotationDegreesClockwise": 2,
+              "scale": 1,
+              "alphaBbox": [
+                474,
+                407,
+                534,
+                564
+              ],
+              "inverseAffine": [
+                0.9993908,
+                0.0348995,
+                -143.6311798,
+                -0.0348995,
+                0.9993908,
+                -230.2197266
+              ]
+            },
+            "skirt-talisman-upper-left": {
+              "sourceAnchor": [
+                210,
+                278
+              ],
+              "targetAnchor": [
+                335,
+                544
+              ],
+              "rotationDegreesClockwise": 2,
+              "scale": 1,
+              "alphaBbox": [
+                285,
+                517,
+                346,
+                618
+              ],
+              "inverseAffine": [
+                0.9993908,
+                0.0348995,
+                -143.7812533,
+                -0.0348995,
+                0.9993908,
+                -253.9772785
+              ]
+            },
+            "skirt-talisman-lower-left": {
+              "sourceAnchor": [
+                205,
+                365
+              ],
+              "targetAnchor": [
+                321,
+                615
+              ],
+              "rotationDegreesClockwise": -2,
+              "scale": 1,
+              "alphaBbox": [
+                285,
+                596,
+                337,
+                713
+              ],
+              "inverseAffine": [
+                0.9993908,
+                -0.0348995,
+                -94.341265,
+                0.0348995,
+                0.9993908,
+                -260.8280971
+              ]
+            },
+            "skirt-talisman-narrow": {
+              "sourceAnchor": [
+                249,
+                296
+              ],
+              "targetAnchor": [
+                382,
+                549
+              ],
+              "rotationDegreesClockwise": 2,
+              "scale": 1,
+              "alphaBbox": [
+                355,
+                524,
+                394,
+                611
+              ],
+              "inverseAffine": [
+                0.9993908,
+                0.0348995,
+                -151.9271196,
+                -0.0348995,
+                0.9993908,
+                -239.3339563
+              ]
+            },
+            "skirt-talisman-center": {
+              "sourceAnchor": [
+                275,
+                330
+              ],
+              "targetAnchor": [
+                408,
+                586
+              ],
+              "rotationDegreesClockwise": -2,
+              "scale": 1,
+              "alphaBbox": [
+                373,
+                571,
+                422,
+                657
+              ],
+              "inverseAffine": [
+                0.9993908,
+                -0.0348995,
+                -112.3003524,
+                0.0348995,
+                0.9993908,
+                -269.8820193
+              ]
+            },
+            "skirt-talisman-right": {
+              "sourceAnchor": [
+                340,
+                329
+              ],
+              "targetAnchor": [
+                471,
+                584
+              ],
+              "rotationDegreesClockwise": 2,
+              "scale": 1,
+              "alphaBbox": [
+                458,
+                569,
+                496,
+                646
+              ],
+              "inverseAffine": [
+                0.9993908,
+                0.0348995,
+                -151.0943856,
+                -0.0348995,
+                0.9993908,
+                -238.20658
+              ]
+            },
+            "skirt-talisman-small": {
+              "sourceAnchor": [
+                323,
+                393
+              ],
+              "targetAnchor": [
+                451,
+                632
+              ],
+              "rotationDegreesClockwise": -2,
+              "scale": 1,
+              "alphaBbox": [
+                439,
+                647,
+                460,
+                667
+              ],
+              "inverseAffine": [
+                0.9993908,
+                -0.0348995,
+                -105.6687811,
+                0.0348995,
+                0.9993908,
+                -254.3546757
+              ]
+            },
+            "doll": {
+              "sourceAnchor": [
+                311,
+                272
+              ],
+              "targetAnchor": [
+                443.11,
+                538.06
+              ],
+              "rotationDegreesClockwise": 0,
+              "scale": 1,
+              "alphaBbox": [
+                385,
+                483,
+                500,
+                614
+              ],
+              "inverseAffine": [
+                1.0,
+                0.0,
+                -132.11,
+                -0.0,
+                1.0,
+                -266.06
+              ]
+            }
+          }
+        },
+        {
+          "pose": "down",
+          "source": "between",
+          "panel": 0,
+          "headWidthPx": 127.5,
+          "headWidthDeltaPercent": 0.39,
+          "eyeReferenceXY": [
+            410,
+            425
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 11,
+          "groundContactXRuns": [
+            [
+              428,
+              434
+            ],
+            [
+              438,
+              438
+            ],
+            [
+              459,
+              461
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            200,
+            291,
+            532,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 0.936,
+            "status": "ok",
+            "inliers": 252
+          },
+          "props": {
+            "hood-talisman-left": {
+              "sourceAnchor": [
+                147,
+                157
+              ],
+              "targetAnchor": [
+                291,
+                413
+              ],
+              "rotationDegreesClockwise": -4,
+              "scale": 1,
+              "alphaBbox": [
+                255,
+                394,
+                318,
+                547
+              ],
+              "inverseAffine": [
+                0.9975641,
+                -0.0697565,
+                -114.481715,
+                0.0697565,
+                0.9975641,
+                -275.2930866
+              ]
+            },
+            "hood-talisman-right": {
+              "sourceAnchor": [
+                373,
+                180
+              ],
+              "targetAnchor": [
+                503,
+                432
+              ],
+              "rotationDegreesClockwise": 4,
+              "scale": 1,
+              "alphaBbox": [
+                473,
+                411,
+                532,
+                568
+              ],
+              "inverseAffine": [
+                0.9975641,
+                0.0697565,
+                -158.9095139,
+                -0.0697565,
+                0.9975641,
+                -215.8601634
+              ]
+            },
+            "skirt-talisman-upper-left": {
+              "sourceAnchor": [
+                210,
+                278
+              ],
+              "targetAnchor": [
+                336,
+                548
+              ],
+              "rotationDegreesClockwise": 4,
+              "scale": 1,
+              "alphaBbox": [
+                284,
+                521,
+                347,
+                621
+              ],
+              "inverseAffine": [
+                0.9975641,
+                0.0697565,
+                -163.4080685,
+                -0.0697565,
+                0.9975641,
+                -245.2269244
+              ]
+            },
+            "skirt-talisman-lower-left": {
+              "sourceAnchor": [
+                205,
+                365
+              ],
+              "targetAnchor": [
+                322,
+                619
+              ],
+              "rotationDegreesClockwise": -4,
+              "scale": 1,
+              "alphaBbox": [
+                289,
+                599,
+                339,
+                717
+              ],
+              "inverseAffine": [
+                0.9975641,
+                -0.0697565,
+                -73.0363669,
+                0.0697565,
+                0.9975641,
+                -274.9537317
+              ]
+            },
+            "skirt-talisman-narrow": {
+              "sourceAnchor": [
+                249,
+                296
+              ],
+              "targetAnchor": [
+                383,
+                553
+              ],
+              "rotationDegreesClockwise": 4,
+              "scale": 1,
+              "alphaBbox": [
+                354,
+                528,
+                395,
+                614
+              ],
+              "inverseAffine": [
+                0.9975641,
+                0.0697565,
+                -171.6423612,
+                -0.0697565,
+                0.9975641,
+                -228.9361903
+              ]
+            },
+            "skirt-talisman-center": {
+              "sourceAnchor": [
+                275,
+                330
+              ],
+              "targetAnchor": [
+                409,
+                590
+              ],
+              "rotationDegreesClockwise": -4,
+              "scale": 1,
+              "alphaBbox": [
+                376,
+                576,
+                423,
+                660
+              ],
+              "inverseAffine": [
+                0.9975641,
+                -0.0697565,
+                -91.847377,
+                0.0697565,
+                0.9975641,
+                -287.0931874
+              ]
+            },
+            "skirt-talisman-right": {
+              "sourceAnchor": [
+                340,
+                329
+              ],
+              "targetAnchor": [
+                472,
+                588
+              ],
+              "rotationDegreesClockwise": 4,
+              "scale": 1,
+              "alphaBbox": [
+                460,
+                574,
+                496,
+                650
+              ],
+              "inverseAffine": [
+                0.9975641,
+                0.0697565,
+                -171.8670383,
+                -0.0697565,
+                0.9975641,
+                -224.6426059
+              ]
+            },
+            "skirt-talisman-small": {
+              "sourceAnchor": [
+                323,
+                393
+              ],
+              "targetAnchor": [
+                452,
+                636
+              ],
+              "rotationDegreesClockwise": -4,
+              "scale": 1,
+              "alphaBbox": [
+                441,
+                651,
+                462,
+                671
+              ],
+              "inverseAffine": [
+                0.9975641,
+                -0.0697565,
+                -83.5338334,
+                0.0697565,
+                0.9975641,
+                -272.9806621
+              ]
+            },
+            "doll": {
+              "sourceAnchor": [
+                311,
+                272
+              ],
+              "targetAnchor": [
+                440.77,
+                548.43
+              ],
+              "rotationDegreesClockwise": -1,
+              "scale": 1,
+              "alphaBbox": [
+                382,
+                493,
+                499,
+                624
+              ],
+              "inverseAffine": [
+                0.9998477,
+                -0.0174524,
+                -120.1314453,
+                0.0174524,
+                0.9998477,
+                -284.0389686
+              ]
+            }
+          }
+        },
+        {
+          "pose": "passing",
+          "source": "key",
+          "panel": 1,
+          "headWidthPx": 127.34,
+          "headWidthDeltaPercent": 0.27,
+          "eyeReferenceXY": [
+            411,
+            421
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 28,
+          "groundContactXRuns": [
+            [
+              364,
+              391
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            239,
+            279,
+            566,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.023,
+            "status": "ok",
+            "inliers": 311
+          },
+          "props": {
+            "hood-talisman-left": {
+              "sourceAnchor": [
+                147,
+                157
+              ],
+              "targetAnchor": [
+                292,
+                409
+              ],
+              "rotationDegreesClockwise": -1,
+              "scale": 1,
+              "alphaBbox": [
+                250,
+                391,
+                315,
+                542
+              ],
+              "inverseAffine": [
+                0.9998477,
+                -0.0174524,
+                -137.8174928,
+                0.0174524,
+                0.9998477,
+                -257.03381
+              ]
+            },
+            "hood-talisman-right": {
+              "sourceAnchor": [
+                373,
+                180
+              ],
+              "targetAnchor": [
+                504,
+                428
+              ],
+              "rotationDegreesClockwise": 3,
+              "scale": 1,
+              "alphaBbox": [
+                475,
+                408,
+                534,
+                564
+              ],
+              "inverseAffine": [
+                0.9986295,
+                0.052336,
+                -152.7090748,
+                -0.052336,
+                0.9986295,
+                -221.0361189
+              ]
+            },
+            "skirt-talisman-upper-left": {
+              "sourceAnchor": [
+                210,
+                278
+              ],
+              "targetAnchor": [
+                337,
+                544
+              ],
+              "rotationDegreesClockwise": 2,
+              "scale": 1,
+              "alphaBbox": [
+                287,
+                517,
+                348,
+                618
+              ],
+              "inverseAffine": [
+                0.9993908,
+                0.0348995,
+                -145.7800349,
+                -0.0348995,
+                0.9993908,
+                -253.9074795
+              ]
+            },
+            "skirt-talisman-lower-left": {
+              "sourceAnchor": [
+                205,
+                365
+              ],
+              "targetAnchor": [
+                323,
+                615
+              ],
+              "rotationDegreesClockwise": -1,
+              "scale": 1,
+              "alphaBbox": [
+                285,
+                596,
+                339,
+                712
+              ],
+              "inverseAffine": [
+                0.9998477,
+                -0.0174524,
+                -107.2175756,
+                0.0174524,
+                0.9998477,
+                -255.5434598
+              ]
+            },
+            "skirt-talisman-narrow": {
+              "sourceAnchor": [
+                249,
+                296
+              ],
+              "targetAnchor": [
+                384,
+                549
+              ],
+              "rotationDegreesClockwise": 2,
+              "scale": 1,
+              "alphaBbox": [
+                357,
+                524,
+                396,
+                611
+              ],
+              "inverseAffine": [
+                0.9993908,
+                0.0348995,
+                -153.9259013,
+                -0.0348995,
+                0.9993908,
+                -239.2641573
+              ]
+            },
+            "skirt-talisman-center": {
+              "sourceAnchor": [
+                275,
+                330
+              ],
+              "targetAnchor": [
+                410,
+                586
+              ],
+              "rotationDegreesClockwise": -1,
+              "scale": 1,
+              "alphaBbox": [
+                374,
+                572,
+                423,
+                657
+              ],
+              "inverseAffine": [
+                0.9998477,
+                -0.0174524,
+                -124.7104448,
+                0.0174524,
+                0.9998477,
+                -263.066236
+              ]
+            },
+            "skirt-talisman-right": {
+              "sourceAnchor": [
+                340,
+                329
+              ],
+              "targetAnchor": [
+                473,
+                584
+              ],
+              "rotationDegreesClockwise": 2,
+              "scale": 1,
+              "alphaBbox": [
+                460,
+                569,
+                498,
+                646
+              ],
+              "inverseAffine": [
+                0.9993908,
+                0.0348995,
+                -153.0931673,
+                -0.0348995,
+                0.9993908,
+                -238.136781
+              ]
+            },
+            "skirt-talisman-small": {
+              "sourceAnchor": [
+                323,
+                393
+              ],
+              "targetAnchor": [
+                453,
+                632
+              ],
+              "rotationDegreesClockwise": -1,
+              "scale": 1,
+              "alphaBbox": [
+                440,
+                647,
+                462,
+                667
+              ],
+              "inverseAffine": [
+                0.9998477,
+                -0.0174524,
+                -118.901085,
+                0.0174524,
+                0.9998477,
+                -246.8096835
+              ]
+            },
+            "doll": {
+              "sourceAnchor": [
+                311,
+                272
+              ],
+              "targetAnchor": [
+                458.0,
+                538.72
+              ],
+              "rotationDegreesClockwise": 0,
+              "scale": 1,
+              "alphaBbox": [
+                401,
+                484,
+                514,
+                614
+              ],
+              "inverseAffine": [
+                1.0,
+                0.0,
+                -147.0,
+                -0.0,
+                1.0,
+                -266.72
+              ]
+            }
+          }
+        },
+        {
+          "pose": "up",
+          "source": "tween",
+          "panel": null,
+          "headWidthPx": 127.34,
+          "headWidthDeltaPercent": 0.27,
+          "eyeReferenceXY": [
+            410,
+            418
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 28,
+          "groundContactXRuns": [
+            [
+              363,
+              390
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            226,
+            276,
+            546,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.036,
+            "status": "ok",
+            "inliers": 315
+          },
+          "props": {
+            "hood-talisman-left": {
+              "sourceAnchor": [
+                147,
+                157
+              ],
+              "targetAnchor": [
+                291,
+                406
+              ],
+              "rotationDegreesClockwise": 3,
+              "scale": 1,
+              "alphaBbox": [
+                243,
+                387,
+                308,
+                538
+              ],
+              "inverseAffine": [
+                0.9986295,
+                0.052336,
+                -164.8495928,
+                -0.052336,
+                0.9986295,
+                -233.2138278
+              ]
+            },
+            "hood-talisman-right": {
+              "sourceAnchor": [
+                373,
+                180
+              ],
+              "targetAnchor": [
+                503,
+                425
+              ],
+              "rotationDegreesClockwise": -1,
+              "scale": 1,
+              "alphaBbox": [
+                479,
+                404,
+                540,
+                560
+              ],
+              "inverseAffine": [
+                0.9998477,
+                -0.0174524,
+                -122.5061179,
+                0.0174524,
+                0.9998477,
+                -253.7138309
+              ]
+            },
+            "skirt-talisman-upper-left": {
+              "sourceAnchor": [
+                210,
+                278
+              ],
+              "targetAnchor": [
+                336,
+                541
+              ],
+              "rotationDegreesClockwise": -1,
+              "scale": 1,
+              "alphaBbox": [
+                289,
+                514,
+                346,
+                617
+              ],
+              "inverseAffine": [
+                0.9998477,
+                -0.0174524,
+                -116.5070737,
+                0.0174524,
+                0.9998477,
+                -268.7816116
+              ]
+            },
+            "skirt-talisman-lower-left": {
+              "sourceAnchor": [
+                205,
+                365
+              ],
+              "targetAnchor": [
+                322,
+                612
+              ],
+              "rotationDegreesClockwise": 3,
+              "scale": 1,
+              "alphaBbox": [
+                278,
+                594,
+                338,
+                707
+              ],
+              "inverseAffine": [
+                0.9986295,
+                0.052336,
+                -148.5883154,
+                -0.052336,
+                0.9986295,
+                -229.3090974
+              ]
+            },
+            "skirt-talisman-narrow": {
+              "sourceAnchor": [
+                249,
+                296
+              ],
+              "targetAnchor": [
+                383,
+                546
+              ],
+              "rotationDegreesClockwise": -1,
+              "scale": 1,
+              "alphaBbox": [
+                359,
+                521,
+                394,
+                608
+              ],
+              "inverseAffine": [
+                0.9998477,
+                -0.0174524,
+                -124.4126533,
+                0.0174524,
+                0.9998477,
+                -256.6011132
+              ]
+            },
+            "skirt-talisman-center": {
+              "sourceAnchor": [
+                275,
+                330
+              ],
+              "targetAnchor": [
+                409,
+                583
+              ],
+              "rotationDegreesClockwise": 3,
+              "scale": 1,
+              "alphaBbox": [
+                370,
+                569,
+                422,
+                654
+              ],
+              "inverseAffine": [
+                0.9986295,
+                0.052336,
+                -163.9513422,
+                -0.052336,
+                0.9986295,
+                -230.7956127
+              ]
+            },
+            "skirt-talisman-right": {
+              "sourceAnchor": [
+                340,
+                329
+              ],
+              "targetAnchor": [
+                472,
+                581
+              ],
+              "rotationDegreesClockwise": -1,
+              "scale": 1,
+              "alphaBbox": [
+                459,
+                567,
+                500,
+                642
+              ],
+              "inverseAffine": [
+                0.9998477,
+                -0.0174524,
+                -121.788264,
+                0.0174524,
+                0.9998477,
+                -260.1490467
+              ]
+            },
+            "skirt-talisman-small": {
+              "sourceAnchor": [
+                323,
+                393
+              ],
+              "targetAnchor": [
+                452,
+                629
+              ],
+              "rotationDegreesClockwise": 3,
+              "scale": 1,
+              "alphaBbox": [
+                437,
+                643,
+                459,
+                664
+              ],
+              "inverseAffine": [
+                0.9986295,
+                0.052336,
+                -161.2998662,
+                -0.052336,
+                0.9986295,
+                -211.4821251
+              ]
+            },
+            "doll": {
+              "sourceAnchor": [
+                311,
+                272
+              ],
+              "targetAnchor": [
+                457.0,
+                536.4
+              ],
+              "rotationDegreesClockwise": 1,
+              "scale": 1,
+              "alphaBbox": [
+                399,
+                481,
+                514,
+                613
+              ],
+              "inverseAffine": [
+                0.9998477,
+                0.0174524,
+                -155.2918675,
+                -0.0174524,
+                0.9998477,
+                -256.3425539
+              ]
+            }
+          }
+        },
+        {
+          "pose": "other-contact",
+          "source": "between",
+          "panel": 1,
+          "headWidthPx": 127.5,
+          "headWidthDeltaPercent": 0.39,
+          "eyeReferenceXY": [
+            409,
+            422
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 7,
+          "groundContactXRuns": [
+            [
+              438,
+              444
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            195,
+            289,
+            544,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 0.963,
+            "status": "ok",
+            "inliers": 239
+          },
+          "props": {
+            "hood-talisman-left": {
+              "sourceAnchor": [
+                147,
+                157
+              ],
+              "targetAnchor": [
+                290,
+                410
+              ],
+              "rotationDegreesClockwise": 4,
+              "scale": 1,
+              "alphaBbox": [
+                240,
+                391,
+                308,
+                542
+              ],
+              "inverseAffine": [
+                0.9975641,
+                0.0697565,
+                -170.8937288,
+                -0.0697565,
+                0.9975641,
+                -231.7718832
+              ]
+            },
+            "hood-talisman-right": {
+              "sourceAnchor": [
+                373,
+                180
+              ],
+              "targetAnchor": [
+                502,
+                429
+              ],
+              "rotationDegreesClockwise": -4,
+              "scale": 1,
+              "alphaBbox": [
+                482,
+                408,
+                544,
+                563
+              ],
+              "inverseAffine": [
+                0.9975641,
+                -0.0697565,
+                -97.851626,
+                0.0697565,
+                0.9975641,
+                -282.9727274
+              ]
+            },
+            "skirt-talisman-upper-left": {
+              "sourceAnchor": [
+                210,
+                278
+              ],
+              "targetAnchor": [
+                335,
+                545
+              ],
+              "rotationDegreesClockwise": -3,
+              "scale": 1,
+              "alphaBbox": [
+                290,
+                518,
+                345,
+                621
+              ],
+              "inverseAffine": [
+                0.9986295,
+                -0.052336,
+                -96.017798,
+                0.052336,
+                0.9986295,
+                -283.7856418
+              ]
+            },
+            "skirt-talisman-lower-left": {
+              "sourceAnchor": [
+                205,
+                365
+              ],
+              "targetAnchor": [
+                321,
+                616
+              ],
+              "rotationDegreesClockwise": 4,
+              "scale": 1,
+              "alphaBbox": [
+                276,
+                597,
+                338,
+                711
+              ],
+              "inverseAffine": [
+                0.9975641,
+                0.0697565,
+                -158.188048,
+                -0.0697565,
+                0.9975641,
+                -227.1076269
+              ]
+            },
+            "skirt-talisman-narrow": {
+              "sourceAnchor": [
+                249,
+                296
+              ],
+              "targetAnchor": [
+                382,
+                550
+              ],
+              "rotationDegreesClockwise": -3,
+              "scale": 1,
+              "alphaBbox": [
+                359,
+                524,
+                393,
+                613
+              ],
+              "inverseAffine": [
+                0.9986295,
+                -0.052336,
+                -103.6917063,
+                0.052336,
+                0.9986295,
+                -273.2385794
+              ]
+            },
+            "skirt-talisman-center": {
+              "sourceAnchor": [
+                275,
+                330
+              ],
+              "targetAnchor": [
+                408,
+                587
+              ],
+              "rotationDegreesClockwise": 4,
+              "scale": 1,
+              "alphaBbox": [
+                367,
+                574,
+                421,
+                658
+              ],
+              "inverseAffine": [
+                0.9975641,
+                0.0697565,
+                -172.9531826,
+                -0.0697565,
+                0.9975641,
+                -227.1094562
+              ]
+            },
+            "skirt-talisman-right": {
+              "sourceAnchor": [
+                340,
+                329
+              ],
+              "targetAnchor": [
+                471,
+                585
+              ],
+              "rotationDegreesClockwise": -3,
+              "scale": 1,
+              "alphaBbox": [
+                458,
+                571,
+                501,
+                645
+              ],
+              "inverseAffine": [
+                0.9986295,
+                -0.052336,
+                -99.7379765,
+                0.052336,
+                0.9986295,
+                -279.8485132
+              ]
+            },
+            "skirt-talisman-small": {
+              "sourceAnchor": [
+                323,
+                393
+              ],
+              "targetAnchor": [
+                451,
+                633
+              ],
+              "rotationDegreesClockwise": 4,
+              "scale": 1,
+              "alphaBbox": [
+                436,
+                648,
+                457,
+                668
+              ],
+              "inverseAffine": [
+                0.9975641,
+                0.0697565,
+                -171.0572345,
+                -0.0697565,
+                0.9975641,
+                -206.9978742
+              ]
+            },
+            "doll": {
+              "sourceAnchor": [
+                311,
+                272
+              ],
+              "targetAnchor": [
+                439.77,
+                546.1
+              ],
+              "rotationDegreesClockwise": 1,
+              "scale": 1,
+              "alphaBbox": [
+                382,
+                491,
+                497,
+                623
+              ],
+              "inverseAffine": [
+                0.9998477,
+                0.0174524,
+                -138.2337801,
+                -0.0174524,
+                0.9998477,
+                -266.3417815
+              ]
+            }
+          }
+        },
+        {
+          "pose": "other-passing",
+          "source": "between",
+          "panel": 2,
+          "headWidthPx": 127.5,
+          "headWidthDeltaPercent": 0.39,
+          "eyeReferenceXY": [
+            408,
+            422
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 47,
+          "groundContactXRuns": [
+            [
+              326,
+              372
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            190,
+            290,
+            538,
+            754
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 0.943,
+            "status": "ok",
+            "inliers": 275
+          },
+          "props": {
+            "hood-talisman-left": {
+              "sourceAnchor": [
+                147,
+                157
+              ],
+              "targetAnchor": [
+                289,
+                410
+              ],
+              "rotationDegreesClockwise": 1,
+              "scale": 1,
+              "alphaBbox": [
+                244,
+                391,
+                309,
+                542
+              ],
+              "inverseAffine": [
+                0.9998477,
+                0.0174524,
+                -149.1114705,
+                -0.0174524,
+                0.9998477,
+                -247.8938096
+              ]
+            },
+            "hood-talisman-right": {
+              "sourceAnchor": [
+                373,
+                180
+              ],
+              "targetAnchor": [
+                501,
+                429
+              ],
+              "rotationDegreesClockwise": -1,
+              "scale": 1,
+              "alphaBbox": [
+                477,
+                408,
+                538,
+                564
+              ],
+              "inverseAffine": [
+                0.9998477,
+                -0.0174524,
+                -120.4366129,
+                0.0174524,
+                0.9998477,
+                -257.6783168
+              ]
+            },
+            "skirt-talisman-upper-left": {
+              "sourceAnchor": [
+                210,
+                278
+              ],
+              "targetAnchor": [
+                334,
+                545
+              ],
+              "rotationDegreesClockwise": -2,
+              "scale": 1,
+              "alphaBbox": [
+                288,
+                518,
+                344,
+                621
+              ],
+              "inverseAffine": [
+                0.9993908,
+                -0.0348995,
+                -104.7763105,
+                0.0348995,
+                0.9993908,
+                -278.3244326
+              ]
+            },
+            "skirt-talisman-lower-left": {
+              "sourceAnchor": [
+                205,
+                365
+              ],
+              "targetAnchor": [
+                320,
+                616
+              ],
+              "rotationDegreesClockwise": 1,
+              "scale": 1,
+              "alphaBbox": [
+                279,
+                597,
+                337,
+                713
+              ],
+              "inverseAffine": [
+                0.9998477,
+                0.0174524,
+                -125.7019448,
+                -0.0174524,
+                0.9998477,
+                -245.3214102
+              ]
+            },
+            "skirt-talisman-narrow": {
+              "sourceAnchor": [
+                249,
+                296
+              ],
+              "targetAnchor": [
+                381,
+                550
+              ],
+              "rotationDegreesClockwise": -2,
+              "scale": 1,
+              "alphaBbox": [
+                357,
+                524,
+                392,
+                613
+              ],
+              "inverseAffine": [
+                0.9993908,
+                -0.0348995,
+                -112.5731819,
+                0.0348995,
+                0.9993908,
+                -266.9616631
+              ]
+            },
+            "skirt-talisman-center": {
+              "sourceAnchor": [
+                275,
+                330
+              ],
+              "targetAnchor": [
+                407,
+                587
+              ],
+              "rotationDegreesClockwise": 1,
+              "scale": 1,
+              "alphaBbox": [
+                369,
+                573,
+                420,
+                658
+              ],
+              "inverseAffine": [
+                0.9998477,
+                0.0174524,
+                -142.1825745,
+                -0.0174524,
+                0.9998477,
+                -249.8074676
+              ]
+            },
+            "skirt-talisman-right": {
+              "sourceAnchor": [
+                340,
+                329
+              ],
+              "targetAnchor": [
+                470,
+                585
+              ],
+              "rotationDegreesClockwise": -2,
+              "scale": 1,
+              "alphaBbox": [
+                457,
+                571,
+                498,
+                646
+              ],
+              "inverseAffine": [
+                0.9993908,
+                -0.0348995,
+                -109.2974831,
+                0.0348995,
+                0.9993908,
+                -272.0463973
+              ]
+            },
+            "skirt-talisman-small": {
+              "sourceAnchor": [
+                323,
+                393
+              ],
+              "targetAnchor": [
+                450,
+                633
+              ],
+              "rotationDegreesClockwise": 1,
+              "scale": 1,
+              "alphaBbox": [
+                436,
+                648,
+                458,
+                668
+              ],
+              "inverseAffine": [
+                0.9998477,
+                0.0174524,
+                -137.9788361,
+                -0.0174524,
+                0.9998477,
+                -232.0500081
+              ]
+            },
+            "doll": {
+              "sourceAnchor": [
+                311,
+                272
+              ],
+              "targetAnchor": [
+                436.14,
+                547.73
+              ],
+              "rotationDegreesClockwise": 0,
+              "scale": 1,
+              "alphaBbox": [
+                378,
+                492,
+                493,
+                624
+              ],
+              "inverseAffine": [
+                1.0,
+                0.0,
+                -125.14,
+                -0.0,
+                1.0,
+                -275.73
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "wynne_sit": {
+      "file": "strips/wynne_sit.png",
+      "frameOrder": [
+        "settling",
+        "held"
+      ],
+      "status": "pass",
+      "loop": false,
+      "frameMs": [
+        170,
+        "hold"
+      ],
+      "groundRow": 752,
+      "seedHeadWidthPx": 127,
+      "uniformKeyScale": 0.758,
+      "transitionSheetRescale": 1.16,
+      "frames": [
+        {
+          "pose": "settling",
+          "source": "settling-retry",
+          "panel": 0,
+          "headWidthPx": 127.14,
+          "headWidthDeltaPercent": 0.11,
+          "eyeReferenceXY": [
+            410,
+            450
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 27,
+          "groundContactXRuns": [
+            [
+              318,
+              344
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            191,
+            318,
+            537,
+            752
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 0.943,
+            "status": "ok",
+            "inliers": 446
+          },
+          "props": {
+            "hood-talisman-left": {
+              "sourceAnchor": [
+                147,
+                157
+              ],
+              "targetAnchor": [
+                291,
+                438
+              ],
+              "rotationDegreesClockwise": 0,
+              "scale": 1,
+              "alphaBbox": [
+                249,
+                420,
+                311,
+                570
+              ],
+              "inverseAffine": [
+                1.0,
+                0.0,
+                -144.0,
+                -0.0,
+                1.0,
+                -281.0
+              ]
+            },
+            "hood-talisman-right": {
+              "sourceAnchor": [
+                373,
+                180
+              ],
+              "targetAnchor": [
+                503,
+                457
+              ],
+              "rotationDegreesClockwise": 0,
+              "scale": 1,
+              "alphaBbox": [
+                479,
+                437,
+                537,
+                591
+              ],
+              "inverseAffine": [
+                1.0,
+                0.0,
+                -130.0,
+                -0.0,
+                1.0,
+                -277.0
+              ]
+            },
+            "skirt-talisman-upper-left": {
+              "sourceAnchor": [
+                210,
+                278
+              ],
+              "targetAnchor": [
+                336,
+                573
+              ],
+              "rotationDegreesClockwise": 1,
+              "scale": 1,
+              "alphaBbox": [
+                287,
+                546,
+                347,
+                648
+              ],
+              "inverseAffine": [
+                0.9998477,
+                0.0174524,
+                -135.9490545,
+                -0.0174524,
+                0.9998477,
+                -289.0487208
+              ]
+            },
+            "skirt-talisman-lower-left": {
+              "sourceAnchor": [
+                205,
+                365
+              ],
+              "targetAnchor": [
+                322,
+                644
+              ],
+              "rotationDegreesClockwise": 0,
+              "scale": 1,
+              "alphaBbox": [
+                284,
+                626,
+                337,
+                740
+              ],
+              "inverseAffine": [
+                1.0,
+                0.0,
+                -117.0,
+                -0.0,
+                1.0,
+                -279.0
+              ]
+            },
+            "skirt-talisman-narrow": {
+              "sourceAnchor": [
+                249,
+                296
+              ],
+              "targetAnchor": [
+                383,
+                578
+              ],
+              "rotationDegreesClockwise": 1,
+              "scale": 1,
+              "alphaBbox": [
+                357,
+                553,
+                395,
+                640
+              ],
+              "inverseAffine": [
+                0.9998477,
+                0.0174524,
+                -144.0291582,
+                -0.0174524,
+                0.9998477,
+                -275.2276961
+              ]
+            },
+            "skirt-talisman-center": {
+              "sourceAnchor": [
+                275,
+                330
+              ],
+              "targetAnchor": [
+                409,
+                615
+              ],
+              "rotationDegreesClockwise": 0,
+              "scale": 1,
+              "alphaBbox": [
+                373,
+                602,
+                421,
+                685
+              ],
+              "inverseAffine": [
+                1.0,
+                0.0,
+                -134.0,
+                -0.0,
+                1.0,
+                -285.0
+              ]
+            },
+            "skirt-talisman-right": {
+              "sourceAnchor": [
+                340,
+                329
+              ],
+              "targetAnchor": [
+                472,
+                613
+              ],
+              "rotationDegreesClockwise": 1,
+              "scale": 1,
+              "alphaBbox": [
+                459,
+                598,
+                498,
+                675
+              ],
+              "inverseAffine": [
+                0.9998477,
+                0.0174524,
+                -142.6264373,
+                -0.0174524,
+                0.9998477,
+                -275.6691013
+              ]
+            },
+            "skirt-talisman-small": {
+              "sourceAnchor": [
+                323,
+                393
+              ],
+              "targetAnchor": [
+                452,
+                661
+              ],
+              "rotationDegreesClockwise": 0,
+              "scale": 1,
+              "alphaBbox": [
+                440,
+                677,
+                459,
+                695
+              ],
+              "inverseAffine": [
+                1.0,
+                0.0,
+                -129.0,
+                -0.0,
+                1.0,
+                -268.0
+              ]
+            },
+            "doll": {
+              "sourceAnchor": [
+                311,
+                272
+              ],
+              "targetAnchor": [
+                412.59,
+                533.36
+              ],
+              "rotationDegreesClockwise": 0,
+              "scale": 1,
+              "alphaBbox": [
+                354,
+                478,
+                470,
+                610
+              ],
+              "inverseAffine": [
+                1.0,
+                0.0,
+                -101.59,
+                -0.0,
+                1.0,
+                -261.36
+              ]
+            }
+          }
+        },
+        {
+          "pose": "held",
+          "source": "key",
+          "panel": 2,
+          "headWidthPx": 128.1,
+          "headWidthDeltaPercent": 0.87,
+          "eyeReferenceXY": [
+            413,
+            482
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 50,
+          "groundContactXRuns": [
+            [
+              403,
+              403
+            ],
+            [
+              406,
+              452
+            ],
+            [
+              454,
+              455
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            194,
+            331,
+            571,
+            755
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.11,
+            "status": "ok",
+            "inliers": 195
+          },
+          "props": {
+            "hood-talisman-left": {
+              "sourceAnchor": [
+                147,
+                157
+              ],
+              "targetAnchor": [
+                305,
+                464
+              ],
+              "rotationDegreesClockwise": -4,
+              "scale": 1,
+              "alphaBbox": [
+                269,
+                445,
+                332,
+                598
+              ],
+              "inverseAffine": [
+                0.9975641,
+                -0.0697565,
+                -124.8900315,
+                0.0697565,
+                0.9975641,
+                -327.1454438
+              ]
+            },
+            "hood-talisman-right": {
+              "sourceAnchor": [
+                373,
+                180
+              ],
+              "targetAnchor": [
+                504,
+                483
+              ],
+              "rotationDegreesClockwise": 4,
+              "scale": 1,
+              "alphaBbox": [
+                474,
+                462,
+                533,
+                619
+              ],
+              "inverseAffine": [
+                0.9975641,
+                0.0697565,
+                -163.4646581,
+                -0.0697565,
+                0.9975641,
+                -266.6661735
+              ]
+            },
+            "skirt-talisman-upper-left": {
+              "sourceAnchor": [
+                210,
+                278
+              ],
+              "targetAnchor": [
+                300,
+                600
+              ],
+              "rotationDegreesClockwise": 8,
+              "scale": 1,
+              "alphaBbox": [
+                244,
+                573,
+                312,
+                671
+              ],
+              "inverseAffine": [
+                0.9902681,
+                0.1391731,
+                -170.5842812,
+                -0.1391731,
+                0.9902681,
+                -274.408911
+              ]
+            },
+            "skirt-talisman-lower-left": {
+              "sourceAnchor": [
+                205,
+                365
+              ],
+              "targetAnchor": [
+                278,
+                651
+              ],
+              "rotationDegreesClockwise": -4,
+              "scale": 1,
+              "alphaBbox": [
+                245,
+                631,
+                295,
+                749
+              ],
+              "inverseAffine": [
+                0.9975641,
+                -0.0697565,
+                -26.9113416,
+                0.0697565,
+                0.9975641,
+                -303.8064964
+              ]
+            },
+            "skirt-talisman-narrow": {
+              "sourceAnchor": [
+                249,
+                296
+              ],
+              "targetAnchor": [
+                341,
+                632
+              ],
+              "rotationDegreesClockwise": 8,
+              "scale": 1,
+              "alphaBbox": [
+                309,
+                607,
+                354,
+                692
+              ],
+              "inverseAffine": [
+                0.9902681,
+                0.1391731,
+                -176.6388112,
+                -0.1391731,
+                0.9902681,
+                -282.391392
+              ]
+            },
+            "skirt-talisman-center": {
+              "sourceAnchor": [
+                275,
+                330
+              ],
+              "targetAnchor": [
+                364,
+                659
+              ],
+              "rotationDegreesClockwise": -4,
+              "scale": 1,
+              "alphaBbox": [
+                331,
+                645,
+                378,
+                729
+              ],
+              "inverseAffine": [
+                0.9975641,
+                -0.0697565,
+                -42.1437981,
+                0.0697565,
+                0.9975641,
+                -352.7860656
+              ]
+            },
+            "skirt-talisman-right": {
+              "sourceAnchor": [
+                340,
+                329
+              ],
+              "targetAnchor": [
+                475,
+                652
+              ],
+              "rotationDegreesClockwise": 8,
+              "scale": 1,
+              "alphaBbox": [
+                461,
+                636,
+                496,
+                715
+              ],
+              "inverseAffine": [
+                0.9902681,
+                0.1391731,
+                -221.1181945,
+                -0.1391731,
+                0.9902681,
+                -250.5475579
+              ]
+            },
+            "skirt-talisman-small": {
+              "sourceAnchor": [
+                323,
+                393
+              ],
+              "targetAnchor": [
+                518,
+                670
+              ],
+              "rotationDegreesClockwise": -4,
+              "scale": 1,
+              "alphaBbox": [
+                507,
+                685,
+                528,
+                705
+              ],
+              "inverseAffine": [
+                0.9975641,
+                -0.0697565,
+                -147.0013406,
+                0.0697565,
+                0.9975641,
+                -311.5017671
+              ]
+            },
+            "doll": {
+              "sourceAnchor": [
+                311,
+                272
+              ],
+              "targetAnchor": [
+                443.32,
+                604.58
+              ],
+              "rotationDegreesClockwise": 5,
+              "scale": 1,
+              "alphaBbox": [
+                386,
+                549,
+                498,
+                682
+              ],
+              "inverseAffine": [
+                0.9961947,
+                0.0871557,
+                -183.3256525,
+                -0.0871557,
+                0.9961947,
+                -291.6415067
+              ]
+            }
+          },
+          "seatContactXY": [
+            427,
+            752
+          ]
+        }
+      ]
+    },
+    "astrid_walk": {
+      "file": "strips/astrid_walk.png",
+      "frameOrder": [
+        "contact",
+        "down",
+        "passing",
+        "up",
+        "other-contact",
+        "other-passing"
+      ],
+      "status": "pass",
+      "loop": true,
+      "frameMs": 100,
+      "groundRow": 752,
+      "seedHeadWidthPx": 117,
+      "uniformKeyScale": 0.843,
+      "transitionSheetRescale": 0.987,
+      "frames": [
+        {
+          "pose": "contact",
+          "source": "key",
+          "panel": 0,
+          "headWidthPx": 117.18,
+          "headWidthDeltaPercent": 0.15,
+          "eyeReferenceXY": [
+            381,
+            417
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 13,
+          "groundContactXRuns": [
+            [
+              401,
+              413
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            151,
+            284,
+            560,
+            752
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 0.999,
+            "status": "ok",
+            "inliers": 293
+          },
+          "props": {
+            "astrolabe": {
+              "sourceAnchor": [
+                352,
+                262
+              ],
+              "targetAnchor": [
+                484.69,
+                505.2
+              ],
+              "rotationDegreesClockwise": 0,
+              "scale": 1,
+              "alphaBbox": [
+                456,
+                424,
+                560,
+                552
+              ],
+              "inverseAffine": [
+                1.0,
+                0.0,
+                -132.69,
+                -0.0,
+                1.0,
+                -243.2
+              ]
+            }
+          }
+        },
+        {
+          "pose": "down",
+          "source": "between",
+          "panel": 0,
+          "headWidthPx": 117.32,
+          "headWidthDeltaPercent": 0.27,
+          "eyeReferenceXY": [
+            382,
+            421
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 24,
+          "groundContactXRuns": [
+            [
+              420,
+              443
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            193,
+            298,
+            536,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 0.954,
+            "status": "ok",
+            "inliers": 310
+          },
+          "props": {
+            "astrolabe": {
+              "sourceAnchor": [
+                352,
+                262
+              ],
+              "targetAnchor": [
+                461.88,
+                521.8
+              ],
+              "rotationDegreesClockwise": 0,
+              "scale": 1,
+              "alphaBbox": [
+                434,
+                441,
+                536,
+                569
+              ],
+              "inverseAffine": [
+                1.0,
+                0.0,
+                -109.88,
+                -0.0,
+                1.0,
+                -259.8
+              ]
+            }
+          }
+        },
+        {
+          "pose": "passing",
+          "source": "key",
+          "panel": 1,
+          "headWidthPx": 117.18,
+          "headWidthDeltaPercent": 0.15,
+          "eyeReferenceXY": [
+            383,
+            417
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 34,
+          "groundContactXRuns": [
+            [
+              331,
+              364
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            172,
+            284,
+            565,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.0,
+            "status": "ok",
+            "inliers": 270
+          },
+          "props": {
+            "astrolabe": {
+              "sourceAnchor": [
+                352,
+                262
+              ],
+              "targetAnchor": [
+                490.06,
+                503.66
+              ],
+              "rotationDegreesClockwise": 0,
+              "scale": 1,
+              "alphaBbox": [
+                462,
+                423,
+                565,
+                551
+              ],
+              "inverseAffine": [
+                1.0,
+                0.0,
+                -138.06,
+                -0.0,
+                1.0,
+                -241.66
+              ]
+            }
+          }
+        },
+        {
+          "pose": "up",
+          "source": "tween",
+          "panel": null,
+          "headWidthPx": 117.18,
+          "headWidthDeltaPercent": 0.15,
+          "eyeReferenceXY": [
+            382,
+            414
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 34,
+          "groundContactXRuns": [
+            [
+              330,
+              363
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            177,
+            281,
+            564,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.0,
+            "status": "ok",
+            "inliers": 332
+          },
+          "props": {
+            "astrolabe": {
+              "sourceAnchor": [
+                352,
+                262
+              ],
+              "targetAnchor": [
+                489.06,
+                500.95
+              ],
+              "rotationDegreesClockwise": 0,
+              "scale": 1,
+              "alphaBbox": [
+                462,
+                420,
+                564,
+                547
+              ],
+              "inverseAffine": [
+                1.0,
+                0.0,
+                -137.06,
+                -0.0,
+                1.0,
+                -238.95
+              ]
+            }
+          }
+        },
+        {
+          "pose": "other-contact",
+          "source": "between",
+          "panel": 1,
+          "headWidthPx": 117.32,
+          "headWidthDeltaPercent": 0.27,
+          "eyeReferenceXY": [
+            381,
+            418
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 4,
+          "groundContactXRuns": [
+            [
+              422,
+              425
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            190,
+            298,
+            533,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 0.969,
+            "status": "ok",
+            "inliers": 251
+          },
+          "props": {
+            "astrolabe": {
+              "sourceAnchor": [
+                352,
+                262
+              ],
+              "targetAnchor": [
+                457.55,
+                520.48
+              ],
+              "rotationDegreesClockwise": 0,
+              "scale": 1,
+              "alphaBbox": [
+                429,
+                439,
+                533,
+                568
+              ],
+              "inverseAffine": [
+                1.0,
+                0.0,
+                -105.55,
+                -0.0,
+                1.0,
+                -258.48
+              ]
+            }
+          }
+        },
+        {
+          "pose": "other-passing",
+          "source": "between",
+          "panel": 2,
+          "headWidthPx": 117.32,
+          "headWidthDeltaPercent": 0.27,
+          "eyeReferenceXY": [
+            380,
+            418
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 15,
+          "groundContactXRuns": [
+            [
+              355,
+              369
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            190,
+            296,
+            514,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.0,
+            "status": "ok",
+            "inliers": 279
+          },
+          "props": {
+            "astrolabe": {
+              "sourceAnchor": [
+                352,
+                262
+              ],
+              "targetAnchor": [
+                439.91,
+                515.96
+              ],
+              "rotationDegreesClockwise": 0,
+              "scale": 1,
+              "alphaBbox": [
+                412,
+                435,
+                514,
+                562
+              ],
+              "inverseAffine": [
+                1.0,
+                0.0,
+                -87.91,
+                -0.0,
+                1.0,
+                -253.96
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "astrid_sit": {
+      "file": "strips/astrid_sit.png",
+      "frameOrder": [
+        "settling",
+        "held"
+      ],
+      "status": "pass",
+      "loop": false,
+      "frameMs": [
+        170,
+        "hold"
+      ],
+      "groundRow": 752,
+      "seedHeadWidthPx": 117,
+      "uniformKeyScale": 0.843,
+      "transitionSheetRescale": 0.987,
+      "frames": [
+        {
+          "pose": "settling",
+          "source": "settling-retry",
+          "panel": 0,
+          "headWidthPx": 117.0,
+          "headWidthDeltaPercent": 0.0,
+          "eyeReferenceXY": [
+            382,
+            445
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 25,
+          "groundContactXRuns": [
+            [
+              280,
+              304
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            155,
+            309,
+            542,
+            753
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 0.999,
+            "status": "ok",
+            "inliers": 250
+          },
+          "props": {
+            "astrolabe": {
+              "sourceAnchor": [
+                352,
+                262
+              ],
+              "targetAnchor": [
+                466.71,
+                615.55
+              ],
+              "rotationDegreesClockwise": 0,
+              "scale": 1,
+              "alphaBbox": [
+                438,
+                534,
+                542,
+                663
+              ],
+              "inverseAffine": [
+                1.0,
+                0.0,
+                -114.71,
+                -0.0,
+                1.0,
+                -353.55
+              ]
+            }
+          }
+        },
+        {
+          "pose": "held",
+          "source": "key",
+          "panel": 2,
+          "headWidthPx": 118.02,
+          "headWidthDeltaPercent": 0.87,
+          "eyeReferenceXY": [
+            385,
+            476
+          ],
+          "bodyBottomRow": 752,
+          "compositeBottomRow": 752,
+          "opaqueFloorPixels": 45,
+          "groundContactXRuns": [
+            [
+              374,
+              417
+            ],
+            [
+              536,
+              536
+            ]
+          ],
+          "bottomGutterNonzeroPixels": 0,
+          "topOrSideGutterNonzeroPixels": 0,
+          "backgroundKeyPixels": 0,
+          "alphaBbox": [
+            171,
+            341,
+            606,
+            754
+          ],
+          "insideCrop": true,
+          "anatomyAudit": {
+            "scale": 1.0,
+            "status": "ok",
+            "inliers": 244
+          },
+          "props": {
+            "astrolabe": {
+              "sourceAnchor": [
+                352,
+                262
+              ],
+              "targetAnchor": [
+                441.48,
+                636.68
+              ],
+              "rotationDegreesClockwise": 0,
+              "scale": 1,
+              "alphaBbox": [
+                413,
+                555,
+                517,
+                684
+              ],
+              "inverseAffine": [
+                1.0,
+                0.0,
+                -89.48,
+                -0.0,
+                1.0,
+                -374.68
+              ]
+            }
+          },
+          "seatContactXY": [
+            396,
+            752
+          ]
+        }
+      ]
+    }
+  }
+}

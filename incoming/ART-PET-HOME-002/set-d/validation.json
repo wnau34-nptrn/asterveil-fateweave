@@ -1,0 +1,519 @@
+{
+  "manifestCoverage": "All files except validation.json, checked separately after fetch.",
+  "files": {
+    "NOTES.md": {
+      "sha256": "7cb7b72a1ee0e92fa9754e133890114742f139201f2d414c3530e1d61505d67a",
+      "bytes": 2998
+    },
+    "build_assets.py": {
+      "sha256": "34a9858ade2400c4dc44780e3a7c1c83ec8705458775bbcf9785dcff431ca9b5",
+      "bytes": 25317
+    },
+    "preview-390/astrid-edges-dark.png": {
+      "sha256": "5769e73021891ac5bf89cc251f3a4d82aeb8925f1690eb9da871c60e30e5116f",
+      "bytes": 147332,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/astrid-edges-light.png": {
+      "sha256": "fe303d9c16a776352a394fab475957c44cebfc9e3dafe94c26b9bbd7ff1866cf",
+      "bytes": 146322,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/astrid-sit.png": {
+      "sha256": "92fb2bd9df480984b8103616add26838b158763c11eadcddd6722d1faa48f4c6",
+      "bytes": 18216,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/astrid-sit.webp": {
+      "sha256": "d33470bc257ff43a583697f156a8d3cce2375e5c3f6429989bd444ef95ee0bea",
+      "bytes": 40376,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 2
+    },
+    "preview-390/astrid-walk.png": {
+      "sha256": "a7f8bdcf54e2c2aadadf462accad16ce2a60201387223f0ee1d83d4de12080f9",
+      "bytes": 20161,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/astrid-walk.webp": {
+      "sha256": "908c5a6e0eeab670c4a6be088b92a379419eda23df659ebfdc1d8d7b8309fb3f",
+      "bytes": 113596,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 6
+    },
+    "preview-390/kael-edges-dark.png": {
+      "sha256": "e0ce9e92f892393883b72a4b3537980526b5906b7059d88b67ec214811eb9085",
+      "bytes": 114538,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/kael-edges-light.png": {
+      "sha256": "97537a635475f35c454003ccb5c714a4a35587926b5d10f81e70154ab1874cc8",
+      "bytes": 117291,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/kael-sit.png": {
+      "sha256": "f4eee16a735b48e2c72628fd655e04db249b15241054410d2bb3d922a89be721",
+      "bytes": 14953,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/kael-sit.webp": {
+      "sha256": "2ed13465ac0f6e099784823178cfdfc9da8a300d38c83688f78c1ffa1dfa899b",
+      "bytes": 32876,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 2
+    },
+    "preview-390/kael-walk.png": {
+      "sha256": "c112efe77f4f0597611ed49b1d09c5f95580eb42f3ade7edf3474f0210f5797e",
+      "bytes": 14740,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/kael-walk.webp": {
+      "sha256": "02a445d2f1ffe837d3606a6b62944e97724b27cdd0aa4e7384ce8129f0e330ab",
+      "bytes": 90418,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 6
+    },
+    "preview-390/set-d-sit-review.png": {
+      "sha256": "dfc470270dd90cfdd3d559010649aa30e80e6ea0e805806597060e071c9b4420",
+      "bytes": 102764,
+      "size": [
+        390,
+        558
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/set-d-walk-loop.webp": {
+      "sha256": "a540688694d6bd61dd1e6d7e6d19721155d71df8c8c87d9ffdc027ce7cf2265a",
+      "bytes": 357446,
+      "size": [
+        390,
+        342
+      ],
+      "mode": "RGBA",
+      "frames": 6
+    },
+    "preview-390/wynne-edges-dark.png": {
+      "sha256": "9462e38df27c43e099ae002bbedc9665848e7a2ed0b32dd3280586033f88abf4",
+      "bytes": 140414,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/wynne-edges-light.png": {
+      "sha256": "d322a0f7fd2e68329e7a75853b7a6e6ef5a5b4450c050c613b70c43e4348a88c",
+      "bytes": 145883,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/wynne-sit.png": {
+      "sha256": "d5645ee759994ccbef0d5b295a539b795321c48767c317e33ed32f4ab60120b2",
+      "bytes": 18305,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/wynne-sit.webp": {
+      "sha256": "a1749eb5d11f7fafeb221f0c8bf027c49aaccf9f4f46cddea48932dfe30d3555",
+      "bytes": 38106,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 2
+    },
+    "preview-390/wynne-walk.png": {
+      "sha256": "1fd9d80afe97f3dbec8a02b8476723301397fe8fb8eb3961899d201f4cde79e3",
+      "bytes": 18326,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/wynne-walk.webp": {
+      "sha256": "fdd82c2c88418ea67952b273c9ec5230e40419c16a168aac9d9988e0f478d905",
+      "bytes": 108726,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 6
+    },
+    "prompts.json": {
+      "sha256": "0cf263b0cbc2a9a9e241c89234a09c4733b86caec9d1759e11853aa8d328b265",
+      "bytes": 16441
+    },
+    "props/astrid-astrolabe.png": {
+      "sha256": "7ad28c59de00381f9be32b7eb8c37b1a71b125207576d5166ff1e97d564731af",
+      "bytes": 28217,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "props/wynne-doll.png": {
+      "sha256": "4a814f074f299a63b3a785e2fb6ca4b688422e9d00c9c53cbcb8faa00ef3cb0a",
+      "bytes": 23074,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "props/wynne-hood-talisman-left.png": {
+      "sha256": "c4bb4104624bcfea0d1dd3deb56a6847337881eee7295b2271840235cec4302e",
+      "bytes": 17471,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "props/wynne-hood-talisman-right.png": {
+      "sha256": "ba862353afb21929f9192f36bca5485596ed1687d65d66aa14e4ea908a83ded2",
+      "bytes": 16086,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "props/wynne-skirt-talisman-center.png": {
+      "sha256": "8e163826581ead3089df91425d2b2f6d60660ab50a8b7e9a539a8a9947e2a07c",
+      "bytes": 9206,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "props/wynne-skirt-talisman-lower-left.png": {
+      "sha256": "9c853f35eb70b11bf9ebb008d49033683937544f08408ca8995f6082043c5c94",
+      "bytes": 10569,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "props/wynne-skirt-talisman-narrow.png": {
+      "sha256": "694343296231c71c0772a3f9bbffa0896c01589b73844deb96c67d66423e84c1",
+      "bytes": 6927,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "props/wynne-skirt-talisman-right.png": {
+      "sha256": "3e8d19e8e500bb7bf09ac1bae9e71bda3cf8f6d122da8d2c174e25e9bf42cd07",
+      "bytes": 6255,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "props/wynne-skirt-talisman-small.png": {
+      "sha256": "b1910df23a3674c4b328355455ac4e90cbe2c00e70c05199685c8925863c865b",
+      "bytes": 2197,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "props/wynne-skirt-talisman-upper-left.png": {
+      "sha256": "356e06293c0697e968cbda8b6861fab95c1518caa1185fb378e41cb9edee6184",
+      "bytes": 8070,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "raw/astrid-keys.png": {
+      "sha256": "933ac0b0f49670c1c1abe4974b476bd914800aed181bf8f879e6df4b6f99547b",
+      "bytes": 2017035,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/astrid-settling.png": {
+      "sha256": "90f11de86e1932ce977256075fd7fd177f74a098ec36b796433330f4b4f6e319",
+      "bytes": 1910196,
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/astrid-transitions.png": {
+      "sha256": "9c17768b94a8054d7ac22ee36facff3221a1dc6ca13828ae624c6e13109f4c0e",
+      "bytes": 2158028,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/kael-held-alternate.png": {
+      "sha256": "f4b1e124a96478b8575b1e86e6f13a075e87ba69e7875b8d1dc19f79a80bf090",
+      "bytes": 1705736,
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/kael-keys.png": {
+      "sha256": "5b18ddabac592746ce47df5a578758724153509c7f32f042e7fec4d53342cb36",
+      "bytes": 1783358,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/kael-settling.png": {
+      "sha256": "daddc7058f7ff41e27aa44550491d0a915498f581647bd2c997af2659387d717",
+      "bytes": 1779305,
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/kael-transitions.png": {
+      "sha256": "a3b20642fc63d9d8c82978775351c143b51a85fef0211706a32eaf1ac5c3c248",
+      "bytes": 1908000,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/wynne-keys.png": {
+      "sha256": "8830eac2c88bb256e86c518f40fdd824d4e7667d48da7b64934166162caada7e",
+      "bytes": 1933990,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/wynne-settling.png": {
+      "sha256": "2270b7c4b678be0fdfd8aeb780022e71ef2c84de307d73039ef3318442ea0a8e",
+      "bytes": 1790709,
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/wynne-transitions.png": {
+      "sha256": "557020095b9335b8071016963a238dd6d1cb5f4b1f13bf2fe187294d2aec61c0",
+      "bytes": 1981659,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "rig.json": {
+      "sha256": "758f6b377fed790700e40623d6ab2e7f396511f48814c4cc51a5454a42c28ab9",
+      "bytes": 29849
+    },
+    "seeds/astrid.png": {
+      "sha256": "a2d2ac7833818ff62cc877ecd0e90e87f24d8f56365f57e6c32d9321b36f1b29",
+      "bytes": 276250,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "seeds/kael.png": {
+      "sha256": "5d9f344d4d44cad32c169e74780c2ff10bed401fd9f9dd43ea27f4c2171dde1c",
+      "bytes": 234094,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "seeds/wynne.png": {
+      "sha256": "b2888ab61fcb39fc5e4fc508c0a6695efae1c74224c5460d32f724a24fa091e6",
+      "bytes": 287571,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "seeds.json": {
+      "sha256": "694a5674f45eacb37dd55cabbfc1cc94d561c3638dbab1c042ac6c44b60a613c",
+      "bytes": 1066
+    },
+    "strips/astrid_sit.png": {
+      "sha256": "5c3cdb07f1f16473c1278076c41a93030267be3ebe4b98bef3c2ca3b59f03fd4",
+      "bytes": 559790,
+      "size": [
+        1536,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips/astrid_walk.png": {
+      "sha256": "031b1169591d111b42720c1fbada28ae21bb3018064090e5aa9c5d4be31e9b93",
+      "bytes": 1621101,
+      "size": [
+        4608,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips/kael_sit.png": {
+      "sha256": "33adc01f53b0e6c75634668c9a7fdcdb487b0a3bdca511bfc5bf54376af70d77",
+      "bytes": 434741,
+      "size": [
+        1536,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips/kael_walk.png": {
+      "sha256": "2a04fe557bd65247339ab9397eae3f11b293a19eb807f21a6823c99b3497106e",
+      "bytes": 1220418,
+      "size": [
+        4608,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips/wynne_sit.png": {
+      "sha256": "d2667ce542866bfdfa5d1cb168a4d3766267621badfd6dd7a28666558295def5",
+      "bytes": 545688,
+      "size": [
+        1536,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips/wynne_walk.png": {
+      "sha256": "f1a55f531444310557c5534f330468797d67ffcfc2a5258abaa04bec9762f5ff",
+      "bytes": 1611735,
+      "size": [
+        4608,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips.json": {
+      "sha256": "c33c061c7cbfe1d05ba4da94e4a25cfc1dffd4951482c71ed6cdaea7688dbeca",
+      "bytes": 75927
+    }
+  }
+}
