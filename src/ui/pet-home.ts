@@ -11,6 +11,9 @@ import { HOME_ART, petFollowerSprite, PET_EGG_URL } from './pet-art';
 import { petHomePanel, type PetHomeView } from './pet-panel';
 import { shortcutBlocked } from '../platform/keyboard';
 import homeHeroes from './pet-home-heroes.json';
+import { LIVE, PetRoute, type LivePerson, type LivePets, type LivePose, type ServerMessage } from '../core/world/home-live';
+import { parseHomeVisit } from '../core/world/home-visit';
+import { HomeLiveLink, type LiveStatus } from './home-live-link';
 
 // H2: ART-PET-HOME-002 drawn walk/sit (owner 2026-12-03 “รับทั้ง 4 ตัว แล้วนำเข้าเกมเลย”) and the approved victory cheer,
 // mapped onto the standing cell (scripts/pack-pet-home-heroes.py). Heroes without an entry keep the code bob/squash/hop.
@@ -46,7 +49,12 @@ const heroOf = (p: Profile): string => (p.home?.hero ? homeHeroOf(p) : homeHero(
 export type HomeCommand = Extract<CampCommand, { kind: 'buyFurniture' | 'placeFurniture' | 'moveFurniture' | 'storeFurniture' | 'homeHero' | 'homePet' }>;
 // H4: a friend's home being visited (the device checked the view) and the guestbook calls (online only).
 export interface HomeVisit { ref: string; handle: string; view: HomeVisitView }
-export type GuestbookPort = Pick<ServerClient, 'guestbook' | 'guestbookWrite' | 'guestbookDelete'>;
+export type GuestbookPort = Pick<ServerClient, 'guestbook' | 'guestbookWrite' | 'guestbookDelete' | 'openHomeRoom' | 'homeVisit'>;
+// H5: what each live-room status says (a refusal keeps the home working as before, alone).
+const LIVE_TEXT: Record<string, string> = {
+  connecting: 'กำลังเข้าห้องสด…', reconnecting: 'กำลังต่อห้องสดใหม่…', room_full: `ห้องสดเต็ม · แขกได้พร้อมกัน ${LIVE.maxGuests} คน`, not_friends: 'ห้องสดเข้าได้เฉพาะเพื่อนที่ยอมรับกันสองฝ่าย',
+  home_closed: 'บ้านนี้ยังไม่เปิด', network: 'ห้องสดหลุด · เดินเล่นคนเดียวไปก่อน', replaced: 'เปิดบ้านนี้จากอีกหน้าอยู่', rate_limited: 'ส่งเร็วเกินไป · ออกจากห้องสดแล้ว',
+  unauthorized: 'บัญชีบนเครื่องนี้ใช้ไม่ได้แล้ว', closed: 'ห้องสดปิดแล้ว', bad_message: 'ห้องสดปิดแล้ว' };
 const esc = (t: string): string => t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const BOOK_ERROR: Record<string, string> = { home_closed: 'เพื่อนยังไม่ได้เปิดบ้านสัตว์เลี้ยง', not_friends: 'ฝากข้อความได้เฉพาะเพื่อนที่ยอมรับกันทั้งสองฝ่าย', daily_limit: `ฝากข้อความบ้านนี้ได้วันละ ${GUESTBOOK.perHomePerDay} ครั้ง`,
   too_long: `ข้อความยาวเกิน ${GUESTBOOK.maxChars} ตัวอักษร`, link: 'ใส่ลิงก์ไม่ได้', email: 'ใส่อีเมลไม่ได้', number: 'ใส่ตัวเลขยาวไม่ได้', empty: 'พิมพ์ข้อความก่อน', repeat: 'ตัวอักษรซ้ำยาวเกินไป',
@@ -67,6 +75,8 @@ const hudItems: readonly [PetHomeView, string, string][] = [
 
 interface Walker { el: HTMLElement; at: HomePoint; to?: HomePoint; speed: number; left: boolean }
 interface PetActor extends Walker { kind: PetKind; act: PetActivity; rest: number; mood?: number; happy?: number }
+// H5: someone else in the live room (their device sends where they are; this one glides there between updates).
+interface Remote extends Walker { remote: true; person: LivePerson; cheer?: number }
 
 export class PetHome {
   private el: HTMLElement | undefined;
@@ -86,9 +96,14 @@ export class PetHome {
   private guestbookPort: GuestbookPort | undefined;
   private book: GuestbookView | 'loading' | undefined; private bookNote = ''; private bookBusy = false;
   private readonly reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  // H5 live room (online only): the link, my id, the others, and the pets' shared route (room seed and clock offset).
+  private live: HomeLiveLink | undefined; private liveId: string | undefined; private liveStatus: LiveStatus | undefined;
+  private remotes = new Map<string, Remote>();
+  private petClock: { routes: Map<PetKind, PetRoute>; t0: number; offset: number; kinds: PetKind[] } | undefined;
+  private lastSent = 0; private sentAt: HomePoint | undefined; private refreshTimer = 0;
 
   constructor(private readonly root: HTMLElement, private readonly map: MapDefinition, private readonly maps: readonly MapDefinition[], private readonly closed: () => void,
-    private readonly send: (cmd: HomeCommand) => void, private readonly heroName: (id: string) => string = id => id) {
+    private readonly send: (cmd: HomeCommand) => void, private readonly heroName: (id: string) => string = id => id, private readonly heroIds: () => readonly string[] = () => []) {
     root.ownerDocument.addEventListener('keydown', e => this.key(e));
   }
   get open(): boolean { return !!this.el; }
@@ -112,6 +127,7 @@ export class PetHome {
         <div class="home-actors" id="pet-home-actors"></div>
       </div>
       <header class="home-top"><button id="pet-home-back" data-home="back" class="round-glass" aria-label="กลับค่าย">${icon('left')}</button><h2 id="pet-home-title" tabindex="-1">บ้านสัตว์เลี้ยง</h2><button id="pet-home-hero" data-home="panel" data-view="hero" class="round-glass home-hero-pick" aria-expanded="false" aria-controls="pet-home-panel"></button><button id="pet-home-book" data-home="panel" data-view="guestbook" class="round-glass home-book" aria-expanded="false" aria-controls="pet-home-panel" aria-label="สมุดเยี่ยม">📖</button><span class="glass-capsule home-count" id="pet-home-count"></span></header>
+      <p class="home-live glass-capsule" id="pet-home-live" role="status" hidden></p>
       <p class="home-hint" id="pet-home-hint">แตะพื้นเพื่อเดิน · แตะสัตว์เพื่อเล่นด้วย</p>
       <div class="home-poses"><button id="home-sit" data-home="sit" class="home-pose" aria-pressed="false"><span class="home-glyph">🪑</span><span>นั่ง</span></button><button id="home-cheer" data-home="cheer" class="home-pose"><span class="home-glyph">😊</span><span>ดีใจ</span></button></div>
       <nav class="home-hud" aria-label="บ้านสัตว์เลี้ยง">${hudItems.map(([v, label, glyph]) => `<button id="home-${v}" data-home="panel" data-view="${v}" class="home-hud-button" aria-expanded="false" aria-controls="pet-home-panel">${glyph}<span>${label}</span><small class="home-badge" hidden></small></button>`).join('')}</nav>
@@ -129,10 +145,11 @@ export class PetHome {
     this.place(this.me);
     this.last = performance.now(); this.frame = requestAnimationFrame(t => this.tick(t));
     el.querySelector<HTMLElement>('#pet-home-back')!.focus({ preventScroll: true });
+    this.startLive();
   }
 
   hide(quiet = false): void {
-    if (!this.el) return; this.visiting = undefined;
+    if (!this.el) return; this.stopLive(); this.visiting = undefined;
     cancelAnimationFrame(this.frame); window.clearTimeout(this.cheerTimer); this.el.remove(); this.el = undefined; this.me = undefined; this.pets.clear(); this.view = undefined;
     this.root.querySelector<HTMLElement>('.lobby-pan')?.removeAttribute('inert'); this.root.classList.remove('pet-home-open');
     if (!quiet) this.closed();
@@ -149,13 +166,17 @@ export class PetHome {
     for (const a of [this.me, ...this.pets.values()]) if (a && blockedAt(a.at, this.blocks)) { a.at = clampWalk(a.at, this.blocks); a.to = undefined; this.place(a); }
     const hero = heroOf(p);
     if (hero !== this.hero && this.me) { this.hero = hero; this.me.el.querySelector('.home-flip')!.outerHTML = avatarHtml(hero); this.me.el.classList.toggle('drawn', !!DRAWN[hero]); this.endCheer(); this.place(this.me); }
-    const out = v ? v.pets.map(x => x.kind) : petsOut(p.pets, recalledOf(p));
+    const out = this.petClock ? this.petClock.kinds : v ? v.pets.map(x => x.kind) : petsOut(p.pets, recalledOf(p));
     for (const [kind, a] of this.pets) if (!out.includes(kind)) { a.el.remove(); this.pets.delete(kind); }
     for (const kind of out) if (!this.pets.has(kind)) {
       const isNew = !v && !!before && !before.pets?.owned.some(o => o.kind === kind);
-      this.addPet(kind, isNew); if (isNew) this.mood(kind, 'new', 2200);
+      this.addPet(kind, isNew); if (isNew) { this.mood(kind, 'new', 2200); this.live?.send({ t: 'petMood', pet: kind, mood: 'new' }); }
     }
-    if (!v) for (const o of p.pets?.owned ?? []) { const was = before?.pets?.owned.find(b => b.kind === o.kind); if (was && (was.level !== o.level || was.exp !== o.exp)) this.mood(o.kind, 'yum', 1800, true); }
+    if (!v) for (const o of p.pets?.owned ?? []) { const was = before?.pets?.owned.find(b => b.kind === o.kind); if (was && (was.level !== o.level || was.exp !== o.exp)) { this.mood(o.kind, 'yum', 1800, true); this.live?.send({ t: 'petMood', pet: o.kind, mood: 'yum' }); } }
+    // H5: the owner rearranged the room or changed who plays in it: the room reads the home again for everyone.
+    if (!v && before && this.live && (JSON.stringify(homeOf(before, this.map.home).placed) !== JSON.stringify(home.placed) || petsOut(before.pets, recalledOf(before)).join() !== petsOut(p.pets, recalledOf(p)).join())) {
+      window.clearTimeout(this.refreshTimer); this.refreshTimer = window.setTimeout(() => this.live?.send({ t: 'refresh' }), 400);
+    }
     const owned = v ? v.pets.length : p.pets?.owned.length ?? 0;
     el.querySelector('#pet-home-title')!.textContent = this.visiting ? `บ้านของ ${this.visiting.handle}` : 'บ้านสัตว์เลี้ยง';
     const pick = el.querySelector<HTMLElement>('#pet-home-hero')!; pick.innerHTML = portrait(this.hero); pick.setAttribute('aria-label', `เลือกฮีโร่ในบ้าน · ตอนนี้ ${this.heroName(this.hero)}`);
@@ -300,7 +321,7 @@ export class PetHome {
         case 'hero': this.setHero(b.dataset.hero!); return;
         case 'sit': this.sit(); return;
         case 'cheer': this.cheer(); return;
-        case 'pet': { const a = this.pets.get(b.dataset.pet as PetKind); if (a) { this.mood(a.kind, this.rng() < .5 ? 'love' : 'play', 1600, true); if (this.me) { this.me.left = a.at.x < this.me.at.x; this.place(this.me); } } return; }
+        case 'pet': { const a = this.pets.get(b.dataset.pet as PetKind); if (a) { const m = this.rng() < .5 ? 'love' : 'play'; this.mood(a.kind, m, 1600, true); this.live?.send({ t: 'petMood', pet: a.kind, mood: m }); if (this.me) { this.me.left = a.at.x < this.me.at.x; this.place(this.me); } } return; }
         case 'release': {
           const kind = b.dataset.pet as PetKind; const out = !petsOut(this.profile!.pets, recalledOf(this.profile!)).includes(kind);
           this.send({ kind: 'homePet', pet: kind, out }); this.focusIn(`#home-release-${kind}`); return;
@@ -330,17 +351,18 @@ export class PetHome {
     this.el!.querySelector('#home-sit')!.setAttribute('aria-pressed', 'false');
     const mark = this.el!.querySelector<HTMLElement>('.home-marker')!; mark.hidden = false; mark.style.left = `${to.x}%`; mark.style.top = `${to.y}%`;
     mark.classList.remove('ping'); void mark.offsetWidth; mark.classList.add('ping');
-    if (this.reduced.matches) { me.at = to; me.to = undefined; mark.hidden = true; }
+    // Reduced motion: arrive at once (in a live room the walk still plays, so the others see a real walk).
+    if (this.reduced.matches && !this.live?.connected) { me.at = to; me.to = undefined; mark.hidden = true; }
     this.place(me);
   }
   private sit(): void {
     const me = this.me; if (!me) return; me.to = undefined;
-    me.pose = me.pose === 'sit' ? 'stand' : 'sit'; me.cheer = undefined; this.endCheer();
+    me.pose = me.pose === 'sit' ? 'stand' : 'sit'; me.cheer = undefined; this.endCheer(); this.sendPose(me.pose);
     this.el!.querySelector('#home-sit')!.setAttribute('aria-pressed', String(me.pose === 'sit')); this.place(me);
   }
   // Cheering hops and sparkles; pets close by cheer back.
   private cheer(): void {
-    const me = this.me; if (!me) return; me.to = undefined; me.pose = 'cheer'; me.cheer = 1.1;
+    const me = this.me; if (!me) return; me.to = undefined; me.pose = 'cheer'; me.cheer = 1.1; this.sendPose('cheer');
     this.el!.querySelector('#home-sit')!.setAttribute('aria-pressed', 'false');
     me.el.classList.remove('cheering'); void me.el.offsetWidth; me.el.classList.add('cheering');
     this.drawnCheer();
@@ -371,7 +393,7 @@ export class PetHome {
     const a = this.pets.get(kind); if (!a) return;
     const bubble = a.el.querySelector<HTMLElement>('.home-mood')!; bubble.textContent = MOOD_EMOJI[mood]; bubble.dataset.mood = mood;
     a.el.classList.add('moody'); a.mood = ms / 1000;
-    if (happy) { a.happy = Math.min(ms / 1000, 1.2); a.to = undefined; a.act = { kind: 'rest', seconds: 1.4 }; a.rest = 1.4; }
+    if (happy) { a.happy = Math.min(ms / 1000, 1.2); if (!this.petClock) { a.to = undefined; a.act = { kind: 'rest', seconds: 1.4 }; a.rest = 1.4; } }
     this.place(a);
   }
 
@@ -381,13 +403,20 @@ export class PetHome {
     const still = this.reduced.matches;
     const me = this.me!;
     if (me.to) { const s = stepToward(me.at, me.to, me.speed, dt, this.blocks); me.at = s.at; if (s.arrived) { me.to = undefined; this.el.querySelector<HTMLElement>('.home-marker')!.hidden = true; } this.place(me); }
+    this.sendMove(now);
+    for (const r of this.remotes.values()) this.glide(r, dt);
+    const petTime = this.petClock ? (Date.now() + this.petClock.offset - this.petClock.t0) / 1000 : 0;
     if (me.cheer !== undefined) { me.cheer -= dt; if (me.cheer <= 0) { me.cheer = undefined; if (me.pose === 'cheer') me.pose = 'stand'; this.endCheer(); this.place(me); } }
     for (const a of this.pets.values()) {
       let dirty = false;
       if (a.mood !== undefined) { a.mood -= dt; if (a.mood <= 0) { a.mood = undefined; a.el.classList.remove('moody'); dirty = true; } }
       if (a.happy !== undefined) { a.happy -= dt; if (a.happy <= 0) { a.happy = undefined; dirty = true; } }
+      // H5: in a live room every device walks the pets on the room's shared route (reduced motion: they stay put).
+      const route = this.petClock?.routes.get(a.kind);
+      if (route) { if (!still) { const r = route.at(petTime); const walking = r.seg.kind !== 'rest'; const to = walking ? r.seg.to : undefined;
+        if (r.point.x !== a.at.x || r.point.y !== a.at.y || to !== a.to) { a.at = r.point; a.to = to; a.speed = r.seg.kind === 'run' ? 24 : 9; if (to) a.left = to.x < r.seg.from.x; dirty = true; } } }
       // Reduced motion: pets stay where they are (bubbles still show).
-      if (!still && a.happy === undefined) {
+      else if (!still && a.happy === undefined) {
         if (a.to) { const s = stepToward(a.at, a.to, a.speed, dt, this.blocks); a.at = s.at; dirty = true; if (s.arrived) { a.to = undefined; a.rest = .6 + this.rng() * 1.6; } }
         else if ((a.rest -= dt) <= 0) {
           a.act = nextActivity(this.rng, a.at, this.blocks);
@@ -413,8 +442,97 @@ export class PetHome {
       const idle = el.querySelector<HTMLElement>('.follow-idle'); if (idle) idle.style.setProperty('--c', pet.happy !== undefined ? '3' : '0');
     } else if (me && a === me) {
       el.dataset.pose = me.to ? 'walk' : me.pose;
+    } else if ((a as Remote).remote) {
+      const r = a as Remote; el.dataset.pose = r.to ? 'walk' : r.person.pose === 'cheer' ? 'stand' : r.person.pose; el.classList.toggle('away', !!r.person.away);
     }
   }
+
+  // ---- H5 live room: online only (the guestbook port can open the room); offline the home is exactly as before. ----
+  private startLive(): void {
+    const port = this.guestbookPort; if (!port?.openHomeRoom || this.live) return;
+    const ref = this.visiting?.ref;
+    this.live = new HomeLiveLink(() => port.openHomeRoom(ref), this.heroIds, this.map.pets.kinds.map(k => k.id), m => this.onLive(m), s => this.onLiveStatus(s));
+    this.live.start();
+  }
+  private stopLive(): void {
+    window.clearTimeout(this.refreshTimer); this.live?.stop(); this.live = undefined; this.liveId = undefined; this.liveStatus = undefined;
+    for (const r of this.remotes.values()) r.el.remove(); this.remotes.clear(); this.petClock = undefined; this.sentAt = undefined;
+  }
+  private onLiveStatus(s: LiveStatus): void {
+    this.liveStatus = s;
+    if (s.kind === 'off') { for (const r of this.remotes.values()) r.el.remove(); this.remotes.clear(); this.petClock = undefined; if (this.profile) this.update(this.profile); }
+    this.drawLive();
+  }
+  private drawLive(): void {
+    const box = this.el?.querySelector<HTMLElement>('#pet-home-live'); const s = this.liveStatus; if (!box) return;
+    const here = [...this.remotes.values()].filter(r => !r.person.away).length + 1;
+    const text = !s ? '' : s.kind === 'live' ? `🟢 ห้องสด · ${here} คน` : s.kind === 'off' ? (s.reason === 'live_off' || s.reason === 'friends_off' ? '' : LIVE_TEXT[s.reason] ?? '') : LIVE_TEXT[s.kind]!;
+    box.hidden = !text; box.textContent = text; box.dataset.live = s?.kind ?? '';
+  }
+  private onLive(m: ServerMessage): void {
+    if (!this.el || !this.me) return;
+    switch (m.t) {
+      case 'snapshot': {
+        this.liveId = m.you; for (const r of this.remotes.values()) r.el.remove(); this.remotes.clear();
+        for (const p of m.people) if (p.id === m.you) { this.me.at = { x: p.x, y: p.y }; this.me.to = undefined; this.sentAt = { ...this.me.at }; this.place(this.me); } else this.addRemote(p);
+        this.setPets(m.pets, m.now); break;
+      }
+      case 'join': { const old = this.remotes.get(m.person.id); if (old) { old.el.remove(); this.remotes.delete(m.person.id); } if (m.person.id !== this.liveId) this.addRemote(m.person); break; }
+      case 'leave': { const r = this.remotes.get(m.id); if (r) { r.el.remove(); this.remotes.delete(m.id); } break; }
+      case 'away': { const r = this.remotes.get(m.id); if (r) { r.person.away = m.away || undefined; this.place(r); } break; }
+      case 'move': { const r = this.remotes.get(m.id); if (r) { r.person.away = undefined; r.to = { x: m.x, y: m.y }; r.left = m.face === 'left'; r.person.pose = 'stand'; this.place(r); } break; }
+      case 'pose': { const r = this.remotes.get(m.id); if (r) { r.person.pose = m.pose; r.to = undefined; if (m.pose === 'cheer') this.remoteCheer(r); this.place(r); } break; }
+      case 'petMood': this.mood(m.pet, m.mood, m.mood === 'new' ? 2200 : 1600, m.mood !== 'new'); break;
+      case 'you': this.me.at = { x: m.x, y: m.y }; this.me.to = undefined; this.sentAt = { ...this.me.at }; this.el.querySelector<HTMLElement>('.home-marker')!.hidden = true; this.place(this.me); break;
+      case 'room': {
+        this.setPets(m.pets, m.now);
+        // A guest reads the owner's new layout (the room only says it changed).
+        const v = this.visiting; const port = this.guestbookPort;
+        if (v && port) void port.homeVisit(v.ref).then(out => {
+          const view = out.kind === 'ok' ? parseHomeVisit(out.value.home, this.map, this.heroIds()) : undefined;
+          if (view && this.visiting === v && this.profile) { v.view = view; this.setPets(m.pets, m.now); this.update(this.profile); }
+        });
+        break;
+      }
+      case 'pong': case 'refused': break;
+    }
+    this.drawLive();
+  }
+  private setPets(pets: LivePets, now: number): void {
+    this.petClock = { routes: new Map(pets.kinds.map(k => [k, new PetRoute(pets.seed, k, this.blocks)])), t0: pets.t0, offset: now - Date.now(), kinds: pets.kinds };
+    if (this.profile) this.update(this.profile);
+  }
+  private addRemote(p: LivePerson): void {
+    const actors = this.el!.querySelector('#pet-home-actors')!;
+    const el = document.createElement('div'); el.className = 'home-avatar remote'; el.dataset.person = p.id; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = `<span class="home-shadow"></span>${avatarHtml(p.hero)}<span class="home-sparkle"></span><span class="home-name${p.role === 'owner' ? ' owner' : ''}">${p.role === 'owner' ? '🏠 ' : ''}${esc(p.handle)}</span>`;
+    el.classList.toggle('drawn', !!DRAWN[p.hero]);
+    actors.append(el);
+    const r: Remote = { remote: true, el, person: { ...p }, at: { x: p.x, y: p.y }, speed: WALK_SPEED, left: p.face === 'left' };
+    this.remotes.set(p.id, r); this.place(r);
+  }
+  // Between updates the others glide toward their last reported spot, a little faster than walking so they keep up.
+  private glide(r: Remote, dt: number): void {
+    if (r.cheer !== undefined) { r.cheer -= dt; if (r.cheer <= 0) { r.cheer = undefined; r.el.classList.remove('cheering'); if (r.person.pose === 'cheer') r.person.pose = 'stand'; this.place(r); } }
+    if (!r.to) return;
+    const d = Math.hypot(r.to.x - r.at.x, r.to.y - r.at.y);
+    if (d < .05 || this.reduced.matches) { r.at = r.to; r.to = undefined; this.place(r); return; }
+    const speed = Math.max(WALK_SPEED, d / (LIVE.sendEveryMs / 1000 * 2)); const k = Math.min(1, speed * dt / d);
+    r.at = { x: r.at.x + (r.to.x - r.at.x) * k, y: r.at.y + (r.to.y - r.at.y) * k }; if (k >= 1) r.to = undefined; this.place(r);
+  }
+  private remoteCheer(r: Remote): void {
+    r.el.classList.remove('cheering'); void r.el.offsetWidth; r.el.classList.add('cheering'); r.cheer = 1.1;
+    for (const a of this.pets.values()) if (Math.hypot(a.at.x - r.at.x, (a.at.y - r.at.y) * 1.6) < 40) this.mood(a.kind, 'joy', 1500, true);
+  }
+  // My position goes out while I walk (at most every `LIVE.sendEveryMs`) and once when I stop.
+  private sendMove(now: number): void {
+    const me = this.me; const live = this.live; if (!me || !live?.connected || !this.liveId) return;
+    const at = this.sentAt; if (at && Math.abs(at.x - me.at.x) < .01 && Math.abs(at.y - me.at.y) < .01) return;
+    if (me.to && now - this.lastSent < LIVE.sendEveryMs) return;
+    const r2 = (n: number) => Math.round(n * 100) / 100;
+    live.send({ t: 'move', x: r2(me.at.x), y: r2(me.at.y), face: me.left ? 'left' : 'right' }); this.lastSent = now; this.sentAt = { ...me.at };
+  }
+  private sendPose(pose: LivePose): void { this.sendMove(performance.now() + LIVE.sendEveryMs); this.live?.send({ t: 'pose', pose }); }
 
   private opener(v: PetHomeView | undefined): string { return v === 'hero' ? '#pet-home-hero' : v === 'guestbook' ? '#pet-home-book' : `#home-${v}`; }
   private focusIn(sel: string): void { this.el?.querySelector<HTMLElement>(sel)?.focus({ preventScroll: true }); }
