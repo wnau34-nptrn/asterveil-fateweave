@@ -100,6 +100,17 @@ export function storeFurniture(initial: Profile, maps: readonly MapDefinition[],
   const { profile, home } = writable(initial, map.home); home.placed = home.placed.filter(p => p.uid !== uid);
   return { profile, event: { type: 'homeChanged', change: 'store' } };
 }
+// v76: the room's backdrop (free, cosmetic); the default one is stored as nothing.
+export const backdropOf = (profile: Pick<Profile, 'home'>, rules: HomeRules): string => {
+  const id = profile.home?.backdrop; return rules.backdrops.some(b => b.id === id) ? id! : rules.backdrops[0]!.id;
+};
+export function setHomeBackdrop(initial: Profile, maps: readonly MapDefinition[], map: MapDefinition, id: string): ProfileResult {
+  if (!featureOpen(initial, maps, 'pets')) return blocked(initial, 'locked');
+  if (!map.home.backdrops.some(b => b.id === id)) return blocked(initial, 'unknown');
+  const { profile, home } = writable(initial, map.home);
+  if (id === map.home.backdrops[0]!.id) delete home.backdrop; else home.backdrop = id;
+  return { profile, event: { type: 'homeChanged', change: 'backdrop' } };
+}
 // OD-64: the hero walking in the home is any company member (missing = Aegis, else the first member).
 export function setHomeHero(initial: Profile, maps: readonly MapDefinition[], map: MapDefinition, heroId: string): ProfileResult {
   if (!featureOpen(initial, maps, 'pets')) return blocked(initial, 'locked');

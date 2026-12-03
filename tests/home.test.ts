@@ -5,7 +5,7 @@ import { MAPS as maps } from '../src/content/world/maps';
 import { applyCommand, isRejected, parseCommand, type CommandContext } from '../src/core/command/game-command';
 import { sequenceSeeds } from '../src/core/command/seed-source';
 import { parseGame, SAVE_VERSION } from '../src/core/save/expedition-save';
-import { buyFurniture, buyReason, homeHeroOf, homeOf, moveFurniture, placeFurniture, placeReason, setHomeHero, setPetOut, storeFurniture, storedCount } from '../src/core/world/home';
+import { buyFurniture, buyReason, homeHeroOf, homeOf, moveFurniture, placeFurniture, placeReason, backdropOf, setHomeBackdrop, setHomeHero, setPetOut, storeFurniture, storedCount } from '../src/core/world/home';
 import { newProfile } from '../src/core/world/profile';
 import type { Profile } from '../src/core/world/types';
 import { ledgerRows } from '../src/server/ledger';
@@ -70,6 +70,21 @@ describe('pet home rules', () => {
     expect(p.pets!.chosen).toBe('meadow_fox');
     p = ok(setPetOut(p, maps, home, 'meadow_fox', true)).profile; expect(p.home!.recalled).toBeUndefined();
     expect(why(setPetOut(p, maps, home, 'thicket_piglet', false))).toBe('unowned');
+  });
+});
+
+describe('pet home backdrop (save v76)', () => {
+  const save = (p: Profile, version = SAVE_VERSION) => JSON.stringify({ version, profile: p, run: null });
+  it('switches freely and cosmetically; the default is stored as nothing; unknown ids are refused', () => {
+    let p = open(0); expect(backdropOf(p, r)).toBe('warm');
+    p = ok(setHomeBackdrop(p, maps, home, 'dusk')).profile; expect(backdropOf(p, r)).toBe('dusk'); expect(p.bank.gold).toBe(0);
+    expect(p.home!.backdrop).toBe('dusk');
+    p = ok(setHomeBackdrop(p, maps, home, 'warm')).profile; expect(p.home!.backdrop).toBeUndefined();
+    expect(why(setHomeBackdrop(p, maps, home, 'nope'))).toBe('unknown');
+    const q = ok(setHomeBackdrop(open(), maps, home, 'mint')).profile;
+    expect(parseGame(save(q), home, lookup, maps).profile.home!.backdrop).toBe('mint');
+    expect(parseGame(save(open(), 75), home, lookup, maps).profile.home).toBeUndefined(); // a v75 save has the default
+    for (const bad of ['nope', 'warm', 5]) { const f = structuredClone(q); (f.home as { backdrop: unknown }).backdrop = bad; expect(() => parseGame(save(f), home, lookup, maps)).toThrow(); }
   });
 });
 

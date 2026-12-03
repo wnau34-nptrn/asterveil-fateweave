@@ -2,7 +2,7 @@ import { sweep } from '../src/core/world/sweep';
 import { claimBoard } from '../src/core/world/board';
 import { gachaExchange, gachaPull } from '../src/core/world/gacha';
 import { choosePet, feedPet, hatchEgg } from '../src/core/world/pets';
-import { buyFurniture, moveFurniture, placeFurniture, setHomeHero, setPetOut, storeFurniture } from '../src/core/world/home';
+import { buyFurniture, moveFurniture, placeFurniture, setHomeBackdrop, setHomeHero, setPetOut, storeFurniture } from '../src/core/world/home';
 import { claimWorldBoss, worldBossAttempt } from '../src/core/world/world-boss';
 import { describe, expect, it } from 'vitest';
 import { encounterById as lookup } from '../src/content/encounters/catalog';
@@ -161,6 +161,7 @@ const CASES: Record<CommandKind, Case> = {
   moveFurniture: { game: petGame, cmd: { kind: 'moveFurniture', uid: 1, col: 5, row: 1, flip: true }, direct: g => moveFurniture(P(g), maps, home, 1, { col: 5, row: 1 }, true) },
   storeFurniture: { game: petGame, cmd: { kind: 'storeFurniture', uid: 2 }, direct: g => storeFurniture(P(g), maps, home, 2) },
   homeHero: { game: petGame, cmd: { kind: 'homeHero', heroId: 'guardian' }, direct: g => setHomeHero(P(g), maps, home, 'guardian') },
+  homeBackdrop: { game: petGame, cmd: { kind: 'homeBackdrop', id: 'dusk' }, direct: g => setHomeBackdrop(P(g), maps, home, 'dusk') },
   homePet: { game: () => { const g = petGame(); g.profile.pets!.owned.push({ kind: 'thicket_piglet', level: 1, exp: 0 }); return g; },
     cmd: { kind: 'homePet', pet: 'thicket_piglet', out: false }, direct: g => setPetOut(P(g), maps, home, 'thicket_piglet', false) },
   gachaExchange: { game: gachaGame, cmd: { kind: 'gachaExchange', heroId: 'kael', config: home.gacha.version }, direct: g => gachaExchange(P(g), maps, home, 'kael', home.gacha.version) },

@@ -158,7 +158,9 @@
 .home-room { position: absolute; inset: 0; cursor: pointer; }
 /* H2: ART-PET-HOME-001 room plate, composed for 390×844 and stretched to the frame so the % floor and prop boxes
    (src/core/world/pet-home.ts) stay where the art put them. Props anchor centre/bottom (NOTES.md of the package). */
-.home-backdrop { position: absolute; inset: 0; background: #6b3f26 center / 100% 100% no-repeat; }
+.home-backdrops .pet-release { grid-template-columns: 64px 1fr auto; }
+.home-bd-swatch { width: 64px; height: 36px; flex: none; border-radius: 8px; background: #6b3f26 center 28% / 300% auto no-repeat; border: 1px solid rgba(255, 255, 255, .25); }
+.home-backdrop { position: absolute; inset: 0; background: #6b3f26 center / 100% 100% no-repeat; transition: filter .25s; }
 .home-prop, .home-piece { position: absolute; transform: translate(-50%, -100%); pointer-events: none; user-select: none; height: auto; }
 .home-nest { left: 21.5%; top: 56%; width: 29%; aspect-ratio: 2 / 1; z-index: 555; }
 .home-nest img { position: absolute; inset: 0; width: 100%; height: 100%; }

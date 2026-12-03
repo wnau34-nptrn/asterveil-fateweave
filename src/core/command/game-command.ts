@@ -20,7 +20,7 @@ import { gachaExchange, gachaPull, pullReason } from '../world/gacha';
 import { claimWorldBoss, craftBossItem, worldBossAttempt, type WorldBossShared } from '../world/world-boss';
 import { raiseSkill, tradeTomes } from '../world/tomes';
 import { choosePet, feedPet, hatchEgg } from '../world/pets';
-import { buyFurniture, moveFurniture, placeFurniture, setHomeHero, setPetOut, storeFurniture } from '../world/home';
+import { buyFurniture, moveFurniture, placeFurniture, setHomeBackdrop, setHomeHero, setPetOut, storeFurniture } from '../world/home';
 import {
   EVENT_CHOICE_IDS, FURNITURE_IDS, GEAR_SLOTS, PET_IDS, POTION_IDS, SET_IDS, SHOP_ITEMS, TOME_LINES, TOME_SIZES, WB_BOSSES, type GearStat, type SetId, type WbBossId,
   type BoardTab, type Commander, type FurnitureId, type Direction, type EventChoice, type ExpeditionState, type GearSlot, type Lane, type MapDefinition, type PetFood, type PetKind, type Point,
@@ -107,6 +107,7 @@ export type CampCommand =
   | { kind: 'moveFurniture'; uid: number; col: number; row: number; flip: boolean }
   | { kind: 'storeFurniture'; uid: number }
   | { kind: 'homeHero'; heroId: string }
+  | { kind: 'homeBackdrop'; id: string }
   | { kind: 'homePet'; pet: PetKind; out: boolean }
   // `day` (P05-06): the device's calendar day, for the run's quest-board progress (missing = the run counts nowhere;
   // online the server's day is used and a device day is refused).
@@ -177,7 +178,7 @@ const SPECS: Record<CommandKind, Spec> = {
   gachaPull: { count: 'int', config: 'int' }, gachaExchange: { heroId: 'str', config: 'int' },
   hatchEgg: { pet: PET_IDS }, choosePet: { pet: opt(PET_IDS) }, feedPet: { pet: PET_IDS, bags: 'int', food: ['gold', 'shards'] },
   buyFurniture: { item: FURNITURE_IDS }, placeFurniture: { item: FURNITURE_IDS, col: 'int', row: 'int', flip: 'bool' },
-  moveFurniture: { uid: 'int', col: 'int', row: 'int', flip: 'bool' }, storeFurniture: { uid: 'int' }, homeHero: { heroId: 'str' }, homePet: { pet: PET_IDS, out: 'bool' },
+  moveFurniture: { uid: 'int', col: 'int', row: 'int', flip: 'bool' }, storeFurniture: { uid: 'int' }, homeHero: { heroId: 'str' }, homeBackdrop: { id: 'str' }, homePet: { pet: PET_IDS, out: 'bool' },
   depart: { mapId: opt('str'), hard: 'bool', day: opt('int') },
   move: { dir: DIRECTIONS }, mine: { action: MINE_ACTIONS }, travel: { to: 'point' }, rest: {}, waitTide: {}, revive: { heroId: 'str' }, swapMembers: { a: 'str', b: 'str' },
   setLane: { heroId: 'str', lane: LANES, other: opt('str') }, moveMember: { heroId: 'str' }, runPreset: { slot: 'int' }, withdraw: {}, openChest: {},
@@ -332,6 +333,7 @@ function applyCampCommand(game: Game | null, cmd: CampCommand, ctx: CommandConte
     case 'moveFurniture': return camp(moveFurniture(p, maps, map, cmd.uid, { col: cmd.col, row: cmd.row }, cmd.flip), 'homeChanged');
     case 'storeFurniture': return camp(storeFurniture(p, maps, map, cmd.uid), 'homeChanged');
     case 'homeHero': return camp(setHomeHero(p, maps, map, cmd.heroId), 'homeChanged');
+    case 'homeBackdrop': return camp(setHomeBackdrop(p, maps, map, cmd.id), 'homeChanged');
     case 'homePet': return camp(setPetOut(p, maps, map, cmd.pet, cmd.out), 'homeChanged');
     case 'depart': {
       if (departureBlocked(p)) return reject('storage');
