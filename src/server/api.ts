@@ -2,7 +2,9 @@ import { CHANNELS, dmChannel, WORLD_CHANNEL, type ChannelKind } from '../core/ch
 import { formatFriendCode, FRIEND_LIMITS, FRIEND_REF } from '../core/chat/friends';
 import { chatHandle } from './chat';
 import { deleteGuestbook, guestbook, writeGuestbook } from './home';
-import { GUESTBOOK } from '../core/world/home-visit';
+import { GUESTBOOK, type HomeVisitView } from '../core/world/home-visit';
+import { BEARER_PROTOCOL, LIVE, LIVE_PROTOCOL, type LiveRefusal } from '../core/world/home-live';
+import { JOIN_HEADER, type JoinInfo } from './home-room';
 import { filterChat } from '../core/chat/filter';
 import { blockByRef, cancelRequest, friendCode, friendOverview, mutualFriend, removeFriend, requestByCode, respondRequest, unblock } from './friends';
 import { checkUpload, MAX_PAYLOAD_BYTES } from '../core/cloud/cloud-save';
@@ -54,6 +56,9 @@ export interface ApiDeps {
   // OD-56 friends and private chat (`FRIENDS` = on | off; absent counts as on). Off: the friend routes and the private
   // channel answer 403 `friends_off`; the world chat is unchanged.
   friends?: boolean;
+  // PET-HOME H5 live rooms (`PET_HOME` = on; absent or anything else: off, 403 `live_off`): one `HomeRoom` object per home.
+  petHome?: boolean;
+  homeRoom?(owner: string): AccountGame;
 }
 export type ChatWrite = 'all' | 'linked' | 'off';
 
@@ -129,7 +134,10 @@ export async function handle(request: Request, deps: ApiDeps): Promise<Response>
   if (!path.startsWith('/v1/')) return error('not_found', 404);
   const corsHeaders = cors(request, deps);
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...corsHeaders, 'Cache-Control': 'no-store' } });
-  return withHeaders(await route(request, path, deps), corsHeaders);
+  const out = await route(request, path, deps);
+  // A live room's accepted upgrade goes back as the room made it (a 101 cannot be copied).
+  if (out.status === 101 || (out as Response & { webSocket?: unknown }).webSocket) return out;
+  return withHeaders(out, corsHeaders);
 }
 
 const ROUTES: Record<string, 'GET' | 'POST'> = {
@@ -140,13 +148,13 @@ const ROUTES: Record<string, 'GET' | 'POST'> = {
   '/v1/chat': 'GET', '/v1/chat/send': 'POST', '/v1/chat/report': 'POST', '/v1/admin/chat': 'GET', '/v1/admin/chat/hide': 'POST', '/v1/admin/chat/mute': 'POST',
   '/v1/friends': 'GET', '/v1/friends/request': 'POST', '/v1/friends/respond': 'POST', '/v1/friends/cancel': 'POST', '/v1/friends/remove': 'POST',
   '/v1/friends/block': 'POST', '/v1/friends/unblock': 'POST', '/v1/friends/code': 'POST',
-  '/v1/home/visit': 'GET', '/v1/home/guestbook': 'GET', '/v1/home/guestbook/write': 'POST', '/v1/home/guestbook/delete': 'POST',
+  '/v1/home/visit': 'GET', '/v1/home/guestbook': 'GET', '/v1/home/guestbook/write': 'POST', '/v1/home/guestbook/delete': 'POST', '/v1/home/room': 'GET',
 };
 const ACCOUNT_ROUTES = new Set(['/v1/account', '/v1/link', '/v1/signin', '/v1/recovery-code', '/v1/recover', '/v1/sessions/revoke', '/v1/account/delete', '/v1/account/cancel',
   '/v1/token/rotate', '/v1/telemetry', '/v1/feedback', '/v1/admin/telemetry', '/v1/admin/feedback',
   '/v1/chat', '/v1/chat/send', '/v1/chat/report', '/v1/admin/chat', '/v1/admin/chat/hide', '/v1/admin/chat/mute',
   '/v1/friends', '/v1/friends/request', '/v1/friends/respond', '/v1/friends/cancel', '/v1/friends/remove', '/v1/friends/block', '/v1/friends/unblock', '/v1/friends/code',
-  '/v1/home/visit', '/v1/home/guestbook', '/v1/home/guestbook/write', '/v1/home/guestbook/delete']);
+  '/v1/home/visit', '/v1/home/guestbook', '/v1/home/guestbook/write', '/v1/home/guestbook/delete', '/v1/home/room']);
 // P09-02g: what a `deleting` account may still do (read the account, cancel, sign devices out; P09-03: keep its
 // credential fresh and report errors).
 const WHILE_DELETING = new Set(['/v1/account', '/v1/account/cancel', '/v1/sessions/revoke', '/v1/account/delete', '/v1/token/rotate', '/v1/telemetry']);
@@ -361,7 +369,8 @@ async function accountRoute(request: Request, path: string, deps: ApiDeps, now: 
     if (out === 'not_linked') return error('not_linked', 404);
     return json({ accountId: out });
   }
-  const auth = await authenticateAccount(deps.db, request.headers.get('Authorization'), now);
+  // A browser cannot set headers on a WebSocket: the live room's token comes as a subprotocol (`roomBearer`).
+  const auth = await authenticateAccount(deps.db, path === '/v1/home/room' ? roomBearer(request) : request.headers.get('Authorization'), now);
   if (!auth) return error('unauthorized', 401, { 'WWW-Authenticate': 'Bearer' });
   const accountId = auth.accountId;
   if (path.startsWith('/v1/chat') || path.startsWith('/v1/admin/chat')) return chatRoute(request, path, accountId, auth.status, ip, deps, now);
@@ -627,12 +636,13 @@ async function homeRoute(request: Request, path: string, accountId: string, stat
     return await mutualFriend(deps.db, accountId, ref) ?? error('not_friends', 403);
   };
   // The owner's home, from their account object; a home not unlocked yet (pets locked) is closed to visitors.
-  const homeOf = async (other: string): Promise<{ open: boolean } | Response> => {
+  const homeOf = async (other: string): Promise<HomeVisitView | Response> => {
     const answer = await deps.game(other).fetch(new Request('https://game/home'));
     if (!answer.ok) return error('home_unavailable', 503);
-    const home = await answer.json() as { open: boolean };
+    const home = await answer.json() as HomeVisitView;
     return home.open ? home : error('home_closed', 404);
   };
+  if (path === '/v1/home/room') return roomRoute(request, accountId, deps, now, owner, homeOf);
   if (request.method === 'GET') {
     if (!deps.limiter.allow(`homeread:${accountId}`, GUESTBOOK.readsPerSecond, 1000, now)) return limited(1);
     const friend = new URL(request.url).searchParams.get('friend');
@@ -662,4 +672,43 @@ async function homeRoute(request: Request, path: string, accountId: string, stat
   if (!filtered.ok) return error(filtered.error, 400);
   const out = await writeGuestbook(deps.db, other, accountId, filtered.text, now);
   return out === 'written' ? json({ ok: true, text: filtered.text }, 201) : error('daily_limit', 429);
+}
+
+// PET-HOME H5 (OD-64, docs/design/PET_HOME_PLAN_TH.md §H5): the live room. `GET /v1/home/room` (a WebSocket upgrade;
+// `?friend=<ref>` for a friend's home, none for one's own) with the token in the subprotocols
+// (`fateweave.home`, `bearer.<token>`). The Worker checks everything before the room sees the request: the switch, the
+// friendship (the same 403 `not_friends` whatever the reason), that the home is open, and the join pace; then the
+// home's room object takes the socket with who is coming (`JoinInfo`: the account stays inside the server, the room
+// shows a chat handle and the visitor's own home hero).
+export function roomBearer(request: Request): string | null {
+  const offered = (request.headers.get('Sec-WebSocket-Protocol') ?? '').split(',').map(p => p.trim());
+  if (!offered.includes(LIVE_PROTOCOL)) return null;
+  const bearer = offered.find(p => p.startsWith(BEARER_PROTOCOL));
+  return bearer ? `Bearer ${bearer.slice(BEARER_PROTOCOL.length)}` : null;
+}
+async function roomRoute(request: Request, accountId: string, deps: ApiDeps, now: number,
+  owner: (ref: string) => Promise<string | Response>, homeOf: (other: string) => Promise<HomeVisitView | Response>): Promise<Response> {
+  if (!deps.petHome || !deps.homeRoom) return error('live_off', 403);
+  if ((request.headers.get('Upgrade') ?? '').toLowerCase() !== 'websocket') return error('upgrade_required', 426);
+  const origin = request.headers.get('Origin');
+  if (origin && !deps.allowedOrigins.includes(origin)) return error('forbidden_origin', 403);
+  if (!await allowed(deps, `homeroom:${accountId}`, LIVE.joinsPerMinute, 60_000, now)) return limited(60);
+  const friend = new URL(request.url).searchParams.get('friend');
+  const ownerId = friend === null ? accountId : await owner(friend); if (ownerId instanceof Response) return ownerId;
+  const home = await homeOf(ownerId); if (home instanceof Response) return home;
+  // The visitor walks in as their own home hero (their own home's view, which the account object builds).
+  let hero = home.hero;
+  if (ownerId !== accountId) {
+    const mine = await deps.game(accountId).fetch(new Request('https://game/home'));
+    if (!mine.ok) return error('home_unavailable', 503);
+    hero = (await mine.json() as HomeVisitView).hero;
+  }
+  const join: JoinInfo = { owner: ownerId, account: accountId, role: ownerId === accountId ? 'owner' : 'guest', handle: await chatHandle(accountId), hero };
+  return deps.homeRoom(ownerId).fetch(new Request('https://room/join', { headers: { Upgrade: 'websocket', [JOIN_HEADER]: encodeURIComponent(JSON.stringify(join)) } }));
+}
+// A refused upgrade (any answer but 101) becomes this reason on the socket the browser sees (`worker.ts`).
+export function roomRefusal(status: number, code: string | undefined): LiveRefusal {
+  if (status === 401) return 'unauthorized';
+  if (status === 429) return 'rate_limited';
+  return code === 'not_friends' || code === 'home_closed' || code === 'live_off' || code === 'friends_off' ? code : 'closed';
 }

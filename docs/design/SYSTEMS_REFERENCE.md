@@ -8,6 +8,7 @@ These owner-scoped rules still apply. They were moved here verbatim so CLAUDE.md
 - Rules `core/world/home.ts` (pure): buy (gold, cosmetic only), place/move/flip/store on a 12×6 grid with `placeReason` (bounds, nest, overlap, door, every free cell reachable from the door, max pieces), home hero, resting pets. Content `gameRules.home` (draft prices). Commands `buyFurniture`/`placeFurniture`/`moveFurniture`/`storeFurniture`/`homeHero`/`homePet`; ledger `home:buy:<serial>`.
 - Save v75 `profile.home` (missing = starter room); validated piece by piece on load.
 - H4 visits (mutual friends, `FRIENDS` switch): `core/world/home-visit.ts` (view sent to visitors: layout, hero, pets out, egg; `open` = pets unlocked), account object `/home`, Worker `/v1/home/visit|guestbook|guestbook/write|guestbook/delete` (`server/home.ts`, D1 `home_guestbook` migration 0008, purge with either account). Entry: friends tab 🏠 → `GameShell.visitHome` → `PetHome.visit` (read-only, 📖 guestbook).
+- H5 live room (`PET_HOME=on` switch, OD-64 ≤4 guests): protocol/movement check/pet route `core/world/home-live.ts`, room `server/home-room.ts` (`HomeRoom` DO, hibernation, migration v5), Worker `GET /v1/home/room` (token as subprotocol, refusals as a socket), device `ui/home-live-link.ts` + `PetHome` live methods. Plan §H5.
 
 ## Pets — OD-63 2026-11-28 (PET-1 eggs/hatch/choose, save v71; PET-2 map blessings)
 

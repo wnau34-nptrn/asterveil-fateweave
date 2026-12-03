@@ -283,3 +283,12 @@
 .home-book-entry { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; padding: 8px 10px; border-radius: 12px; background: #10233a99; border: 1px solid #ffffff1f; }
 .home-book-entry p { margin: 0; grid-column: 1; overflow-wrap: anywhere; } .home-book-entry small { opacity: .75; }
 .home-book-entry button { grid-column: 2; grid-row: 1 / span 2; min-height: 44px; }
+
+/* PET-HOME H5 live room: the status pill under the hint, others' name tags, and someone whose connection dropped. */
+.home-live { position: absolute; left: 50%; top: calc(max(12px, var(--safe-top, 0px)) + 88px); transform: translateX(-50%); z-index: 2000; margin: 0; padding: 3px 12px; font-size: 13px; white-space: nowrap; pointer-events: none; }
+.home-live[data-live="off"] { color: #f4c9a0; }
+.pet-home.panel-open .home-live { display: none; }
+.home-avatar .home-name { position: absolute; left: 50%; top: -6px; transform: translateX(-50%) scale(calc(1 / var(--depth, 1))); padding: 1px 8px; border-radius: 9px; background: #0b1430d0;
+  color: #f2e6c8; font-size: 12px; line-height: 18px; white-space: nowrap; box-shadow: inset 0 0 0 1px #d9bf8666; pointer-events: none; }
+.home-avatar .home-name.owner { background: #3a2a0ee0; color: #ffe7a8; }
+.home-avatar.remote.away { opacity: .45; filter: grayscale(.6); }

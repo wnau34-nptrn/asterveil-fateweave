@@ -12,6 +12,9 @@ import { currentActorId, resolveCommand } from '../../src/core/battle/engine';
 import type { Command } from '../../src/core/battle/types';
 import type { Game } from '../../src/core/save/expedition-save';
 import { battleData, battleState } from '../../src/core/world/world';
+import { HomeRoomHost, joinInfo, type RoomSocket, type RoomStore, type SocketTag } from '../../src/server/home-room';
+import type { ServerMessage } from '../../src/core/world/home-live';
+import type { HomeVisitView } from '../../src/core/world/home-visit';
 
 // The P09-02b Worker and per-account Durable Object in Node: real SQLite (node:sqlite) stands in for D1 and the Durable
 // Object's SQL storage. Shared by tests/server-api.test.ts and tests/server-client.test.ts.
@@ -52,7 +55,37 @@ export function fakeDurableState(): DurableStateLike & { db: DatabaseSync } {
   };
 }
 
-export interface Server { deps: ApiDeps; d1: ReturnType<typeof fakeD1>; objects: Map<string, { host: GameHost; state: ReturnType<typeof fakeDurableState>; limiter: RateLimiter }>; clock: { t: number }; boss: { host: WorldBossHost; up: boolean }; chat: { host: ChatHost; up: boolean; state: ReturnType<typeof fakeDurableState> } }
+// PET-HOME H5: a live room's server end in Node. `sent` holds what the room told this device; `listen` forwards it (the
+// Playwright spec bridges it to the page's WebSocket). The tag goes through JSON like a hibernated attachment.
+export class FakeRoomSocket implements RoomSocket {
+  sent: ServerMessage[] = []; closedWith: { code: number; reason: string } | undefined;
+  private t: string | null = null; private listener: ((text: string) => void) | undefined; private closer: ((code: number, reason: string) => void) | undefined;
+  constructor(readonly room: FakeRoom) {}
+  send(text: string): void { if (this.closedWith) throw new Error('closed'); this.sent.push(JSON.parse(text) as ServerMessage); this.listener?.(text); }
+  close(code: number, reason: string): void { if (this.closedWith) return; this.closedWith = { code, reason }; this.closer?.(code, reason); }
+  tag(): SocketTag | null { return this.t ? JSON.parse(this.t) as SocketTag : null; }
+  setTag(tag: SocketTag): void { this.t = JSON.stringify(tag); }
+  listen(onText: (text: string) => void, onClose: (code: number, reason: string) => void): void { for (const m of this.sent) onText(JSON.stringify(m)); this.listener = onText; this.closer = onClose; }
+  // The device sends / goes away (1000 = left the home; anything else = the connection dropped).
+  say(m: unknown): Promise<void> { return this.room.host.message(this, typeof m === 'string' ? m : JSON.stringify(m)); }
+  async drop(code = 1006): Promise<void> { if (this.closedWith) return; this.closedWith = { code, reason: '' }; await this.room.host.closed(this, code); }
+  last<T extends ServerMessage['t']>(t: T): Extract<ServerMessage, { t: T }> | undefined { return [...this.sent].reverse().find(m => m.t === t) as Extract<ServerMessage, { t: T }> | undefined; }
+}
+export interface FakeRoom { host: HomeRoomHost; sockets: FakeRoomSocket[]; store: Map<string, unknown>; alarmAt: { at?: number } }
+function fakeRoom(s: Pick<Server, 'deps' | 'clock'>, ids: () => number, context: GameContext): FakeRoom {
+  const store = new Map<string, unknown>(); const alarmAt: { at?: number } = {};
+  const kv: RoomStore = {
+    get: async <T>(k: string) => (store.has(k) ? JSON.parse(JSON.stringify(store.get(k))) as T : undefined),
+    put: async (k, v) => { store.set(k, JSON.parse(JSON.stringify(v))); }, delete: async k => { store.delete(k); }, setAlarm: async at => { alarmAt.at = at; },
+  };
+  const room: FakeRoom = { host: undefined as unknown as HomeRoomHost, sockets: [], store, alarmAt };
+  room.host = new HomeRoomHost(kv, () => room.sockets.filter(x => !x.closedWith), async owner => {
+    const r = await s.deps.game(owner).fetch(new Request('https://game/home')); return r.ok ? await r.json() as HomeVisitView : null;
+  }, context.home.home, () => s.clock.t, ids);
+  return room;
+}
+
+export interface Server { rooms: Map<string, FakeRoom>; deps: ApiDeps; d1: ReturnType<typeof fakeD1>; objects: Map<string, { host: GameHost; state: ReturnType<typeof fakeDurableState>; limiter: RateLimiter }>; clock: { t: number }; boss: { host: WorldBossHost; up: boolean }; chat: { host: ChatHost; up: boolean; state: ReturnType<typeof fakeDurableState> } }
 export function server(seeds: number[] = [11, 22, 33, 44, 55, 66, 77, 88, 99], contentVersion = VERSION, context: GameContext = GAME_CONTEXT): Server {
   const d1 = fakeD1(); const objects: Server['objects'] = new Map(); const clock = { t: 1_000_000 };
   const draw = sequenceSeeds(seeds);
@@ -73,7 +106,24 @@ export function server(seeds: number[] = [11, 22, 33, 44, 55, 66, 77, 88, 99], c
       return { fetch: (r: Request) => handleAccountRequest(host, r, { limiter, limits: LIMITS, now: () => clock.t, purge: async () => { objects.delete(accountId); } }) };
     },
   };
-  return { deps, d1, objects, clock, boss, chat };
+  // PET-HOME H5: one fake room per home; an accepted join answers 200 with the server end as `webSocket` (Node cannot make
+  // a 101 response), which `handle` passes through untouched like the real upgrade.
+  const rooms: Server['rooms'] = new Map(); let n = 0; const ids = () => ((n = (n * 1103515245 + 12345) >>> 0) / 2 ** 32);
+  deps.petHome = true;
+  deps.homeRoom = owner => ({
+    fetch: async (r: Request) => {
+      let room = rooms.get(owner); if (!room) { room = fakeRoom({ deps, clock }, ids, context); rooms.set(owner, room); }
+      const info = joinInfo(r); if (!info) return Response.json({ error: 'not_found' }, { status: 404 });
+      const socket = new FakeRoomSocket(room); room.sockets.push(socket);
+      await room.host.join(socket, info);
+      return Object.assign(new Response(null, { status: 200 }), { webSocket: socket });
+    },
+  });
+  return { deps, d1, objects, clock, boss, chat, rooms };
+}
+// The room's alarm, when it is due on the fake clock.
+export async function fireRoomAlarms(s: Server): Promise<void> {
+  for (const room of s.rooms.values()) if (room.alarmAt.at !== undefined && room.alarmAt.at <= s.clock.t) { room.alarmAt.at = undefined; await room.host.alarm(); }
 }
 
 // P09-02f: the owner makes an account an admin with a D1 row (`wrangler d1 execute`); tests do the same.
