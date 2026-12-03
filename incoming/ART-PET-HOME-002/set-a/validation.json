@@ -1,0 +1,539 @@
+{
+  "manifestCoverage": "All files except validation.json, checked separately after fetch.",
+  "files": {
+    "NOTES.md": {
+      "sha256": "0544e9ffe10c232adab31d7b90a93e7721367bb69a6ab046da2c17b8c36e416b",
+      "bytes": 3622
+    },
+    "build_assets.py": {
+      "sha256": "de0f9cfbbe0196cf96af9d37dadde997455cb784f0799b06f12625823078c61a",
+      "bytes": 24036
+    },
+    "preview-390/aegis-edges-dark.png": {
+      "sha256": "f151e11d69c96da28b70f6d8bf1156dd6e50170fa6b2746282780ed4bcafe1bc",
+      "bytes": 155772,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/aegis-edges-light.png": {
+      "sha256": "f5c2222e379984889a3bba5c9a2d6fcd1e47a0588d019527323663f5330e1710",
+      "bytes": 158180,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/aegis-sit.png": {
+      "sha256": "faa9daa185c9ffa038742b6a610ed75526ffabb3a55241bd64abb21b10e1b9e4",
+      "bytes": 20362,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/aegis-sit.webp": {
+      "sha256": "467bde8bdebfedf1e6675ba75ef4954953ca2d37e0266899f5c3c97224fe3329",
+      "bytes": 44832,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 2
+    },
+    "preview-390/aegis-walk.png": {
+      "sha256": "cf4a05eb090801015c227ef55f6bfee56e081ce47a8de1638873338b656febbc",
+      "bytes": 22069,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/aegis-walk.webp": {
+      "sha256": "efca75053f2b1aae278a8c544b86047dc295cbb3e662f581c33b6b86d620646b",
+      "bytes": 125096,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 6
+    },
+    "preview-390/eira-edges-dark.png": {
+      "sha256": "02a2d9f9e1b1fc19286f62308530686e23c76c1786728087765a59b93c44c4a6",
+      "bytes": 188984,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/eira-edges-light.png": {
+      "sha256": "63607fccaef0bfaeb0949ee42e39f6fad1615632154ad2ad6a9ba14e4c478938",
+      "bytes": 189603,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/eira-sit.png": {
+      "sha256": "89cf32c626398dcfef480f114f73f524e3bfda19a91e5c94bbfff651a4f96c3f",
+      "bytes": 24593,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/eira-sit.webp": {
+      "sha256": "11a94013ed33669b9ac4d20b480adac5b2363aacd3db036dd17000e90aa9fd51",
+      "bytes": 52588,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 2
+    },
+    "preview-390/eira-walk.png": {
+      "sha256": "394435ec2a377968b19a4eeb26f0cfb8a799850ac6f384315a798e75a6109fb0",
+      "bytes": 25142,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/eira-walk.webp": {
+      "sha256": "5cf865248adfeb973d76509e85f99933803e399ecbdf6962881e2d961cd5c1c9",
+      "bytes": 149194,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 6
+    },
+    "preview-390/lyra-edges-dark.png": {
+      "sha256": "2f832a4d84c063122fbfc190dab9860ffb08cc6630702ca3c29a1021ab9d4d9a",
+      "bytes": 163334,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/lyra-edges-light.png": {
+      "sha256": "1fc5fe5f7a7dc2039744a96785a3820fc662aad79d172028c8e63724a5fe6d5f",
+      "bytes": 169082,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/lyra-sit.png": {
+      "sha256": "aa950498d77439748940e877b023ab7ad1cc3e2714923d410c8dc525ce8d1c68",
+      "bytes": 22579,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/lyra-sit.webp": {
+      "sha256": "20374dc991dbe886b2e270f6e24c2f7c433e73d0363ad94cb3698501f63f56c4",
+      "bytes": 49074,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 2
+    },
+    "preview-390/lyra-walk.png": {
+      "sha256": "a48074a4c6c038db07923bfd1a519a9ba3e8e69f35784cef871b3355bcc1f5b3",
+      "bytes": 21723,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/lyra-walk.webp": {
+      "sha256": "f440e377a89e503866b1906a601a5603eedafcd2476c8f3fc3a501c9333f7657",
+      "bytes": 130208,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 6
+    },
+    "preview-390/seren-edges-dark.png": {
+      "sha256": "406bb03c0ffcc7eba598cb94bcb218ea40f2353d3861da20920ef34ac37bff18",
+      "bytes": 161767,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/seren-edges-light.png": {
+      "sha256": "c25b00ea9a855fc9dcfe73a949d32090d63ec6cf1480a0ec0a0b2383c64c373e",
+      "bytes": 165752,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/seren-sit.png": {
+      "sha256": "bff865069164ccf6681c731f6f2b8dfe2d45544e26f66256e589c9354dc3062f",
+      "bytes": 20734,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/seren-sit.webp": {
+      "sha256": "4c0c6e8cc47c65b9ee1ae20b30ed223e0779f45356dacde400b28fc5030abdfa",
+      "bytes": 46494,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 2
+    },
+    "preview-390/seren-walk.png": {
+      "sha256": "36fe21e474fe8a578a1e3641beb2cbe4ebba6aae544af2dbf6cc7c18269eae10",
+      "bytes": 21553,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/seren-walk.webp": {
+      "sha256": "cfc603d4074c2e2f7e248e846a7e0ea2a8f4c069bfc154a09886f4ea58e72eeb",
+      "bytes": 123266,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 6
+    },
+    "preview-390/set-a-sit-review.png": {
+      "sha256": "6a4fd440b417eb1d98f785b83af1cf12c84e16e1edb87b0a3a2f5cfb57076778",
+      "bytes": 170476,
+      "size": [
+        390,
+        744
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/set-a-walk-loop.webp": {
+      "sha256": "1c10a0fba068694059b8ee490c5f2c4a3a537f7ea11637ecfb4ae1006d356ba0",
+      "bytes": 594448,
+      "size": [
+        390,
+        342
+      ],
+      "mode": "RGBA",
+      "frames": 6
+    },
+    "prompts.json": {
+      "sha256": "a4b85b63e8a678a20fa7646cd2a85a842d374deb2746cfc6afe57332989cbe43",
+      "bytes": 16810
+    },
+    "props/aegis-shield.png": {
+      "sha256": "2b6c4a3e56b7065117798700ac10f70cbd57f11f45be68ccdc910dcc68af6009",
+      "bytes": 80246,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "props/aegis-sword.png": {
+      "sha256": "2f55cc3419c4a5b717ea0a0a586bd3b3c7d1547d0df9d0ae86799026ce6fd208",
+      "bytes": 30043,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "props/eira-staff.png": {
+      "sha256": "46e808162d0644c3dd61660e7b68e21eb584b22f7134c030ed86b17744a7c796",
+      "bytes": 50897,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "props/lyra-greatsword.png": {
+      "sha256": "8fe3ec383728d074473fd2612ee48fd74e3dc975addab15d02c156bb813716e4",
+      "bytes": 51749,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "props/seren-staff.png": {
+      "sha256": "35f4d71cbc71adfc9d35d5a9ec63f7915945fb6585408059e7da21ed24e8ea64",
+      "bytes": 74377,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "raw/aegis-keys.png": {
+      "sha256": "7063843346454afb07e694e32cfbebdad8cb1d9b1b0f553daabaf795371fc778",
+      "bytes": 1976471,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/aegis-transitions.png": {
+      "sha256": "77fc3cf286daf13c160c8bd63d2e4a8664f8628d4fe1934975c581de421b0bd2",
+      "bytes": 2029263,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/eira-keys.png": {
+      "sha256": "93165be039c99db5e032ebe31fd018d0fca83a3909e6868167d7a29eb9e6ec75",
+      "bytes": 2170340,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/eira-transitions.png": {
+      "sha256": "f1745976de1f7730129226421d5c9459a9aa0203f70dde89de928ae20edf67c1",
+      "bytes": 2289020,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/lyra-keys.png": {
+      "sha256": "11b41b9509c3a7153119a95b7194f266cb24c7e96d0989b30b49212f724d7a75",
+      "bytes": 2016704,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/lyra-transitions.png": {
+      "sha256": "7f5c52e1628eb15dc0db8a650fe4ceeeb51e4b0f1231e30545bbd77800c87ac8",
+      "bytes": 2059629,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/seren-keys.png": {
+      "sha256": "8a74aa326839394320583c3a03a9db9c3737a2122fbef4c280573ccd8412a65e",
+      "bytes": 1975262,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/seren-transitions.png": {
+      "sha256": "f7ecf6ecda8cfbf7a5bb3a0e695a8ad2eb0f773fdec261a2438c7c00d6986af9",
+      "bytes": 2176550,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "rig.json": {
+      "sha256": "099f2f60264640093630fb4bd2d21bbcf38fbf3815e6d111bfe965c16d4b054a",
+      "bytes": 19863
+    },
+    "seeds/aegis.png": {
+      "sha256": "0e888a0d889c61f2e4005361d43121e13478944cd3438a9ed6ca3578ee0dbaff",
+      "bytes": 420757,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "seeds/eira.png": {
+      "sha256": "89ae5c46336cefb82325e170ad1c0abffc2848fe18d2cc86073b935467864b4b",
+      "bytes": 521897,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "seeds/lyra.png": {
+      "sha256": "a0d462ce8c0469fab74e267b14e7dc73fd43fc53330a648704d63ac8a086ad3e",
+      "bytes": 434095,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "seeds/seren.png": {
+      "sha256": "0298b7eeffbdaee5937847c7071e654286d2c2631a5f6d7bbea1598db72a6c0d",
+      "bytes": 501349,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "seeds.json": {
+      "sha256": "8c0987136fee5550c2399897083b0b4238859962cd338cd4af531668c2eaff21",
+      "bytes": 1367
+    },
+    "strips/aegis_sit.png": {
+      "sha256": "b7718aa848ef7f0fe660405ea56bfa93a048cbdc806541f01005f58365175064",
+      "bytes": 661188,
+      "size": [
+        1536,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips/aegis_walk.png": {
+      "sha256": "3d30765e391a43c1c2d5232141b0caf34aee887e5f588221dd9b71cf8543d5b2",
+      "bytes": 1953447,
+      "size": [
+        4608,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips/eira_sit.png": {
+      "sha256": "da581befddd08012a9e3062feba3778491e96e0ebb5dd96e4941e228eb330451",
+      "bytes": 849123,
+      "size": [
+        1536,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips/eira_walk.png": {
+      "sha256": "314a9bdc0c662ff01b636dde2c5a4b03f362fce4d9c27da03d101cdf6266dfbd",
+      "bytes": 2519575,
+      "size": [
+        4608,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips/lyra_sit.png": {
+      "sha256": "0a50a1b56e7131f4c1fa3c3b09ad8290cf78e9184d0058830b7e035129b6a3e9",
+      "bytes": 705819,
+      "size": [
+        1536,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips/lyra_walk.png": {
+      "sha256": "ab246b9e4adf5a46ab6b64d5292135e16906a5016f3817b1973f34d01cfcda82",
+      "bytes": 1961224,
+      "size": [
+        4608,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips/seren_sit.png": {
+      "sha256": "accf1dacb17cdcfe38139046e3028fcea74b5cbeffea3e4901f5d460c2f4d0b2",
+      "bytes": 774933,
+      "size": [
+        1536,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips/seren_walk.png": {
+      "sha256": "ea5ba217c4307af75c0d959790076b16316290b34686d583ef5ee327a71778bf",
+      "bytes": 2216932,
+      "size": [
+        4608,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips.json": {
+      "sha256": "15342b51c8d6a72da2b5d08a4dbbb24281feb35c65bbc865d0742ecb4acdac80",
+      "bytes": 51451
+    }
+  }
+}

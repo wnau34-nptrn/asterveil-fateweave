@@ -1,0 +1,50 @@
+{
+  "referenceCommit": "cd488c7c9ede433833f7533b487305d7a9c0109b",
+  "publishedHashPrefixLength": 16,
+  "canvasOffset": [
+    128,
+    256
+  ],
+  "heroes": {
+    "aegis": {
+      "source": "incoming/ART-UNIT-ANIMATION-A2-001/aegis-seed.png",
+      "sha256": "0e888a0d889c61f2e4005361d43121e13478944cd3438a9ed6ca3578ee0dbaff",
+      "copy": "seeds/aegis.png",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "lowestSeedAlpha128Row": 511
+    },
+    "lyra": {
+      "source": "incoming/ART-UNIT-ANIMATION-LYRA-002/seeds/lyra-seed.png",
+      "sha256": "a0d462ce8c0469fab74e267b14e7dc73fd43fc53330a648704d63ac8a086ad3e",
+      "copy": "seeds/lyra.png",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "lowestSeedAlpha128Row": 511
+    },
+    "eira": {
+      "source": "incoming/ART-UNIT-ANIMATION-A1-001/eira-seed.png",
+      "sha256": "89ae5c46336cefb82325e170ad1c0abffc2848fe18d2cc86073b935467864b4b",
+      "copy": "seeds/eira.png",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "lowestSeedAlpha128Row": 511
+    },
+    "seren": {
+      "source": "incoming/ART-UNIT-ANIMATION-A3-001/seeds/seren-seed.png",
+      "sha256": "0298b7eeffbdaee5937847c7071e654286d2c2631a5f6d7bbea1598db72a6c0d",
+      "copy": "seeds/seren.png",
+      "sourceSize": [
+        512,
+        512
+      ],
+      "lowestSeedAlpha128Row": 511
+    }
+  }
+}
