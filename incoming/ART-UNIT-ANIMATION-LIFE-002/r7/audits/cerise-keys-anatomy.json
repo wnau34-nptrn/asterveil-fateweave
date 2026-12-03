@@ -1,0 +1,37 @@
+{
+ "tolerance": 0.12,
+ "minInliers": 12,
+ "report": {
+  "cerise-victory": [
+   {
+    "frame": 0,
+    "height": 460,
+    "scale": 1.0,
+    "inliers": 3093,
+    "idle": true,
+    "status": "idle"
+   },
+   {
+    "frame": 1,
+    "height": 420,
+    "scale": 1.0,
+    "inliers": 435,
+    "status": "ok"
+   },
+   {
+    "frame": 2,
+    "height": 428,
+    "scale": 0.923,
+    "inliers": 455,
+    "status": "ok"
+   },
+   {
+    "frame": 3,
+    "height": 431,
+    "scale": 0.923,
+    "inliers": 437,
+    "status": "ok"
+   }
+  ]
+ }
+}

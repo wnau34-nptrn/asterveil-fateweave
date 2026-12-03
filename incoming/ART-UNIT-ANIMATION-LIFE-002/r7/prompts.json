@@ -1,0 +1,149 @@
+{
+  "source": "R7 brief supplied by owner, also present on PR #418 head 38fd8cca0d42a7373de0e5ed656eb6262394497b",
+  "generator": "OpenAI ImageGen",
+  "keyFrames": [
+    2,
+    4,
+    6
+  ],
+  "inbetweens": {
+    "frames": [
+      3,
+      5
+    ],
+    "source": "Symmetric optical flow between the adjacent keyed bodies, with rigid prop anchor and angle interpolation."
+  },
+  "characters": {
+    "mira": [
+      {
+        "attempt": "a",
+        "raw": "raw/mira-keys-a.png",
+        "seed": "incoming/ART-UNIT-ANIMATION-A4-001/heroes/seeds/mira-seed.png",
+        "generationId": "756bf1a8-bce3-4524-b6fb-0284643137f2",
+        "selected": true,
+        "decision": "Selected after key-pose comparison.",
+        "prompt": "R7 key-pose production sprite EDIT. The attached approved seed is the sole reference. Make exactly THREE full-body images of the SAME existing semi-chibi character in one horizontal row at x=1/6, 1/2, 5/6 of the widest available landscape canvas. Left is key frame 2 (small anticipation), middle is key frame 4 (peak), right is key frame 6 (stable held pose). Match the seed's ear-to-ear anatomical head size across all three, short sturdy limbs, semi-chibi proportions, discrete cel shading, clean line-work, precise costume palette, hair silhouette, hairstyle, expression construction, and facing screen right in the same three-quarter perspective. Put the soles on one common horizontal baseline, with at least one sole touching in every panel and both touching in the last. Explicitly reserve at least 35 pixels between panels and large padding all around. All background pixels must be flat opaque pure magenta RGB(255,0,255), including all holes. No typography, borders, floor line, shadows, glow, effects, vignettes, gradient or checkerboard. Use a clean production silhouette. The held items detailed below are cut from the original asset later and must be absent; design the anatomically correct hands suitable to receive the original item, keep only figure and body-worn gear. No editorial crop, no background texture. Art direction for these three panels: Bow hand on viewer right remains on the same trajectory and at exactly the same angle as the seed, with its fist closed around empty air, at middle-right. The viewer-left hand frees itself from her braid and lifts in a closed celebratory fist to shoulder level. Small shoulder recoil in panel 1, readable fist and bright natural smile in panel 2, stable smile and fist at shoulder in panel 3. Keep quiver and arrows on her back, hood, braid and cape. Omit the handheld wooden bow and its string; these will be composited."
+      }
+    ],
+    "garran": [
+      {
+        "attempt": "a",
+        "raw": "raw/garran-keys-a.png",
+        "seed": "incoming/ART-UNIT-ANIMATION-A5-001/heroes/seeds/garran-seed.png",
+        "generationId": "b2a3a69e-97c6-4c21-b16d-ccb467130dfb",
+        "selected": false,
+        "decision": "Spear grip rises by more than 24 px when matched to the original shaft.",
+        "prompt": "R7 key-pose production sprite EDIT. The attached approved seed is the sole reference. Make exactly THREE full-body images of the SAME existing semi-chibi character in one horizontal row at x=1/6, 1/2, 5/6 of the widest available landscape canvas. Left is key frame 2 (small anticipation), middle is key frame 4 (peak), right is key frame 6 (stable held pose). Match the seed's ear-to-ear anatomical head size across all three, short sturdy limbs, semi-chibi proportions, discrete cel shading, clean line-work, precise costume palette, hair silhouette, hairstyle, expression construction, and facing screen right in the same three-quarter perspective. Put the soles on one common horizontal baseline, with at least one sole touching in every panel and both touching in the last. Explicitly reserve at least 35 pixels between panels and large padding all around. All background pixels must be flat opaque pure magenta RGB(255,0,255), including all holes. No typography, borders, floor line, shadows, glow, effects, vignettes, gradient or checkerboard. Use a clean production silhouette. The held items detailed below are cut from the original asset later and must be absent; design the anatomically correct hands suitable to receive the original item, keep only figure and body-worn gear. No editorial crop, no background texture. Art direction for these three panels: Spear fist is on viewer left, grasping air at the original shaft slant and up to 24 design pixels higher. The close arm on viewer right lifts the shield from his low side to chest level by the last two panels; show forearm armor and curled shielding fist, omit the shield itself. Keep the same planted stance, mild anticipation in panel 1 and chin-up proud grin in panels 2 and 3. Omit the spear and its attached blue streamer; they will be composited separately. Keep all blue scarf elements attached to his body."
+      },
+      {
+        "attempt": "b",
+        "raw": "raw/garran-keys-b.png",
+        "seed": "incoming/ART-UNIT-ANIMATION-A5-001/heroes/seeds/garran-seed.png",
+        "generationId": "a127b521-c19a-4f26-bd8b-b722ce0fb713",
+        "selected": true,
+        "decision": "Selected after key-pose comparison.",
+        "prompt": "R7 key-pose production sprite EDIT. The attached approved seed is the sole reference. Make exactly THREE full-body images of the SAME existing semi-chibi character in one horizontal row at x=1/6, 1/2, 5/6 of the widest available landscape canvas. Left is key frame 2 (small anticipation), middle is key frame 4 (peak), right is key frame 6 (stable held pose). Match the seed's ear-to-ear anatomical head size across all three, short sturdy limbs, semi-chibi proportions, discrete cel shading, clean line-work, precise costume palette, hair silhouette, hairstyle, expression construction, and facing screen right in the same three-quarter perspective. Put the soles on one common horizontal baseline, with at least one sole touching in every panel and both touching in the last. Explicitly reserve at least 35 pixels between panels and large padding all around. All background pixels must be flat opaque pure magenta RGB(255,0,255), including all holes. No typography, borders, floor line, shadows, glow, effects, vignettes, gradient or checkerboard. Use a clean production silhouette. The held items detailed below are cut from the original asset later and must be absent; design the anatomically correct hands suitable to receive the original item, keep only figure and body-worn gear. No editorial crop, no background texture. Art direction for these three panels: Spear fist is on viewer left, grasping air at the original shaft slant and up to 24 design pixels higher. The close arm on viewer right lifts the shield from his low side to chest level by the last two panels; show forearm armor and curled shielding fist, omit the shield itself. Keep the same planted stance, mild anticipation in panel 1 and chin-up proud grin in panels 2 and 3. Omit the spear and its attached blue streamer; they will be composited separately. Keep all blue scarf elements attached to his body. Second key attempt. The first draft raised the spear hand too much. Place the viewer-left spear gripping fist at y=69% of total body height (measured from crown to shoe sole) in anticipation and y=65% in peak and hold, exactly at or a little above belt height. Keep torso, head and his visible ear the same scale as seed and stance the same. Only the shield arm on viewer right lifts substantially, to mid chest, with a proud grin and chin up. The held pose should look balanced with shoe soles on the exact same baseline. Omit spear, spear streamer and shield. Preserve clean flat magenta and isolated panels."
+      }
+    ],
+    "brann": [
+      {
+        "attempt": "a",
+        "raw": "raw/brann-keys-a.png",
+        "seed": "incoming/ART-UNIT-ANIMATION-A5-001/heroes/seeds/brann-seed.png",
+        "generationId": "3e5ed1f3-ab08-49a8-b567-60916b1789cf",
+        "selected": true,
+        "decision": "Selected after key-pose comparison.",
+        "prompt": "R7 key-pose production sprite EDIT. The attached approved seed is the sole reference. Make exactly THREE full-body images of the SAME existing semi-chibi character in one horizontal row at x=1/6, 1/2, 5/6 of the widest available landscape canvas. Left is key frame 2 (small anticipation), middle is key frame 4 (peak), right is key frame 6 (stable held pose). Match the seed's ear-to-ear anatomical head size across all three, short sturdy limbs, semi-chibi proportions, discrete cel shading, clean line-work, precise costume palette, hair silhouette, hairstyle, expression construction, and facing screen right in the same three-quarter perspective. Put the soles on one common horizontal baseline, with at least one sole touching in every panel and both touching in the last. Explicitly reserve at least 35 pixels between panels and large padding all around. All background pixels must be flat opaque pure magenta RGB(255,0,255), including all holes. No typography, borders, floor line, shadows, glow, effects, vignettes, gradient or checkerboard. Use a clean production silhouette. The held items detailed below are cut from the original asset later and must be absent; design the anatomically correct hands suitable to receive the original item, keep only figure and body-worn gear. No editorial crop, no background texture. Art direction for these three panels: Keep both armored hands around an imaginary diagonal hammer shaft with viewer-left fist lower and slightly ahead, viewer-right fist together near his shoulder, with separation and shallow up-right angle matching the seed. Omit the entire hammer head and shaft. Panel 1 lifts the fixed two-handed grip slightly, panel 2 the shaft climbs to a shoulder carry with a hearty laugh, panel 3 holds the poised shoulder carry with eyes open, broad smile and grounded boots. Preserve all beard braids, gold rings, armor and costume colors."
+      },
+      {
+        "attempt": "b",
+        "raw": "raw/brann-keys-b.png",
+        "seed": "incoming/ART-UNIT-ANIMATION-A5-001/heroes/seeds/brann-seed.png",
+        "generationId": "9fe5f59c-d582-48e9-b21e-6e177205ed32",
+        "selected": false,
+        "decision": "New body separates the hands in a way that does not fit the original shaft.",
+        "prompt": "undefined Second key attempt. The prior arm positions did not shift the hammer into a true shoulder carry. Anchor the clenched viewer-right hand against the front edge of the right shoulder, slightly outside and below the beard, next to his jaw. Anchor the lower clenched hand 300 SOURCE STRIP PIXELS to the viewer-left and 145 pixels below it in peak and held. Form a diagonal two-handed grip exactly in that line. Shift the two grips together upwards into shoulder carry between anticipation and peak. In held, friendly open eyes and unmistakable open broad smile. Leave 70 pixels of clear magenta on both sides of each panel and above the head. No hammer pixels."
+      }
+    ],
+    "sefa": [
+      {
+        "attempt": "a",
+        "raw": "raw/sefa-keys-a.png",
+        "seed": "incoming/ART-UNIT-ANIMATION-A6-001/heroes/seeds/sefa-seed.png",
+        "generationId": "e4876e8c-50c8-4a82-b290-bb83ae428767",
+        "selected": false,
+        "decision": "Larger normalized head and longer torso than the second plate.",
+        "prompt": "R7 key-pose production sprite EDIT. The attached approved seed is the sole reference. Make exactly THREE full-body images of the SAME existing semi-chibi character in one horizontal row at x=1/6, 1/2, 5/6 of the widest available landscape canvas. Left is key frame 2 (small anticipation), middle is key frame 4 (peak), right is key frame 6 (stable held pose). Match the seed's ear-to-ear anatomical head size across all three, short sturdy limbs, semi-chibi proportions, discrete cel shading, clean line-work, precise costume palette, hair silhouette, hairstyle, expression construction, and facing screen right in the same three-quarter perspective. Put the soles on one common horizontal baseline, with at least one sole touching in every panel and both touching in the last. Explicitly reserve at least 35 pixels between panels and large padding all around. All background pixels must be flat opaque pure magenta RGB(255,0,255), including all holes. No typography, borders, floor line, shadows, glow, effects, vignettes, gradient or checkerboard. Use a clean production silhouette. The held items detailed below are cut from the original asset later and must be absent; design the anatomically correct hands suitable to receive the original item, keep only figure and body-worn gear. No editorial crop, no background texture. Art direction for these three panels: Both hands stay closed in the same reverse grips around imaginary dagger handles, forearms come inward and cross in front of chest. The viewer-left hand ends near viewer-right chest, and vice versa, hands offset so both composited blades will be fully visible. Omit both daggers including their handles. Panel 1 small anticipation, panel 2 forearms decisively cross, panel 3 holds the guard with a cool understated smirk and planted boots. Same swept blue scarf, belt, eyes and hair. Keep the hands in front of torso and visible."
+      },
+      {
+        "attempt": "b",
+        "raw": "raw/sefa-keys-b.png",
+        "seed": "incoming/ART-UNIT-ANIMATION-A6-001/heroes/seeds/sefa-seed.png",
+        "generationId": "a90b126e-2639-4154-a5fc-53f0cb0c8298",
+        "selected": true,
+        "decision": "Selected after key-pose comparison.",
+        "prompt": "R7 key-pose production sprite EDIT. The attached approved seed is the sole reference. Make exactly THREE full-body images of the SAME existing semi-chibi character in one horizontal row at x=1/6, 1/2, 5/6 of the widest available landscape canvas. Left is key frame 2 (small anticipation), middle is key frame 4 (peak), right is key frame 6 (stable held pose). Match the seed's ear-to-ear anatomical head size across all three, short sturdy limbs, semi-chibi proportions, discrete cel shading, clean line-work, precise costume palette, hair silhouette, hairstyle, expression construction, and facing screen right in the same three-quarter perspective. Put the soles on one common horizontal baseline, with at least one sole touching in every panel and both touching in the last. Explicitly reserve at least 35 pixels between panels and large padding all around. All background pixels must be flat opaque pure magenta RGB(255,0,255), including all holes. No typography, borders, floor line, shadows, glow, effects, vignettes, gradient or checkerboard. Use a clean production silhouette. The held items detailed below are cut from the original asset later and must be absent; design the anatomically correct hands suitable to receive the original item, keep only figure and body-worn gear. No editorial crop, no background texture. Art direction for these three panels: Both hands stay closed in the same reverse grips around imaginary dagger handles, forearms come inward and cross in front of chest. The viewer-left hand ends near viewer-right chest, and vice versa, hands offset so both composited blades will be fully visible. Omit both daggers including their handles. Panel 1 small anticipation, panel 2 forearms decisively cross, panel 3 holds the guard with a cool understated smirk and planted boots. Same swept blue scarf, belt, eyes and hair. Keep the hands in front of torso and visible. Second attempt: keep the crouched fighting stance nearly identical to the seed. Align the head and hips low exactly like the source, using wider knee bends, so crown-to-sole divided by head width matches the source. Keep the scarf banner the same short size and two trailing sections, with only slight drift. In anticipation the two hands are still wide, very close to their original sides. In peak and held bring hands to opposite sides of the chest with their curled reverse-grip fists spaced horizontally by about half a drawn head width. Do not add any weapon. Both feet on one baseline in held, three poses, flat pure magenta, no captions."
+      }
+    ],
+    "toma": [
+      {
+        "attempt": "a",
+        "raw": "raw/toma-keys-a.png",
+        "seed": "incoming/ART-UNIT-ANIMATION-A4-001/heroes/seeds/toma-seed.png",
+        "generationId": "3fd5b8df-1e28-4a8c-8fb5-cbb492c544ec",
+        "selected": false,
+        "decision": "Thumb silhouette less readable and prop higher than the supporting fingers.",
+        "prompt": "R7 key-pose production sprite EDIT. The attached approved seed is the sole reference. Make exactly THREE full-body images of the SAME existing semi-chibi character in one horizontal row at x=1/6, 1/2, 5/6 of the widest available landscape canvas. Left is key frame 2 (small anticipation), middle is key frame 4 (peak), right is key frame 6 (stable held pose). Match the seed's ear-to-ear anatomical head size across all three, short sturdy limbs, semi-chibi proportions, discrete cel shading, clean line-work, precise costume palette, hair silhouette, hairstyle, expression construction, and facing screen right in the same three-quarter perspective. Put the soles on one common horizontal baseline, with at least one sole touching in every panel and both touching in the last. Explicitly reserve at least 35 pixels between panels and large padding all around. All background pixels must be flat opaque pure magenta RGB(255,0,255), including all holes. No typography, borders, floor line, shadows, glow, effects, vignettes, gradient or checkerboard. Use a clean production silhouette. The held items detailed below are cut from the original asset later and must be absent; design the anatomically correct hands suitable to receive the original item, keep only figure and body-worn gear. No editorial crop, no background texture. Art direction for these three panels: His existing flask hand on viewer right cups empty air at the same grip angle, from slightly below its seed height in panel 1 to alongside his cheek in panels 2 and 3. Omit only the handheld flask. His free hand at viewer left gives a very readable thumbs up near the chest with genuine curled fingers. Same forehead goggles, round glasses, satchel and small vials and costume, wide friendly grin. Both feet planted."
+      },
+      {
+        "attempt": "b",
+        "raw": "raw/toma-keys-b.png",
+        "seed": "incoming/ART-UNIT-ANIMATION-A4-001/heroes/seeds/toma-seed.png",
+        "generationId": "2f325479-a3ef-4c98-9aa3-52cf19686c88",
+        "selected": true,
+        "decision": "Selected after key-pose comparison.",
+        "prompt": "R7 key-pose production sprite EDIT. The attached approved seed is the sole reference. Make exactly THREE full-body images of the SAME existing semi-chibi character in one horizontal row at x=1/6, 1/2, 5/6 of the widest available landscape canvas. Left is key frame 2 (small anticipation), middle is key frame 4 (peak), right is key frame 6 (stable held pose). Match the seed's ear-to-ear anatomical head size across all three, short sturdy limbs, semi-chibi proportions, discrete cel shading, clean line-work, precise costume palette, hair silhouette, hairstyle, expression construction, and facing screen right in the same three-quarter perspective. Put the soles on one common horizontal baseline, with at least one sole touching in every panel and both touching in the last. Explicitly reserve at least 35 pixels between panels and large padding all around. All background pixels must be flat opaque pure magenta RGB(255,0,255), including all holes. No typography, borders, floor line, shadows, glow, effects, vignettes, gradient or checkerboard. Use a clean production silhouette. The held items detailed below are cut from the original asset later and must be absent; design the anatomically correct hands suitable to receive the original item, keep only figure and body-worn gear. No editorial crop, no background texture. Art direction for these three panels: His existing flask hand on viewer right cups empty air at the same grip angle, from slightly below its seed height in panel 1 to alongside his cheek in panels 2 and 3. Omit only the handheld flask. His free hand at viewer left gives a very readable thumbs up near the chest with genuine curled fingers. Same forehead goggles, round glasses, satchel and small vials and costume, wide friendly grin. Both feet planted. Second key attempt. In the middle and right panels, show the free hand on viewer left in an unmistakable silhouette of a classic thumbs-up, with a single brown gloved thumb pointing straight upward above the curled index knuckle. Reserve a finger-width gap between the upright thumb and his chest/strap so it reads immediately small. His flask hand on the right is already good, held ready to wrap its neck; keep it beside his face. Keep both eyes open, smile widely, both soles on the same baseline. No flask."
+      }
+    ],
+    "corin": [
+      {
+        "attempt": "a",
+        "raw": "raw/corin-keys-a.png",
+        "seed": "incoming/ART-UNIT-ANIMATION-A7-001/saints/metta/seeds/metta.png",
+        "generationId": "9d63af6e-2418-465f-864c-37d8f7706bef",
+        "selected": false,
+        "decision": "Supporting palm closes too tightly around the beads; the second key plate separates the palm more clearly.",
+        "prompt": "R7 key-pose production sprite EDIT. The attached approved seed is the sole reference. Make exactly THREE full-body images of the SAME existing semi-chibi character in one horizontal row at x=1/6, 1/2, 5/6 of the widest available landscape canvas. Left is key frame 2 (small anticipation), middle is key frame 4 (peak), right is key frame 6 (stable held pose). Match the seed's ear-to-ear anatomical head size across all three, short sturdy limbs, semi-chibi proportions, discrete cel shading, clean line-work, precise costume palette, hair silhouette, hairstyle, expression construction, and facing screen right in the same three-quarter perspective. Put the soles on one common horizontal baseline, with at least one sole touching in every panel and both touching in the last. Explicitly reserve at least 35 pixels between panels and large padding all around. All background pixels must be flat opaque pure magenta RGB(255,0,255), including all holes. No typography, borders, floor line, shadows, glow, effects, vignettes, gradient or checkerboard. Use a clean production silhouette. The held items detailed below are cut from the original asset later and must be absent; design the anatomically correct hands suitable to receive the original item, keep only figure and body-worn gear. No editorial crop, no background texture. Art direction for these three panels: Viewer-left fist is pressed into the viewer-right open palm, both hands visible in front of his chest. That palm otherwise stays shaped to secure the top of a bead strand to the outside from which it can hang against the magenta or cream fabric later. Omit the entire loose prayer-bead strand, tassel and charms held by the palm, but retain any costume decorations. Panel 1 hands start coming together, panel 2 small respectful bow with fist-in-palm, panel 3 upright and calm smiling with secure balanced feet. Keep the same brown spiky hair, bracers and ivory martial robes."
+      },
+      {
+        "attempt": "b",
+        "raw": "raw/corin-keys-b.png",
+        "seed": "incoming/ART-UNIT-ANIMATION-A7-001/saints/metta/seeds/metta.png",
+        "generationId": "cabd2260-4be8-488a-ae95-0771eef5a95c",
+        "selected": true,
+        "decision": "Selected after key-pose comparison.",
+        "prompt": "R7 key-pose production sprite EDIT. The attached approved seed is the sole reference. Make exactly THREE full-body images of the SAME existing semi-chibi character in one horizontal row at x=1/6, 1/2, 5/6 of the widest available landscape canvas. Left is key frame 2 (small anticipation), middle is key frame 4 (peak), right is key frame 6 (stable held pose). Match the seed's ear-to-ear anatomical head size across all three, short sturdy limbs, semi-chibi proportions, discrete cel shading, clean line-work, precise costume palette, hair silhouette, hairstyle, expression construction, and facing screen right in the same three-quarter perspective. Put the soles on one common horizontal baseline, with at least one sole touching in every panel and both touching in the last. Explicitly reserve at least 35 pixels between panels and large padding all around. All background pixels must be flat opaque pure magenta RGB(255,0,255), including all holes. No typography, borders, floor line, shadows, glow, effects, vignettes, gradient or checkerboard. Use a clean production silhouette. The held items detailed below are cut from the original asset later and must be absent; design the anatomically correct hands suitable to receive the original item, keep only figure and body-worn gear. No editorial crop, no background texture. Art direction for these three panels: Viewer-left fist is pressed into the viewer-right open palm, both hands visible in front of his chest. That palm otherwise stays shaped to secure the top of a bead strand to the outside from which it can hang against the magenta or cream fabric later. Omit the entire loose prayer-bead strand, tassel and charms held by the palm, but retain any costume decorations. Panel 1 hands start coming together, panel 2 small respectful bow with fist-in-palm, panel 3 upright and calm smiling with secure balanced feet. Keep the same brown spiky hair, bracers and ivory martial robes. Second attempt: make the difference between peak bow and held posture easy to see while maintaining exactly the same head width and overall pose proportions. Keep the saluting hands chest-high and orient the supporting palm thumb-up so the outer edge of the hand and all bead strand pixels to be composited can hang in front of a clean unbroken silhouette. Same calm open eyes and small smile in held. Tight silhouette match to the source with the same upright height, especially in anticipation. No strand. Three separate poses, full body, solid magenta."
+      }
+    ],
+    "cerise": [
+      {
+        "attempt": "a",
+        "raw": "raw/cerise-keys-a.png",
+        "seed": "incoming/ART-UNIT-ANIMATION-A7-002/seeds/lalin.png",
+        "generationId": "9bd51307-b69d-4bc2-8085-b055e9a84b24",
+        "selected": true,
+        "decision": "Selected after key-pose comparison.",
+        "prompt": "R7 key-pose production sprite EDIT. The attached approved seed is the sole reference. Make exactly THREE full-body images of the SAME existing semi-chibi character in one horizontal row at x=1/6, 1/2, 5/6 of the widest available landscape canvas. Left is key frame 2 (small anticipation), middle is key frame 4 (peak), right is key frame 6 (stable held pose). Match the seed's ear-to-ear anatomical head size across all three, short sturdy limbs, semi-chibi proportions, discrete cel shading, clean line-work, precise costume palette, hair silhouette, hairstyle, expression construction, and facing screen right in the same three-quarter perspective. Put the soles on one common horizontal baseline, with at least one sole touching in every panel and both touching in the last. Explicitly reserve at least 35 pixels between panels and large padding all around. All background pixels must be flat opaque pure magenta RGB(255,0,255), including all holes. No typography, borders, floor line, shadows, glow, effects, vignettes, gradient or checkerboard. Use a clean production silhouette. The held items detailed below are cut from the original asset later and must be absent; design the anatomically correct hands suitable to receive the original item, keep only figure and body-worn gear. No editorial crop, no background texture. Art direction for these three panels: Keep right-facing stance and both fists, curled lightly around imaginary folding fan bases, at viewer-left shoulder-left and viewer-right waist-right, with substantial clear background outside the wrists. Omit both handheld fans and their hanging red tassels; retain hair jewelry, dress, gold accessories and floating turquoise fabric ribbons. Panel 1 anticipates with hands inward a little, panel 2 opens both arms wider, panel 3 holds open on both sides, stable with one toe pointed and both feet touching ground. Keep same hair, visible cheerful eyes and face."
+      },
+      {
+        "attempt": "b",
+        "raw": "raw/cerise-keys-b.png",
+        "seed": "incoming/ART-UNIT-ANIMATION-A7-002/seeds/lalin.png",
+        "generationId": "4089181d-62ec-4ba5-beb8-5bfb85819fd7",
+        "selected": false,
+        "decision": "Single pose on a light matte. It cannot provide the three required key poses.",
+        "prompt": "undefined Second key attempt. Give every panel generous isolated margins and keep all ribbons fully within each panel, no ribbon from one panel reaches the next. Keep the ribbons slightly closer to the skirt so the arms can stretch outward into a clear magenta silhouette, well away from the ribbons where the fans will go. Match the original stance and head-to-body ratio, brighter smile and graceful arm poses at peak and held. Both shoes touch exactly the same baseline in the held pose, with the foot to viewer right slightly pointed outward. No handheld fans."
+      }
+    ]
+  }
+}

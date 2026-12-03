@@ -1,0 +1,404 @@
+{
+  "mira": {
+    "plate": "mira-keys-a.png",
+    "seedHeadWidth": 110,
+    "poses": [
+      {
+        "headWidth": 166,
+        "rootX": [
+          346,
+          415
+        ],
+        "props": {
+          "bow": [
+            532,
+            504,
+            0
+          ]
+        }
+      },
+      {
+        "headWidth": 161,
+        "rootX": [
+          315,
+          415
+        ],
+        "props": {
+          "bow": [
+            514,
+            504,
+            0
+          ]
+        }
+      },
+      {
+        "headWidth": 162,
+        "rootX": [
+          305,
+          415
+        ],
+        "props": {
+          "bow": [
+            498,
+            505,
+            0
+          ]
+        }
+      }
+    ],
+    "seed": "incoming/ART-UNIT-ANIMATION-A4-001/heroes/seeds/mira-seed.png",
+    "status": "pass",
+    "review": "Bow rotation 0\u00b0 throughout. Shoulder-height fist and grip read at 111 px."
+  },
+  "brann": {
+    "plate": "brann-keys-a.png",
+    "seedHeadWidth": 148,
+    "poses": [
+      {
+        "headWidth": 204,
+        "rootX": [
+          346,
+          385
+        ],
+        "props": {
+          "hammer": [
+            485,
+            453,
+            -2
+          ]
+        }
+      },
+      {
+        "headWidth": 208,
+        "rootX": [
+          327,
+          385
+        ],
+        "props": {
+          "hammer": [
+            461,
+            399,
+            -5
+          ]
+        }
+      },
+      {
+        "headWidth": 205,
+        "rootX": [
+          319,
+          385
+        ],
+        "props": {
+          "hammer": [
+            458,
+            395,
+            -5
+          ]
+        }
+      }
+    ],
+    "seed": "incoming/ART-UNIT-ANIMATION-A5-001/heroes/seeds/brann-seed.png",
+    "status": "candidate",
+    "review": "Hammer remains a diagonal two-hand lift instead of resting on the shoulder. The rear handle opening is visible at full resolution. Held body height is 497 px versus 459 px in the seed (informational); hammer rotation is -5\u00b0."
+  },
+  "cerise": {
+    "plate": "cerise-keys-a.png",
+    "seedHeadWidth": 101,
+    "poses": [
+      {
+        "headWidth": 145,
+        "rootX": [
+          308,
+          385
+        ],
+        "props": {
+          "fan-left": [
+            191,
+            328,
+            1
+          ],
+          "fan-right": [
+            418,
+            483,
+            1
+          ]
+        }
+      },
+      {
+        "headWidth": 144,
+        "rootX": [
+          321,
+          385
+        ],
+        "props": {
+          "fan-left": [
+            111,
+            286,
+            -16
+          ],
+          "fan-right": [
+            445,
+            450,
+            4
+          ]
+        }
+      },
+      {
+        "headWidth": 145,
+        "rootX": [
+          310,
+          385
+        ],
+        "props": {
+          "fan-left": [
+            113,
+            286,
+            -12
+          ],
+          "fan-right": [
+            447,
+            449,
+            4
+          ]
+        }
+      }
+    ],
+    "seed": "incoming/ART-UNIT-ANIMATION-A7-002/seeds/lalin.png",
+    "status": "candidate",
+    "review": "Exact seed contains 11 magenta fringe pixels at alpha 1\u20132. Frames 2\u20136 have zero. One ribbon still meets the right fan silhouette at its lower edge in held."
+  },
+  "toma": {
+    "plate": "toma-keys-b.png",
+    "seedHeadWidth": 120,
+    "poses": [
+      {
+        "headWidth": 171,
+        "rootX": [
+          416,
+          390
+        ],
+        "props": {
+          "flask": [
+            596,
+            322,
+            0
+          ]
+        }
+      },
+      {
+        "headWidth": 166,
+        "rootX": [
+          351,
+          390
+        ],
+        "props": {
+          "flask": [
+            511,
+            221,
+            -3
+          ]
+        }
+      },
+      {
+        "headWidth": 166,
+        "rootX": [
+          316,
+          390
+        ],
+        "props": {
+          "flask": [
+            462,
+            220,
+            -3
+          ]
+        }
+      }
+    ],
+    "seed": "incoming/ART-UNIT-ANIMATION-A4-001/heroes/seeds/toma-seed.png",
+    "status": "pass",
+    "review": "Held flask grip is 4.72 px above the seed and shows next to his cheek. Thumbs-up is visible at the chest."
+  },
+  "garran": {
+    "plate": "garran-keys-b.png",
+    "seedHeadWidth": 132,
+    "poses": [
+      {
+        "headWidth": 190,
+        "rootX": [
+          315,
+          405
+        ],
+        "props": {
+          "spear": [
+            145,
+            522,
+            0
+          ],
+          "shield": [
+            421,
+            588,
+            0
+          ]
+        }
+      },
+      {
+        "headWidth": 190,
+        "rootX": [
+          292,
+          405
+        ],
+        "props": {
+          "spear": [
+            134,
+            493,
+            0
+          ],
+          "shield": [
+            383,
+            420,
+            -13
+          ]
+        }
+      },
+      {
+        "headWidth": 188,
+        "rootX": [
+          294,
+          405
+        ],
+        "props": {
+          "spear": [
+            130,
+            490,
+            0
+          ],
+          "shield": [
+            376,
+            420,
+            -10
+          ]
+        }
+      }
+    ],
+    "seed": "incoming/ART-UNIT-ANIMATION-A5-001/heroes/seeds/garran-seed.png",
+    "status": "pass",
+    "review": "Held spear grip rises 12.81 px and retains 0\u00b0 seed-angle change. Shield held at chest."
+  },
+  "corin": {
+    "plate": "corin-keys-b.png",
+    "seedHeadWidth": 126,
+    "poses": [
+      {
+        "headWidth": 176,
+        "rootX": [
+          322,
+          407
+        ],
+        "props": {
+          "beads": [
+            484,
+            407,
+            0
+          ]
+        }
+      },
+      {
+        "headWidth": 181,
+        "rootX": [
+          310,
+          407
+        ],
+        "props": {
+          "beads": [
+            394,
+            434,
+            -10
+          ]
+        }
+      },
+      {
+        "headWidth": 179,
+        "rootX": [
+          304,
+          407
+        ],
+        "props": {
+          "beads": [
+            396,
+            428,
+            -9
+          ]
+        }
+      }
+    ],
+    "seed": "incoming/ART-UNIT-ANIMATION-A7-001/saints/metta/seeds/metta.png",
+    "status": "candidate",
+    "review": "Exact seed contains 6 magenta fringe pixels at alpha 1\u20132. Frames 2\u20136 have zero. Beads and tassel remain visible during the salute."
+  },
+  "sefa": {
+    "plate": "sefa-keys-b.png",
+    "seed": "incoming/ART-UNIT-ANIMATION-A6-001/heroes/seeds/sefa-seed.png",
+    "seedHeadWidth": 103,
+    "poses": [
+      {
+        "headWidth": 139,
+        "rootX": [
+          427,
+          395
+        ],
+        "props": {
+          "dagger-left": [
+            248,
+            370,
+            -2
+          ],
+          "dagger-right": [
+            630,
+            459,
+            4
+          ]
+        }
+      },
+      {
+        "headWidth": 138,
+        "rootX": [
+          374,
+          395
+        ],
+        "props": {
+          "dagger-left": [
+            477,
+            318,
+            0
+          ],
+          "dagger-right": [
+            311,
+            372,
+            -20
+          ]
+        }
+      },
+      {
+        "headWidth": 137,
+        "rootX": [
+          359,
+          395
+        ],
+        "props": {
+          "dagger-left": [
+            438,
+            318,
+            0
+          ],
+          "dagger-right": [
+            278,
+            371,
+            -20
+          ]
+        }
+      }
+    ],
+    "status": "candidate",
+    "review": "Daggers cross in the held pose. In frame 3, one grip briefly looks detached at 111 px while the forearms cross."
+  }
+}

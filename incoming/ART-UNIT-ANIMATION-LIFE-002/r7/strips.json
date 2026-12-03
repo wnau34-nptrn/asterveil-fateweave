@@ -1,0 +1,1442 @@
+{
+  "mira": {
+    "status": "pass",
+    "canvas": [
+      768,
+      768
+    ],
+    "seedOffset": [
+      128,
+      256
+    ],
+    "seed": "incoming/ART-UNIT-ANIMATION-A4-001/heroes/seeds/mira-seed.png",
+    "groundRow": 752,
+    "scale": 0.6790123456790124,
+    "runtime": "Play once and hold frame 6",
+    "selectedRaw": "mira-keys-a.png",
+    "frames": [
+      {
+        "path": "cells/mira-victory/000.png",
+        "headWidth": 110,
+        "figureHeight": 460,
+        "headDeltaPercent": 0,
+        "props": {
+          "bow": {
+            "anchor": [
+              538,
+              556
+            ],
+            "angleDegrees": 0,
+            "spanPx": 362.49,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 460,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          19,
+          0
+        ]
+      },
+      {
+        "path": "cells/mira-victory/001.png",
+        "headWidth": 112.72,
+        "figureHeight": 454,
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": 2.47,
+        "props": {
+          "bow": {
+            "anchor": [
+              541.57,
+              553.63
+            ],
+            "angleDegrees": 0.0,
+            "spanPx": 362.49,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 454,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          23,
+          0
+        ]
+      },
+      {
+        "path": "cells/mira-victory/002.png",
+        "headWidth": 111.02,
+        "figureHeight": 456,
+        "headWidthBasis": "interpolated neighboring landmarks",
+        "headDeltaPercent": 0.93,
+        "props": {
+          "bow": {
+            "anchor": [
+              545.79,
+              553.49
+            ],
+            "angleDegrees": 0.0,
+            "spanPx": 362.49,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 456,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          24,
+          0
+        ]
+      },
+      {
+        "path": "cells/mira-victory/003.png",
+        "headWidth": 109.32,
+        "figureHeight": 457,
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": -0.62,
+        "props": {
+          "bow": {
+            "anchor": [
+              550.0,
+              553.35
+            ],
+            "angleDegrees": 0.0,
+            "spanPx": 362.49,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 457,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          26,
+          0
+        ]
+      },
+      {
+        "path": "cells/mira-victory/004.png",
+        "headWidth": 109.66,
+        "figureHeight": 457,
+        "headWidthBasis": "interpolated neighboring landmarks",
+        "headDeltaPercent": -0.31,
+        "props": {
+          "bow": {
+            "anchor": [
+              548.14,
+              553.68
+            ],
+            "angleDegrees": 0.0,
+            "spanPx": 362.49,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 457,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          25,
+          0
+        ]
+      },
+      {
+        "path": "cells/mira-victory/005.png",
+        "headWidth": 110.0,
+        "figureHeight": 457,
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": 0.0,
+        "props": {
+          "bow": {
+            "anchor": [
+              546.28,
+              554.02
+            ],
+            "angleDegrees": 0.0,
+            "spanPx": 362.49,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 457,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          24,
+          28
+        ]
+      }
+    ],
+    "review": "Bow rotation 0\u00b0 throughout. Shoulder-height fist and grip read at 111 px."
+  },
+  "garran": {
+    "status": "pass",
+    "canvas": [
+      768,
+      768
+    ],
+    "seedOffset": [
+      128,
+      256
+    ],
+    "seed": "incoming/ART-UNIT-ANIMATION-A5-001/heroes/seeds/garran-seed.png",
+    "groundRow": 752,
+    "scale": 0.7021276595744681,
+    "runtime": "Play once and hold frame 6",
+    "selectedRaw": "garran-keys-b.png",
+    "frames": [
+      {
+        "path": "cells/garran-victory/000.png",
+        "headWidth": 132,
+        "figureHeight": 436,
+        "headDeltaPercent": 0,
+        "props": {
+          "spear": {
+            "anchor": [
+              281,
+              552
+            ],
+            "angleDegrees": 0,
+            "spanPx": 436.08,
+            "scale": 1,
+            "deltaPercent": 0
+          },
+          "shield": {
+            "anchor": [
+              500,
+              596
+            ],
+            "angleDegrees": 0,
+            "spanPx": 162.5,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 460,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          0,
+          28
+        ]
+      },
+      {
+        "path": "cells/garran-victory/001.png",
+        "headWidth": 133.4,
+        "figureHeight": 464,
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": 1.06,
+        "props": {
+          "spear": {
+            "anchor": [
+              285.45,
+              562.13
+            ],
+            "angleDegrees": 0.0,
+            "spanPx": 436.08,
+            "scale": 1,
+            "deltaPercent": 0
+          },
+          "shield": {
+            "anchor": [
+              479.23,
+              608.47
+            ],
+            "angleDegrees": 0.0,
+            "spanPx": 162.5,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 464,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          0,
+          25
+        ]
+      },
+      {
+        "path": "cells/garran-victory/002.png",
+        "headWidth": 133.4,
+        "figureHeight": 472,
+        "headWidthBasis": "interpolated neighboring landmarks",
+        "headDeltaPercent": 1.06,
+        "props": {
+          "spear": {
+            "anchor": [
+              289.7,
+              551.71
+            ],
+            "angleDegrees": 0.0,
+            "spanPx": 436.08,
+            "scale": 1,
+            "deltaPercent": 0
+          },
+          "shield": {
+            "anchor": [
+              474.01,
+              549.25
+            ],
+            "angleDegrees": -6.5,
+            "spanPx": 162.5,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 472,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          0,
+          25
+        ]
+      },
+      {
+        "path": "cells/garran-victory/003.png",
+        "headWidth": 133.4,
+        "figureHeight": 475,
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": 1.06,
+        "props": {
+          "spear": {
+            "anchor": [
+              293.96,
+              541.3
+            ],
+            "angleDegrees": 0.0,
+            "spanPx": 436.08,
+            "scale": 1,
+            "deltaPercent": 0
+          },
+          "shield": {
+            "anchor": [
+              468.79,
+              490.04
+            ],
+            "angleDegrees": -13.0,
+            "spanPx": 162.5,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 475,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          0,
+          24
+        ]
+      },
+      {
+        "path": "cells/garran-victory/004.png",
+        "headWidth": 132.7,
+        "figureHeight": 475,
+        "headWidthBasis": "interpolated neighboring landmarks",
+        "headDeltaPercent": 0.53,
+        "props": {
+          "spear": {
+            "anchor": [
+              291.9,
+              540.25
+            ],
+            "angleDegrees": 0.0,
+            "spanPx": 436.08,
+            "scale": 1,
+            "deltaPercent": 0
+          },
+          "shield": {
+            "anchor": [
+              465.68,
+              490.04
+            ],
+            "angleDegrees": -11.5,
+            "spanPx": 162.5,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 475,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          2,
+          25
+        ]
+      },
+      {
+        "path": "cells/garran-victory/005.png",
+        "headWidth": 132.0,
+        "figureHeight": 474,
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": 0.0,
+        "props": {
+          "spear": {
+            "anchor": [
+              289.85,
+              539.19
+            ],
+            "angleDegrees": 0.0,
+            "spanPx": 436.08,
+            "scale": 1,
+            "deltaPercent": 0
+          },
+          "shield": {
+            "anchor": [
+              462.57,
+              490.04
+            ],
+            "angleDegrees": -10.0,
+            "spanPx": 162.5,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 474,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          12,
+          24
+        ]
+      }
+    ],
+    "review": "Held spear grip rises 12.81 px and retains 0\u00b0 seed-angle change. Shield held at chest."
+  },
+  "brann": {
+    "status": "candidate",
+    "canvas": [
+      768,
+      768
+    ],
+    "seedOffset": [
+      128,
+      256
+    ],
+    "seed": "incoming/ART-UNIT-ANIMATION-A5-001/heroes/seeds/brann-seed.png",
+    "groundRow": 752,
+    "scale": 0.7219512195121951,
+    "runtime": "Play once and hold frame 6",
+    "selectedRaw": "brann-keys-a.png",
+    "frames": [
+      {
+        "path": "cells/brann-victory/000.png",
+        "headWidth": 148,
+        "figureHeight": 459,
+        "headDeltaPercent": 0,
+        "props": {
+          "hammer": {
+            "anchor": [
+              463,
+              501
+            ],
+            "angleDegrees": 0,
+            "spanPx": 484.83,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 459,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          31,
+          0
+        ]
+      },
+      {
+        "path": "cells/brann-victory/001.png",
+        "headWidth": 147.28,
+        "figureHeight": 467,
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": -0.49,
+        "props": {
+          "hammer": {
+            "anchor": [
+              485.72,
+              502.59
+            ],
+            "angleDegrees": -2.0,
+            "spanPx": 484.83,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 467,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          4,
+          0
+        ]
+      },
+      {
+        "path": "cells/brann-victory/002.png",
+        "headWidth": 148.72,
+        "figureHeight": 481,
+        "headWidthBasis": "interpolated neighboring landmarks",
+        "headDeltaPercent": 0.49,
+        "props": {
+          "hammer": {
+            "anchor": [
+              483.86,
+              483.62
+            ],
+            "angleDegrees": -3.5,
+            "spanPx": 484.83,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 481,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          18,
+          0
+        ]
+      },
+      {
+        "path": "cells/brann-victory/003.png",
+        "headWidth": 150.17,
+        "figureHeight": 497,
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": 1.46,
+        "props": {
+          "hammer": {
+            "anchor": [
+              482.0,
+              464.64
+            ],
+            "angleDegrees": -5.0,
+            "spanPx": 484.83,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 497,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          19,
+          0
+        ]
+      },
+      {
+        "path": "cells/brann-victory/004.png",
+        "headWidth": 149.08,
+        "figureHeight": 497,
+        "headWidthBasis": "interpolated neighboring landmarks",
+        "headDeltaPercent": 0.73,
+        "props": {
+          "hammer": {
+            "anchor": [
+              483.5,
+              463.2
+            ],
+            "angleDegrees": -5.0,
+            "spanPx": 484.83,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 497,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          20,
+          0
+        ]
+      },
+      {
+        "path": "cells/brann-victory/005.png",
+        "headWidth": 148.0,
+        "figureHeight": 497,
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": 0.0,
+        "props": {
+          "hammer": {
+            "anchor": [
+              485.0,
+              461.76
+            ],
+            "angleDegrees": -5.0,
+            "spanPx": 484.83,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 497,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          19,
+          2
+        ]
+      }
+    ],
+    "review": "Hammer remains a diagonal two-hand lift instead of resting on the shoulder. The rear handle opening is visible at full resolution. Held body height is 497 px versus 459 px in the seed (informational); hammer rotation is -5\u00b0."
+  },
+  "sefa": {
+    "status": "candidate",
+    "canvas": [
+      768,
+      768
+    ],
+    "seedOffset": [
+      128,
+      256
+    ],
+    "seed": "incoming/ART-UNIT-ANIMATION-A6-001/heroes/seeds/sefa-seed.png",
+    "groundRow": 752,
+    "scale": 0.7518248175182481,
+    "runtime": "Play once and hold frame 6",
+    "selectedRaw": "sefa-keys-b.png",
+    "frames": [
+      {
+        "path": "cells/sefa-victory/000.png",
+        "headWidth": 103,
+        "figureHeight": 460,
+        "headDeltaPercent": 0,
+        "props": {
+          "dagger-left": {
+            "anchor": [
+              246,
+              481
+            ],
+            "angleDegrees": 0,
+            "spanPx": 133.41,
+            "scale": 1,
+            "deltaPercent": 0
+          },
+          "dagger-right": {
+            "anchor": [
+              544,
+              588
+            ],
+            "angleDegrees": 0,
+            "spanPx": 107.38,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 460,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          14,
+          0
+        ]
+      },
+      {
+        "path": "cells/sefa-victory/001.png",
+        "headWidth": 104.5,
+        "figureHeight": 470,
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": 1.46,
+        "props": {
+          "dagger-left": {
+            "anchor": [
+              260.23,
+              521.33
+            ],
+            "angleDegrees": -2.0,
+            "spanPx": 133.41,
+            "scale": 1,
+            "deltaPercent": 0
+          },
+          "dagger-right": {
+            "anchor": [
+              547.42,
+              588.24
+            ],
+            "angleDegrees": 4.0,
+            "spanPx": 107.38,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 470,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          42,
+          1
+        ]
+      },
+      {
+        "path": "cells/sefa-victory/002.png",
+        "headWidth": 104.13,
+        "figureHeight": 470,
+        "headWidthBasis": "interpolated neighboring landmarks",
+        "headDeltaPercent": 1.09,
+        "props": {
+          "dagger-left": {
+            "anchor": [
+              366.22,
+              501.78
+            ],
+            "angleDegrees": -1.0,
+            "spanPx": 133.41,
+            "scale": 1,
+            "deltaPercent": 0
+          },
+          "dagger-right": {
+            "anchor": [
+              447.41,
+              555.54
+            ],
+            "angleDegrees": -8.0,
+            "spanPx": 107.38,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 470,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          42,
+          1
+        ]
+      },
+      {
+        "path": "cells/sefa-victory/003.png",
+        "headWidth": 103.75,
+        "figureHeight": 470,
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": 0.73,
+        "props": {
+          "dagger-left": {
+            "anchor": [
+              472.2,
+              482.23
+            ],
+            "angleDegrees": 0.0,
+            "spanPx": 133.41,
+            "scale": 1,
+            "deltaPercent": 0
+          },
+          "dagger-right": {
+            "anchor": [
+              347.4,
+              522.83
+            ],
+            "angleDegrees": -20.0,
+            "spanPx": 107.38,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 470,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          41,
+          0
+        ]
+      },
+      {
+        "path": "cells/sefa-victory/004.png",
+        "headWidth": 103.38,
+        "figureHeight": 471,
+        "headWidthBasis": "interpolated neighboring landmarks",
+        "headDeltaPercent": 0.36,
+        "props": {
+          "dagger-left": {
+            "anchor": [
+              463.46,
+              481.23
+            ],
+            "angleDegrees": 0.0,
+            "spanPx": 133.41,
+            "scale": 1,
+            "deltaPercent": 0
+          },
+          "dagger-right": {
+            "anchor": [
+              340.91,
+              521.46
+            ],
+            "angleDegrees": -20.0,
+            "spanPx": 107.38,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 471,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          44,
+          20
+        ]
+      },
+      {
+        "path": "cells/sefa-victory/005.png",
+        "headWidth": 103.0,
+        "figureHeight": 472,
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": 0.0,
+        "props": {
+          "dagger-left": {
+            "anchor": [
+              454.72,
+              480.23
+            ],
+            "angleDegrees": 0.0,
+            "spanPx": 133.41,
+            "scale": 1,
+            "deltaPercent": 0
+          },
+          "dagger-right": {
+            "anchor": [
+              334.42,
+              520.08
+            ],
+            "angleDegrees": -20.0,
+            "spanPx": 107.38,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 472,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          30,
+          23
+        ]
+      }
+    ],
+    "review": "Daggers cross in the held pose. In frame 3, one grip briefly looks detached at 111 px while the forearms cross."
+  },
+  "toma": {
+    "status": "pass",
+    "canvas": [
+      768,
+      768
+    ],
+    "seedOffset": [
+      128,
+      256
+    ],
+    "seed": "incoming/ART-UNIT-ANIMATION-A4-001/heroes/seeds/toma-seed.png",
+    "groundRow": 752,
+    "scale": 0.7228915662650602,
+    "runtime": "Play once and hold frame 6",
+    "selectedRaw": "toma-keys-b.png",
+    "frames": [
+      {
+        "path": "cells/toma-victory/000.png",
+        "headWidth": 120,
+        "figureHeight": 460,
+        "headDeltaPercent": 0,
+        "props": {
+          "flask": {
+            "anchor": [
+              520,
+              407
+            ],
+            "angleDegrees": 0,
+            "spanPx": 127.91,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 460,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          26,
+          0
+        ]
+      },
+      {
+        "path": "cells/toma-victory/001.png",
+        "headWidth": 123.61,
+        "figureHeight": 462,
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": 3.01,
+        "props": {
+          "flask": {
+            "anchor": [
+              520.22,
+              476.06
+            ],
+            "angleDegrees": 0.0,
+            "spanPx": 127.91,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 462,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          15,
+          0
+        ]
+      },
+      {
+        "path": "cells/toma-victory/002.png",
+        "headWidth": 121.81,
+        "figureHeight": 466,
+        "headWidthBasis": "interpolated neighboring landmarks",
+        "headDeltaPercent": 1.51,
+        "props": {
+          "flask": {
+            "anchor": [
+              512.8,
+              439.53
+            ],
+            "angleDegrees": -1.5,
+            "spanPx": 127.91,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 466,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          25,
+          0
+        ]
+      },
+      {
+        "path": "cells/toma-victory/003.png",
+        "headWidth": 120.0,
+        "figureHeight": 470,
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": 0.0,
+        "props": {
+          "flask": {
+            "anchor": [
+              505.37,
+              403.0
+            ],
+            "angleDegrees": -3.0,
+            "spanPx": 127.91,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 470,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          26,
+          0
+        ]
+      },
+      {
+        "path": "cells/toma-victory/004.png",
+        "headWidth": 120.0,
+        "figureHeight": 470,
+        "headWidthBasis": "interpolated neighboring landmarks",
+        "headDeltaPercent": 0.0,
+        "props": {
+          "flask": {
+            "anchor": [
+              500.71,
+              402.64
+            ],
+            "angleDegrees": -3.0,
+            "spanPx": 127.91,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 470,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          28,
+          0
+        ]
+      },
+      {
+        "path": "cells/toma-victory/005.png",
+        "headWidth": 120.0,
+        "figureHeight": 470,
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": 0.0,
+        "props": {
+          "flask": {
+            "anchor": [
+              496.04,
+              402.28
+            ],
+            "angleDegrees": -3.0,
+            "spanPx": 127.91,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 470,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          28,
+          31
+        ]
+      }
+    ],
+    "review": "Held flask grip is 4.72 px above the seed and shows next to his cheek. Thumbs-up is visible at the chest."
+  },
+  "corin": {
+    "status": "candidate",
+    "canvas": [
+      768,
+      768
+    ],
+    "seedOffset": [
+      128,
+      256
+    ],
+    "seed": "incoming/ART-UNIT-ANIMATION-A7-001/saints/metta/seeds/metta.png",
+    "groundRow": 751,
+    "scale": 0.7039106145251397,
+    "runtime": "Play once and hold frame 6",
+    "selectedRaw": "corin-keys-b.png",
+    "frames": [
+      {
+        "path": "cells/corin-victory/000.png",
+        "headWidth": 126,
+        "figureHeight": 458,
+        "headDeltaPercent": 0,
+        "props": {
+          "beads": {
+            "anchor": [
+              519,
+              531
+            ],
+            "angleDegrees": 0,
+            "spanPx": 131.97,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 458,
+        "ground": 751,
+        "edgePixels": 0,
+        "magentaPixels": 6,
+        "opaqueGroundPixelsL_R": [
+          33,
+          0
+        ]
+      },
+      {
+        "path": "cells/corin-victory/001.png",
+        "headWidth": 123.89,
+        "figureHeight": 503,
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": -1.68,
+        "props": {
+          "beads": {
+            "anchor": [
+              521.46,
+              470.73
+            ],
+            "angleDegrees": 0.0,
+            "spanPx": 131.97,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 503,
+        "ground": 751,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          43,
+          14
+        ]
+      },
+      {
+        "path": "cells/corin-victory/002.png",
+        "headWidth": 125.65,
+        "figureHeight": 493,
+        "headWidthBasis": "interpolated neighboring landmarks",
+        "headDeltaPercent": -0.28,
+        "props": {
+          "beads": {
+            "anchor": [
+              493.82,
+              480.28
+            ],
+            "angleDegrees": -5.0,
+            "spanPx": 131.97,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 493,
+        "ground": 751,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          44,
+          16
+        ]
+      },
+      {
+        "path": "cells/corin-victory/003.png",
+        "headWidth": 127.41,
+        "figureHeight": 486,
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": 1.12,
+        "props": {
+          "beads": {
+            "anchor": [
+              466.18,
+              489.84
+            ],
+            "angleDegrees": -10.0,
+            "spanPx": 131.97,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 486,
+        "ground": 751,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          42,
+          13
+        ]
+      },
+      {
+        "path": "cells/corin-victory/004.png",
+        "headWidth": 126.7,
+        "figureHeight": 493,
+        "headWidthBasis": "interpolated neighboring landmarks",
+        "headDeltaPercent": 0.56,
+        "props": {
+          "beads": {
+            "anchor": [
+              469.2,
+              487.67
+            ],
+            "angleDegrees": -9.5,
+            "spanPx": 131.97,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 493,
+        "ground": 751,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          42,
+          15
+        ]
+      },
+      {
+        "path": "cells/corin-victory/005.png",
+        "headWidth": 126.0,
+        "figureHeight": 503,
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": 0.0,
+        "props": {
+          "beads": {
+            "anchor": [
+              472.22,
+              485.51
+            ],
+            "angleDegrees": -9.0,
+            "spanPx": 131.97,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 503,
+        "ground": 751,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          42,
+          13
+        ]
+      }
+    ],
+    "review": "Exact seed contains 6 magenta fringe pixels at alpha 1\u20132. Frames 2\u20136 have zero. Beads and tassel remain visible during the salute."
+  },
+  "cerise": {
+    "status": "candidate",
+    "canvas": [
+      768,
+      768
+    ],
+    "seedOffset": [
+      128,
+      256
+    ],
+    "seed": "incoming/ART-UNIT-ANIMATION-A7-002/seeds/lalin.png",
+    "groundRow": 750,
+    "scale": 0.696551724137931,
+    "runtime": "Play once and hold frame 6",
+    "selectedRaw": "cerise-keys-a.png",
+    "frames": [
+      {
+        "path": "cells/cerise-victory/000.png",
+        "headWidth": 101,
+        "figureHeight": 457,
+        "headDeltaPercent": 0,
+        "props": {
+          "fan-left": {
+            "anchor": [
+              265,
+              410
+            ],
+            "angleDegrees": 0,
+            "spanPx": 152.16,
+            "scale": 1,
+            "deltaPercent": 0
+          },
+          "fan-right": {
+            "anchor": [
+              510,
+              535
+            ],
+            "angleDegrees": 0,
+            "spanPx": 144.92,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 457,
+        "ground": 750,
+        "edgePixels": 0,
+        "magentaPixels": 11,
+        "opaqueGroundPixelsL_R": [
+          19,
+          0
+        ]
+      },
+      {
+        "path": "cells/cerise-victory/001.png",
+        "headWidth": 101.0,
+        "figureHeight": 420,
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": -0.0,
+        "props": {
+          "fan-left": {
+            "anchor": [
+              303.3,
+              457.08
+            ],
+            "angleDegrees": 1.0,
+            "spanPx": 152.16,
+            "scale": 1,
+            "deltaPercent": 0
+          },
+          "fan-right": {
+            "anchor": [
+              461.42,
+              565.04
+            ],
+            "angleDegrees": 1.0,
+            "spanPx": 144.92,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 420,
+        "ground": 750,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          17,
+          0
+        ]
+      },
+      {
+        "path": "cells/cerise-victory/002.png",
+        "headWidth": 100.65,
+        "figureHeight": 424,
+        "headWidthBasis": "interpolated neighboring landmarks",
+        "headDeltaPercent": -0.34,
+        "props": {
+          "fan-left": {
+            "anchor": [
+              270.81,
+              442.63
+            ],
+            "angleDegrees": -7.5,
+            "spanPx": 152.16,
+            "scale": 1,
+            "deltaPercent": 0
+          },
+          "fan-right": {
+            "anchor": [
+              466.2,
+              553.72
+            ],
+            "angleDegrees": 2.5,
+            "spanPx": 144.92,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 424,
+        "ground": 750,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          22,
+          0
+        ]
+      },
+      {
+        "path": "cells/cerise-victory/003.png",
+        "headWidth": 100.3,
+        "figureHeight": 428,
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": -0.69,
+        "props": {
+          "fan-left": {
+            "anchor": [
+              238.32,
+              428.18
+            ],
+            "angleDegrees": -16.0,
+            "spanPx": 152.16,
+            "scale": 1,
+            "deltaPercent": 0
+          },
+          "fan-right": {
+            "anchor": [
+              470.97,
+              542.41
+            ],
+            "angleDegrees": 4.0,
+            "spanPx": 144.92,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 428,
+        "ground": 750,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          18,
+          0
+        ]
+      },
+      {
+        "path": "cells/cerise-victory/004.png",
+        "headWidth": 100.65,
+        "figureHeight": 428,
+        "headWidthBasis": "interpolated neighboring landmarks",
+        "headDeltaPercent": -0.34,
+        "props": {
+          "fan-left": {
+            "anchor": [
+              243.16,
+              428.18
+            ],
+            "angleDegrees": -14.0,
+            "spanPx": 152.16,
+            "scale": 1,
+            "deltaPercent": 0
+          },
+          "fan-right": {
+            "anchor": [
+              475.82,
+              542.07
+            ],
+            "angleDegrees": 4.0,
+            "spanPx": 144.92,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 428,
+        "ground": 750,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          18,
+          0
+        ]
+      },
+      {
+        "path": "cells/cerise-victory/005.png",
+        "headWidth": 101.0,
+        "figureHeight": 428,
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": -0.0,
+        "props": {
+          "fan-left": {
+            "anchor": [
+              248.01,
+              428.18
+            ],
+            "angleDegrees": -12.0,
+            "spanPx": 152.16,
+            "scale": 1,
+            "deltaPercent": 0
+          },
+          "fan-right": {
+            "anchor": [
+              480.66,
+              541.72
+            ],
+            "angleDegrees": 4.0,
+            "spanPx": 144.92,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 428,
+        "ground": 750,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          16,
+          26
+        ]
+      }
+    ],
+    "review": "Exact seed contains 11 magenta fringe pixels at alpha 1\u20132. Frames 2\u20136 have zero. One ribbon still meets the right fan silhouette at its lower edge in held."
+  }
+}
