@@ -30,13 +30,13 @@
 
 เจ้าของสั่ง “ทำ H4 ต่อ” (2026-12-03) · จาก `tests/browser/pet-home-visit.spec.ts` (สองบัญชีผ่าน Worker จริงในโปรเซสเดียว, เจ้าของบ้านไม่ได้เปิดเกม): [บ้านของเพื่อน](home-visit-390.png) · [แขกฝากข้อความ](home-visit-guestbook-390.png) · [เจ้าของอ่าน/ลบ](home-guestbook-owner-390.png) · [แท็บเพื่อนมีปุ่ม 🏠](../../friends-od56-2026-11-19/friends-tab-390.png) (Chromium เท่านั้น)
 
-## ART-PET-HOME-002 ชุด B–D — ท่าเดิน/นั่งของฮีโร่อีก 11 ตัว (รอเจ้าของดูคลิป)
+## ART-PET-HOME-002 ชุด B–D — ท่าเดิน/นั่งของฮีโร่อีก 11 ตัว (เจ้าของอนุมัติแล้ว)
 
 Codex PR #426 (B: Garran, Mira, Toma, Sefa), #427 (C: Brann, Lio, Corin `metta`, Cerise `lalin`), #428 (D: Kael, Wynne, Astrid) · Claude ตรวจ 2026-12-03: SHA-256 ครบทุกไฟล์ตรง `validation.json` (58/59/55 ไฟล์), PNG ถอดรหัสได้, สตริปเดิน 4608×768 (6 เฟรม) นั่ง 1536×768 (2 เฟรม) พื้นหลังโปร่งใส ฝ่าเท้าแถว 752 ทุกเฟรม · แพ็กด้วย `pack-pet-home-heroes.py` ได้ atlas lossless 0.40–0.66 MB ต่อตัว (โหลดทีละตัว) ท่าดีใจแมปจากท่าชนะที่อนุมัติแล้ว (ชุด B–D ฝ่าเท้าของ seed อยู่แถว 497 จึงปรับเทสต์ให้รับ 496–512)
 
 ข้อสังเกตที่ Codex แจ้ง: ตัวตรวจกายวิภาค `unit-anatomy-audit.py` ติดธงสเกลหน้าของ **Toma** (1.14–1.16×) และ **Sefa** (1.17–1.21×) Codex ทำเครื่องหมาย “candidate” ส่วน Garran, Mira, Kael (ท่านั่งแก้เป็น 1.04×) ไม่มีธง — เจ้าของควรดูคลิปสองตัวนี้เป็นพิเศษ (ผมดูคลิป Sefa แล้วเดิน/นั่ง/ดีใจต่อเนื่องไม่กระตุก แต่ไม่ใช่การอนุมัติภาพ)
 
-คลิป 390 × 844 (Chromium, ไม่ใช่มือถือจริง): [garran](clips/garran.webm) · [mira](clips/mira.webm) · [toma](clips/toma.webm) · [sefa](clips/sefa.webm) · [brann](clips/brann.webm) · [lio](clips/lio.webm) · [metta](clips/metta.webm) · [lalin](clips/lalin.webm) · [kael](clips/kael.webm) · [wynne](clips/wynne.webm) · [astrid](clips/astrid.webm) — สถานะ: **ยังไม่มีคำอนุมัติจากเจ้าของ** ห้าม merge จนกว่าจะได้คำพูดของเจ้าของ
+คลิป 390 × 844 (Chromium, ไม่ใช่มือถือจริง): [garran](clips/garran.webm) · [mira](clips/mira.webm) · [toma](clips/toma.webm) · [sefa](clips/sefa.webm) · [brann](clips/brann.webm) · [lio](clips/lio.webm) · [metta](clips/metta.webm) · [lalin](clips/lalin.webm) · [kael](clips/kael.webm) · [wynne](clips/wynne.webm) · [astrid](clips/astrid.webm) — เจ้าของดูคลิปแล้วตอบ “อนุมัติทั้ง 11 ตัว merge ได้เลย” (2026-12-03)
 
 ## ART-PET-HOME-003 — brief ส่ง Codex แล้ว (ยังไม่มีภาพ)
 
