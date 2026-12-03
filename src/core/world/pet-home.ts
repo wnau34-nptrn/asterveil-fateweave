@@ -73,6 +73,12 @@ export function petsOut(book: Pick<PetBook, 'owned'> | undefined, recalled: read
   return (book?.owned ?? []).map(p => p.kind).filter(k => !recalled.includes(k));
 }
 
+// OD-64 (owner 2026-12-03 “ให้ผู้เล่นเลือกฮีโร่เอง”): the hero walking in the home is the player's pick when it is still
+// in the company, else Aegis when owned, else the first company member.
+export function homeHero(company: readonly string[], picked: string | undefined): string | undefined {
+  return picked && company.includes(picked) ? picked : company.includes('guardian') ? 'guardian' : company[0];
+}
+
 // A small seeded generator (mulberry32) so tests and the room can share one deterministic source.
 export function seededRng(seed: number): Rng {
   let a = seed >>> 0;

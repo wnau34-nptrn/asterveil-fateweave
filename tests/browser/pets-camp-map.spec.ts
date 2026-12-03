@@ -95,7 +95,9 @@ test.describe('with motion', () => {
     const follower = page.locator('#pet-follower'); await expect(follower).toBeVisible(); await expect(follower).not.toHaveClass(/walking/);
     for (const key of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']) {
       await page.keyboard.press(key); await page.waitForTimeout(120);
-      if (await follower.evaluate(el => el.classList.contains('walking'))) { await expect(follower.locator('.follow-walk')).toBeVisible(); break; }
+      // Read the class and the walk sprite in the same frame: a short step can end before a separate visibility poll runs.
+      const walk = await follower.evaluate(el => el.classList.contains('walking') ? getComputedStyle(el.querySelector('.follow-walk')!).display : null);
+      if (walk !== null) { expect(walk).toBe('block'); break; }
     }
     await expect(follower).toHaveClass(/walking/); await expect(follower).not.toHaveClass(/walking/, { timeout: 2000 });
     await expect(follower.locator('.follow-idle')).toBeVisible();

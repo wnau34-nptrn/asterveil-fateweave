@@ -1,7 +1,7 @@
-import { clampWalk, HOME_SPAWN, MOOD_EMOJI, nextActivity, petsOut, seededRng, stepToward, wanderTarget, type HomeMood, type HomePoint, type PetActivity, type Rng } from '../core/world/pet-home';
+import { clampWalk, homeHero, HOME_SPAWN, MOOD_EMOJI, nextActivity, petsOut, seededRng, stepToward, wanderTarget, type HomeMood, type HomePoint, type PetActivity, type Rng } from '../core/world/pet-home';
 import type { MapDefinition, PetKind, Profile } from '../core/world/types';
 import { icon } from './icons';
-import { heroArt } from './portraits';
+import { heroArt, portrait } from './portraits';
 import { petFollowerSprite, PET_DEN_URL, PET_EGG_URL } from './pet-art';
 import { petHomePanel, type PetHomeView } from './pet-panel';
 import { shortcutBlocked } from '../platform/keyboard';
@@ -16,8 +16,12 @@ const RECALL_KEY = 'asterveil.fateweave.petHome.recalled';
 const readRecalled = (): string[] => { try { const v = JSON.parse(localStorage.getItem(RECALL_KEY) ?? '[]') as unknown; return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []; } catch { return []; } };
 const writeRecalled = (v: readonly string[]): void => { try { localStorage.setItem(RECALL_KEY, JSON.stringify(v)); } catch { /* private mode: the room just forgets */ } };
 
+const HERO_KEY = 'asterveil.fateweave.petHome.hero';
+const readHero = (): string | undefined => { try { return localStorage.getItem(HERO_KEY) ?? undefined; } catch { return undefined; } };
+const writeHero = (id: string): void => { try { localStorage.setItem(HERO_KEY, id); } catch { /* private mode */ } };
+
 const WALK_SPEED = 26; // percent of the frame per second
-const panelTitle: Record<PetHomeView, string> = { hatch: 'ฟักไข่', feed: 'ให้อาหาร', status: 'สถานะสัตว์เลี้ยง', release: 'ปล่อยเล่น', decor: 'แต่งห้อง' };
+const panelTitle: Record<PetHomeView, string> = { hatch: 'ฟักไข่', feed: 'ให้อาหาร', status: 'สถานะสัตว์เลี้ยง', release: 'ปล่อยเล่น', decor: 'แต่งห้อง', hero: 'เลือกฮีโร่ในบ้าน' };
 const hudItems: readonly [PetHomeView, string, string][] = [
   ['hatch', 'ฟักไข่', `<span class="home-egg-icon" style="--esheet:url(${PET_EGG_URL})"></span>`],
   ['feed', 'ให้อาหาร', '<span class="home-glyph">🥣</span>'],
@@ -41,7 +45,8 @@ export class PetHome {
   private recalled = readRecalled();
   private readonly reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-  constructor(private readonly root: HTMLElement, private readonly map: MapDefinition, private readonly maps: readonly MapDefinition[], private readonly closed: () => void) {
+  constructor(private readonly root: HTMLElement, private readonly map: MapDefinition, private readonly maps: readonly MapDefinition[], private readonly closed: () => void,
+    private readonly heroName: (id: string) => string = id => id) {
     root.ownerDocument.addEventListener('keydown', e => this.key(e));
   }
   get open(): boolean { return !!this.el; }
@@ -49,7 +54,7 @@ export class PetHome {
   show(p: Profile): void {
     if (this.el) { this.update(p); return; }
     this.profile = p; this.view = undefined; this.rng = seededRng(Math.floor(performance.now()) ^ 0x5eed);
-    this.hero = p.company.includes('guardian') ? 'guardian' : p.party.deployed[0] ?? p.company[0] ?? 'guardian';
+    this.hero = homeHero(p.company, readHero()) ?? 'guardian';
     const shell = this.root.querySelector('.lobby-shell') ?? this.root;
     const el = document.createElement('section'); this.el = el;
     el.id = 'pet-home'; el.className = 'pet-home'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'pet-home-title');
@@ -62,7 +67,7 @@ export class PetHome {
         <span class="home-marker" hidden aria-hidden="true"></span>
         <div class="home-actors" id="pet-home-actors"></div>
       </div>
-      <header class="home-top"><button id="pet-home-back" data-home="back" class="round-glass" aria-label="กลับค่าย">${icon('left')}</button><h2 id="pet-home-title" tabindex="-1">บ้านสัตว์เลี้ยง</h2><span class="glass-capsule home-count" id="pet-home-count"></span></header>
+      <header class="home-top"><button id="pet-home-back" data-home="back" class="round-glass" aria-label="กลับค่าย">${icon('left')}</button><h2 id="pet-home-title" tabindex="-1">บ้านสัตว์เลี้ยง</h2><button id="pet-home-hero" data-home="panel" data-view="hero" class="round-glass home-hero-pick" aria-expanded="false" aria-controls="pet-home-panel"></button><span class="glass-capsule home-count" id="pet-home-count"></span></header>
       <p class="home-hint" id="pet-home-hint">แตะพื้นเพื่อเดิน · แตะสัตว์เพื่อเล่นด้วย</p>
       <div class="home-poses"><button id="home-sit" data-home="sit" class="home-pose" aria-pressed="false"><span class="home-glyph">🪑</span><span>นั่ง</span></button><button id="home-cheer" data-home="cheer" class="home-pose"><span class="home-glyph">😊</span><span>ดีใจ</span></button></div>
       <nav class="home-hud" aria-label="บ้านสัตว์เลี้ยง">${hudItems.map(([v, label, glyph]) => `<button id="home-${v}" data-home="panel" data-view="${v}" class="home-hud-button" aria-expanded="false" aria-controls="pet-home-panel">${glyph}<span>${label}</span><small class="home-badge" hidden></small></button>`).join('')}</nav>
@@ -101,6 +106,7 @@ export class PetHome {
     }
     for (const o of p.pets?.owned ?? []) { const was = before?.pets?.owned.find(b => b.kind === o.kind); if (was && (was.level !== o.level || was.exp !== o.exp)) this.mood(o.kind, 'yum', 1800, true); }
     const owned = p.pets?.owned.length ?? 0;
+    const pick = el.querySelector<HTMLElement>('#pet-home-hero')!; pick.innerHTML = portrait(this.hero); pick.setAttribute('aria-label', `เลือกฮีโร่ในบ้าน · ตอนนี้ ${this.heroName(this.hero)}`);
     el.querySelector('#pet-home-count')!.textContent = `🐾 ${out.length}/${owned} ตัว`;
     el.querySelector('#pet-home-count')!.setAttribute('aria-label', `สัตว์ในห้อง ${out.length} จาก ${owned} ตัว`);
     const eggs = p.pets?.eggs ?? 0; const badge = el.querySelector<HTMLElement>('#home-hatch .home-badge')!; badge.hidden = !eggs; badge.textContent = String(eggs);
@@ -117,8 +123,22 @@ export class PetHome {
     const scroll = panel.querySelector('.home-panel-body')?.scrollTop;
     panel.hidden = false;
     panel.innerHTML = `<div class="home-panel-head"><h3 id="pet-home-panel-title" tabindex="-1">${panelTitle[v]}</h3><button data-home="panel-close" class="round-glass" aria-label="ปิดแผง">${icon('close')}</button></div>
-      <div class="home-panel-body">${petHomePanel(this.profile, this.maps, this.map, v, petsOut(this.profile.pets, this.recalled))}</div>`;
+      <div class="home-panel-body">${v === 'hero' ? this.heroPanel(this.profile) : petHomePanel(this.profile, this.maps, this.map, v, petsOut(this.profile.pets, this.recalled))}</div>`;
     if (scroll) panel.querySelector('.home-panel-body')!.scrollTop = scroll;
+  }
+
+  // OD-64: any hero in the company can walk the home; a device preference until save v75 (H3).
+  private heroPanel(p: Profile): string {
+    const ids = p.company;
+    return `<div class="pet-page"><p class="camp-note">เลือกฮีโร่ที่จะเดินเล่นในบ้าน · ไม่เปลี่ยนทีมหรือการต่อสู้</p><div class="pet-release-list">${ids.map(id => {
+      const on = id === this.hero;
+      return `<button id="home-hero-${id}" class="pet-release home-hero-row secondary" data-home="hero" data-hero="${id}" aria-pressed="${on}">${portrait(id)}<span>${this.heroName(id)}</span><b>${on ? 'อยู่ในบ้าน' : 'เลือก'}</b></button>`; }).join('')}</div></div>`;
+  }
+  private setHero(id: string): void {
+    const p = this.profile; if (!p || !this.me || homeHero(p.company, id) !== id) return;
+    this.hero = id; writeHero(id);
+    this.me.el.querySelector('.home-body')!.innerHTML = heroArt(id);
+    this.update(p); this.focusIn(`#home-hero-${id}`);
   }
 
   private addPet(kind: PetKind, isNew: boolean): void {
@@ -139,8 +159,9 @@ export class PetHome {
       if (b.disabled) return;
       switch (b.dataset.home) {
         case 'back': this.hide(); return;
-        case 'panel': { const v = b.dataset.view as PetHomeView; this.view = this.view === v ? undefined : v; this.drawPanel(); this.focusIn(this.view ? '#pet-home-panel-title' : `#home-${v}`); return; }
-        case 'panel-close': { const v = this.view; this.view = undefined; this.drawPanel(); this.focusIn(`#home-${v}`); return; }
+        case 'panel': { const v = b.dataset.view as PetHomeView; this.view = this.view === v ? undefined : v; this.drawPanel(); this.focusIn(this.view ? '#pet-home-panel-title' : v === 'hero' ? '#pet-home-hero' : `#home-${v}`); return; }
+        case 'panel-close': { const v = this.view; this.view = undefined; this.drawPanel(); this.focusIn(v === 'hero' ? '#pet-home-hero' : `#home-${v}`); return; }
+        case 'hero': this.setHero(b.dataset.hero!); return;
         case 'sit': this.sit(); return;
         case 'cheer': this.cheer(); return;
         case 'pet': { const a = this.pets.get(b.dataset.pet as PetKind); if (a) { this.mood(a.kind, this.rng() < .5 ? 'love' : 'play', 1600, true); if (this.me) { this.me.left = a.at.x < this.me.at.x; this.place(this.me); } } return; }
@@ -234,7 +255,7 @@ export class PetHome {
   // Escape closes the panel, then the home. Arrows/WASD walk a short step (the keyboard way to move).
   private key(e: KeyboardEvent): void {
     if (!this.el || shortcutBlocked(e) || this.root.hidden || this.root.closest('[inert]') || this.root.querySelector('.pet-hatch')) return;
-    if (e.key === 'Escape') { e.preventDefault(); if (this.view) { const v = this.view; this.view = undefined; this.drawPanel(); this.focusIn(`#home-${v}`); } else this.hide(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); if (this.view) { const v = this.view; this.view = undefined; this.drawPanel(); this.focusIn(v === 'hero' ? '#pet-home-hero' : `#home-${v}`); } else this.hide(); return; }
     const step: Record<string, [number, number]> = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -5], ArrowDown: [0, 5], a: [-8, 0], d: [8, 0], w: [0, -5], s: [0, 5] };
     const d = step[e.key.length === 1 ? e.key.toLowerCase() : e.key]; const tag = (e.target as HTMLElement).closest?.('.home-panel');
     if (!d || tag || !this.me || e.repeat && this.me.to) return;

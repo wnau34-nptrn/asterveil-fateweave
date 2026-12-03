@@ -3,8 +3,17 @@
 - เจ้าของสั่ง “ตามที่แนะนำ เปิดงานบ้านสัตว์เลี้ยง” ([ข้อเสนอ](../design/PET_HOME_PROPOSAL_TH.md)) เขียน[แผน H1–H5](../design/PET_HOME_PLAN_TH.md) (ทำบนเครื่อง vs Worker/D1/Durable Object, เซฟ v75 สำหรับร้าน/ผังห้อง, คำถามเจ้าของ 3 ข้อ) และ [brief Codex ART-PET-HOME-001/002](CODEX-PET-HOME-TH.md) (เขียน prompt แล้ว ยังไม่ส่ง)
 - H1: รังในค่ายเปิดบ้าน (`src/ui/pet-home.ts`, กฎห้องบริสุทธิ์ `src/core/world/pet-home.ts`) แตะพื้นเดิน/ลูกศร นั่ง ดีใจ สัตว์ที่ฟักแล้วเดิน วิ่ง พัก อิโมจิอารมณ์ HUD ฟักไข่/ให้อาหาร/สถานะ (หน้าจัดการเดิม)/ปล่อยเล่น/แต่งห้อง (แจ้งว่ามาระยะถัดไป) ปุ่มคำสั่งยังเป็น `data-lobby` เดิม ไม่เปลี่ยนเซฟ v74 กฎ หรือตัวเลข ห้องวาดด้วย CSS รอภาพ
 - เทสต์: typecheck/lint/build ผ่าน, Vitest 2,494 ผ่าน, Chromium `pet-home` (3) `pets-camp-map` (4) `pet-feed` (1) ผ่าน; เทสต์เดิมเปลี่ยนเป็นรัง → บ้าน → แผงสถานะ [ภาพ 390 px](../validation/pets/pet-home/README_TH.md)
+- เจ้าของตอบคำถาม (OD-64): “1. ให้ผู้เล่นเลือกฮีโร่เอง อีก 2 ข้อตามที่คุณแนะนำ / ขอ prompt ส่ง codex” → เพิ่มปุ่มเลือกฮีโร่ในบ้าน (ค่าของเครื่องจนถึงเซฟ v75) และ prompt copy-ready ART-PET-HOME-001 + 002 ชุด A (เดิน/นั่ง; ดีใจใช้ท่าชนะเดิม) ยังไม่ได้ส่ง Codex
 - เจ้าของยังไม่ได้ดูภาพ — ภาพไม่ใช่การอนุมัติ
 - ย้ายบันทึกเก่าไป [archive/2026-12-03](archive/2026-12-03/CODEX-TO-CLAUDE-moved.md)
+
+## 2026-12-03 — LIFE-002 R7 ท่าชนะ 3 ตัว + บรีฟ R8 (Claude · `claude/optimistic-fermi-a9k6xt`)
+
+- Codex ส่ง R7 (#384 `c0e0980`) ตามบรีฟ “ชุด 2 R7” (ของถือตัดจาก seed, สเกลจากหัว, พื้น magenta) Claude ตรวจ SHA-256 116 ไฟล์ แพ็กด้วย `build_victory.py --life002-r7` ทำคลิป 390 px ครบ 7 ตัว
+- เจ้าของ “ตามที่แนะนำ เอาเข้า 3 ตัว ที่เหลือส่ง Codex แก้”: การ์แรน แบรนน์ เซฟา เข้าเกม (atlas `<sheet>_victory`) มิรา โทมา โคริน เซริส → บรีฟ “ชุด 2 R8” (ท่าต้องต่างจากท่ายืน ≥15% ความสูงตัว, ไม่กระโดดจากเฟรมแรก, โครินเห็นหน้า)
+- W1e ท่ายืน 7 ตัว merge แล้ว (#418) เทสต์ที่คาดเฟรม 0 ยอมรับท่ายืนแล้วใน unit-a4…a9/wba/wbb
+- เทสต์: Vitest unit-victory/presentation coverage/encounter budget, typecheck, lint ผ่าน; [README](../validation/hero-life-2026-11-27/life002-r7/README_TH.md)
+- R8 (#384 `3d6e6e2`): มิรา โทมา โคริน เซริส แพ็กด้วย `build_victory.py --life002-r8` คลิป 390 px เจ้าของ “อนุมัติทั้ง 4 ตัว เอาเข้าเกม” ([README](../validation/hero-life-2026-11-27/life002-r8/README_TH.md)) ทุกตัวที่ใช้งานมีท่ายืนและท่าชนะแบบวาดครบแล้ว
 
 ## 2026-12-03 — LIFE-001 W1c ท่ายืนไลรา ไอรา เซเรน (Claude · `claude/optimistic-fermi-a9k6xt`)
 

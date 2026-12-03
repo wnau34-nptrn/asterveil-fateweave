@@ -2,9 +2,11 @@
 
 สถานะ: **เขียน prompt แล้ว** (Claude 2026-12-03) · ยังไม่ได้สร้างภาพ · แผน [PET_HOME_PLAN_TH.md](../design/PET_HOME_PLAN_TH.md) · กติกา prompt [ANIMATION_PROMPT_QUALITY_TH.md](ANIMATION_PROMPT_QUALITY_TH.md)
 
-ส่งทีละงาน 001 ก่อน แล้ว 002 เมื่อเจ้าของเลือกภาพห้องแล้ว การเลือกภาพและอนุมัติ motion เป็นของเจ้าของ ผล CI/เทสต์ไม่ใช่การอนุมัติ
+001 กับ 002 ชุด A ส่งพร้อมกันได้ (ไม่ขึ้นต่อกัน) 002 ชุด B–D ส่งเมื่อชุด A ผ่าน การเลือกภาพและอนุมัติ motion เป็นของเจ้าของ ผล CI/เทสต์ไม่ใช่การอนุมัติ
 
 ## ART-PET-HOME-001 — ห้องและพร็อพ
+
+เจ้าของ OD-64: ของแต่งเป็นความงามล้วน ซื้อด้วยทอง (ร้านเป็นงาน 003 ภายหลัง) — 001 คือห้องเริ่มต้นและพร็อพเริ่มต้นเท่านั้น
 
 ```text
 เป้าหมาย: ฉากบ้านสัตว์เลี้ยงแนวตั้งแทนห้องที่วาดด้วย CSS ใน src/ui/pets.css (H1) พร้อมพร็อพแยกชั้นที่ตัวละคร/สัตว์เดินอ้อมได้
@@ -22,20 +24,68 @@ Prompt สำหรับเครื่องมือสร้างภาพ:
 ขอบเขตงานที่ผู้ใช้อนุญาต: branch art/art-pet-home-001 จาก feature/fateweave-initial-prototype ไฟล์เฉพาะ incoming/ART-PET-HOME-001/ ห้ามแตะ src/ tests/ public/ .github/ หรือภาพเดิม เปิด PR ไม่ merge; push ด้วย git ปกติแล้ว fetch กลับตรวจ SHA-256 และ decode ด้วย Pillow
 ```
 
-## ART-PET-HOME-002 — ท่าผู้เล่นในบ้าน (เดิน/นั่ง/ดีใจ)
+### Prompt copy-ready (ART-PET-HOME-001)
 
 ```text
-เป้าหมาย: ท่าวาดจริงแทนท่าที่ทำด้วย CSS (เด้ง/ย่อตัว) ของตัวละครที่เดินในบ้าน
-บริบทเกมและไฟล์ที่ตรวจแล้ว: ตัวในบ้าน = Aegis `guardian` (src/game/visuals/assets.ts actorArt guardian = units frame 0); ท่า victory ของ Aegis R3 (LIFE-001) และ idle W1b มีแล้ว ใช้เป็นแบบความต่อเนื่องของชุด/อาวุธ
-ภาพอ้างอิงที่แนบ/เข้าถึงได้: seed = ช่อง units frame 0 ในเกม (cell 512, หันขวา, เส้นพื้น y≈497)
-ข้อกำหนดที่ยืนยันแล้ว: semi-chibi เดิมของ Aegis ห้ามเปลี่ยนชุด โล่ ดาบ หรือสัดส่วน; หันขวา (เกมกลับด้านเอง)
-สมมติฐานและข้อมูลที่ยังขาด: ถ้าเจ้าของเลือกให้ผู้เล่นเลือกฮีโร่เอง งานนี้จะขยายเป็นทุกคลาสทีละชุด (ยังไม่สั่ง)
-ท่า ทิศ จำนวนเฟรม และจังหวะ: walk 6 เฟรม loop (~0.6 วินาที/รอบ), sit 2 เฟรม (ย่อลง → นั่งค้าง บนเบาะต่ำ ไม่วาดเก้าอี้), cheer 6 เฟรม (ย่อ → กระโดดชูดาบ → ลง → ยืน) เล่นครั้งเดียว
-ขนาดเฟรม จุดยึด และรูปแบบไฟล์: หนึ่ง strip ต่อท่า cell 512×512 RGBA, เส้นพื้น y≈497 ทุกเฟรม (ยกเว้นช่วงลอยของ cheer), ขนาดตัวเท่า seed ทุก strip, ช่องว่างโปร่งใสระหว่างเฟรมกว้างจริง ไม่ตัดดาบ/ผม
-คำอธิบายด้านภาพ: เดินสบาย ๆ ในบ้าน ผ้าคลุมพลิ้วเล็กน้อย; นั่งพักยิ้ม; ดีใจกระโดดเล็กชูดาบ ไม่มีแสง VFX ใน body strip
-Prompt สำหรับเครื่องมือสร้างภาพ: "Same character as seed, semi-chibi, clean outline, saturated cel shading, side view facing right, transparent background, <pose> animation strip, consistent scale and ground line, no effects, no text"
-งานปรับ asset และ metadata: seeds/raw strips/preview 390px/prompts.json/seeds.json/strips.json/validation.json/NOTES.md/สคริปต์ handoff
-งานนำเข้าเกมและการเปลี่ยนสถานะ: Claude แพ็ก atlas lossless (scripts/repack-atlas-lossless.py) โหลดเฉพาะตอนเปิดบ้าน และตรวจ scripts/unit-anatomy-audit.py
-เกณฑ์ตรวจรับ: ตามรายการ "เกณฑ์ตรวจรับ" ใน ANIMATION_PROMPT_QUALITY_TH.md + เท้าไม่ไถลเมื่อเดินที่ความเร็ว 26 %/วินาทีของกรอบ
-ขอบเขตงานที่ผู้ใช้อนุญาต: branch art/art-pet-home-002 เหมือน 001 เปิด PR ไม่ merge
+CODEX ART TASK — ART-PET-HOME-001 (art only): pet-home room background and starter props
+
+Read AGENTS.md, CLAUDE.md, docs/handoffs/ANIMATION_PROMPT_QUALITY_TH.md, docs/handoffs/CODEX-PET-HOME-TH.md and docs/design/PET_HOME_PLAN_TH.md first. Repository wnau34-nptrn/asterveil-fateweave. Create branch art/art-pet-home-001 from feature/fateweave-initial-prototype. Add files only under incoming/ART-PET-HOME-001/. Do not change src/, tests/, public/, .github/ or existing art. Open a PR into feature/fateweave-initial-prototype; do not merge.
+
+CONTEXT: the pet home (src/ui/pet-home.ts) is a portrait 390×844 room where the player's hero and their pets walk around. Today the room is drawn with CSS (see docs/validation/pets/pet-home/home-pets-390.png). Direction reference only, do not copy its characters or animals: docs/validation/pets/pet-home-concept/home-portrait.png. The HUD is DOM, so never draw buttons, icons or text. Coordinates below are percent of the 390×844 frame (src/core/world/pet-home.ts): walkable floor x 7–93 %, y 50–79 %; furniture feet (blocking boxes) nest x 7–36 % y 50–56 %, table x 46–66 % y 50–54 %, bench x 72–93 % y 50–59 %.
+
+DELIVER:
+1. room_bg.png — 780×1688 opaque (2× of 390×844). Upper half: tall wooden hall, a big arched window in the centre showing a sunset lake with a small floating castle, purple wisteria vines along the beams, two warm golden wall lanterns, a blue banner with a gold paw emblem on the left wall, a bookshelf on the right wall. Lower half from y 844 px: an empty polished plank floor, planks running left-right, clear of objects so characters can walk; the bottom 354 px stay plain continuous floor (the HUD sits there). No characters, no animals, no text, no UI.
+2. Starter props, each a separate transparent RGBA PNG, front three-quarter view, soft contact shadow included, feet/base touching the bottom edge, centred horizontally: nest_empty.png and nest_egg.png 512×256 (woven basket with a soft blue lining; the egg version holds one golden egg matching public/assets/pets/egg.webp), table_fruit.png 384×192 (low wooden table with a bowl of red berries and a bowl of purple grapes), bench.png 448×224 (wooden bench with a blue gold-trimmed cushion and two pillows), rug_a.png 768×320 and rug_b.png 448×192 (oval blue rugs with a gold star pattern, flat top-down perspective matching the floor).
+3. preview-390/ — the room at 390×844 with the props placed on their boxes above, for the owner.
+
+STYLE: the game's semi-chibi art (clean outlines, saturated cel shading; compare foe_mirror_shade, foe_hunter, foe_ruin_bat, foe_water_spirit and the pet sprites in public/assets/pets/pets.webp) — warm wood with purple dusk light. Original art only.
+
+FILES: prompts.json, seeds.json, validation.json (SHA-256 of every file), NOTES.md, the reproducible handoff script. Gates: real alpha on props (no fake checkerboard), alpha = 0 at prop corners, no text anywhere, floor band empty. Push with normal git, fetch back and verify every SHA-256 and decode every PNG with Pillow.
+
+APPROVAL: the owner picks the art; CI or tests are not approval. Claude converts to lossless webp under public/assets/pets/home/ and replaces the CSS room.
+```
+
+## ART-PET-HOME-002 — ท่าเดินและนั่งของฮีโร่ในบ้าน (OD-64: ผู้เล่นเลือกฮีโร่เอง)
+
+เจ้าของ 2026-12-03 “1. ให้ผู้เล่นเลือกฮีโร่เอง … / ขอ prompt ส่ง codex” → ทุกฮีโร่ที่ใช้งาน 15 ตัว (ไม่รวม Odran/Isolde ที่พักไว้) ส่งทีละชุด:
+
+| ชุด | ฮีโร่ (id ศิลป์) |
+| --- | --- |
+| A | Aegis, Lyra, Eira, Seren |
+| B | Garran, Mira, Toma, Sefa |
+| C | Brann, Lio, Corin (metta), Cerise (lalin) |
+| D | Kael, Wynne, Astrid |
+
+- seed และ SHA-256 ใช้ตารางใน [CODEX-HERO-LIFE-TH.md](CODEX-HERO-LIFE-TH.md) (ชุดเดียวกับท่าชนะ LIFE-002) ไม่ต้องทำใหม่
+- **ท่าดีใจไม่ต้องวาด**: ทุกตัวมีท่าชนะวาดจริงในเกมแล้ว (LIFE-001/002 atlas `<sheet>_victory`) Claude ใช้เป็นท่าดีใจในบ้าน
+- วิธีที่ผ่านเกตใน LIFE-002 R7/R8 ใช้ต่อ: ของถือตัดจาก seed เป็นชั้นแข็ง (ย้าย/หมุนเท่านั้น) สเกลจากความกว้างหัว พื้นหลัง #FF00FF แล้วคีย์ออก ทำคีย์โพสก่อน in-between
+
+### Prompt copy-ready (ชุด A — เปลี่ยนรายชื่อและโฟลเดอร์ `set-a` เป็นชุดถัดไปได้เลย)
+
+```text
+CODEX ART TASK — ART-PET-HOME-002 set A (art only): pet-home walk and sit strips for Aegis, Lyra, Eira, Seren
+
+Read AGENTS.md, CLAUDE.md, docs/handoffs/ANIMATION_PROMPT_QUALITY_TH.md, docs/handoffs/CODEX-PET-HOME-TH.md and docs/handoffs/CODEX-HERO-LIFE-TH.md (seed table and sections "ชุด 2 R7"/"ชุด 2 R8") first. Repository wnau34-nptrn/asterveil-fateweave. Create branch art/art-pet-home-002 from feature/fateweave-initial-prototype. Add files only under incoming/ART-PET-HOME-002/set-a/. Do not change src/, tests/, public/, .github/, existing art or other incoming folders. Open a PR into feature/fateweave-initial-prototype; do not merge.
+
+CONTEXT: the new pet home (src/ui/pet-home.ts) lets the player pick any hero to walk around a cosy portrait room with their pets (owner decision OD-64). Today the hero is the still standing seed with a code bob (walk) and a code squash (sit). Cheering already uses each hero's approved in-game victory strip, so DO NOT draw a cheer. In game the figure is about 111 px tall on a 390 px phone; details under ~5 px do not read.
+
+CHARACTERS AND SEEDS: Aegis, Lyra, Eira, Seren — the seed PNGs and SHA-256 listed in the seed table of CODEX-HERO-LIFE-TH.md. Verify each hash before you start. Facing right as in the seed (the game mirrors for left).
+
+DELIVER PER CHARACTER:
+1. walk — 6 frames, a seamless loop (~100 ms per frame): contact, down, passing, up, contact (other foot), passing. Relaxed homely stroll, not a march or a run. Cape/hair/skirt follow through one frame late. Head height bobs at most 8 px on the 768 canvas.
+2. sit — 2 frames: (1) settling down, (2) held: sitting on the floor (or on an implied low cushion — do not draw the cushion), legs folded or stretched forward, relaxed happy face. Held frame is shown for as long as the player stays seated.
+
+METHOD (what made LIFE-002 R7/R8 pass):
+- PROPS ARE NOT REDRAWN: cut each held prop (Aegis shield + sword, Lyra blades, Eira staff/book as in the seed, Seren staff) out of the seed once as an RGBA layer and place it with a rigid transform only (move + rotate; no scale, warp or redraw). In walk the prop rides with the hand; in sit it rests across the lap or leans beside the figure, fully visible. Repaint only the fingers that wrap it.
+- SCALE FROM THE HEAD: one uniform scale per character so the head width (ear to ear, hair excluded) equals the seed's. Gate: within ±4 % in every frame.
+- GROUND: the lowest seed row with alpha >= 128, + 256 on the 768 canvas (the seed pasted unscaled at (128,256)). Walk: the planted sole on that row in every frame (no sliding, no floating). Sit: the seat (hips) on that row in the held frame.
+- BACKGROUND: generate on flat solid #FF00FF with wide gutters, then key it out and decontaminate edge colours. Gate: alpha = 0 in gutters/corners, no magenta-hue pixel at alpha > 0, edges checked on dark #1b2233 and bright #f2efe6.
+- KEY POSES FIRST: walk contact + passing and the sit held frame with the seed as the only image input; check the gates; then in-betweens.
+- NO DEAD END: after two failed attempts deliver the best as "candidate" with the measured deviations; the owner decides from the in-game clip.
+
+FORMAT: 768×768 RGBA frames, one horizontal strip per pose per character (walk 6, sit 2), body only (no VFX, sparkles, motion lines, shadow, floor or text), same face, hair, costume colours and props as the seed, semi-chibi style of the seed (big head, short thick limbs, clean outline, saturated cel shading), nothing within 4 px of the canvas edge, original art only.
+
+FILES: seeds/ (copies + hashes), raw/, strips/<hero>_walk.png and <hero>_sit.png, preview-390/ (each loop at in-game size on the room colours #8f5934 floor), prompts.json, seeds.json, strips.json (frame order, ground row, head width per frame, prop transforms), validation.json (SHA-256 of every file), NOTES.md, the reproducible handoff script. Push with normal git, fetch back and verify every SHA-256 against validation.json and decode every PNG with Pillow.
+
+APPROVAL: picking art and approving motion is the owner's; CI or tests are not approval. Claude packs the atlas (lossless), wires it into the home and records 390 px clips for the owner.
 ```

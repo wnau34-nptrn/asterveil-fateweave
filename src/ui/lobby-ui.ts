@@ -144,7 +144,7 @@ export class LobbyUI {
   constructor(private readonly root: HTMLElement, private readonly map: MapDefinition, private readonly lookup: EncounterLookup, private readonly heroes: readonly HeroDefinition[], private readonly host: LobbyHost,
     private readonly maps: readonly MapDefinition[] = [map]) {
     this.build();this.storageUI=new StorageManager(map,host);
-    this.home=new PetHome(root,map,maps,()=>this.focus('#pet-den'));
+    this.home=new PetHome(root,map,maps,()=>this.focus('#pet-den'),id=>this.heroes.find(h=>h.id===id)?.name??id);
     this.forgeUI=new ForgeWorkbench(map,heroes,lookup(map.tutorialEncounterId)!,{...host,quest:()=>this.questHint('smith')||'<p class="camp-note">เควสต์ของช่างตีเหล็กอยู่ที่กระดานเควสต์ในค่าย</p>'});
     this.characters=new CharacterPanel(root,map,heroes,lookup(map.tutorialEncounterId)!,{
       navigationVisible:open=>this.characterNavigation(open),

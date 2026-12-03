@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blockedAt, clampWalk, HOME_FLOOR, HOME_PROPS, HOME_SPAWN, nextActivity, petsOut, seededRng, stepToward, wanderTarget } from '../src/core/world/pet-home';
+import { blockedAt, clampWalk, homeHero, HOME_FLOOR, HOME_PROPS, HOME_SPAWN, nextActivity, petsOut, seededRng, stepToward, wanderTarget } from '../src/core/world/pet-home';
 import { petHomePanel } from '../src/ui/pet-panel';
 import { chapterOne } from '../src/content/world/chapter1';
 import { MAPS } from '../src/content/world/maps';
@@ -38,6 +38,15 @@ describe('pet home room', () => {
     expect(petsOut(undefined, [])).toEqual([]);
     expect(petsOut(book, [])).toEqual(['meadow_fox', 'thicket_piglet']);
     expect(petsOut(book, ['meadow_fox', 'not_a_pet'])).toEqual(['thicket_piglet']);
+  });
+});
+
+describe('home hero (OD-64)', () => {
+  it('keeps the pick while it is in the company, else Aegis, else the first member', () => {
+    expect(homeHero(['guardian', 'lio'], 'lio')).toBe('lio');
+    expect(homeHero(['guardian', 'lio'], 'kael')).toBe('guardian');
+    expect(homeHero(['lio', 'kael'], undefined)).toBe('lio');
+    expect(homeHero([], 'lio')).toBeUndefined();
   });
 });
 

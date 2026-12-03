@@ -55,7 +55,7 @@ function feedButtons(profile: Profile, maps: readonly MapDefinition[], map: MapD
 
 // PET-HOME-1: the pet home's bottom panels. `status` is the whole management page (the den's former sheet); `hatch` shows
 // the kinds still to hatch, `feed` the hatched pets' food buttons, `release` who plays in the room (a device preference).
-export type PetHomeView = 'hatch' | 'feed' | 'status' | 'release' | 'decor';
+export type PetHomeView = 'hatch' | 'feed' | 'status' | 'release' | 'decor' | 'hero';
 export function petHomePanel(profile: Profile, maps: readonly MapDefinition[], map: MapDefinition, view: PetHomeView, out: readonly PetKind[] = []): string {
   if (view === 'status') return petPage(profile, maps, map);
   const book = profile.pets; const eggs = book?.eggs ?? 0; const shards = book?.shards ?? 0;

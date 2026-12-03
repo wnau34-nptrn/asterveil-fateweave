@@ -79,9 +79,16 @@ test('pet home: walk, sit, cheer, pets out with moods, hatch/feed/release throug
   await page.locator('#pet-hatch-ok').click(); await expect(page.locator('.pet-hatch')).toHaveCount(0);
   await expect(page.locator('#home-pet-forest_lantern_owl .home-mood')).toHaveText('🎉'); await expect(page.locator('.home-pet')).toHaveCount(4);
   expect((await saved(page)).profile.pets!.owned.map(o => o.kind)).toContain('forest_lantern_owl');
+  // OD-64: pick the hero who walks the home (a device preference until save v75).
+  await expect(page.locator('#pet-home-hero')).toHaveAttribute('aria-label', /เอกิส|Aegis|ตอนนี้/);
+  await page.locator('#pet-home-hero').click(); await expect(page.locator('.home-hero-row')).toHaveCount(4);
+  await page.locator('#home-hero-weaver').click(); await expect(page.locator('#home-hero-weaver')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#home-avatar .hero-art')).toHaveAttribute('data-actor', 'weaver');
+  await page.screenshot({ path: `${shots}/home-hero-pick-390.png` });
   await page.locator('#pet-home-back').click(); await expect(page.locator('#pet-home')).toHaveCount(0); await expect(page.locator('#pet-den')).toBeFocused();
   // The recalled pet stays in the nest next time.
   await page.locator('#pet-den').click(); await expect(page.locator('#home-pet-thicket_piglet')).toHaveCount(0);
+  await expect(page.locator('#home-avatar .hero-art')).toHaveAttribute('data-actor', 'weaver');
 });
 
 test.describe('with motion', () => {
