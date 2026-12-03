@@ -792,6 +792,7 @@ export class GameShell {
       : e.type === 'hatched' ? `ไข่ฟักเป็น${this.map.pets.kinds.find(k => k.id === e.kind)?.name ?? ''}แล้ว${result.profile.pets?.chosen === e.kind ? ' · พาไปเดินทางครั้งหน้า' : ''}`
       : e.type === 'petFed' ? `${this.map.pets.kinds.find(k => k.id === e.kind)?.name ?? ''}กินอาหาร ${e.bags} ถุง${e.gold ? ` (${e.gold} ทอง)` : ` (เศษไข่ ${e.shards})`} · Lv${e.level}${e.level < this.map.pets.maxLevel ? ` อาหาร ${e.exp}/${e.level}` : ' เต็มแล้ว'}`
       : e.type === 'furnitureBought' ? `ซื้อ${this.map.home.furniture.find(f => f.id === e.item)?.name ?? ''}แล้ว (${e.gold} ทอง) · เก็บไว้ในคลังบ้านสัตว์เลี้ยง`
+      : e.type === 'backdropBought' ? `ซื้อฉากหลัง${this.map.home.backdrops.find(b => b.id === e.id)?.name ?? ''}แล้ว (${e.gold} ทอง)`
       : e.type === 'homeChanged' ? 'จัดบ้านสัตว์เลี้ยงแล้ว'
       : e.type === 'petChosen' ? (e.kind ? `พา${this.map.pets.kinds.find(k => k.id === e.kind)?.name ?? ''}ไปเดินทางครั้งหน้า` : 'เดินทางโดยไม่พาสัตว์')
       : e.type === 'claimed' ? `ได้รับรางวัลเควสต์ · ${rewardText(this.map.sideQuests.find(q => q.id === e.questId)!.reward)}` : e.type === 'party' && e.heroId && e.lane ? `จัดแผนแล้ว · ${name(e.heroId)}ยืน${laneName(e.lane)}` : e.type === 'party' && e.auto ? this.autoTeamText(result.profile, !!e.changed) : e.type === 'party' && e.presetAction ? this.presetText(result.profile, e.preset!, e.presetAction, e.left) : 'จัดทีมแล้ว';

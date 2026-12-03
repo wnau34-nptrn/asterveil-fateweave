@@ -7,6 +7,11 @@
 - เทสต์: Vitest 2,521 ผ่าน (ใหม่ `tests/home-live.test.ts` 9 เคส: pure + Worker/ห้องผ่าน fake socket ใน `server-fakes.ts`), Playwright `pet-home-live.spec.ts` สองบัญชีเห็นกันเดิน/สัตว์ตรงกัน + spec บ้านเดิมผ่าน, typecheck/lint/build, `wrangler deploy --dry-run` เห็น `HomeRoom`
 - ยังไม่ได้ลองบน Cloudflare จริงสองเครื่อง; ตัวเลข `LIVE` เป็นร่าง [ภาพ 390 px](../validation/pets/pet-home/README_TH.md)
 
+## 2026-12-03 — บ้านสัตว์เลี้ยง: เปลี่ยนฉากหลังห้อง (save v76) (Claude)
+
+- Branch `claude/pet-home-backdrop`: เจ้าของสั่ง “เพิ่มให้สามารถเปลี่ยนฉากหลังได้” → `home.backdrop` (v76, optional), คำสั่ง `homeBackdrop`, `setHomeBackdrop`, 4 ฉากใน `rules.home.backdrops` (เจ้าของสั่งต้องซื้อ: 200 ทอง draft ครั้งเดียว, ledger `home:buy`, คำสั่ง `buyBackdrop`), แผงแต่งห้องมีปุ่มเลือก; ฉากอื่นเป็นโทนสี CSS บนภาพห้องเดียวจนกว่าจะมีภาพจริง (brief ART-PET-HOME-004 ส่งแล้ว: คิว §37).
+- เทสต์: typecheck, lint, vitest ทั้งหมด (2514 ผ่าน; อัปค่า SAVE_VERSION 75→76 ในเทสต์เดิม), Playwright pet-home + pet-home-visit. ไม่แตะกฎการต่อสู้/ตัวเลข. [README](../validation/pets/pet-home/README_TH.md)
+
 ## 2026-12-03 — ART-PET-HOME-002 ชุด B–D intake + brief ART-PET-HOME-003 (Claude)
 
 - Branch `claude/pet-home-art-003` (PR #430; เจ้าของอนุมัติคลิป 11 ตัว “อนุมัติทั้ง 11 ตัว merge ได้เลย”). ตรวจ Codex PR #426/#427/#428: แฮชทุกไฟล์ตรง, alpha/ขนาด/ฝ่าเท้าแถว 752 ผ่าน; Toma และ Sefa ติดธง anatomy-audit (candidate) แจ้งเจ้าของให้ดูเป็นพิเศษ.
