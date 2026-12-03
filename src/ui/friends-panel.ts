@@ -118,7 +118,7 @@ export class FriendsPanel {
       open.append(el('span', 'friends-name', f.handle)); if (f.unread) open.append(el('span', 'friends-unread', String(Math.min(f.unread, 99))));
       const more = keyed(btn('⋯', { friend: 'menu', ref: f.ref }, 'chat-more', `ตัวเลือกของ ${f.handle}`), `menu:${f.ref}`); more.setAttribute('aria-expanded', String(this.menuFor === f.ref));
       // PET-HOME H4: visit the friend's pet home (mutual friends only; the server checks again).
-      const visit = this.onVisit ? keyed(btn('🏠', { friend: 'visit', ref: f.ref, handle: f.handle }, 'chat-more friends-visit', `เยี่ยมบ้านของ ${f.handle}`), `visit:${f.ref}`) : undefined;
+      const visit = this.onVisit ? keyed(btn('🏠', { friend: 'visit', ref: f.ref, handle: f.handle }, 'chat-more friends-visit', `เยี่ยมเต็นท์ของ ${f.handle}`), `visit:${f.ref}`) : undefined;
       li.append(open, ...(visit ? [visit] : []), more);
       if (this.menuFor === f.ref) { const m = el('div', 'friends-actions friends-menu'); m.setAttribute('role', 'group'); m.setAttribute('aria-label', `ตัวเลือกของ ${f.handle}`); m.append(confirmBtn('ลบเพื่อน', 'remove', f.ref, f.handle), confirmBtn('บล็อก', 'block', f.ref, f.handle)); li.append(m); }
       return li;
