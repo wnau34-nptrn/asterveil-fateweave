@@ -94,7 +94,7 @@ test('A3 late optional textures cannot replace artwork during a committed cast',
  release();await expect.poll(()=>page.evaluate(()=>window.unitA3QA.cached().length)).toBe(4);
  expect(await page.evaluate(()=>window.unitA3QA.frames().healer![0]!.texture)).toBe('battle-units');
  await page.clock.runFor(100);expect(await page.evaluate(()=>window.unitA3QA.frames().healer![0]!.texture)).toBe('battle-units');
- await page.clock.runFor(3000);expect(await page.evaluate(()=>window.unitA3QA.frames().healer![0]!.texture)).toMatch(/^unit-(pilot|idle)-seren$/);   // then its W1c standing loopexpect(await saved(page)).toBe(committed);
+ await page.clock.runFor(3000);expect(await page.evaluate(()=>window.unitA3QA.frames().healer![0]!.texture)).toMatch(/^unit-(pilot|idle)-seren$/);expect(await saved(page)).toBe(committed);   // Seren may already be on her W1c standing loop
  }finally{release();await ctx.close();}
 });
 test('A3 encounter replacement releases Seren, Aegis, Eira and Mycon textures',async({page})=>{
