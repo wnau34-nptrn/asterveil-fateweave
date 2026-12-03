@@ -61,5 +61,68 @@
     "frames": 7,
     "decodedBytes": 837824,
     "downloadBytes": 177904
+  },
+  "mira": {
+    "image": "mira_idle.842e17c49616.webp",
+    "atlas": "mira_idle.c8c913497279.json",
+    "width": 1307,
+    "height": 197,
+    "frames": 7,
+    "decodedBytes": 1029916,
+    "downloadBytes": 108072
+  },
+  "garran": {
+    "image": "garran_idle.4e0a41280648.webp",
+    "atlas": "garran_idle.83ed1dd464b5.json",
+    "width": 1261,
+    "height": 197,
+    "frames": 7,
+    "decodedBytes": 993668,
+    "downloadBytes": 105218
+  },
+  "brann": {
+    "image": "brann_idle.616169f3b606.webp",
+    "atlas": "brann_idle.fef3d2b3401e.json",
+    "width": 181,
+    "height": 1229,
+    "frames": 7,
+    "decodedBytes": 889796,
+    "downloadBytes": 124229
+  },
+  "sefa": {
+    "image": "sefa_idle.94c0f6ef8c96.webp",
+    "atlas": "sefa_idle.449f06429bb0.json",
+    "width": 188,
+    "height": 1391,
+    "frames": 7,
+    "decodedBytes": 1046032,
+    "downloadBytes": 133686
+  },
+  "toma": {
+    "image": "toma_idle.aa33571fba23.webp",
+    "atlas": "toma_idle.6655a7e1016b.json",
+    "width": 138,
+    "height": 1394,
+    "frames": 7,
+    "decodedBytes": 769488,
+    "downloadBytes": 103968
+  },
+  "metta": {
+    "image": "metta_idle.09f73beb5115.webp",
+    "atlas": "metta_idle.6a8b5823accf.json",
+    "width": 1093,
+    "height": 197,
+    "frames": 7,
+    "decodedBytes": 861284,
+    "downloadBytes": 172276
+  },
+  "lalin": {
+    "image": "lalin_idle.a18568247623.webp",
+    "atlas": "lalin_idle.5f6c51be0613.json",
+    "width": 198,
+    "height": 1385,
+    "frames": 7,
+    "decodedBytes": 1096920,
+    "downloadBytes": 241485
   }
 }

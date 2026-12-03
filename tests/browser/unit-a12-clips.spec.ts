@@ -19,7 +19,7 @@ for(const {hero,skill,scenario,mode} of cases)test(`unit A12 clip ${hero}-${skil
  const page=await ctx.newPage(),errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(`tests/browser/fixtures/unit-a12.html?hero=${hero}&skill=${skill}&scenario=${scenario}&speed=${mode==='fast'?'fast':'normal'}&intensity=${mode==='reduced'?'reduced':'standard'}`);
  if(await page.locator('#start').count())await expect(page.locator('#start')).toBeEnabled();
- await expect.poll(()=>page.evaluate(h=>window.unitA12QA.frames()[h]?.[0]?.texture,hero),{timeout:15000}).toBe(`unit-pilot-${hero}`);
+ await expect.poll(()=>page.evaluate(h=>window.unitA12QA.frames()[h]?.[0]?.texture,hero),{timeout:15000}).toMatch(new RegExp(`^unit-(pilot|idle)-${hero}$`));
  await expect.poll(()=>page.evaluate(()=>window.unitA12QA.frames().f1?.[0]?.texture),{timeout:15000}).toBe('unit-pilot-sporepuff');
  if(await page.locator('#start').count())await page.locator('#start').click();await page.locator(`#action-${skill}`).click();await page.evaluate(()=>document.fonts.ready.then(()=>undefined));
  await page.evaluate(()=>document.addEventListener('pointerdown',()=>{document.documentElement.dataset.unitA12Click=String(Date.now()/1000);},{capture:true,once:true}));

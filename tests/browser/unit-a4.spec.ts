@@ -10,7 +10,7 @@ async function ready(page:Page,query:string,hero='mira',foe='foe_dew_slime'){
  await page.goto(`tests/browser/fixtures/unit-a4.html?hero=${hero}&foe=${foe}&${query}`);
  await expect(page.locator('canvas')).toBeVisible();
  // Wait for optional art before visual QA; this is not a Start/performance gate.
- await expect.poll(()=>page.evaluate(h=>window.unitA4QA.frames()[h]?.[0]?.texture,hero),{timeout:15000}).toBe(`unit-pilot-${hero}`);
+ await expect.poll(()=>page.evaluate(h=>window.unitA4QA.frames()[h]?.[0]?.texture,hero),{timeout:15000}).toMatch(new RegExp(`^unit-(pilot|idle)-${hero}$`));
  await expect.poll(()=>page.evaluate(()=>window.unitA4QA.frames().f1?.[0]?.texture),{timeout:15000}).toBe(`unit-pilot-${sheetOf[foe as keyof typeof sheetOf]}`);
  if(await page.locator('#start').count())await page.locator('#start').click();
 }
@@ -25,7 +25,7 @@ for(const [hero,actions] of [['mira',miraActions],['toma',tomaActions]] as const
  const committed=await saved(page);expect(await page.evaluate(()=>window.unitA4QA.state())).toEqual(await page.evaluate(()=>window.unitA4QA.expected()));
  const expected=contactOf((clipOf[hero] as Record<string,string>)[action]!);
  await page.clock.runFor(80);const before=await page.evaluate(h=>window.unitA4QA.frames()[h]!,hero);
- expect(Number(before[0]!.frame)).toBeLessThan(expected);expect(before[0]!.texture).toBe(`unit-pilot-${hero}`);
+ expect(Number(before[0]!.frame)).toBeLessThan(expected);expect(before[0]!.texture).toMatch(new RegExp(`^unit-(pilot|idle)-${hero}$`));
  await page.screenshot({path:info.outputPath(`${hero}-${action}-prepare-390.png`)});
  const timing=stageTiming((await page.evaluate(()=>window.unitA4QA.turns()))[0]!,false);
  await page.clock.runFor(timing.contact-80);

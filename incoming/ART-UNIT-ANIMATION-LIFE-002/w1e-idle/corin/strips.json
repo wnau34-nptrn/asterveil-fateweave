@@ -1,0 +1,66 @@
+{
+  "character": "corin",
+  "move": "idle",
+  "seed_sha256": "62126d7f84767d640e41a96515df67774fd153221fc43ad16c75e410f6b26fd2",
+  "frame_size": [
+    512,
+    512
+  ],
+  "frameMs": 400,
+  "loop": true,
+  "method": "seed warp (same as Aegis W1b), no generated pixels",
+  "phase_lags": {
+    "breath": 0.0,
+    "hair": 0.125,
+    "cape": 0.25,
+    "cloth": 0.25
+  },
+  "frames": [
+    {
+      "file": "frames/000.png",
+      "phase": 0.0,
+      "changed_pixels": 0
+    },
+    {
+      "file": "frames/001.png",
+      "phase": 0.125,
+      "changed_pixels": 48056
+    },
+    {
+      "file": "frames/002.png",
+      "phase": 0.25,
+      "changed_pixels": 38502
+    },
+    {
+      "file": "frames/003.png",
+      "phase": 0.375,
+      "changed_pixels": 50520
+    },
+    {
+      "file": "frames/004.png",
+      "phase": 0.5,
+      "changed_pixels": 20216
+    },
+    {
+      "file": "frames/005.png",
+      "phase": 0.625,
+      "changed_pixels": 51379
+    },
+    {
+      "file": "frames/006.png",
+      "phase": 0.75,
+      "changed_pixels": 51910
+    },
+    {
+      "file": "frames/007.png",
+      "phase": 0.875,
+      "changed_pixels": 49251
+    }
+  ],
+  "measured_max_displacement_px": {
+    "hair": 5.28,
+    "breath": 3.655,
+    "cloth": 4.333
+  },
+  "min_jacobian": 0.781
+}

@@ -11,7 +11,7 @@ Cels 1..7 go into a small optional atlas `<sheet>_idle` (idle-atlases.json), fet
 cheers: appending them to the main atlases would break those atlases' download budgets. Frame 0 of the loop is the main
 atlas frame 0 itself.
 
-  python3 -I incoming/ART-UNIT-ANIMATION-LIFE-001/build_idle_w1c.py <repo root> [--w1d] [--write]
+  python3 -I incoming/ART-UNIT-ANIMATION-LIFE-001/build_idle_w1c.py <repo root> [--w1d|--w1e] [--write]
 """
 import hashlib, importlib.util, io, json, math, pathlib, sys
 import numpy as np
@@ -20,8 +20,14 @@ from PIL import Image
 ROOT = pathlib.Path(sys.argv[1]).resolve(); WRITE = '--write' in sys.argv
 PKG = ROOT / 'incoming/ART-UNIT-ANIMATION-LIFE-001'
 # `--w1d`: the second batch (Lio, Kael, Wynne, Astrid; owner 2026-12-03 “ท่ายืนแบบดัดภาพของตัวอื่น”), LIFE-002 seeds.
-W1D = '--w1d' in sys.argv
-if W1D:
+W1D = '--w1d' in sys.argv; W1E = '--w1e' in sys.argv
+# Seed name -> atlas sheet where they differ (Corin and Cerise kept their earlier sheet names).
+SHEET = {'corin': 'metta', 'cerise': 'lalin'}
+if W1E:
+    # Third batch (owner 2026-12-03 “ทำท่ายืนอีก 7 ตัวที่เหลือต่อเลย”), LIFE-002 seeds.
+    NAMES = ('mira', 'garran', 'brann', 'sefa', 'toma', 'corin', 'cerise'); SEEDS = ROOT / 'incoming/ART-UNIT-ANIMATION-LIFE-002'
+    TRIO = SEEDS / 'w1e-idle'; TOOL = TRIO / 'tools/warp_idle_w1e.py'
+elif W1D:
     NAMES = ('lio', 'kael', 'wynne', 'astrid'); SEEDS = ROOT / 'incoming/ART-UNIT-ANIMATION-LIFE-002'
     TRIO = SEEDS / 'w1d-idle'; TOOL = TRIO / 'tools/warp_idle_w1d.py'
 else:
@@ -70,7 +76,7 @@ def one(name, manifest, idle_manifest):
     seed = Image.open(SEEDS / f'seeds/{name}-seed.png').convert('RGBA')
     v = json.loads((TRIO / name / 'validation.json').read_text())['files']
     for rel, meta in v.items(): assert hashlib.sha256((TRIO / name / rel).read_bytes()).hexdigest() == meta['sha256'], (name, rel)
-    entry = manifest[name]; base = ROOT / 'public/assets/units'
+    sheet = SHEET.get(name, name); entry = manifest[sheet]; base = ROOT / 'public/assets/units'
     data = json.loads((base / entry['atlas']).read_text()); img = Image.open(base / entry['image']).convert('RGBA')
     f0 = bv.frame_canvas(img, data, '0'); err, s, ox, oy = bv.mapping(seed, f0); assert err < 6, (name, err)
     shipped = np.asarray(f0); pre = premul(shipped); up = upscale(pre)
@@ -110,14 +116,14 @@ def one(name, manifest, idle_manifest):
     finally: tmp_path.unlink()
     decoded = Image.open(io.BytesIO(webp)).convert('RGBA')
     for i, cell in enumerate(cells): assert bv.repack_mod.same_render(bv.frame_canvas(decoded, out, str(i + 1)), cell), (name, i + 1)
-    stem = f'{name}_idle'; image_name = f'{stem}.{hashlib.sha256(webp).hexdigest()[:12]}.webp'; out['meta']['image'] = image_name
+    stem = f'{sheet}_idle'; image_name = f'{stem}.{hashlib.sha256(webp).hexdigest()[:12]}.webp'; out['meta']['image'] = image_name
     raw = (json.dumps(out, separators=(',', ':'), sort_keys=True) + '\n').encode(); json_name = f'{stem}.{hashlib.sha256(raw).hexdigest()[:12]}.json'
     after = {'image': image_name, 'atlas': json_name, 'width': out['meta']['size']['w'], 'height': out['meta']['size']['h'], 'frames': len(out['frames']),
              'decodedBytes': out['meta']['size']['w'] * out['meta']['size']['h'] * 4, 'downloadBytes': len(webp) + len(raw)}
     report = {'mapping': {'scale': round(s, 5), 'offset': [ox, oy], 'alphaError': round(err, 3)}, 'supersample': F, 'cels': rows, 'atlas': after}
     if WRITE:
         for old in base.glob(f'{stem}.*'): old.unlink()
-        (base / image_name).write_bytes(webp); (base / json_name).write_bytes(raw); idle_manifest[name] = after
+        (base / image_name).write_bytes(webp); (base / json_name).write_bytes(raw); idle_manifest[sheet] = after
     return report, [f0] + cells
 
 
@@ -132,7 +138,7 @@ def main():
         print(name, json.dumps({k: report[name][k] for k in ('mapping', 'atlas')}), [r['maxShiftPx'] for r in report[name]['cels']])
     if WRITE:
         idle_path.write_text(json.dumps(idle_manifest, indent=2) + '\n')
-        (TRIO / 'integration.json' if W1D else PKG / 'integration-idle-w1c.json').write_text(json.dumps(report, indent=2) + '\n')
+        (TRIO / 'integration.json' if W1D or W1E else PKG / 'integration-idle-w1c.json').write_text(json.dumps(report, indent=2) + '\n')
 
 
 if __name__ == '__main__':

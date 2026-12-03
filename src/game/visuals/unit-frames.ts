@@ -87,12 +87,12 @@ export const unitRegistry = {
   foe_mycon: { sheet: 'mycon', displayRatio: 2, intents: { 'Spore Hex': 'skill' } },
   // A4: hinder/pin/track/weakshot share the single-arrow gesture; volley and disengage have their own. Toma throws
   // overhand for flasks and underhand for tonics. No new gesture for passives.
-  mira: { sheet: 'mira', displayRatio: 1 / .42, actions: { attack: 'attack', hinder: 'attack', weakshot: 'attack', pin: 'attack', track: 'attack', volley: 'skill', disengage: 'disengage' },
+  mira: { sheet: 'mira', displayRatio: 1 / .42, drawnIdle: { frames: [0, 1, 2, 3, 4, 5, 6, 7], frameMs: 400 }, actions: { attack: 'attack', hinder: 'attack', weakshot: 'attack', pin: 'attack', track: 'attack', volley: 'skill', disengage: 'disengage' },
     // AV04: the string lets go (5/13/26) when the arrow leaves; contact and end stay the UI cues.
     reactions: { block: [30, 31] }, release: {
       attack: { frame: 5, at: RELEASE_AT, point: [.59, -.53] }, skill: { frame: 13, at: RELEASE_AT, point: [.43, -.90] },
       disengage: { frame: 26, at: RELEASE_AT, point: [.52, -.55] } } },
-  toma: { sheet: 'toma', displayRatio: 1 / .42, actions: { attack: 'attack', acid: 'attack', bomb: 'attack', smoke: 'attack', haste: 'skill', fury: 'skill', catalyst: 'skill' },
+  toma: { sheet: 'toma', displayRatio: 1 / .42, drawnIdle: { frames: [0, 1, 2, 3, 4, 5, 6, 7], frameMs: 400 }, actions: { attack: 'attack', acid: 'attack', bomb: 'attack', smoke: 'attack', haste: 'skill', fury: 'skill', catalyst: 'skill' },
     // AV03/AV04: only the basic attack paints a thrown flask; its hand opens (5) as the flask leaves.
     reactions: { block: [22, 23] }, release: { attack: { frame: 5, at: RELEASE_AT, point: [.39, -.52] } } },
   foe_dew_slime: { sheet: 'dew', displayRatio: 2, intents: { 'Jelly Bounce': 'attack' } },
@@ -100,28 +100,28 @@ export const unitRegistry = {
   // A5: Garran thrusts for attack/pierce/halt (and, since save v50, the pinning spear and the charge) and holds a low spear
   // guard for brace/spearwall; the shout clip stays in the sheet, unused.
   // Brann swings for attack, slams for slam/quake/tremor, plants the hammer to taunt and braces for the stone skills.
-  garran: { sheet: 'garran', displayRatio: 1 / .42, actions: { attack: 'attack', pierce: 'attack', halt: 'attack', brace: 'stance', spearwall: 'stance', hold: 'attack', warcry: 'attack' },
+  garran: { sheet: 'garran', displayRatio: 1 / .42, drawnIdle: { frames: [0, 1, 2, 3, 4, 5, 6, 7], frameMs: 400 }, actions: { attack: 'attack', pierce: 'attack', halt: 'attack', brace: 'stance', spearwall: 'stance', hold: 'attack', warcry: 'attack' },
     // AV02: the riposte catches on the guard (30) and drives the spear (5, 6) in the same reaction window.
     reactions: { block: [30, 31], counter: [30, 5, 6] } },
-  brann: { sheet: 'brann', displayRatio: 1 / .37, actions: { attack: 'attack', slam: 'skill', quake: 'skill', tremor: 'skill', taunt: 'taunt', stonearmor: 'brace', guardstone: 'brace' }, reactions: { block: [38, 39] } },
+  brann: { sheet: 'brann', displayRatio: 1 / .37, drawnIdle: { frames: [0, 1, 2, 3, 4, 5, 6, 7], frameMs: 400 }, actions: { attack: 'attack', slam: 'skill', quake: 'skill', tremor: 'skill', taunt: 'taunt', stonearmor: 'brace', guardstone: 'brace' }, reactions: { block: [38, 39] } },
   foe_tusker: { sheet: 'tusker', displayRatio: 2, intents: { 'Tusk Charge': 'attack', Stampede: 'skill', 'Shadow Fang': 'attack', 'Venom Spit': 'skill', 'Coil Gathering': 'skill', 'Crushing Coil': 'skill' } },
   foe_stalker: { sheet: 'stalker', displayRatio: 2, intents: { 'Thorn Pounce': 'attack' } },
   foe_thorn_beetle: { sheet: 'beetle', displayRatio: 2, intents: { 'Thorn Bite': 'attack' } },
   // A6: Sefa's double slash serves attack/ambush, the long low stab backstab/disarm; evade and decoy share the backstep.
   // Lio strums for attack/note, plays the sustained song for valor/mend/solo; dread and finale have their own gestures.
-  sefa: { sheet: 'sefa', displayRatio: 1 / .42, actions: { attack: 'attack', ambush: 'attack', backstab: 'skill', disarm: 'skill', knives: 'knives', evade: 'evade', decoy: 'evade' },
+  sefa: { sheet: 'sefa', displayRatio: 1 / .42, drawnIdle: { frames: [0, 1, 2, 3, 4, 5, 6, 7], frameMs: 400 }, actions: { attack: 'attack', ambush: 'attack', backstab: 'skill', disarm: 'skill', knives: 'knives', evade: 'evade', decoy: 'evade' },
     reactions: { block: [38, 39] }, release: { knives: { frame: 26, at: RELEASE_AT, point: [.52, -.45] } } },
   lio: { sheet: 'lio', displayRatio: 1 / .42, drawnIdle: { frames: [0, 1, 2, 3, 4, 5, 6, 7], frameMs: 400 }, victory: { frames: [1, 2, 3, 4, 5], frameMs: 140 }, actions: { attack: 'attack', note: 'attack', valor: 'skill', mend: 'skill', solo: 'skill', dread: 'dread', finale: 'finale' }, reactions: { block: [38, 39] } },
   // A7 (assumed owner pick = Codex recommendation; docs/combat-presentation/unit-a7-slice/README_TH.md). Every strip is six slots with
   // slot 0 = seed idle; contact = first recover frame. Strips failing the anatomy gate are absent and keep the procedural body.
-  metta: { sheet: 'metta', displayRatio: 1 / .42, own: true, downFrame: 34,
+  metta: { sheet: 'metta', displayRatio: 1 / .42, drawnIdle: { frames: [0, 1, 2, 3, 4, 5, 6, 7], frameMs: 400 }, own: true, downFrame: 34,
     actions: { attack: 'attack', saintstrike: 'attack', vowstrike: 'attack', saintarc: 'arc', communion: 'communion', sharewound: 'communion', lastlight: 'lastlight' },
     clips: { attack: { prepare: [1, 2], recover: [3, 4, 5, 6] }, arc: { prepare: [7, 8], recover: [9, 10, 11, 12] }, communion: { prepare: [13, 14], recover: [15, 16, 17, 18] }, lastlight: { prepare: [19, 20, 21], recover: [22, 23, 24] } },
     reactions: { hit: [25, 26, 27], block: [28, 29, 30], down: [31, 32, 33, 34] } },
   // Odran (thiran) has no A7 entry: the redesigned still (PR #120) is the seed with procedural motion until ART-UNIT-ANIMATION-A7-003.
   // Lalin: partner turn R2 (cadence/duet; deep beat became party-wide in save v48 and uses the circle) and closing step R2 from A7-001; A7-002 adds dance-strike (attack), circle-spin (rounddance),
   // echo-closing-step (echofoot) and her own hit/block/down (frames 31..40, cells already at the .42 factor).
-  lalin: { sheet: 'lalin', displayRatio: 1 / .42, own: true, downFrame: 40,
+  lalin: { sheet: 'lalin', displayRatio: 1 / .42, drawnIdle: { frames: [0, 1, 2, 3, 4, 5, 6, 7], frameMs: 400 }, own: true, downFrame: 40,
     actions: { attack: 'attack', cadence: 'partner', duet: 'partner', deepbeat: 'circle', rounddance: 'circle', echofoot: 'echo', closingstep: 'closing' },
     clips: { partner: { prepare: [1, 2, 3], recover: [4, 5, 6] }, closing: { prepare: [7, 8, 9], recover: [10, 11, 12] },
       attack: { prepare: [13, 14], recover: [15, 16, 17, 18] }, circle: { prepare: [19, 20], recover: [21, 22, 23, 24] }, echo: { prepare: [25, 26, 27], recover: [28, 29, 30] } },

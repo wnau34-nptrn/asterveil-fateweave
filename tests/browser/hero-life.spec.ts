@@ -166,7 +166,8 @@ test('Aegis W1 idle loop plays its warped frames (code breath steps aside) and s
   }
 });
 
-for (const [batch, query, heroes] of [['W1c', '?cast=idle', { tracer: 'lyra', weaver: 'eira', healer: 'seren' }], ['W1d', '?cast=idle2', { lio: 'lio', kael: 'kael', wynne: 'wynne', astrid: 'astrid' }]] as const)
+for (const [batch, query, heroes] of [['W1c', '?cast=idle', { tracer: 'lyra', weaver: 'eira', healer: 'seren' }], ['W1d', '?cast=idle2', { lio: 'lio', kael: 'kael', wynne: 'wynne', astrid: 'astrid' }],
+  ['W1e a', '?cast=idle3', { mira: 'mira', garran: 'garran', brann: 'brann', sefa: 'sefa' }], ['W1e b', '?cast=idle4', { toma: 'toma', metta: 'metta', lalin: 'lalin' }]] as const)
 test(`${batch}: warped standing loops play from the optional idle atlases and stay on frame 0 under reduced motion`, async ({ browser }) => {
   for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion });
