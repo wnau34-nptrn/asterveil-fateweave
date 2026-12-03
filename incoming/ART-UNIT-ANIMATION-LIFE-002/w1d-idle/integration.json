@@ -1,0 +1,230 @@
+{
+  "lio": {
+    "mapping": {
+      "scale": 0.42204,
+      "offset": [
+        146,
+        287
+      ],
+      "alphaError": 0.637
+    },
+    "supersample": 4,
+    "cels": [
+      {
+        "frame": 1,
+        "changedPixels": 13701,
+        "maxShiftPx": 1.615
+      },
+      {
+        "frame": 2,
+        "changedPixels": 8056,
+        "maxShiftPx": 2.284
+      },
+      {
+        "frame": 3,
+        "changedPixels": 13747,
+        "maxShiftPx": 1.615
+      },
+      {
+        "frame": 4,
+        "changedPixels": 7929,
+        "maxShiftPx": 1.846
+      },
+      {
+        "frame": 5,
+        "changedPixels": 13788,
+        "maxShiftPx": 2.228
+      },
+      {
+        "frame": 6,
+        "changedPixels": 13794,
+        "maxShiftPx": 2.284
+      },
+      {
+        "frame": 7,
+        "changedPixels": 13736,
+        "maxShiftPx": 1.615
+      }
+    ],
+    "atlas": {
+      "image": "lio_idle.f0621b694396.webp",
+      "atlas": "lio_idle.8ed1d63e7d54.json",
+      "width": 198,
+      "height": 1391,
+      "frames": 7,
+      "decodedBytes": 1101672,
+      "downloadBytes": 190939
+    }
+  },
+  "kael": {
+    "mapping": {
+      "scale": 0.41952,
+      "offset": [
+        149,
+        287
+      ],
+      "alphaError": 0.05
+    },
+    "supersample": 4,
+    "cels": [
+      {
+        "frame": 1,
+        "changedPixels": 8051,
+        "maxShiftPx": 1.131
+      },
+      {
+        "frame": 2,
+        "changedPixels": 4989,
+        "maxShiftPx": 1.599
+      },
+      {
+        "frame": 3,
+        "changedPixels": 8180,
+        "maxShiftPx": 1.382
+      },
+      {
+        "frame": 4,
+        "changedPixels": 5262,
+        "maxShiftPx": 1.835
+      },
+      {
+        "frame": 5,
+        "changedPixels": 8226,
+        "maxShiftPx": 2.215
+      },
+      {
+        "frame": 6,
+        "changedPixels": 8209,
+        "maxShiftPx": 1.835
+      },
+      {
+        "frame": 7,
+        "changedPixels": 8099,
+        "maxShiftPx": 1.131
+      }
+    ],
+    "atlas": {
+      "image": "kael_idle.f532873db042.webp",
+      "atlas": "kael_idle.b2e07bdc4d2a.json",
+      "width": 183,
+      "height": 1420,
+      "frames": 7,
+      "decodedBytes": 1039440,
+      "downloadBytes": 129991
+    }
+  },
+  "wynne": {
+    "mapping": {
+      "scale": 0.42084,
+      "offset": [
+        139,
+        287
+      ],
+      "alphaError": 0.033
+    },
+    "supersample": 4,
+    "cels": [
+      {
+        "frame": 1,
+        "changedPixels": 9715,
+        "maxShiftPx": 1.272
+      },
+      {
+        "frame": 2,
+        "changedPixels": 8561,
+        "maxShiftPx": 1.799
+      },
+      {
+        "frame": 3,
+        "changedPixels": 9735,
+        "maxShiftPx": 1.272
+      },
+      {
+        "frame": 4,
+        "changedPixels": 2479,
+        "maxShiftPx": 1.308
+      },
+      {
+        "frame": 5,
+        "changedPixels": 9853,
+        "maxShiftPx": 1.579
+      },
+      {
+        "frame": 6,
+        "changedPixels": 9868,
+        "maxShiftPx": 1.799
+      },
+      {
+        "frame": 7,
+        "changedPixels": 9819,
+        "maxShiftPx": 1.272
+      }
+    ],
+    "atlas": {
+      "image": "wynne_idle.d0476d674761.webp",
+      "atlas": "wynne_idle.2ebe45621f94.json",
+      "width": 147,
+      "height": 1400,
+      "frames": 7,
+      "decodedBytes": 823200,
+      "downloadBytes": 163762
+    }
+  },
+  "astrid": {
+    "mapping": {
+      "scale": 0.42001,
+      "offset": [
+        153,
+        287
+      ],
+      "alphaError": 0.036
+    },
+    "supersample": 4,
+    "cels": [
+      {
+        "frame": 1,
+        "changedPixels": 11354,
+        "maxShiftPx": 1.747
+      },
+      {
+        "frame": 2,
+        "changedPixels": 7102,
+        "maxShiftPx": 2.47
+      },
+      {
+        "frame": 3,
+        "changedPixels": 11406,
+        "maxShiftPx": 1.747
+      },
+      {
+        "frame": 4,
+        "changedPixels": 6434,
+        "maxShiftPx": 1.837
+      },
+      {
+        "frame": 5,
+        "changedPixels": 11501,
+        "maxShiftPx": 2.218
+      },
+      {
+        "frame": 6,
+        "changedPixels": 11506,
+        "maxShiftPx": 2.47
+      },
+      {
+        "frame": 7,
+        "changedPixels": 11445,
+        "maxShiftPx": 1.747
+      }
+    ],
+    "atlas": {
+      "image": "astrid_idle.4376ab0cbaac.webp",
+      "atlas": "astrid_idle.5c0cd9874b70.json",
+      "width": 152,
+      "height": 1378,
+      "frames": 7,
+      "decodedBytes": 837824,
+      "downloadBytes": 177904
+    }
+  }
+}

@@ -11,14 +11,21 @@ Cels 1..7 go into a small optional atlas `<sheet>_idle` (idle-atlases.json), fet
 cheers: appending them to the main atlases would break those atlases' download budgets. Frame 0 of the loop is the main
 atlas frame 0 itself.
 
-  python3 -I incoming/ART-UNIT-ANIMATION-LIFE-001/build_idle_w1c.py <repo root> [--write]
+  python3 -I incoming/ART-UNIT-ANIMATION-LIFE-001/build_idle_w1c.py <repo root> [--w1d] [--write]
 """
 import hashlib, importlib.util, io, json, math, pathlib, sys
 import numpy as np
 from PIL import Image
 
-ROOT = pathlib.Path(sys.argv[1]).resolve(); WRITE = '--write' in sys.argv; NAMES = ('lyra', 'eira', 'seren')
-PKG = ROOT / 'incoming/ART-UNIT-ANIMATION-LIFE-001'; TRIO = PKG / 'w1c-trio-idle'
+ROOT = pathlib.Path(sys.argv[1]).resolve(); WRITE = '--write' in sys.argv
+PKG = ROOT / 'incoming/ART-UNIT-ANIMATION-LIFE-001'
+# `--w1d`: the second batch (Lio, Kael, Wynne, Astrid; owner 2026-12-03 “ท่ายืนแบบดัดภาพของตัวอื่น”), LIFE-002 seeds.
+W1D = '--w1d' in sys.argv
+if W1D:
+    NAMES = ('lio', 'kael', 'wynne', 'astrid'); SEEDS = ROOT / 'incoming/ART-UNIT-ANIMATION-LIFE-002'
+    TRIO = SEEDS / 'w1d-idle'; TOOL = TRIO / 'tools/warp_idle_w1d.py'
+else:
+    NAMES = ('lyra', 'eira', 'seren'); SEEDS = PKG; TRIO = PKG / 'w1c-trio-idle'; TOOL = TRIO / 'tools/warp_idle_trio.py'
 F = 4  # supersampling factor
 
 
@@ -28,7 +35,7 @@ def load(name, path):
 
 sys.argv = sys.argv[:2]
 bv = load('bv', PKG / 'build_victory.py')
-trio = load('trio', TRIO / 'tools/warp_idle_trio.py')
+trio = load('trio_batch', TOOL)
 
 
 def sample(image, x, y):
@@ -60,7 +67,7 @@ def upscale(p):
 
 
 def one(name, manifest, idle_manifest):
-    seed = Image.open(PKG / f'seeds/{name}-seed.png').convert('RGBA')
+    seed = Image.open(SEEDS / f'seeds/{name}-seed.png').convert('RGBA')
     v = json.loads((TRIO / name / 'validation.json').read_text())['files']
     for rel, meta in v.items(): assert hashlib.sha256((TRIO / name / rel).read_bytes()).hexdigest() == meta['sha256'], (name, rel)
     entry = manifest[name]; base = ROOT / 'public/assets/units'
@@ -125,7 +132,7 @@ def main():
         print(name, json.dumps({k: report[name][k] for k in ('mapping', 'atlas')}), [r['maxShiftPx'] for r in report[name]['cels']])
     if WRITE:
         idle_path.write_text(json.dumps(idle_manifest, indent=2) + '\n')
-        (PKG / 'integration-idle-w1c.json').write_text(json.dumps(report, indent=2) + '\n')
+        (TRIO / 'integration.json' if W1D else PKG / 'integration-idle-w1c.json').write_text(json.dumps(report, indent=2) + '\n')
 
 
 if __name__ == '__main__':

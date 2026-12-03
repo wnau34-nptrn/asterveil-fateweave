@@ -111,7 +111,7 @@ export const unitRegistry = {
   // Lio strums for attack/note, plays the sustained song for valor/mend/solo; dread and finale have their own gestures.
   sefa: { sheet: 'sefa', displayRatio: 1 / .42, actions: { attack: 'attack', ambush: 'attack', backstab: 'skill', disarm: 'skill', knives: 'knives', evade: 'evade', decoy: 'evade' },
     reactions: { block: [38, 39] }, release: { knives: { frame: 26, at: RELEASE_AT, point: [.52, -.45] } } },
-  lio: { sheet: 'lio', displayRatio: 1 / .42, victory: { frames: [1, 2, 3, 4, 5], frameMs: 140 }, actions: { attack: 'attack', note: 'attack', valor: 'skill', mend: 'skill', solo: 'skill', dread: 'dread', finale: 'finale' }, reactions: { block: [38, 39] } },
+  lio: { sheet: 'lio', displayRatio: 1 / .42, drawnIdle: { frames: [0, 1, 2, 3, 4, 5, 6, 7], frameMs: 400 }, victory: { frames: [1, 2, 3, 4, 5], frameMs: 140 }, actions: { attack: 'attack', note: 'attack', valor: 'skill', mend: 'skill', solo: 'skill', dread: 'dread', finale: 'finale' }, reactions: { block: [38, 39] } },
   // A7 (assumed owner pick = Codex recommendation; docs/combat-presentation/unit-a7-slice/README_TH.md). Every strip is six slots with
   // slot 0 = seed idle; contact = first recover frame. Strips failing the anatomy gate are absent and keep the procedural body.
   metta: { sheet: 'metta', displayRatio: 1 / .42, own: true, downFrame: 34,
@@ -127,16 +127,16 @@ export const unitRegistry = {
       attack: { prepare: [13, 14], recover: [15, 16, 17, 18] }, circle: { prepare: [19, 20], recover: [21, 22, 23, 24] }, echo: { prepare: [25, 26, 27], recover: [28, 29, 30] } },
     reactions: { hit: [31, 32, 33], block: [34, 35, 36], down: [37, 38, 39, 40] } },
   // A12 (P03 classes, Claude intake 2026-11-05): cells resampled to the .42 factor, slot 0 = seed idle, each action strip [idle, 5 frames]; contact = first recover frame.
-  kael: { sheet: 'kael', displayRatio: 1 / .42, own: true, victory: { frames: [1, 2, 3, 4, 5], frameMs: 140 }, downFrame: 40,
+  kael: { sheet: 'kael', displayRatio: 1 / .42, drawnIdle: { frames: [0, 1, 2, 3, 4, 5, 6, 7], frameMs: 400 }, own: true, victory: { frames: [1, 2, 3, 4, 5], frameMs: 140 }, downFrame: 40,
     actions: { attack: 'attack', gatherfist: 'gather', flowfist: 'gather', releasefist: 'release', perfectfist: 'release', circlefist: 'circle', storedfist: 'stored' },
     clips: { attack: { prepare: [1, 2], recover: [3, 4, 5, 6] }, gather: { prepare: [7, 8], recover: [9, 10, 11, 12] }, release: { prepare: [13, 14], recover: [15, 16, 17, 18] },
       circle: { prepare: [19, 20], recover: [21, 22, 23, 24] }, stored: { prepare: [25, 26], recover: [27, 28, 29, 30] } },
     reactions: { hit: [31, 32, 33], block: [34, 35, 36], down: [37, 38, 39, 40] } },
-  wynne: { sheet: 'wynne', displayRatio: 1 / .42, own: true, victory: { frames: [1, 2, 3, 4, 5], frameMs: 140 }, downFrame: 34,
+  wynne: { sheet: 'wynne', displayRatio: 1 / .42, drawnIdle: { frames: [0, 1, 2, 3, 4, 5, 6, 7], frameMs: 400 }, own: true, victory: { frames: [1, 2, 3, 4, 5], frameMs: 140 }, downFrame: 34,
     actions: { attack: 'attack', threadhex: 'knot', knothex: 'knot', longthread: 'knot', lifetoll: 'toll', wovenhex: 'weave', tollring: 'weave' },
     clips: { attack: { prepare: [1, 2], recover: [3, 4, 5, 6] }, knot: { prepare: [7, 8], recover: [9, 10, 11, 12] }, toll: { prepare: [13, 14], recover: [15, 16, 17, 18] }, weave: { prepare: [19, 20], recover: [21, 22, 23, 24] } },
     reactions: { hit: [25, 26, 27], block: [28, 29, 30], down: [31, 32, 33, 34] } },
-  astrid: { sheet: 'astrid', displayRatio: 1 / .42, own: true, victory: { frames: [1, 2, 3, 4, 5], frameMs: 140 }, downFrame: 34,
+  astrid: { sheet: 'astrid', displayRatio: 1 / .42, drawnIdle: { frames: [0, 1, 2, 3, 4, 5, 6, 7], frameMs: 400 }, own: true, victory: { frames: [1, 2, 3, 4, 5], frameMs: 140 }, downFrame: 34,
     actions: { attack: 'attack', starneedle: 'attack', deflectfate: 'deflect', crossing: 'deflect', turncycle: 'dial', doubledial: 'dial', readorbit: 'read' },
     clips: { attack: { prepare: [1, 2], recover: [3, 4, 5, 6] }, deflect: { prepare: [7, 8], recover: [9, 10, 11, 12] }, dial: { prepare: [13, 14], recover: [15, 16, 17, 18] }, read: { prepare: [19, 20], recover: [21, 22, 23, 24] } },
     reactions: { hit: [25, 26, 27], block: [28, 29, 30], down: [31, 32, 33, 34] } },
