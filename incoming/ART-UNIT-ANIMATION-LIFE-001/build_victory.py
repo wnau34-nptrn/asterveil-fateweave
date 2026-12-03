@@ -21,6 +21,12 @@ parser.add_argument('repo', type=pathlib.Path)
 parser.add_argument('--write', action='store_true')
 parser.add_argument('--life002-trial', type=pathlib.Path, metavar='ART_PACKAGE',
                     help='Pack only the three LIFE-002 trial heroes from the verified art checkout')
+# Owner 2026-12-03 “เอาเข้าเกมทั้ง 7 ตัวแล้วทำคลิปให้ดู”: R7 (PR #384, c0e0980) for owner motion review.
+parser.add_argument('--life002-r7', type=pathlib.Path, metavar='R7_FOLDER',
+                    help='Pack the seven LIFE-002 R7 heroes from the verified r7/ folder of the art checkout')
+# R8 (PR #384, 3d6e6e2): Mira, Toma, Corin and Cerise redone after the owner sent them back.
+parser.add_argument('--life002-r8', type=pathlib.Path, metavar='R8_FOLDER',
+                    help='Pack the four LIFE-002 R8 heroes from the verified r8/ folder of the art checkout')
 args = parser.parse_args()
 ROOT = args.repo.resolve()
 WRITE = args.write
@@ -100,6 +106,32 @@ def verified_trial_picks(root):
     return picks, sum(map(len, manifests.values()))
 
 
+# Owner 2026-12-03 “ตามที่แนะนำ เอาเข้า 3 ตัว ที่เหลือส่ง Codex แก้”: Garran, Brann and Sefa go in; Mira, Toma, Corin
+# and Cerise go back to Codex (R8).
+R7_SHEETS = {'garran': 'garran', 'brann': 'brann', 'sefa': 'sefa'}
+
+
+R8_SHEETS = {'mira': 'mira', 'toma': 'toma', 'corin': 'metta', 'cerise': 'lalin'}
+
+
+def verified_r7_picks(folder, sheets=None):
+    sheets = sheets or R7_SHEETS
+    folder = folder.resolve()
+    entries = json.loads((folder / 'validation.json').read_text())['files']
+    for rel, meta in entries.items():
+        data = (folder / rel).read_bytes()
+        assert hashlib.sha256(data).hexdigest() == meta['sha256'] and len(data) == meta.get('size', meta.get('bytes', len(data))), rel
+        if rel.endswith('.png'):
+            with Image.open(io.BytesIO(data)) as image: image.load()
+    strips = json.loads((folder / 'strips.json').read_text()); picks = {}
+    for hero, sheet in sheets.items():
+        strip = strips[hero]; frames = [f['path'] for f in strip['frames']]
+        assert len(frames) == 6 and all(f in entries for f in frames), hero
+        seed = ROOT / strip['seed']; assert seed.exists(), seed
+        picks[sheet] = (seed, (folder / frames[0]).parent)
+    return picks, len(entries)
+
+
 def premul_resize(img, size):
     a = np.asarray(img.convert('RGBA')).astype(np.float32) / 255
     a[..., :3] *= a[..., 3:4]
@@ -139,7 +171,11 @@ def mapping(seed, frame0):
 
 
 def main():
-    if args.life002_trial:
+    if args.life002_r8:
+        picks, checked = verified_r7_picks(args.life002_r8, R8_SHEETS)
+    elif args.life002_r7:
+        picks, checked = verified_r7_picks(args.life002_r7)
+    elif args.life002_trial:
         picks, checked = verified_trial_picks(args.life002_trial)
     else:
         picks, checked = PICKS, verify_package() + verify_package('r4-lyra') + verify_package2()
@@ -202,7 +238,7 @@ def main():
             victory[sheet] = after
     if WRITE:
         victory_path.write_text(json.dumps(victory, indent=2) + '\n')
-        if not args.life002_trial:
+        if not args.life002_trial and not args.life002_r7 and not args.life002_r8:
             (PKG / 'integration-victory.json').write_text(json.dumps(report, indent=2, default=list) + '\n')
     print(json.dumps(report, indent=1, default=list))
 
