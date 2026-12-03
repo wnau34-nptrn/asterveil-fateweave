@@ -7,6 +7,11 @@
 - เทสต์: Vitest 2,521 ผ่าน (ใหม่ `tests/home-live.test.ts` 9 เคส: pure + Worker/ห้องผ่าน fake socket ใน `server-fakes.ts`), Playwright `pet-home-live.spec.ts` สองบัญชีเห็นกันเดิน/สัตว์ตรงกัน + spec บ้านเดิมผ่าน, typecheck/lint/build, `wrangler deploy --dry-run` เห็น `HomeRoom`
 - ยังไม่ได้ลองบน Cloudflare จริงสองเครื่อง; ตัวเลข `LIVE` เป็นร่าง [ภาพ 390 px](../validation/pets/pet-home/README_TH.md)
 
+## 2026-12-03 — บ้านสัตว์เลี้ยง: เปลี่ยนฉากหลังห้อง (save v76) (Claude)
+
+- Branch `claude/pet-home-backdrop`: เจ้าของสั่ง “เพิ่มให้สามารถเปลี่ยนฉากหลังได้” → `home.backdrop` (v76, optional), คำสั่ง `homeBackdrop`, `setHomeBackdrop`, 4 ฉากใน `rules.home.backdrops` (เจ้าของสั่งต้องซื้อ: 200 ทอง draft ครั้งเดียว, ledger `home:buy`, คำสั่ง `buyBackdrop`), แผงแต่งห้องมีปุ่มเลือก; ฉากอื่นเป็นโทนสี CSS บนภาพห้องเดียวจนกว่าจะมีภาพจริง (brief ART-PET-HOME-004 ส่งแล้ว: คิว §37).
+- เทสต์: typecheck, lint, vitest ทั้งหมด (2514 ผ่าน; อัปค่า SAVE_VERSION 75→76 ในเทสต์เดิม), Playwright pet-home + pet-home-visit. ไม่แตะกฎการต่อสู้/ตัวเลข. [README](../validation/pets/pet-home/README_TH.md)
+
 ## 2026-12-03 — PET-HOME H4 เยี่ยมบ้านเพื่อน + สมุดเยี่ยม (Claude · `claude/pet-home-h4`)
 
 - เจ้าของสั่ง “ทำ H4 ต่อ” (OD-64: เพื่อนสองฝ่ายเท่านั้น) รายละเอียด [แผน §H4](../design/PET_HOME_PLAN_TH.md)

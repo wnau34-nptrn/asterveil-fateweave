@@ -101,7 +101,7 @@ test('pet home decorating (H3, save v75): buy with gold, place, refuse a bad spo
   await page.screenshot({ path: `${shots}/home-decor-shop-390.png` });
   await expect(page.locator('#home-buy-bench')).toBeEnabled(); await page.locator('#home-buy-rug_b').click();
   await expect(page.locator('#home-place-rug_b')).toBeVisible();
-  let s = await saved(page); expect(s.version).toBe(75); expect(s.profile.bank.gold).toBe(140); expect(s.profile.home!.owned.rug_b).toBe(2);
+  let s = await saved(page); expect(s.version).toBe(76); expect(s.profile.bank.gold).toBe(140); expect(s.profile.home!.owned.rug_b).toBe(2);
   await expect(page.locator('#home-buy-bench')).toBeEnabled(); await page.locator('#home-buy-bench').click(); await expect(page.locator('#home-buy-bench')).toBeDisabled(); // 0 gold left
   expect((await saved(page)).profile.bank.gold).toBe(0);
   // Place the small rug: a tap on the nest is refused with the reason, a tap on open floor places it.
@@ -125,6 +125,24 @@ test('pet home decorating (H3, save v75): buy with gold, place, refuse a bad spo
   // Reload: the layout comes back from the save.
   await page.reload(); await page.locator('#continue').click(); await page.locator('#pet-den').click();
   await expect(page.locator('.home-piece')).toHaveCount(4); await expect(page.locator('.home-piece[data-uid="1"]')).toHaveClass(/flip/);
+});
+
+test('pet home backdrop (save v76): buy a backdrop with gold, switch to it, it survives a reload', async ({ page }) => {
+  test.setTimeout(90_000); page.setDefaultTimeout(10_000);
+  await open(page, { eggs: 0, shards: 0, owned: [{ kind: 'meadow_fox', level: 1, exp: 0 }], chosen: 'meadow_fox', from: [] }, 300);
+  await page.locator('#pet-den').click(); await page.locator('#home-decor').click();
+  await expect(page.locator('#home-backdrop-warm')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#home-backdrop-dusk')).toContainText('200 ทอง');
+  await page.locator('#home-backdrop-dusk').click(); // buys it (no change of room yet)
+  await expect(page.locator('#home-backdrop-dusk')).toContainText('เลือก'); await expect(page.locator('.home-backdrop')).toHaveCSS('filter', 'none');
+  expect((await saved(page)).profile.bank.gold).toBe(100);
+  await expect(page.locator('#home-backdrop-mint')).toBeDisabled(); // 100 gold is not enough
+  await page.locator('#home-backdrop-dusk').click();
+  await expect(page.locator('#home-backdrop-dusk')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.home-backdrop')).toHaveCSS('filter', /hue-rotate/);
+  await page.waitForTimeout(400); await page.screenshot({ path: `${shots}/home-backdrop-dusk-390.png` });
+  await page.reload(); await page.locator('#continue').click(); await page.locator('#pet-den').click();
+  await expect(page.locator('.home-backdrop')).toHaveCSS('filter', /hue-rotate/);
 });
 
 test.describe('with motion', () => {

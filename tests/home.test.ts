@@ -5,7 +5,7 @@ import { MAPS as maps } from '../src/content/world/maps';
 import { applyCommand, isRejected, parseCommand, type CommandContext } from '../src/core/command/game-command';
 import { sequenceSeeds } from '../src/core/command/seed-source';
 import { parseGame, SAVE_VERSION } from '../src/core/save/expedition-save';
-import { buyFurniture, buyReason, homeHeroOf, homeOf, moveFurniture, placeFurniture, placeReason, setHomeHero, setPetOut, storeFurniture, storedCount } from '../src/core/world/home';
+import { buyFurniture, buyReason, homeHeroOf, homeOf, moveFurniture, placeFurniture, placeReason, backdropOf, setHomeBackdrop, buyBackdrop, setHomeHero, setPetOut, storeFurniture, storedCount } from '../src/core/world/home';
 import { newProfile } from '../src/core/world/profile';
 import type { Profile } from '../src/core/world/types';
 import { ledgerRows } from '../src/server/ledger';
@@ -70,6 +70,32 @@ describe('pet home rules', () => {
     expect(p.pets!.chosen).toBe('meadow_fox');
     p = ok(setPetOut(p, maps, home, 'meadow_fox', true)).profile; expect(p.home!.recalled).toBeUndefined();
     expect(why(setPetOut(p, maps, home, 'thicket_piglet', false))).toBe('unowned');
+  });
+});
+
+describe('pet home backdrop (save v76)', () => {
+  const save = (p: Profile, version = SAVE_VERSION) => JSON.stringify({ version, profile: p, run: null });
+  it('is bought once with gold, then switched freely; the default is free and stored as nothing; refusals', () => {
+    let p = open(250); expect(backdropOf(p, r)).toBe('warm');
+    expect(why(setHomeBackdrop(p, maps, home, 'dusk'))).toBe('unowned'); // not bought yet
+    expect(why(buyBackdrop(p, maps, home, 'nope'))).toBe('unknown'); expect(why(buyBackdrop(p, maps, home, 'warm'))).toBe('owned');
+    expect(why(buyBackdrop(open(100), maps, home, 'dusk'))).toBe('gold');
+    const bought = ok(buyBackdrop(p, maps, home, 'dusk')); p = bought.profile;
+    expect(bought.event).toEqual({ type: 'backdropBought', id: 'dusk', gold: 200, serial: 1 }); expect(p.bank.gold).toBe(50);
+    expect(why(buyBackdrop(p, maps, home, 'dusk'))).toBe('owned'); expect(backdropOf(p, r)).toBe('warm'); // bought, not yet in use
+    p = ok(setHomeBackdrop(p, maps, home, 'dusk')).profile; expect(backdropOf(p, r)).toBe('dusk'); expect(p.bank.gold).toBe(50);
+    p = ok(setHomeBackdrop(p, maps, home, 'warm')).profile; expect(p.home!.backdrop).toBeUndefined(); expect(p.home!.backdrops).toEqual(['dusk']);
+    expect(why(setHomeBackdrop(p, maps, home, 'nope'))).toBe('unknown');
+  });
+  it('saves round-trip; a v75 save has the default; a forged or unbought backdrop is refused; the ledger records the purchase', () => {
+    let q = ok(buyBackdrop(open(), maps, home, 'mint')).profile; q = ok(setHomeBackdrop(q, maps, home, 'mint')).profile;
+    expect(parseGame(save(q), home, lookup, maps).profile.home).toEqual(q.home);
+    expect(ledgerRows([{ type: 'backdropBought', id: 'mint', gold: 200, serial: 1 }] as never, 0, 20, 7, 1)).toEqual([{ receipt: 'home:buy:1', seq: 7, kind: 'home', period: 'd20', ref: 'bg:mint', reward: { ore: 0, gold: -200 }, day: 20, at: 1 }]);
+    expect(parseGame(save(open(), 75), home, lookup, maps).profile.home).toBeUndefined();
+    const forge = (patch: (h: NonNullable<Profile['home']>) => void) => { const f = structuredClone(q); patch(f.home!); return () => parseGame(save(f), home, lookup, maps); };
+    expect(forge(h => { h.backdrop = 'dusk'; })).toThrow(); // in use but not bought
+    expect(forge(h => { h.backdrop = 'warm'; })).toThrow(); // the default is stored as nothing
+    expect(forge(h => { h.backdrops = ['warm']; })).toThrow(); expect(forge(h => { h.backdrops = ['mint', 'mint']; })).toThrow(); expect(forge(h => { h.backdrops = []; })).toThrow();
   });
 });
 

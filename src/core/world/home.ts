@@ -100,6 +100,33 @@ export function storeFurniture(initial: Profile, maps: readonly MapDefinition[],
   const { profile, home } = writable(initial, map.home); home.placed = home.placed.filter(p => p.uid !== uid);
   return { profile, event: { type: 'homeChanged', change: 'store' } };
 }
+// v76: the room's backdrop (cosmetic). The default one is free and stored as nothing; the others are bought once with
+// gold (`home.backdrops`, receipt `home:buy:<serial>` like furniture) and then switched freely.
+export const backdropOwned = (profile: Pick<Profile, 'home'>, rules: HomeRules, id: string): boolean => id === rules.backdrops[0]!.id || !!profile.home?.backdrops?.includes(id);
+export const backdropOf = (profile: Pick<Profile, 'home'>, rules: HomeRules): string => {
+  const id = profile.home?.backdrop; return id && backdropOwned(profile, rules, id) ? id : rules.backdrops[0]!.id;
+};
+// '' when the backdrop can be bought: 'locked', 'unknown', 'owned' or 'gold'.
+export function buyBackdropReason(profile: Profile, maps: readonly MapDefinition[], map: MapDefinition, id: string): string {
+  if (!featureOpen(profile, maps, 'pets')) return 'locked';
+  const def = map.home.backdrops.find(b => b.id === id); if (!def) return 'unknown';
+  if (backdropOwned(profile, map.home, id)) return 'owned';
+  return profile.bank.gold >= def.price ? '' : 'gold';
+}
+export function buyBackdrop(initial: Profile, maps: readonly MapDefinition[], map: MapDefinition, id: string): ProfileResult {
+  const reason = buyBackdropReason(initial, maps, map, id); if (reason) return blocked(initial, reason);
+  const { profile, home } = writable(initial, map.home); const price = map.home.backdrops.find(b => b.id === id)!.price;
+  profile.bank.gold -= price; home.backdrops = [...(home.backdrops ?? []), id]; home.bought++;
+  return { profile, event: { type: 'backdropBought', id, gold: price, serial: home.bought } };
+}
+export function setHomeBackdrop(initial: Profile, maps: readonly MapDefinition[], map: MapDefinition, id: string): ProfileResult {
+  if (!featureOpen(initial, maps, 'pets')) return blocked(initial, 'locked');
+  if (!map.home.backdrops.some(b => b.id === id)) return blocked(initial, 'unknown');
+  if (!backdropOwned(initial, map.home, id)) return blocked(initial, 'unowned');
+  const { profile, home } = writable(initial, map.home);
+  if (id === map.home.backdrops[0]!.id) delete home.backdrop; else home.backdrop = id;
+  return { profile, event: { type: 'homeChanged', change: 'backdrop' } };
+}
 // OD-64: the hero walking in the home is any company member (missing = Aegis, else the first member).
 export function setHomeHero(initial: Profile, maps: readonly MapDefinition[], map: MapDefinition, heroId: string): ProfileResult {
   if (!featureOpen(initial, maps, 'pets')) return blocked(initial, 'locked');

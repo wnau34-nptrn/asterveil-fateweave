@@ -188,7 +188,9 @@ const REWORKED_V55: readonly ActionId[] = ['disengage', 'track', 'aegis', 'dispe
 // v74: the hiring board persists its calendar period and first-day legacy rotation.
 // v75 (PET-HOME H3, OD-64): the profile may carry the pet home `home` (furniture owned, the room layout, the purchase
 // count, the hero walking in it and the pets resting in the nest). Optional: a v74 save loads with the starter room.
-export const SAVE_VERSION = 75;
+// v76: the pet home may carry `backdrops` (bought room backdrops, receipt `home:buy:<serial>`) and `backdrop` (the one in use,
+// bought); optional, so a v75 save loads with the default.
+export const SAVE_VERSION = 76;
 // Trees refunded by older migrations were legal under star points (at most ★5 = 4 extra).
 const LEGACY_STAR_POINTS = 4;
 const REWORKED_V58: readonly ActionId[] = ['evade'];
@@ -469,7 +471,7 @@ function petsOf(v: unknown, map: MapDefinition, cleared: readonly string[]): Pet
 // layout is valid, so the order does not matter), unique uids below `next`, and resting pets the company hatched.
 function homeStateOf(v: unknown, map: MapDefinition, pets: PetBook | undefined): HomeState {
   const g = obj(v); const r = map.home; const bad = (): never => { throw new Error('Invalid home'); };
-  if (Object.keys(g).some(k => !['owned', 'placed', 'next', 'bought', 'hero', 'recalled'].includes(k))) bad();
+  if (Object.keys(g).some(k => !['owned', 'placed', 'next', 'bought', 'hero', 'recalled', 'backdrop', 'backdrops'].includes(k))) bad();
   if (!isInt(g.next, 1, 1_000_000) || !isInt(g.bought, 0, 1_000_000) || !Array.isArray(g.placed) || g.placed.length > r.maxPlaced) bad();
   const owned: HomeState['owned'] = {};
   for (const [id, n] of Object.entries(obj(g.owned))) { const def = r.furniture.find(f => f.id === id); if (!def || !isInt(n, 1, def.limit)) bad(); owned[id as FurnitureId] = n as number; }
@@ -483,6 +485,10 @@ function homeStateOf(v: unknown, map: MapDefinition, pets: PetBook | undefined):
     home.placed.push(piece);
   }
   if (g.hero !== undefined) { if (typeof g.hero !== 'string' || g.hero.length > 40) bad(); home.hero = g.hero as string; }
+  if (g.backdrops !== undefined) {
+    const list = idList(g.backdrops, r.backdrops.slice(1).map(b => b.id)); if (!list.length) bad(); home.backdrops = list;
+  }
+  if (g.backdrop !== undefined) { if (typeof g.backdrop !== 'string' || g.backdrop === r.backdrops[0]!.id || !home.backdrops?.includes(g.backdrop)) bad(); home.backdrop = g.backdrop as string; }
   if (g.recalled !== undefined) {
     const list = idList(g.recalled, (pets?.owned ?? []).map(p => p.kind)); if (!list.length) bad();
     home.recalled = list as PetKind[];
@@ -1153,7 +1159,7 @@ export function parseGame(raw: string, map: MapDefinition, lookup: EncounterLook
   if (version < 42) refundAuditTrees(envelope, maps.length ? maps : [map]);
   const legacy = version < 44 ? migrateCampLevels(envelope, map) : undefined;
   if (version < 60 && version >= 5) { const p = obj(envelope.profile ?? {}); migrateTreePoints(envelope, map, maps.length ? maps : [map], version < 28 ? legacyCleared(p.tutorialDone === true, (p.completes as number) > 0, map, maps).length : undefined); }
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, SAVE_VERSION].includes(version)) throw new Error('Unsupported save version');
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, SAVE_VERSION].includes(version)) throw new Error('Unsupported save version');
   const summary = (game: Game): Game => legacy ? { ...game, migrated: { from: version, level: campLevel(map, game.profile.campXp), campXp: game.profile.campXp, ...(legacy.best ? { best: legacy.best } : {}), ...(legacy.battle ? { battle: true } : {}) } } : game;
   const runMap = (v: unknown): MapDefinition => maps.find(m => m.id === obj(v).mapId) ?? map;
   if (version < 5) {
