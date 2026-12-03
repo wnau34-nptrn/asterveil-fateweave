@@ -188,7 +188,8 @@ const REWORKED_V55: readonly ActionId[] = ['disengage', 'track', 'aegis', 'dispe
 // v74: the hiring board persists its calendar period and first-day legacy rotation.
 // v75 (PET-HOME H3, OD-64): the profile may carry the pet home `home` (furniture owned, the room layout, the purchase
 // count, the hero walking in it and the pets resting in the nest). Optional: a v74 save loads with the starter room.
-// v76: the pet home may carry `backdrop` (the room's backdrop id); optional, so a v75 save loads with the default.
+// v76: the pet home may carry `backdrops` (bought room backdrops, receipt `home:buy:<serial>`) and `backdrop` (the one in use,
+// bought); optional, so a v75 save loads with the default.
 export const SAVE_VERSION = 76;
 // Trees refunded by older migrations were legal under star points (at most ★5 = 4 extra).
 const LEGACY_STAR_POINTS = 4;
@@ -470,7 +471,7 @@ function petsOf(v: unknown, map: MapDefinition, cleared: readonly string[]): Pet
 // layout is valid, so the order does not matter), unique uids below `next`, and resting pets the company hatched.
 function homeStateOf(v: unknown, map: MapDefinition, pets: PetBook | undefined): HomeState {
   const g = obj(v); const r = map.home; const bad = (): never => { throw new Error('Invalid home'); };
-  if (Object.keys(g).some(k => !['owned', 'placed', 'next', 'bought', 'hero', 'recalled', 'backdrop'].includes(k))) bad();
+  if (Object.keys(g).some(k => !['owned', 'placed', 'next', 'bought', 'hero', 'recalled', 'backdrop', 'backdrops'].includes(k))) bad();
   if (!isInt(g.next, 1, 1_000_000) || !isInt(g.bought, 0, 1_000_000) || !Array.isArray(g.placed) || g.placed.length > r.maxPlaced) bad();
   const owned: HomeState['owned'] = {};
   for (const [id, n] of Object.entries(obj(g.owned))) { const def = r.furniture.find(f => f.id === id); if (!def || !isInt(n, 1, def.limit)) bad(); owned[id as FurnitureId] = n as number; }
@@ -484,7 +485,10 @@ function homeStateOf(v: unknown, map: MapDefinition, pets: PetBook | undefined):
     home.placed.push(piece);
   }
   if (g.hero !== undefined) { if (typeof g.hero !== 'string' || g.hero.length > 40) bad(); home.hero = g.hero as string; }
-  if (g.backdrop !== undefined) { if (typeof g.backdrop !== 'string' || g.backdrop === r.backdrops[0]!.id || !r.backdrops.some(b => b.id === g.backdrop)) bad(); home.backdrop = g.backdrop as string; }
+  if (g.backdrops !== undefined) {
+    const list = idList(g.backdrops, r.backdrops.slice(1).map(b => b.id)); if (!list.length) bad(); home.backdrops = list;
+  }
+  if (g.backdrop !== undefined) { if (typeof g.backdrop !== 'string' || g.backdrop === r.backdrops[0]!.id || !home.backdrops?.includes(g.backdrop)) bad(); home.backdrop = g.backdrop as string; }
   if (g.recalled !== undefined) {
     const list = idList(g.recalled, (pets?.owned ?? []).map(p => p.kind)); if (!list.length) bad();
     home.recalled = list as PetKind[];

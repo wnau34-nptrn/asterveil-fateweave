@@ -63,6 +63,8 @@ export function ledgerRows(events: readonly ClientEvent[], sweepCount: number, d
       rows.push({ receipt: `pet:feed:${e.kind}:${e.fed}`, seq, kind: 'pet', period: `d${day}`, ref: `${e.kind}:${e.bags}:${e.gold ? 'gold' : 'shards'}`, reward: { ore: 0, gold: -e.gold }, day, at, ...(e.shards ? { shards: -e.shards } : {}) });
     } else if (e.type === 'furnitureBought') {
       rows.push({ receipt: `home:buy:${e.serial}`, seq, kind: 'home', period: `d${day}`, ref: e.item, reward: { ore: 0, gold: -e.gold }, day, at });
+    } else if (e.type === 'backdropBought') {
+      rows.push({ receipt: `home:buy:${e.serial}`, seq, kind: 'home', period: `d${day}`, ref: `bg:${e.id}`, reward: { ore: 0, gold: -e.gold }, day, at });
     } else if (e.type === 'petShards') {
       rows.push({ receipt: `pet:shards:${e.serial}`, seq, kind: 'pet', period: `d${day}`, ref: 'elite', reward: { ore: 0, gold: 0 }, day, at, shards: e.shards });
     } else if (e.type === 'wbClaimed') {
