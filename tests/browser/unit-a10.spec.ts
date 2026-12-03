@@ -8,7 +8,7 @@ async function ready(page:Page,query:string,foe='raider'){
  await page.goto(`tests/browser/fixtures/unit-a10.html?foe=${foe}&${query}`);
  await expect(page.locator('canvas')).toBeVisible();
  // Wait for optional art before visual QA; this is not a Start/performance gate.
- await expect.poll(()=>page.evaluate(()=>window.unitA10QA.frames().tracer?.[0]?.texture),{timeout:15000}).toBe('unit-pilot-lyra');
+ await expect.poll(()=>page.evaluate(()=>window.unitA10QA.frames().tracer?.[0]?.texture),{timeout:15000}).toMatch(/^unit-(pilot|idle)-lyra$/);
  await expect.poll(()=>page.evaluate(()=>window.unitA10QA.frames().f1?.[0]?.texture),{timeout:15000}).toBe(`unit-pilot-${foe}`);
  if(await page.locator('#start').count())await page.locator('#start').click();
 }

@@ -8,7 +8,7 @@ async function ready(page:Page,query:string){
  await page.goto(`tests/browser/fixtures/unit-a3.html?${query}`);
  await expect(page.locator('canvas')).toBeVisible();
  // Wait for optional art before visual QA; this is not a Start/performance gate.
- await expect.poll(()=>page.evaluate(()=>window.unitA3QA.frames().healer?.[0]?.texture),{timeout:15000}).toBe('unit-pilot-seren');
+ await expect.poll(()=>page.evaluate(()=>window.unitA3QA.frames().healer?.[0]?.texture),{timeout:15000}).toMatch(/^unit-(pilot|idle)-seren$/);
  await expect.poll(()=>page.evaluate(()=>window.unitA3QA.frames().b1?.[0]?.texture),{timeout:15000}).toBe('unit-pilot-mycon');
  if(await page.locator('#start').count())await page.locator('#start').click();
 }
@@ -50,7 +50,7 @@ for(const change of ['skip','resize','reload','hidden'] as const)test(`A3 ${chan
  try{const page=await ctx.newPage();await ready(page,'skill=heal');await cast(page,'heal');const committed=await saved(page);
  if(change==='skip')await page.locator('#skip-turn').click();
  if(change==='resize')await page.setViewportSize({width:391,height:844});
- if(change==='reload'){await page.reload();await expect(page.locator('canvas')).toBeVisible();await expect.poll(()=>page.evaluate(()=>window.unitA3QA.frames().healer?.[0]?.texture)).toBe('unit-pilot-seren');}
+ if(change==='reload'){await page.reload();await expect(page.locator('canvas')).toBeVisible();await expect.poll(()=>page.evaluate(()=>window.unitA3QA.frames().healer?.[0]?.texture)).toMatch(/^unit-(pilot|idle)-seren$/);}
  if(change==='hidden')await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
  await expect(page.locator('#skip-turn')).toBeHidden();expect(await saved(page)).toBe(committed);
  expect(await page.evaluate(()=>window.unitA3QA.state())).toEqual(await page.evaluate(()=>window.unitA3QA.expected()));

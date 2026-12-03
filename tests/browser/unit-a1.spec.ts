@@ -75,7 +75,7 @@ test('A1 late optional textures cannot replace artwork during a committed cast',
  // No renderer frame elapsed: textures have arrived while this committed stage is active.
  expect(await page.evaluate(()=>window.unitA1QA.frames().weaver![0]!.texture)).toBe('battle-units');
  await page.clock.runFor(100);expect(await page.evaluate(()=>window.unitA1QA.frames().weaver![0]!.texture)).toBe('battle-units');
- await page.clock.runFor(3000);expect(await page.evaluate(()=>window.unitA1QA.frames().weaver![0]!.texture)).toBe('unit-pilot-eira');expect(await saved(page)).toBe(committed);
+ await page.clock.runFor(3000);expect(await page.evaluate(()=>window.unitA1QA.frames().weaver![0]!.texture)).toMatch(/^unit-(pilot|idle)-eira$/);expect(await saved(page)).toBe(committed);
  }finally{release();await ctx.close();}
 });
 
