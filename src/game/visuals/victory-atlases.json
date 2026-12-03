@@ -97,5 +97,41 @@
     "frames": 5,
     "decodedBytes": 740232,
     "downloadBytes": 198719
+  },
+  "mira": {
+    "image": "mira_victory.d0eb779c11af.webp",
+    "atlas": "mira_victory.595813478e3b.json",
+    "width": 176,
+    "height": 1049,
+    "frames": 5,
+    "decodedBytes": 738496,
+    "downloadBytes": 227494
+  },
+  "toma": {
+    "image": "toma_victory.b58ec7277c06.webp",
+    "atlas": "toma_victory.1efc2acd259e.json",
+    "width": 676,
+    "height": 234,
+    "frames": 5,
+    "decodedBytes": 632736,
+    "downloadBytes": 218949
+  },
+  "metta": {
+    "image": "metta_victory.d2c70735dc8e.webp",
+    "atlas": "metta_victory.abea19d73be0.json",
+    "width": 157,
+    "height": 1068,
+    "frames": 5,
+    "decodedBytes": 670704,
+    "downloadBytes": 222271
+  },
+  "lalin": {
+    "image": "lalin_victory.06ffba8fd158.webp",
+    "atlas": "lalin_victory.dfd105ae3a88.json",
+    "width": 197,
+    "height": 1014,
+    "frames": 5,
+    "decodedBytes": 799032,
+    "downloadBytes": 276271
   }
 }
