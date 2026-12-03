@@ -2,6 +2,7 @@ import { sweep } from '../src/core/world/sweep';
 import { claimBoard } from '../src/core/world/board';
 import { gachaExchange, gachaPull } from '../src/core/world/gacha';
 import { choosePet, feedPet, hatchEgg } from '../src/core/world/pets';
+import { buyFurniture, moveFurniture, placeFurniture, setHomeHero, setPetOut, storeFurniture } from '../src/core/world/home';
 import { claimWorldBoss, worldBossAttempt } from '../src/core/world/world-boss';
 import { describe, expect, it } from 'vitest';
 import { encounterById as lookup } from '../src/content/encounters/catalog';
@@ -153,6 +154,15 @@ const CASES: Record<CommandKind, Case> = {
   choosePet: { game: () => { const g = petGame(); g.profile.pets!.owned.push({ kind: 'thicket_piglet', level: 1, exp: 0 }); return g; }, cmd: { kind: 'choosePet', pet: 'thicket_piglet' }, direct: g => choosePet(P(g), maps, 'thicket_piglet') },
   feedPet: { game: () => { const g = petGame(); g.profile.pets!.owned.push({ kind: 'thicket_piglet', level: 1, exp: 0 }); g.profile.campXp = 1e6; g.profile.bank.gold = 100; return g; },
     cmd: { kind: 'feedPet', pet: 'thicket_piglet', bags: 1, food: 'gold' }, direct: g => feedPet(P(g), maps, home, 'thicket_piglet', 1, 'gold') },
+  // PET-HOME H3: the starter room has uids 1–4 (table, bench, big rug, small rug) and nothing stored.
+  buyFurniture: { game: () => { const g = petGame(); g.profile.bank.gold = 500; return g; }, cmd: { kind: 'buyFurniture', item: 'rug_b' }, direct: g => buyFurniture(P(g), maps, home, 'rug_b') },
+  placeFurniture: { game: () => { const g = petGame(); g.profile.bank.gold = 500; g.profile = buyFurniture(g.profile, maps, home, 'rug_b').profile; return g; },
+    cmd: { kind: 'placeFurniture', item: 'rug_b', col: 8, row: 2, flip: true }, direct: g => placeFurniture(P(g), maps, home, 'rug_b', { col: 8, row: 2 }, true) },
+  moveFurniture: { game: petGame, cmd: { kind: 'moveFurniture', uid: 1, col: 5, row: 1, flip: true }, direct: g => moveFurniture(P(g), maps, home, 1, { col: 5, row: 1 }, true) },
+  storeFurniture: { game: petGame, cmd: { kind: 'storeFurniture', uid: 2 }, direct: g => storeFurniture(P(g), maps, home, 2) },
+  homeHero: { game: petGame, cmd: { kind: 'homeHero', heroId: 'guardian' }, direct: g => setHomeHero(P(g), maps, home, 'guardian') },
+  homePet: { game: () => { const g = petGame(); g.profile.pets!.owned.push({ kind: 'thicket_piglet', level: 1, exp: 0 }); return g; },
+    cmd: { kind: 'homePet', pet: 'thicket_piglet', out: false }, direct: g => setPetOut(P(g), maps, home, 'thicket_piglet', false) },
   gachaExchange: { game: gachaGame, cmd: { kind: 'gachaExchange', heroId: 'kael', config: home.gacha.version }, direct: g => gachaExchange(P(g), maps, home, 'kael', home.gacha.version) },
   depart: { game: campGame, cmd: { kind: 'depart', mapId: home.id, hard: false }, seeds: [7], direct: g => { const out = depart(P(g), home, lookup, 7); return { game: { profile: { ...out.profile, last: null }, run: out.run } }; } },
   move: { game: () => runGame(), cmd: { kind: 'move', dir: openDir() }, direct: g => move(R(g), home, openDir(), lookup) },

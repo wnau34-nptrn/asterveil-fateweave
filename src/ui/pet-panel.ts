@@ -80,7 +80,7 @@ export function petHomePanel(profile: Profile, maps: readonly MapDefinition[], m
       return `<button id="home-release-${def.id}" class="pet-release secondary" data-home="release" data-pet="${def.id}" aria-pressed="${on}">${petPortrait(def.id as PetKind)}<span>${def.name}</span><b>${on ? 'กำลังเล่น' : 'พักในรัง'}</b></button>`; }).join('');
     return `<div class="pet-page"><p class="camp-note">ปล่อยให้เดินเล่นในห้องหรือเรียกกลับรัง · ไม่เปลี่ยนตัวที่พาไปเดินทาง (เลือกได้ในแผงสถานะ)</p><div class="pet-release-list">${rows}</div></div>`;
   }
-  return `<div class="pet-page"><p class="camp-note" id="home-decor-soon">ร้านเฟอร์นิเจอร์และการจัดห้องมาในระยะถัดไป · ราคาและการซื้อจะตรวจบนเซิร์ฟเวอร์ให้หักทองครั้งเดียวต่อคำขอ</p></div>`;
+  return ''; // 'decor' and 'hero' are drawn by the home itself (`pet-home.ts`)
 }
 function feedCard(profile: Profile, maps: readonly MapDefinition[], map: MapDefinition, def: PetDefinition): string {
   const own = profile.pets!.owned.find(p => p.kind === def.id)!;

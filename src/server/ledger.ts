@@ -32,8 +32,10 @@ export interface ServerClock { day: number; next: number; now: number }
 // PET-6: a feeding, receipt `pet:feed:<kind>:<fed>` (`fed` the kind's total bags eaten after it, so each feeding is its
 // own row), `ref` `<kind>:<bags>:<food>`, the gold spent as a negative `reward.gold` and the egg shards eaten as negative
 // `shards`; egg shards elites paid at settling, receipt `pet:shards:<serial>` (the expedition count), `shards` paid.
+// PET-HOME H3 (OD-64): a furniture purchase, receipt `home:buy:<serial>` (`serial` the company's purchase count after
+// it), `ref` the piece, the gold spent as a negative `reward.gold`. Placing, moving and storing pieces pay nothing (no row).
 // Board and trio rows already carry the tickets they paid in `reward.tickets`.
-export interface LedgerRow { receipt: string; seq: number; kind: 'sweep' | 'board' | 'worldBoss' | 'gacha' | 'pet'; period: string; ref: string; reward: SweepReward; day: number; at: number; boss?: WbBossId; shards?: number; gacha?: GachaEntry }
+export interface LedgerRow { receipt: string; seq: number; kind: 'sweep' | 'board' | 'worldBoss' | 'gacha' | 'pet' | 'home'; period: string; ref: string; reward: SweepReward; day: number; at: number; boss?: WbBossId; shards?: number; gacha?: GachaEntry }
 const bossPart = (boss: WbBossId | undefined, shards: number | undefined): Pick<LedgerRow, 'boss' | 'shards'> => boss ? { boss, ...(shards ? { shards } : {}) } : {};
 
 // The payouts an applied command made, read from its events. `sweepCount` is the profile's sweep count after the
@@ -59,6 +61,8 @@ export function ledgerRows(events: readonly ClientEvent[], sweepCount: number, d
       rows.push({ receipt: `pet:hatch:${e.kind}`, seq, kind: 'pet', period: `d${day}`, ref: e.kind, reward: { ore: 0, gold: 0 }, day, at });
     } else if (e.type === 'petFed') {
       rows.push({ receipt: `pet:feed:${e.kind}:${e.fed}`, seq, kind: 'pet', period: `d${day}`, ref: `${e.kind}:${e.bags}:${e.gold ? 'gold' : 'shards'}`, reward: { ore: 0, gold: -e.gold }, day, at, ...(e.shards ? { shards: -e.shards } : {}) });
+    } else if (e.type === 'furnitureBought') {
+      rows.push({ receipt: `home:buy:${e.serial}`, seq, kind: 'home', period: `d${day}`, ref: e.item, reward: { ore: 0, gold: -e.gold }, day, at });
     } else if (e.type === 'petShards') {
       rows.push({ receipt: `pet:shards:${e.serial}`, seq, kind: 'pet', period: `d${day}`, ref: 'elite', reward: { ore: 0, gold: 0 }, day, at, shards: e.shards });
     } else if (e.type === 'wbClaimed') {

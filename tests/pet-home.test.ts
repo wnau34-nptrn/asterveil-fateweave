@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { blockedAt, clampWalk, homeHero, HOME_FLOOR, HOME_PROPS, HOME_SPAWN, nextActivity, petsOut, seededRng, stepToward, wanderTarget } from '../src/core/world/pet-home';
+import { blockedAt, cellAt, cellRect, clampWalk, homeBlocks, homeHero, HOME_FLOOR, HOME_SPAWN, nextActivity, petsOut, seededRng, stepToward, wanderTarget } from '../src/core/world/pet-home';
+import { homeOf } from '../src/core/world/home';
 import { petHomePanel } from '../src/ui/pet-panel';
 import { chapterOne } from '../src/content/world/chapter1';
 import { MAPS } from '../src/content/world/maps';
@@ -7,31 +8,39 @@ import { newProfile } from '../src/core/world/profile';
 import type { PetBook } from '../src/core/world/types';
 
 // PET-HOME-1: the room geometry, pet wandering and the home panels (presentation only; no save change).
+const B = homeBlocks(homeOf({}, chapterOne.home), chapterOne.home); // the starter room: nest, table, bench
 const onFloor = (p: { x: number; y: number }) => p.x >= HOME_FLOOR.x0 && p.x <= HOME_FLOOR.x1 && p.y >= HOME_FLOOR.y0 && p.y <= HOME_FLOOR.y1;
 
 describe('pet home room', () => {
   it('spawns on free floor and clamps taps onto the floor, out of furniture', () => {
-    expect(onFloor(HOME_SPAWN) && !blockedAt(HOME_SPAWN)).toBe(true);
-    for (const tap of [{ x: -20, y: 10 }, { x: 140, y: 120 }, { x: 50, y: 20 }, { x: 50, y: 99 }]) { const q = clampWalk(tap); expect(onFloor(q)).toBe(true); expect(blockedAt(q)).toBe(false); }
+    expect(onFloor(HOME_SPAWN) && !blockedAt(HOME_SPAWN, B)).toBe(true);
+    for (const tap of [{ x: -20, y: 10 }, { x: 140, y: 120 }, { x: 50, y: 20 }, { x: 50, y: 99 }]) { const q = clampWalk(tap, B); expect(onFloor(q)).toBe(true); expect(blockedAt(q, B)).toBe(false); }
     // A tap in the middle of each prop walks to its edge.
-    for (const r of HOME_PROPS) { const q = clampWalk({ x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2 }); expect(blockedAt(q)).toBe(false); expect(onFloor(q)).toBe(true); }
-    expect(clampWalk({ x: 30, y: 70 })).toEqual({ x: 30, y: 70 });
+    expect(B).toHaveLength(3);
+    for (const r of B) { const q = clampWalk({ x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2 }, B); expect(blockedAt(q, B)).toBe(false); expect(onFloor(q)).toBe(true); }
+    expect(clampWalk({ x: 30, y: 70 }, B)).toEqual({ x: 30, y: 70 });
   });
   it('walks at the given speed, arrives, and never steps into furniture', () => {
     let at = { ...HOME_SPAWN }; const to = { x: 20, y: 74 };
-    const first = stepToward(at, to, 20, .5); expect(Math.hypot(first.at.x - at.x, first.at.y - at.y)).toBeCloseTo(10); expect(first.arrived).toBe(false);
-    for (let i = 0; i < 40 && !(at.x === to.x && at.y === to.y); i++) at = stepToward(at, to, 20, .1).at;
+    const first = stepToward(at, to, 20, .5, B); expect(Math.hypot(first.at.x - at.x, first.at.y - at.y)).toBeCloseTo(10); expect(first.arrived).toBe(false);
+    for (let i = 0; i < 40 && !(at.x === to.x && at.y === to.y); i++) at = stepToward(at, to, 20, .1, B).at;
     expect(at).toEqual(to);
     // Straight into the bench from below: it slides or stops at the edge, never inside.
     let p = { x: 82, y: 70 };
-    for (let i = 0; i < 60; i++) { const s = stepToward(p, { x: 82, y: 52 }, 20, .1); p = s.at; expect(blockedAt(p)).toBe(false); if (s.arrived) break; }
+    for (let i = 0; i < 60; i++) { const s = stepToward(p, { x: 82, y: 52 }, 20, .1, B); p = s.at; expect(blockedAt(p, B)).toBe(false); if (s.arrived) break; }
   });
   it('wanders to free floor points deterministically from a seed', () => {
     const a = seededRng(7), b = seededRng(7);
-    for (let i = 0; i < 200; i++) { const p = wanderTarget(a); expect(p).toEqual(wanderTarget(b)); expect(onFloor(p) && !blockedAt(p)).toBe(true); }
+    for (let i = 0; i < 200; i++) { const p = wanderTarget(a, B); expect(p).toEqual(wanderTarget(b, B)); expect(onFloor(p) && !blockedAt(p, B)).toBe(true); }
     const r = seededRng(3); const kinds = new Set<string>();
-    for (let i = 0; i < 200; i++) { const act = nextActivity(r, HOME_SPAWN); kinds.add(act.kind); if (act.kind !== 'rest') expect(blockedAt(act.to)).toBe(false); else expect(act.seconds).toBeGreaterThanOrEqual(2); }
+    for (let i = 0; i < 200; i++) { const act = nextActivity(r, HOME_SPAWN, B); kinds.add(act.kind); if (act.kind !== 'rest') expect(blockedAt(act.to, B)).toBe(false); else expect(act.seconds).toBeGreaterThanOrEqual(2); }
     expect([...kinds].sort()).toEqual(['rest', 'run', 'walk']);
+  });
+  it('maps the H3 grid onto the floor; the door cells hold the spawn point', () => {
+    const r = chapterOne.home;
+    expect(cellRect(r, { col: 0, row: 0 }).x0).toBe(HOME_FLOOR.x0); expect(cellRect(r, { col: r.cols - 1, row: r.rows - 1 }).y1).toBeCloseTo(HOME_FLOOR.y1);
+    expect(r.door).toContainEqual(cellAt(r, HOME_SPAWN));
+    expect(cellAt(r, { x: -5, y: 200 })).toEqual({ col: 0, row: r.rows - 1 });
   });
   it('lets every hatched pet out except the recalled ones', () => {
     const book: Pick<PetBook, 'owned'> = { owned: [{ kind: 'meadow_fox', level: 1, exp: 0 }, { kind: 'thicket_piglet', level: 2, exp: 0 }] };
@@ -58,7 +67,6 @@ describe('pet home panels', () => {
     expect(petHomePanel(p, MAPS, map, 'hatch')).toContain('home-hatch-none');
     expect(petHomePanel(p, MAPS, map, 'feed')).toContain('home-feed-none');
     expect(petHomePanel(p, MAPS, map, 'release')).toContain('home-release-none');
-    expect(petHomePanel(p, MAPS, map, 'decor')).toContain('home-decor-soon');
   });
   it('hatch lists only kinds still to hatch; feed lists hatched pets with the rule-checked buttons', () => {
     const p = profile({ eggs: 1, shards: 0, owned: [{ kind: 'meadow_fox', level: 1, exp: 0 }], chosen: 'meadow_fox', from: ['moon-lake'] });

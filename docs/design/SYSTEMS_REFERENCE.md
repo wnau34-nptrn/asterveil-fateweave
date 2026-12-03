@@ -2,6 +2,12 @@
 
 These owner-scoped rules still apply. They were moved here verbatim so CLAUDE.md stays short. Before changing a system, read its section here.
 
+## Pet home — OD-64 2026-12-03 (H1 room, H2 art, H3 furniture/layout, save v75)
+
+- Plan [PET_HOME_PLAN_TH](PET_HOME_PLAN_TH.md). UI `ui/pet-home.ts` (DOM room over the camp; geometry `core/world/pet-home.ts`, grid ↔ frame %), art `public/assets/pets/home/` (ART-PET-HOME-001 room/props; 002 hero walk/sit atlases from `scripts/pack-pet-home-heroes.py`, cheer = the hero's victory atlas mapped onto the standing cell).
+- Rules `core/world/home.ts` (pure): buy (gold, cosmetic only), place/move/flip/store on a 12×6 grid with `placeReason` (bounds, nest, overlap, door, every free cell reachable from the door, max pieces), home hero, resting pets. Content `gameRules.home` (draft prices). Commands `buyFurniture`/`placeFurniture`/`moveFurniture`/`storeFurniture`/`homeHero`/`homePet`; ledger `home:buy:<serial>`.
+- Save v75 `profile.home` (missing = starter room); validated piece by piece on load.
+
 ## Pets — OD-63 2026-11-28 (PET-1 eggs/hatch/choose, save v71; PET-2 map blessings)
 
 - Plan and draft numbers: [PET_SYSTEM_ANALYSIS_TH](PET_SYSTEM_ANALYSIS_TH.md) §5–§7. Content `gameRules.pets` (`content/world/rules.ts`): six kinds `PET_IDS` (ART-PET-002 ids), each one map blessing + one end-of-round assist (values at Lv1/Lv6 and Lv1/Lv10, used from PET-2/PET-4), `maxLevel` 10, `firstClearEggs` `moon-lake`, `crystal-mine` (maps 6–9 join as built), `eggShards` 10.

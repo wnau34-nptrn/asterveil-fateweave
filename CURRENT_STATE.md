@@ -1,11 +1,11 @@
-# Current state — updated 2026-12-03 (pet home H1; save v74)
+# Current state — updated 2026-12-03 (pet home H3; save v75)
 
 Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` and `docs/handoffs/archive/`.
 
 ## Game
 
 - Working branch `feature/fateweave-initial-prototype` (not `main`); Pages https://wnau34-nptrn.github.io/asterveil-fateweave/ via `pages.yml` (runs the Chromium suite before deploy).
-- Save **v74** (daily hiring board; v73 PET-7 pet assist tiers; v72 PET-4 pet assist in battle; v71 PET-1 pet book + run pet; v70–69 mine progress; v68 map 4 tide/notes/journal and camp cap). Phaser/TypeScript/Vite, 1–5 field units, camp Lv/EXP, reserve 3→4→5, carry≤10, fatigue, presets. 15 classes×1 active character; thiran/wila parked. P09 server authority + ledger (`?server=off` for local).
+- Save **v75** (pet home furniture/layout; v74 daily hiring board; v73 PET-7 pet assist tiers; v72 PET-4 pet assist in battle; v71 PET-1 pet book + run pet; v70–69 mine progress; v68 map 4 tide/notes/journal and camp cap). Phaser/TypeScript/Vite, 1–5 field units, camp Lv/EXP, reserve 3→4→5, carry≤10, fatigue, presets. 15 classes×1 active character; thiran/wila parked. P09 server authority + ledger (`?server=off` for local).
 - Hiring 40 gold. Board resets at 06:00. Daily rerolls 15/30 gold. Returns preserve the board.
 - Shared painted item art. Battle pets occupy a vacant allied slot.
 - SFX: PR #413 plays CC0 clips for every cue (intakes 001/002; synth only as fallback). Owner approved 2026-12-02 “ฟังแล้วโอเค merge ได้เลย”; merged 367c5049 and live on Pages.
@@ -34,8 +34,8 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 - Pets OD-63 (2026-11-28 “ตามคำแนะนำ”): plan [PET_SYSTEM_ANALYSIS_TH](docs/design/PET_SYSTEM_ANALYSIS_TH.md). PET-1..3c done; owner “อนุมัติ” the PET-3c visuals.
 - PET-4/5 (save v72, round-end assist) and PET-6 (#403, feeding) done; details moved to [archive/2026-12-03](docs/handoffs/archive/2026-12-03/CURRENT_STATE-moved.md).
 - **PET-7 merged ([#404](https://github.com/wnau34-nptrn/asterveil-fateweave/pull/404))**: Lv5/Lv10 steps for all six pets, approved fox HP bonus and follow-up bite, owl hasten retained. Encounter version +1 when a pet joins. Save v73 restarts pre-v73 battles with Lv5+ pets. [Simulation](docs/validation/pets/PET7_SIM.md).
-- Hero life: code breath/barrier/turn light/sparkles/slump (#376). Every hero has a warped drawn idle (W1b–W1e, owner-approved 2026-11-27…12-03, [W1e](docs/validation/hero-life-2026-11-27/w1e-idle/README_TH.md)). Drawn victory cheers in game: Aegis, Eira, Seren, Lyra, Lio, Kael, Wynne, Astrid, Garran/Brann/Sefa (R7, owner “ตามที่แนะนำ เอาเข้า 3 ตัว ที่เหลือส่ง Codex แก้”, [clips](docs/validation/hero-life-2026-11-27/life002-r7/README_TH.md)) and Mira/Toma/Corin/Cerise (R8, owner “อนุมัติทั้ง 4 ตัว เอาเข้าเกม”, [clips](docs/validation/hero-life-2026-11-27/life002-r8/README_TH.md)): every active hero has a drawn victory cheer. [Validation](docs/validation/hero-life-2026-11-27/README_TH.md), [brief](docs/handoffs/CODEX-HERO-LIFE-TH.md), [history](docs/handoffs/archive/2026-12-03/CURRENT_STATE-hero-life.md).
-- **Pet home** ([plan](docs/design/PET_HOME_PLAN_TH.md), OD-64): H1 done — den opens a portrait home (walk/sit/cheer, wandering pets with emoji moods, HUD panels, hero pick; no save change; room 001 + hero walk/sit 002 set A in game (owner approved), [390 px](docs/validation/pets/pet-home/README_TH.md)). Next art: [002](docs/handoffs/CODEX-PET-HOME-TH.md) sets B–D (prompts ready).
+- Hero life: every active hero has a drawn idle and a drawn victory cheer (LIFE-001/002). Details: [archive/2026-12-03](docs/handoffs/archive/2026-12-03/CURRENT_STATE-moved.md), [validation](docs/validation/hero-life-2026-11-27/README_TH.md).
+- **Pet home** ([plan](docs/design/PET_HOME_PLAN_TH.md), OD-64): H1–H3 done — den opens a portrait home (walk/sit/cheer, pets with moods, hero pick), Codex room + set A hero art, furniture shop (gold, cosmetic) + grid layout in save v75 ([390 px](docs/validation/pets/pet-home/README_TH.md)). Next: 002 sets B–D art; H4 visits/guestbook (D1) and H5 live room (Durable Object).
 - Auto battle (OD-62): random battles + World Boss, device stop-HP/skill settings; numbers draft. [Validation](docs/validation/auto-battle/README_TH.md).
 
 - Map 5 (OD-60): complete in game (save v70, giant tuned, art #357–#371, side events #366; owner approved). [Validation](docs/validation/map5-mine/README_TH.md).
@@ -46,4 +46,4 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 
 ## Opening prompt for next chat
 
-Claude: บ้านสัตว์เลี้ยง H3 ร้านเฟอร์นิเจอร์ (ทอง ของแต่งล้วน) + ผังห้อง + ฮีโร่ในบ้านเข้าเซฟ v75 ตาม [PET_HOME_PLAN_TH](docs/design/PET_HOME_PLAN_TH.md) (OD-64) หรือส่ง/นำเข้า ART-PET-HOME-002 ชุด B–D
+Claude: บ้านสัตว์เลี้ยง H4 เยี่ยมบ้านเพื่อน + สมุดเยี่ยม (D1, ใช้ได้ตอนเจ้าของออฟไลน์) ตาม [PET_HOME_PLAN_TH](docs/design/PET_HOME_PLAN_TH.md) §H4/H5 (OD-64: เพื่อนสองฝ่าย แขก ≤4) หรือนำเข้า ART-PET-HOME-002 ชุด B–D เมื่อ Codex ส่ง

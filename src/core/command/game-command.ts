@@ -20,9 +20,10 @@ import { gachaExchange, gachaPull, pullReason } from '../world/gacha';
 import { claimWorldBoss, craftBossItem, worldBossAttempt, type WorldBossShared } from '../world/world-boss';
 import { raiseSkill, tradeTomes } from '../world/tomes';
 import { choosePet, feedPet, hatchEgg } from '../world/pets';
+import { buyFurniture, moveFurniture, placeFurniture, setHomeHero, setPetOut, storeFurniture } from '../world/home';
 import {
-  EVENT_CHOICE_IDS, GEAR_SLOTS, PET_IDS, POTION_IDS, SET_IDS, SHOP_ITEMS, TOME_LINES, TOME_SIZES, WB_BOSSES, type GearStat, type SetId, type WbBossId,
-  type BoardTab, type Commander, type Direction, type EventChoice, type ExpeditionState, type GearSlot, type Lane, type MapDefinition, type PetFood, type PetKind, type Point,
+  EVENT_CHOICE_IDS, FURNITURE_IDS, GEAR_SLOTS, PET_IDS, POTION_IDS, SET_IDS, SHOP_ITEMS, TOME_LINES, TOME_SIZES, WB_BOSSES, type GearStat, type SetId, type WbBossId,
+  type BoardTab, type Commander, type FurnitureId, type Direction, type EventChoice, type ExpeditionState, type GearSlot, type Lane, type MapDefinition, type PetFood, type PetKind, type Point,
   type PotionId, type Profile, type ProfileEvent, type ProfileResult, type RunOutcome, type ShopItemId, type TalentNode, type TomeLine,
   type TomeSize, type WorldEvent, type WorldResult,
 } from '../world/types';
@@ -100,6 +101,13 @@ export type CampCommand =
   | { kind: 'choosePet'; pet?: PetKind }
   // PET-6: feed `bags` bags of food (bought with gold, or spare egg shards) to a hatched pet at the camp.
   | { kind: 'feedPet'; pet: PetKind; bags: number; food: PetFood }
+  // PET-HOME H3 (OD-64, save v75): the pet home's furniture shop, layout, hero and resting pets.
+  | { kind: 'buyFurniture'; item: FurnitureId }
+  | { kind: 'placeFurniture'; item: FurnitureId; col: number; row: number; flip: boolean }
+  | { kind: 'moveFurniture'; uid: number; col: number; row: number; flip: boolean }
+  | { kind: 'storeFurniture'; uid: number }
+  | { kind: 'homeHero'; heroId: string }
+  | { kind: 'homePet'; pet: PetKind; out: boolean }
   // `day` (P05-06): the device's calendar day, for the run's quest-board progress (missing = the run counts nowhere;
   // online the server's day is used and a device day is refused).
   | { kind: 'depart'; mapId?: string; hard: boolean; day?: number };
@@ -168,6 +176,8 @@ const SPECS: Record<CommandKind, Spec> = {
   worldBoss: { attempt: 'int', commands: 'commands', day: opt('int'), boss: opt(WB_BOSSES) }, claimWorldBoss: { id: 'str', week: 'int', day: opt('int') },
   gachaPull: { count: 'int', config: 'int' }, gachaExchange: { heroId: 'str', config: 'int' },
   hatchEgg: { pet: PET_IDS }, choosePet: { pet: opt(PET_IDS) }, feedPet: { pet: PET_IDS, bags: 'int', food: ['gold', 'shards'] },
+  buyFurniture: { item: FURNITURE_IDS }, placeFurniture: { item: FURNITURE_IDS, col: 'int', row: 'int', flip: 'bool' },
+  moveFurniture: { uid: 'int', col: 'int', row: 'int', flip: 'bool' }, storeFurniture: { uid: 'int' }, homeHero: { heroId: 'str' }, homePet: { pet: PET_IDS, out: 'bool' },
   depart: { mapId: opt('str'), hard: 'bool', day: opt('int') },
   move: { dir: DIRECTIONS }, mine: { action: MINE_ACTIONS }, travel: { to: 'point' }, rest: {}, waitTide: {}, revive: { heroId: 'str' }, swapMembers: { a: 'str', b: 'str' },
   setLane: { heroId: 'str', lane: LANES, other: opt('str') }, moveMember: { heroId: 'str' }, runPreset: { slot: 'int' }, withdraw: {}, openChest: {},
@@ -317,6 +327,12 @@ function applyCampCommand(game: Game | null, cmd: CampCommand, ctx: CommandConte
     case 'hatchEgg': return camp(hatchEgg(p, maps, map, cmd.pet), 'hatched');
     case 'choosePet': return camp(choosePet(p, maps, cmd.pet), 'petChosen');
     case 'feedPet': return camp(feedPet(p, maps, map, cmd.pet, cmd.bags, cmd.food), 'petFed');
+    case 'buyFurniture': return camp(buyFurniture(p, maps, map, cmd.item), 'furnitureBought');
+    case 'placeFurniture': return camp(placeFurniture(p, maps, map, cmd.item, { col: cmd.col, row: cmd.row }, cmd.flip), 'homeChanged');
+    case 'moveFurniture': return camp(moveFurniture(p, maps, map, cmd.uid, { col: cmd.col, row: cmd.row }, cmd.flip), 'homeChanged');
+    case 'storeFurniture': return camp(storeFurniture(p, maps, map, cmd.uid), 'homeChanged');
+    case 'homeHero': return camp(setHomeHero(p, maps, map, cmd.heroId), 'homeChanged');
+    case 'homePet': return camp(setPetOut(p, maps, map, cmd.pet, cmd.out), 'homeChanged');
     case 'depart': {
       if (departureBlocked(p)) return reject('storage');
       // The prologue always starts on the first map; otherwise the named open map (default: the furthest open one).

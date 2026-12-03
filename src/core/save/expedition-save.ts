@@ -19,7 +19,8 @@ import { BOARD_KINDS, MAX_BOARD_COUNT, MAX_BOARD_DAY, objectiveDone, weekOf } fr
 import { isWbBoss, MAX_WB_DAMAGE, MAX_WB_WEEK, trioLive } from '../world/world-boss';
 import { TOME_LINES, TOME_SIZES, type BoardBook, type BoardSet, type SweepBook, type TomeBag, type WorldBossBook, type WorldBossTally, type WorldBossWeek, type WbBossId, WB_BOSSES } from '../world/types';
 import type { EventChoice, GearSlot, GearStat, Item, MapEventDefinition, MemberProgress, Potions, Talents } from '../world/types';
-import { GEAR_SLOTS, POTION_IDS, SHOP_ITEMS, type ShopItemId } from '../world/types';
+import { GEAR_SLOTS, POTION_IDS, SHOP_ITEMS, type ShopItemId, type FurnitureId, type HomePiece, type HomeState } from '../world/types';
+import { placeReason } from '../world/home';
 
 export interface StoragePort { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem?(key: string): void }
 export const expeditionKey = 'asterveil.fateweave.expedition.v1';
@@ -185,7 +186,9 @@ const REWORKED_V55: readonly ActionId[] = ['disengage', 'track', 'aegis', 'dispe
 // battle in progress from the recorded entry (its commands were chosen without the assist), so replay never diverges.
 // v73 (PET-7): commands in a battle with a Lv5+ pet predate its new assist and restart from entry.
 // v74: the hiring board persists its calendar period and first-day legacy rotation.
-export const SAVE_VERSION = 74;
+// v75 (PET-HOME H3, OD-64): the profile may carry the pet home `home` (furniture owned, the room layout, the purchase
+// count, the hero walking in it and the pets resting in the nest). Optional: a v74 save loads with the starter room.
+export const SAVE_VERSION = 75;
 // Trees refunded by older migrations were legal under star points (at most ★5 = 4 extra).
 const LEGACY_STAR_POINTS = 4;
 const REWORKED_V58: readonly ActionId[] = ['evade'];
@@ -461,6 +464,30 @@ function petsOf(v: unknown, map: MapDefinition, cleared: readonly string[]): Pet
   if (g.chosen !== undefined && !owned.some(p => p.kind === g.chosen)) bad();
   const from = idList(g.from, r.firstClearEggs.filter(id => cleared.includes(id)));
   return { eggs: g.eggs as number, shards: g.shards as number, owned, ...(g.chosen !== undefined ? { chosen: g.chosen as PetKind } : {}), from };
+}
+// PET-HOME H3 (v75): owned pieces within each limit, a layout the rules accept piece by piece (a subset of a valid
+// layout is valid, so the order does not matter), unique uids below `next`, and resting pets the company hatched.
+function homeStateOf(v: unknown, map: MapDefinition, pets: PetBook | undefined): HomeState {
+  const g = obj(v); const r = map.home; const bad = (): never => { throw new Error('Invalid home'); };
+  if (Object.keys(g).some(k => !['owned', 'placed', 'next', 'bought', 'hero', 'recalled'].includes(k))) bad();
+  if (!isInt(g.next, 1, 1_000_000) || !isInt(g.bought, 0, 1_000_000) || !Array.isArray(g.placed) || g.placed.length > r.maxPlaced) bad();
+  const owned: HomeState['owned'] = {};
+  for (const [id, n] of Object.entries(obj(g.owned))) { const def = r.furniture.find(f => f.id === id); if (!def || !isInt(n, 1, def.limit)) bad(); owned[id as FurnitureId] = n as number; }
+  const home: HomeState = { owned, placed: [], next: g.next as number, bought: g.bought as number };
+  for (const raw of g.placed as unknown[]) {
+    const o = obj(raw);
+    if (Object.keys(o).length !== 5 || !isInt(o.uid, 1, home.next - 1) || home.placed.some(p => p.uid === o.uid) || typeof o.flip !== 'boolean'
+      || !isInt(o.col, 0, r.cols) || !isInt(o.row, 0, r.rows) || !r.furniture.some(f => f.id === o.id)) bad();
+    const piece: HomePiece = { uid: o.uid as number, id: o.id as FurnitureId, col: o.col as number, row: o.row as number, flip: o.flip as boolean };
+    if (home.placed.filter(p => p.id === piece.id).length >= (owned[piece.id] ?? 0) || placeReason(home, r, piece.id, piece)) bad();
+    home.placed.push(piece);
+  }
+  if (g.hero !== undefined) { if (typeof g.hero !== 'string' || g.hero.length > 40) bad(); home.hero = g.hero as string; }
+  if (g.recalled !== undefined) {
+    const list = idList(g.recalled, (pets?.owned ?? []).map(p => p.kind)); if (!list.length) bad();
+    home.recalled = list as PetKind[];
+  }
+  return home;
 }
 function migratedPets(cleared: readonly string[], map: MapDefinition): PetBook | undefined {
   const from = map.pets.firstClearEggs.filter(id => cleared.includes(id));
@@ -899,6 +926,8 @@ function parseProfile(v: unknown, version: number, map: MapDefinition, lookup: E
   const gacha = p.gacha === undefined ? undefined : gachaOf(p.gacha, map, company as string[]);
   // v71 (PET-1): the pet book; an older save gets the eggs its first clears of egg maps would have paid.
   const pets = p.pets === undefined ? (version < 71 ? migratedPets(cleared, map) : undefined) : petsOf(p.pets, map, cleared);
+  // v75 (PET-HOME H3): the pet home; missing = the starter room.
+  const home = p.home === undefined ? undefined : homeStateOf(p.home, map, pets);
   // v44 → v45 (P02): the fifth field slot is filled from the reserve, and a reserve above the chapter's slots steps into
   // the field first (there is always room: four deployed at most before v45). Nobody leaves the team.
   const slots = reserveSlots({ cleared, ...(veteran ? { veteran: true as const } : {}) }, map);
@@ -906,7 +935,7 @@ function parseProfile(v: unknown, version: number, map: MapDefinition, lookup: E
   if (party.reserve.length > slots) throw new Error('Invalid party');
   return {...(presets ? { presets } : {}),...(archived ? { archived } : {}),campXp,...(hireBoardCycle ? { hireBoardCycle } : {}),...(boardPool ? { boardPool: [...boardPool as string[]] } : {}),...(boardFeatured ? { boardFeatured: [...boardFeatured as string[]] } : {}),...(tomes ? { tomes } : {}),...(riftCore !== undefined ? { riftCore } : {}),...(clearedHard ? { clearedHard } : {}),...(guides ? { guides } : {}),...(veteran ? { veteran: true as const } : {}),bossLoot,hunt,overflow,storageTier:p.storageTier as number, forgeLevel:p.forgeLevel as number, seed: p.seed, returns: p.returns, tutorialDone: p.tutorialDone, commander, company: [...company as string[]], members, party, cleared,
     ...(storyShards ? { storyShards } : {}), ...(treeReset?.length ? { treeReset } : {}),
-    ...(choices && Object.keys(choices).length ? { choices } : {}), ...(storyQuests?.length ? { storyQuests } : {}), ...(notes?.length ? { notes } : {}), ...(sweep ? { sweep } : {}), ...(board ? { board } : {}), ...(worldBoss ? { worldBoss } : {}), ...(bossShards ? { bossShards } : {}), ...(gacha ? { gacha } : {}), ...(pets ? { pets } : {}),
+    ...(choices && Object.keys(choices).length ? { choices } : {}), ...(storyQuests?.length ? { storyQuests } : {}), ...(notes?.length ? { notes } : {}), ...(sweep ? { sweep } : {}), ...(board ? { board } : {}), ...(worldBoss ? { worldBoss } : {}), ...(bossShards ? { bossShards } : {}), ...(gacha ? { gacha } : {}), ...(pets ? { pets } : {}), ...(home ? { home } : {}),
     bank: { ore: bank.ore as number, gold: bank.gold as number, shard: bank.shard as number, dust: bank.dust as number }, items, nextItem: p.nextItem as number, forge: p.forge as number, potions: potionsOf(p.potions, POTION_CAP), quests, shop, refreshes: p.refreshes as number, smelted: p.smelted as number, taken: [...p.taken as number[]], expeditions: p.expeditions, completes: p.completes, last };
 }
 // Optional elite returns (4C): known optional elites only, 1..99 each.
@@ -1124,7 +1153,7 @@ export function parseGame(raw: string, map: MapDefinition, lookup: EncounterLook
   if (version < 42) refundAuditTrees(envelope, maps.length ? maps : [map]);
   const legacy = version < 44 ? migrateCampLevels(envelope, map) : undefined;
   if (version < 60 && version >= 5) { const p = obj(envelope.profile ?? {}); migrateTreePoints(envelope, map, maps.length ? maps : [map], version < 28 ? legacyCleared(p.tutorialDone === true, (p.completes as number) > 0, map, maps).length : undefined); }
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, SAVE_VERSION].includes(version)) throw new Error('Unsupported save version');
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, SAVE_VERSION].includes(version)) throw new Error('Unsupported save version');
   const summary = (game: Game): Game => legacy ? { ...game, migrated: { from: version, level: campLevel(map, game.profile.campXp), campXp: game.profile.campXp, ...(legacy.best ? { best: legacy.best } : {}), ...(legacy.battle ? { battle: true } : {}) } } : game;
   const runMap = (v: unknown): MapDefinition => maps.find(m => m.id === obj(v).mapId) ?? map;
   if (version < 5) {
