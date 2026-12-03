@@ -8,7 +8,7 @@ async function ready(page:Page,query:string){
  await page.goto(`tests/browser/fixtures/unit-a3.html?${query}`);
  await expect(page.locator('canvas')).toBeVisible();
  // Wait for optional art before visual QA; this is not a Start/performance gate.
- await expect.poll(()=>page.evaluate(()=>window.unitA3QA.frames().healer?.[0]?.texture),{timeout:15000}).toBe('unit-pilot-seren');
+ await expect.poll(()=>page.evaluate(()=>window.unitA3QA.frames().healer?.[0]?.texture),{timeout:15000}).toMatch(/^unit-(pilot|idle)-seren$/);
  await expect.poll(()=>page.evaluate(()=>window.unitA3QA.frames().b1?.[0]?.texture),{timeout:15000}).toBe('unit-pilot-mycon');
  if(await page.locator('#start').count())await page.locator('#start').click();
 }
@@ -42,7 +42,7 @@ for(const [speed,intensity,motion] of [['fast','standard','no-preference'],['nor
  await cast(page,'prayer');const committed=await saved(page);
  await expect(page.locator('#skip-turn')).toBeHidden();expect(await saved(page)).toBe(committed);
  expect(await page.evaluate(()=>window.unitA3QA.state())).toEqual(await page.evaluate(()=>window.unitA3QA.expected()));
- expect(await page.evaluate(()=>window.unitA3QA.frames().healer![0]!.frame)).toBe('0');
+ {const f=await page.evaluate(()=>window.unitA3QA.frames().healer![0]!);expect(f.frame==='0'||f.texture==='unit-idle-seren',`${f.texture}:${f.frame}`).toBe(true);}
  }finally{await ctx.close();}
 });
 for(const change of ['skip','resize','reload','hidden'] as const)test(`A3 ${change} preserves committed command`,async({browser})=>{
@@ -50,7 +50,7 @@ for(const change of ['skip','resize','reload','hidden'] as const)test(`A3 ${chan
  try{const page=await ctx.newPage();await ready(page,'skill=heal');await cast(page,'heal');const committed=await saved(page);
  if(change==='skip')await page.locator('#skip-turn').click();
  if(change==='resize')await page.setViewportSize({width:391,height:844});
- if(change==='reload'){await page.reload();await expect(page.locator('canvas')).toBeVisible();await expect.poll(()=>page.evaluate(()=>window.unitA3QA.frames().healer?.[0]?.texture)).toBe('unit-pilot-seren');}
+ if(change==='reload'){await page.reload();await expect(page.locator('canvas')).toBeVisible();await expect.poll(()=>page.evaluate(()=>window.unitA3QA.frames().healer?.[0]?.texture)).toMatch(/^unit-(pilot|idle)-seren$/);}
  if(change==='hidden')await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
  await expect(page.locator('#skip-turn')).toBeHidden();expect(await saved(page)).toBe(committed);
  expect(await page.evaluate(()=>window.unitA3QA.state())).toEqual(await page.evaluate(()=>window.unitA3QA.expected()));
@@ -78,7 +78,7 @@ for(const scenario of ['hurt','down','enemy-down','revive'])test(`A3 resolver-ow
  // Down keeps the collapsed last frame; revive/hurt return to the seed pose.
  const id=scenario==='down'?'healer':scenario==='enemy-down'?'b1':scenario==='revive'?'guardian':'healer';
  // A revived Aegis rests on its idle or one of its W1 idle-loop frames (2026-11-27 trial).
- await expect.poll(async()=>{const f=await page.evaluate(i=>window.unitA3QA.frames()[i]![0]!.frame,id);return scenario==='down'||scenario==='enemy-down'?f==='21':id==='guardian'?['0','32','33','34','35','36','37','38'].includes(f):f==='0';}).toBe(true);
+ await expect.poll(async()=>{const {frame:f,texture}=await page.evaluate(i=>window.unitA3QA.frames()[i]![0]!,id);return scenario==='down'||scenario==='enemy-down'?f==='21':id==='guardian'?['0','32','33','34','35','36','37','38'].includes(f):f==='0'||texture.startsWith('unit-idle-');}).toBe(true);
  expect(await page.evaluate(()=>window.unitA3QA.state())).toEqual(await page.evaluate(()=>window.unitA3QA.expected()));
  await page.screenshot({path:info.outputPath(`${scenario}-390.png`)});
  }finally{await ctx.close();}
@@ -94,7 +94,7 @@ test('A3 late optional textures cannot replace artwork during a committed cast',
  release();await expect.poll(()=>page.evaluate(()=>window.unitA3QA.cached().length)).toBe(4);
  expect(await page.evaluate(()=>window.unitA3QA.frames().healer![0]!.texture)).toBe('battle-units');
  await page.clock.runFor(100);expect(await page.evaluate(()=>window.unitA3QA.frames().healer![0]!.texture)).toBe('battle-units');
- await page.clock.runFor(3000);expect(await page.evaluate(()=>window.unitA3QA.frames().healer![0]!.texture)).toBe('unit-pilot-seren');expect(await saved(page)).toBe(committed);
+ await page.clock.runFor(3000);expect(await page.evaluate(()=>window.unitA3QA.frames().healer![0]!.texture)).toMatch(/^unit-(pilot|idle)-seren$/);expect(await saved(page)).toBe(committed);   // Seren may already be on her W1c standing loop
  }finally{release();await ctx.close();}
 });
 test('A3 encounter replacement releases Seren, Aegis, Eira and Mycon textures',async({page})=>{

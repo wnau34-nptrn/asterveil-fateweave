@@ -6,7 +6,8 @@
 // Owner 2026-11-27 (“มันตลกอ่ะ” → “เก็บข้อ 3 ไว้ เอาเข้าเกมได้”): stretching, swaying, floating or tilting the flat
 // painted sprite read as rubbery, so per-class rhythms, the low-HP hunch, the turn owner's step and the skill lean were
 // removed. Real standing loops and cheers are drawn by Codex (ART-UNIT-ANIMATION-LIFE-001); a hero whose art brings its
-// own `idleLoop` skips this code breath entirely.
+// own `idleLoop` skips this code breath entirely; one whose loop sits in an optional atlas (`drawnIdle`) breathes until
+// that atlas has arrived.
 
 export interface LifeSprite {
   x: number; y: number; rotation: number; scaleX: number; scaleY: number;
@@ -28,16 +29,16 @@ export function breathAt(t: number, phase: number, low: number): LifeOffset {
   return { sx: -BREATH.narrow * k, sy: BREATH.swell * k };
 }
 
-interface Rig { sprite: LifeSprite; sx: number; sy: number; breathe: boolean; phase: number; state: LifeState; paused: boolean; clock: number; w: { on: number; low: number } }
+interface Rig { sprite: LifeSprite; sx: number; sy: number; breathe: boolean | (() => boolean); breathing: boolean; phase: number; state: LifeState; paused: boolean; clock: number; w: { on: number; low: number } }
 // Blend low HP in and life back after a motion over this time (ms), so nothing snaps.
 const EASE_MS = 240;
 export class HeroLife {
   private rigs = new Map<string, Rig>();
   private enabled = true;
-  /** `codeBreath` false: the art has its own standing loop. */
-  bind(id: string, sprite: LifeSprite, codeBreath: boolean): void {
+  /** `codeBreath` false: the art has its own standing loop; a function is asked every frame (a loop that arrives later). */
+  bind(id: string, sprite: LifeSprite, codeBreath: boolean | (() => boolean)): void {
     let phase = 0; for (const ch of id) phase = (phase * 31 + ch.charCodeAt(0)) % 997;
-    this.rigs.set(id, { sprite, sx: sprite.scaleX, sy: sprite.scaleY, breathe: codeBreath, phase: phase * 3, clock: 0,
+    this.rigs.set(id, { sprite, sx: sprite.scaleX, sy: sprite.scaleY, breathe: codeBreath, breathing: false, phase: phase * 3, clock: 0,
       state: { alive: true, low: false }, paused: false, w: { on: 1, low: 0 } });
   }
   set(id: string, state: LifeState): void {
@@ -63,9 +64,13 @@ export class HeroLife {
     const dt = Math.max(0, Math.min(100, delta)), k = Math.min(1, dt / EASE_MS);
     for (const rig of this.rigs.values()) {
       const s = rig.state, w = rig.w;
-      if (!s.alive || !rig.breathe) continue;
+      const breathe = typeof rig.breathe === 'function' ? rig.breathe() : rig.breathe;
+      // The drawn loop takes over: drop the breath scale once, then leave the sprite to it.
+      if (!breathe && rig.breathing) { this.restore(rig); rig.breathing = false; }
+      if (!s.alive) continue;
       w.on += ((rig.paused ? 0 : 1) - w.on) * k; w.low += ((s.low ? 1 : 0) - w.low) * k;
-      if (rig.paused) continue;
+      if (rig.paused || !breathe) continue;
+      rig.breathing = true;
       // Each rig keeps its own clock, slowed while low, so a slower breath never jumps phase.
       rig.clock += dt / (1 + (LOW_HP_SLOWER - 1) * w.low);
       const o = breathAt(rig.clock, rig.phase, 0);
