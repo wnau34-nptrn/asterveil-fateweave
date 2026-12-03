@@ -28,7 +28,7 @@ test('camp den: feed with gold and a spare shard up to the camp-level cap', asyn
   // Every other kind hatched: the 2 shards are spare (no egg still needs them).
   const others = (['thicket_piglet', 'rift_crystal_moth', 'fort_gargoyle_pup', 'forest_lantern_owl', 'gate_starveil_slime'] as const).map(kind => ({ kind, level: 1, exp: 0 }));
   await open(page, { eggs: 0, shards: 2, owned: [{ kind: 'meadow_fox', level: 1, exp: 0 }, ...others], chosen: 'meadow_fox', from: ['moon-lake', 'crystal-mine'] }, 100);
-  await page.locator('#pet-den').click(); await expect(page.locator('.pet-card')).toHaveCount(6);
+  await page.locator('#pet-den').click(); await page.locator('#home-status').click(); await expect(page.locator('.pet-card')).toHaveCount(6);
   await expect(page.locator('#pet-food-meadow_fox')).toHaveText('อาหาร 0/1 ถุงถึง Lv2');
   await feed(page, 1).click();
   await expect(page.locator('#pet-meadow_fox h3 small')).toHaveText('Lv2');

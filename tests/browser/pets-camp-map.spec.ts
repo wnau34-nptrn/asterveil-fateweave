@@ -30,8 +30,10 @@ test('camp den: hatch an egg, the first pet is chosen, another can be chosen, no
   await expect(den.locator('.den-badge')).toHaveText('1');
   await den.scrollIntoViewIfNeeded(); await page.waitForTimeout(400); // the den stands in the right-hand side area of the camp
   await page.screenshot({ path: `${shots}/camp-den-390.png` });
-  await den.click();
-  await expect(page.locator('#lobby-sheet-title')).toBeFocused(); await expect(page.locator('.pet-card')).toHaveCount(6);
+  // PET-HOME-1: the den opens the pet home; its status panel is the former pet page.
+  await den.click(); await expect(page.locator('#pet-home-back')).toBeFocused();
+  await page.locator('#home-status').click();
+  await expect(page.locator('#pet-home-panel-title')).toBeFocused(); await expect(page.locator('.pet-card')).toHaveCount(6);
   await page.screenshot({ path: `${shots}/pet-page-eggs-390.png` });
   await page.locator('[data-lobby="pet-hatch"][data-pet="meadow_fox"]').click();
   // Reduced motion (the suite default): the hatch overlay shows its end state at once; the button closes it.
@@ -74,7 +76,7 @@ test.describe('with motion', () => {
   test('hatch animation: egg wobbles, bursts, the pet pops out; skipping works; a redraw does not replay it', async ({ page }) => {
     test.setTimeout(120_000);
     await open(page, { eggs: 1, shards: 0, owned: [], from: ['moon-lake'] });
-    await page.locator('#pet-den').click();
+    await page.locator('#pet-den').click(); await page.locator('#home-status').click();
     await page.locator('[data-lobby="pet-hatch"][data-pet="rift_crystal_moth"]').click();
     await expect(page.locator('.pet-hatch:not(.done)')).toBeVisible(); await expect(page.locator('.hatch-egg')).toBeVisible();
     await expect(page.locator('#pet-hatch-ok')).toBeFocused();

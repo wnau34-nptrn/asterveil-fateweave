@@ -52,3 +52,39 @@ function feedButtons(profile: Profile, maps: readonly MapDefinition[], map: MapD
   const capped = feedReason(profile, maps, map, kind, 1, 'gold') === 'cap';
   return `${btn(1, 'gold', `ให้อาหาร 1 ถุง · ${map.pets.foodGold} ทอง`)}${next > 1 ? btn(next, 'gold', `ให้ ${next} ถุงถึง Lv${pet.level + 1} · ${next * map.pets.foodGold} ทอง`) : ''}${spareShards(profile.pets, map) ? btn(1, 'shards', 'ให้อาหารด้วยเศษไข่ 1 เศษ') : ''}${capped ? `<span class="pet-why">ถึงเพดานแล้ว · เพิ่มเลเวลค่ายอีกเพื่อเลี้ยงต่อ (Lv ค่าย ${(pet.level + 1) * map.pets.campLevelsPerLevel})</span>` : ''}`;
 }
+
+// PET-HOME-1: the pet home's bottom panels. `status` is the whole management page (the den's former sheet); `hatch` shows
+// the kinds still to hatch, `feed` the hatched pets' food buttons, `release` who plays in the room (a device preference).
+export type PetHomeView = 'hatch' | 'feed' | 'status' | 'release' | 'decor' | 'hero';
+export function petHomePanel(profile: Profile, maps: readonly MapDefinition[], map: MapDefinition, view: PetHomeView, out: readonly PetKind[] = []): string {
+  if (view === 'status') return petPage(profile, maps, map);
+  const book = profile.pets; const eggs = book?.eggs ?? 0; const shards = book?.shards ?? 0;
+  const owned = (k: PetDefinition) => !!book?.owned.some(p => p.kind === k.id);
+  if (view === 'hatch') {
+    const left = map.pets.kinds.filter(k => !owned(k));
+    const line = `<div class="pet-eggs"><span class="glass-capsule">ไข่เลือกได้ <b>${eggs}</b></span><span class="glass-capsule">เศษไข่ <b>${shards}/${map.pets.eggShards}</b></span></div>`;
+    if (!left.length) return `<div class="pet-page">${line}<p class="camp-note" id="home-hatch-none">ฟักครบทุกชนิดแล้ว · เศษไข่ที่เหลือใช้แทนอาหารได้</p></div>`;
+    const why = eggs || shards >= map.pets.eggShards ? '' : `<p class="camp-note" id="home-hatch-none">${hatchWhy.egg} · หรือสะสมเศษไข่ ${map.pets.eggShards} เศษจากอีลิท</p>`;
+    return `<div class="pet-page">${line}${why}${left.map(def => card(profile, maps, map, def)).join('')}</div>`;
+  }
+  if (view === 'feed') {
+    const mine = map.pets.kinds.filter(owned);
+    const line = `<div class="pet-eggs"><span class="glass-capsule">ทอง <b>${profile.bank.gold}</b></span><span class="glass-capsule">เศษไข่เหลือใช้ <b>${spareShards(book, map)}</b></span><span class="glass-capsule">เพดาน <b>Lv${petLevelCap(profile, map)}</b></span></div>`;
+    if (!mine.length) return `<div class="pet-page">${line}<p class="camp-note" id="home-feed-none">ยังไม่มีสัตว์ให้ป้อนอาหาร · ฟักไข่ก่อน</p></div>`;
+    return `<div class="pet-page">${line}${mine.map(def => feedCard(profile, maps, map, def)).join('')}</div>`;
+  }
+  if (view === 'release') {
+    const mine = map.pets.kinds.filter(owned);
+    if (!mine.length) return `<div class="pet-page"><p class="camp-note" id="home-release-none">ยังไม่มีสัตว์ที่ฟักแล้ว · ห้องเปิดได้แม้ยังไม่มีสัตว์</p></div>`;
+    const rows = mine.map(def => { const on = out.includes(def.id as PetKind);
+      return `<button id="home-release-${def.id}" class="pet-release secondary" data-home="release" data-pet="${def.id}" aria-pressed="${on}">${petPortrait(def.id as PetKind)}<span>${def.name}</span><b>${on ? 'กำลังเล่น' : 'พักในรัง'}</b></button>`; }).join('');
+    return `<div class="pet-page"><p class="camp-note">ปล่อยให้เดินเล่นในห้องหรือเรียกกลับรัง · ไม่เปลี่ยนตัวที่พาไปเดินทาง (เลือกได้ในแผงสถานะ)</p><div class="pet-release-list">${rows}</div></div>`;
+  }
+  return `<div class="pet-page"><p class="camp-note" id="home-decor-soon">ร้านเฟอร์นิเจอร์และการจัดห้องมาในระยะถัดไป · ราคาและการซื้อจะตรวจบนเซิร์ฟเวอร์ให้หักทองครั้งเดียวต่อคำขอ</p></div>`;
+}
+function feedCard(profile: Profile, maps: readonly MapDefinition[], map: MapDefinition, def: PetDefinition): string {
+  const own = profile.pets!.owned.find(p => p.kind === def.id)!;
+  const food = own.level < map.pets.maxLevel ? `<p class="pet-food" id="pet-food-${def.id}">อาหาร ${own.exp}/${own.level} ถุงถึง Lv${own.level + 1}</p>` : '<p class="pet-food">เลเวลสูงสุดแล้ว</p>';
+  return `<section id="pet-${def.id}" class="pet-card" data-owned="true" data-chosen="${profile.pets!.chosen === def.id}">${petPortrait(def.id as PetKind)}
+    <div><h3>${def.name}<small>Lv${own.level}</small></h3>${food}</div><div class="pet-actions">${feedButtons(profile, maps, map, def.id as PetKind)}</div></section>`;
+}
