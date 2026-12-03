@@ -1,0 +1,62 @@
+{
+  "task": "ART-PET-HOME-001",
+  "floor_seed": 3010301,
+  "imagegen_seed": null,
+  "imagegen_seed_note": "The image generator did not expose model seed values. Archived source PNGs make the handoff reproducible offline.",
+  "egg_seed": null,
+  "egg_seed_note": "The shell was drawn deterministically in build_assets.py.",
+  "references": [
+    {
+      "at": "cd488c7c9ede433833f7533b487305d7a9c0109b",
+      "path": "docs/validation/pets/pet-home-concept/home-portrait.png",
+      "use": "Environment direction",
+      "sha256": "254044d217a2e1ca67f3166b3624cf154fec7431ec877bc24a34139941a1f43c"
+    },
+    {
+      "at": "94466fca42067ea44c4d6d1689e88d9ef466a9d3",
+      "path": "docs/validation/pets/pet-home/home-pets-390.png",
+      "use": "CSS room proportions",
+      "sha256": "8387feef7d2a70fd30af40ce8afc063c8caa00ffc770b03760d8b8ea15d00341"
+    },
+    {
+      "at": "cd488c7c9ede433833f7533b487305d7a9c0109b",
+      "path": "public/assets/pets/egg.webp",
+      "use": "First intact egg cell, color and markings",
+      "sha256": "834254bbeaa39fd50f301b79bba8dc8537c74fa26437fb0e581ba6a2f5b38e57"
+    },
+    {
+      "at": "cd488c7c9ede433833f7533b487305d7a9c0109b",
+      "path": "public/assets/pets/pets.webp",
+      "use": "Semi-chibi palette and edge treatment",
+      "sha256": "f45edee8d0380864eca6cc3010dae20bef82d946cdb0e658ec72c823644620f6"
+    },
+    {
+      "at": "cd488c7c9ede433833f7533b487305d7a9c0109b",
+      "path": "public/assets/art/units_foes.webp",
+      "cells": {
+        "9": "foe_hunter"
+      },
+      "use": "Semi-chibi outlines and cel shading",
+      "sha256": "dcf79e09f2b0b813aa03894bd65222ae3afb2df875e84870d1dba968c49a1895"
+    },
+    {
+      "at": "cd488c7c9ede433833f7533b487305d7a9c0109b",
+      "path": "public/assets/art/units_foes2.webp",
+      "cells": {
+        "2": "foe_ruin_bat"
+      },
+      "use": "Semi-chibi outlines and cel shading",
+      "sha256": "68f8c9303fe924aa33070a9404154fb79416fb2d491b608af79c80f7a8aa2136"
+    },
+    {
+      "at": "cd488c7c9ede433833f7533b487305d7a9c0109b",
+      "path": "public/assets/art/units_foes3.webp",
+      "cells": {
+        "3": "foe_mirror_shade",
+        "6": "foe_water_spirit"
+      },
+      "use": "Semi-chibi outlines and cel shading",
+      "sha256": "8df89e4e92e40fbe553c74b0ea458651b70f3b86ff72878d68664ad8fd7c61af"
+    }
+  ]
+}

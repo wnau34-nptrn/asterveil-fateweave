@@ -1,0 +1,211 @@
+{
+  "task": "ART-PET-HOME-001",
+  "sha256_scope": "All package files except this manifest, which is compared separately after fetch.",
+  "room_floor": {
+    "first_row": 844,
+    "hud_first_row": 1334,
+    "material": "continuous horizontal wood planks"
+  },
+  "preview_blocking_boxes_percent": {
+    "nest": [
+      7,
+      50,
+      36,
+      56
+    ],
+    "table": [
+      46,
+      50,
+      66,
+      54
+    ],
+    "bench": [
+      72,
+      50,
+      93,
+      59
+    ]
+  },
+  "files": {
+    "NOTES.md": {
+      "sha256": "255827e2ee4aa4ca5ec525d804792c80da7000245d038ae9c773ed5c240d322a"
+    },
+    "bench.png": {
+      "sha256": "6cd31ec6248fa162b1522649ee1ca521c2a88b12b6f8cba0492dce14935e5f13",
+      "mode": "RGBA",
+      "size": [
+        448,
+        224
+      ],
+      "alpha_corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visible_bbox": [
+        13,
+        8,
+        434,
+        224
+      ]
+    },
+    "build_assets.py": {
+      "sha256": "2756e4e91b23d6c3549b0f6180c808e572d1cc36c37949bb4bcaedc7d278bb4c"
+    },
+    "nest_egg.png": {
+      "sha256": "2cb08392c7f506073c33f6557a7f7e2f77f212b6a1d0c094d829e994a1167782",
+      "mode": "RGBA",
+      "size": [
+        512,
+        256
+      ],
+      "alpha_corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visible_bbox": [
+        14,
+        24,
+        496,
+        256
+      ]
+    },
+    "nest_empty.png": {
+      "sha256": "6b66ea3c6001bca5397e198b03911d53cc688def8c81712c5eabe336c336a4f7",
+      "mode": "RGBA",
+      "size": [
+        512,
+        256
+      ],
+      "alpha_corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visible_bbox": [
+        14,
+        41,
+        496,
+        256
+      ]
+    },
+    "preview-390/room-empty-nest.png": {
+      "sha256": "4cf89ad4c24554f895704221fa81264d544d23be1983f0b0f035f451ca797212",
+      "mode": "RGB",
+      "size": [
+        390,
+        844
+      ]
+    },
+    "preview-390/room-golden-egg.png": {
+      "sha256": "87dd487ae58893ad047c95f63aa1c7bd734a79faaae0a661ec0e2cc271e3eb46",
+      "mode": "RGB",
+      "size": [
+        390,
+        844
+      ]
+    },
+    "prompts.json": {
+      "sha256": "69555a3c188de19057b0a9c725c2e419fd4e11b069f38448899ea2c7a42d2beb"
+    },
+    "room_bg.png": {
+      "sha256": "8f450497e9a43bf585b12e0a8051ccfe1dd596e5e637749a2507e27e09e51c68",
+      "mode": "RGB",
+      "size": [
+        780,
+        1688
+      ]
+    },
+    "rug_a.png": {
+      "sha256": "f442ef9ffcc41a72258b85bc4162d1fd4411a93f686a7ce8c785476adf582cb5",
+      "mode": "RGBA",
+      "size": [
+        768,
+        320
+      ],
+      "alpha_corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visible_bbox": [
+        15,
+        15,
+        754,
+        320
+      ]
+    },
+    "rug_b.png": {
+      "sha256": "47a4332271f8b1e764723c64a228d3e1672e531437a5a3b7fe188e3f1084d119",
+      "mode": "RGBA",
+      "size": [
+        448,
+        192
+      ],
+      "alpha_corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visible_bbox": [
+        11,
+        45,
+        436,
+        192
+      ]
+    },
+    "seeds.json": {
+      "sha256": "8504ae76829fccd772559dbadbfad62eb73bf472eb0d8ddd69428cdf3e0aa496"
+    },
+    "source/furniture-sheet.png": {
+      "sha256": "4e78b84cff0e419fb6cc3d839509a48f5ddaea0e318c747767fa3591c0eef094",
+      "mode": "RGBA",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    "source/small-rug.png": {
+      "sha256": "a6f1e3f2273722a5ab1e68327ca39b8e9e644dd039c8b5e062d73b412dda5ea3",
+      "mode": "RGBA",
+      "size": [
+        2169,
+        725
+      ]
+    },
+    "source/wall.png": {
+      "sha256": "aabf514908f03deb107f63218f616325bd06cc0f8725be9dd6471b5ea466ce6e",
+      "mode": "RGB",
+      "size": [
+        1206,
+        1305
+      ]
+    },
+    "table_fruit.png": {
+      "sha256": "79ffa1e52a0ec9f6e1eccd7296ed759a21bfdd7fbf3b86966773e7f5621d0093",
+      "mode": "RGBA",
+      "size": [
+        384,
+        192
+      ],
+      "alpha_corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visible_bbox": [
+        11,
+        8,
+        373,
+        192
+      ]
+    }
+  }
+}

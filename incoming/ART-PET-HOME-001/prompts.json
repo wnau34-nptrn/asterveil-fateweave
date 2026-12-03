@@ -1,0 +1,36 @@
+{
+  "task": "ART-PET-HOME-001",
+  "generation": [
+    {
+      "role": "wall",
+      "output": "source/wall.png",
+      "prompt": "Original game environment concept art, one clean image, almost square 780:844. This is the UPPER WALL HALF of a portrait cozy fantasy pet lodge background. Show the back wall of a tall warm cherrywood timber hall facing straight toward the viewer, dominant tall generously wide arched window exactly centered, bronze-brown glazing bars, dusk view of a lake with a low distant ridge, apricot sun and ONE SMALL floating castle on a floating island above the lake, clearly separated from shore by sky. Purple wisteria cascades from the high oak beams, tapering at the edges with lilac flower clusters and a few leaves. Exactly two golden amber glowing antique wall lanterns, flanking the window; a single cobalt-blue cloth banner with a gold paw embroidered on the LEFT wall below/near left lantern, and a small wooden built-in bookshelf with colorful book spines on RIGHT wall, all above floor level. Dark ornate wood beams, polished timber, purple dusk shadows. CAMERA perfectly frontal, low sense of perspective. CRITICAL: image should be almost entirely WALL, back-wall baseboard exactly at the bottom edge, no foreground floor, no foreshortened floor, no furniture on the ground. Room art ends in edge-to-edge continuous wooden bottom trim. No UI, no framing border, no signs, no letters or lettering, no characters, no animals, no baskets/table/bench/rugs. Readable RPG semi-chibi environment, clean dark ink outlines and saturated cel shading with restrained painted highlights, fine material detail, good contrast at mobile resolution, stylish high-end Japanese fantasy game background. No photorealism.",
+      "tool": "ImageGen",
+      "transparent_background": false
+    },
+    {
+      "role": "furniture",
+      "output": "source/furniture-sheet.png",
+      "prompt": "An ORIGINAL 2 by 2 sprite concept sheet of FOUR standalone pieces of cozy fantasy RPG furniture, on TRUE TRANSPARENT RGBA, empty clear margins and cross gutters. Square canvas. Exactly one object per quarter, centered within its quadrant, ample gap between each item. Clean dark ink contour, compact chunky semi-chibi proportions, saturated cel shading, hand-drawn texture, warm cherrywood gold highlights and soft purple shadows, cobalt cloth. Consistent front three-quarter game perspective, with tops clearly visible, largely facing the viewer with slight exposure of the right side. Upper left: ONE low rounded oval woven wicker basket with a luxurious soft cobalt blue lining and gold welt, empty inside, shallow scooped nest, no handle, woven amber strands. Upper right: ONE low wooden trestle table, with exactly two small bowls, a ceramic bronze bowl full of vivid red berries with tiny highlights and a cobalt ceramic bowl full of plump purple grapes. Lower left: ONE short chunky wooden bench, front three-quarter view with visible seat and feet, rich cobalt blue gold-trimmed upholstered seat, precisely two cozy throw pillows one violet one deep blue, a low curved wooden back. Lower right: ONE oval deep cobalt blue flat carpet at eye-level elevated view so it looks like a shallow wide ellipse, intricate gold border with simple crescent leaf and star pattern in the middle, horizontal broad axis, no thickness beyond binding. Objects each fully visible, separate with wide clear space and soft tight translucent contact shadows. NO text or letters, labels, UI, duplicate objects, outlines around panels, frame, guides, characters, animals, eggs, floor planes or opaque background. Avoid shiny 3D rendering; illustrated iconic game assets.",
+      "tool": "ImageGen",
+      "transparent_background": true
+    },
+    {
+      "role": "small_rug",
+      "output": "source/small-rug.png",
+      "prompt": "Single original oval rug for a fantasy RPG cozy timber pet lodge. TRUE TRANSPARENT background, real alpha outside the rug, nothing else. One flat oval rich saturated lapis-indigo woven rug, its long axis exactly horizontal, roughly three times wider than visually deep (highly flattened in floor perspective), from elevated frontal angle consistent with a room floor, not floating and no extruded side wall. A single prominent ornate four-point golden compass star in the middle flanked by two small gold stars (gold designs are woven flush and flattened to same perspective as the rug). A restrained purple inner field ring, a thick cobalt blue border with small gold leaves and lines, short golden thread fringe all around. Semi-chibi game illustration, clean deep indigo ink contours, warm dusk highlight from top left, rich cel shaded colors. Soft subtle contact shadow close to underside, generous transparent padding on all canvas edges. No text or lettering, no UI, no character or animal, no other furniture, no floor plane or opaque background. Rug fully visible.",
+      "tool": "ImageGen",
+      "transparent_background": true
+    }
+  ],
+  "generated_references": "The repository artwork was inspected for direction. No existing images were passed to ImageGen or copied into the rendered art.",
+  "painted_details": {
+    "floor": "Empty polished cherrywood planks, left to right, soft amber reflection and subdued plum shadows. Plain continuous boards through the HUD band.",
+    "egg": "Original golden egg with champagne highlights, diagonal gold lattice and scattered pastel jewels, following the first intact egg cell."
+  },
+  "technical": {
+    "wall": "780×844 upper layer, planks fill rows 844–1687.",
+    "props": "Transparent RGBA, centered silhouettes, frontmost feet or edge grounded at the last row, contact shadows.",
+    "preview": "390×844 room with furniture anchored to the front edge of HOME_PROPS and two non-blocking rugs."
+  }
+}
