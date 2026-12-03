@@ -6,7 +6,7 @@ import { talentTrees } from '../heroes/talents';
 // forge, potions, market, talents, event numbers and the camp NPCs' side quests. A map spreads these and adds its
 // own board, zones, encounters, loot and objectives; tests check that every map uses this exact object.
 export type GameRules = Pick<MapDefinition, 'tutorialEncounterId' | 'camp' | 'startingRoster' | 'firstCompany' | 'unlocks' | 'guides' | 'mercenaries' | 'shop' | 'company' | 'progression' | 'talents'
-  | 'eventRules' | 'potions' | 'equipment' | 'sideQuests' | 'sweep' | 'board' | 'worldBoss' | 'gacha' | 'pets'>;
+  | 'eventRules' | 'potions' | 'equipment' | 'sideQuests' | 'sweep' | 'board' | 'worldBoss' | 'gacha' | 'pets' | 'home'>;
 export const gameRules: GameRules = {
   // The prologue's first battle (Vargoth's vanguard).
   tutorialEncounterId: 'first-clash',
@@ -83,6 +83,23 @@ export const gameRules: GameRules = {
     // stays at or below camp level / `campLevelsPerLevel` (Lv30 camp → Lv10). Each elite won on an `eliteShardMaps` map
     // pays `eliteShards` egg shards when the run settles.
     foodGold: 15, campLevelsPerLevel: 3, eliteShards: 1, eliteShardMaps: ['moon-lake', 'crystal-mine'],
+  },
+  // PET-HOME H3 (OD-64, owner 2026-12-03 “…อีก 2 ข้อตามที่คุณแนะนำ”: furniture costs gold and is cosmetic only; draft
+  // prices). The floor (x 7–93 %, y 50–79 % of the 390×844 frame) is 12 × 6 cells; the art is ART-PET-HOME-001. The
+  // starter room is the H1/H2 layout; the shop sells more of each piece up to its limit.
+  home: {
+    cols: 12, rows: 6, maxPlaced: 16,
+    furniture: [
+      { id: 'table_fruit', name: 'โต๊ะผลไม้', price: 100, limit: 3, w: 3, h: 1, walkable: false },
+      { id: 'bench', name: 'ม้านั่งเบาะ', price: 140, limit: 3, w: 3, h: 2, walkable: false },
+      { id: 'rug_a', name: 'พรมดาวใหญ่', price: 120, limit: 2, w: 6, h: 2, walkable: true },
+      { id: 'rug_b', name: 'พรมดาวเล็ก', price: 60, limit: 3, w: 3, h: 1, walkable: true },
+    ],
+    nest: { col: 0, row: 0, w: 4, h: 1 }, door: [{ col: 5, row: 5 }, { col: 6, row: 5 }],
+    starter: [
+      { id: 'table_fruit', col: 5, row: 0, flip: false }, { id: 'bench', col: 9, row: 0, flip: false },
+      { id: 'rug_a', col: 3, row: 4, flip: false }, { id: 'rug_b', col: 1, row: 2, flip: false },
+    ],
   },
   gacha: {
     version: 1,

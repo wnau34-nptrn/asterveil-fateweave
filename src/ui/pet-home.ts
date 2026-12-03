@@ -1,5 +1,7 @@
-import { clampWalk, homeHero, HOME_SPAWN, MOOD_EMOJI, nextActivity, petsOut, seededRng, stepToward, wanderTarget, type HomeMood, type HomePoint, type PetActivity, type Rng } from '../core/world/pet-home';
-import type { MapDefinition, PetKind, Profile } from '../core/world/types';
+import { blockedAt, cellAt, cellRect, clampWalk, homeBlocks, homeHero, HOME_SPAWN, MOOD_EMOJI, nextActivity, petsOut, seededRng, stepToward, wanderTarget, type HomeMood, type HomePoint, type HomeRect, type PetActivity, type Rng } from '../core/world/pet-home';
+import { buyReason, furniture, homeHeroOf, homeOf, placeReason, storedCount } from '../core/world/home';
+import type { CampCommand } from '../core/command/game-command';
+import type { FurnitureId, HomeCell, HomeState, MapDefinition, PetKind, Profile } from '../core/world/types';
 import { icon } from './icons';
 import { heroArt, portrait } from './portraits';
 import { HOME_ART, petFollowerSprite, PET_EGG_URL } from './pet-art';
@@ -25,16 +27,23 @@ function avatarHtml(id: string): string {
 // PET-HOME-1 (owner 2026-12-03, docs/design/PET_HOME_PLAN_TH.md): the pet home, opened from the camp den. A portrait room
 // drawn in DOM/CSS (like the map): tap the floor to walk, sit and cheer buttons, the hatched pets wander, run and rest
 // with emoji mood bubbles, and a bottom HUD opens panels for hatching, feeding, the full status page, who plays in the
-// room, and (later) decorating. Presentation only: commands go through the lobby's `data-lobby` buttons, so hatching
-// and feeding keep their rules; positions are never saved. The room's “out” list is a device preference.
+// room, and decorating. Hatching/feeding go through the lobby's `data-lobby` buttons; H3 furniture, the home hero and the
+// resting pets go out as camp commands (`HomeCommand`, save v75). Walking positions are never saved.
 
+// H1/H2 kept the hero and the resting pets on the device; H3 (save v75) saves them in `profile.home`. A company whose save
+// has no home yet still sees its old device choice until it changes one (then the save wins).
 const RECALL_KEY = 'asterveil.fateweave.petHome.recalled';
 const readRecalled = (): string[] => { try { const v = JSON.parse(localStorage.getItem(RECALL_KEY) ?? '[]') as unknown; return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []; } catch { return []; } };
-const writeRecalled = (v: readonly string[]): void => { try { localStorage.setItem(RECALL_KEY, JSON.stringify(v)); } catch { /* private mode: the room just forgets */ } };
-
 const HERO_KEY = 'asterveil.fateweave.petHome.hero';
 const readHero = (): string | undefined => { try { return localStorage.getItem(HERO_KEY) ?? undefined; } catch { return undefined; } };
-const writeHero = (id: string): void => { try { localStorage.setItem(HERO_KEY, id); } catch { /* private mode */ } };
+const recalledOf = (p: Profile): readonly string[] => p.home ? p.home.recalled ?? [] : readRecalled();
+const heroOf = (p: Profile): string => (p.home?.hero ? homeHeroOf(p) : homeHero(p.company, readHero())) ?? 'guardian';
+
+// H3: the commands the home sends (through the lobby host, so they run, save and reach the server like any camp command).
+export type HomeCommand = Extract<CampCommand, { kind: 'buyFurniture' | 'placeFurniture' | 'moveFurniture' | 'storeFurniture' | 'homeHero' | 'homePet' }>;
+const FURNITURE_ART: Record<FurnitureId, string> = { table_fruit: HOME_ART.table, bench: HOME_ART.bench, rug_a: HOME_ART.rugA, rug_b: HOME_ART.rugB };
+const placeWhy: Record<string, string> = { bounds: 'ล้นพื้นห้อง', nest: 'ทับรังสัตว์', overlap: 'ทับของชิ้นอื่น', door: 'ขวางประตู', path: 'ปิดทางเดินบางช่อง', full: 'วางของครบจำนวนแล้ว', stored: 'ไม่มีชิ้นนี้ในคลัง', unknown: '', locked: 'ยังไม่เปิดระบบสัตว์เลี้ยง' };
+const buyWhy: Record<string, string> = { gold: 'ทองไม่พอ', limit: 'มีครบจำนวนแล้ว', locked: 'ยังไม่เปิดระบบสัตว์เลี้ยง', unknown: '' };
 
 const WALK_SPEED = 26; // percent of the frame per second
 const panelTitle: Record<PetHomeView, string> = { hatch: 'ฟักไข่', feed: 'ให้อาหาร', status: 'สถานะสัตว์เลี้ยง', release: 'ปล่อยเล่น', decor: 'แต่งห้อง', hero: 'เลือกฮีโร่ในบ้าน' };
@@ -58,11 +67,14 @@ export class PetHome {
   private pets = new Map<PetKind, PetActor>();
   private rng: Rng = seededRng(1);
   private frame = 0; private last = 0;
-  private recalled = readRecalled();
+  private blocks: readonly HomeRect[] = [];
+  // H3 arranging: the piece being placed (from storage) or moved (`uid`), and why the last tap could not place it.
+  private placing: { item: FurnitureId; uid?: number; flip: boolean } | undefined;
+  private decorNote = '';
   private readonly reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
   constructor(private readonly root: HTMLElement, private readonly map: MapDefinition, private readonly maps: readonly MapDefinition[], private readonly closed: () => void,
-    private readonly heroName: (id: string) => string = id => id) {
+    private readonly send: (cmd: HomeCommand) => void, private readonly heroName: (id: string) => string = id => id) {
     root.ownerDocument.addEventListener('keydown', e => this.key(e));
   }
   get open(): boolean { return !!this.el; }
@@ -70,16 +82,15 @@ export class PetHome {
   show(p: Profile): void {
     if (this.el) { this.update(p); return; }
     this.profile = p; this.view = undefined; this.rng = seededRng(Math.floor(performance.now()) ^ 0x5eed);
-    this.hero = homeHero(p.company, readHero()) ?? 'guardian';
+    this.hero = heroOf(p); this.placing = undefined; this.decorNote = '';
     const shell = this.root.querySelector('.lobby-shell') ?? this.root;
     const el = document.createElement('section'); this.el = el;
     el.id = 'pet-home'; el.className = 'pet-home'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'pet-home-title');
     el.innerHTML = `<div class="home-room" id="pet-home-room">
         <div class="home-backdrop" aria-hidden="true" style="background-image:url(${HOME_ART.room})"></div>
-        <img class="home-rug" data-rug="a" src="${HOME_ART.rugA}" alt="" draggable="false"><img class="home-rug" data-rug="b" src="${HOME_ART.rugB}" alt="" draggable="false">
         <span class="home-prop home-nest" data-prop="nest" aria-hidden="true"><img data-egg="false" src="${HOME_ART.nestEmpty}" alt="" draggable="false"><img data-egg="true" src="${HOME_ART.nestEgg}" alt="" draggable="false"></span>
-        <img class="home-prop home-table" data-prop="table" src="${HOME_ART.table}" alt="" draggable="false">
-        <img class="home-prop home-bench" data-prop="bench" src="${HOME_ART.bench}" alt="" draggable="false">
+        <div class="home-furniture" id="pet-home-furniture" aria-hidden="true"></div>
+        <div class="home-grid" aria-hidden="true" style="--cols:${this.map.home.cols};--rows:${this.map.home.rows}"></div>
         <span class="home-marker" hidden aria-hidden="true"></span>
         <div class="home-actors" id="pet-home-actors"></div>
       </div>
@@ -114,7 +125,12 @@ export class PetHome {
   update(p: Profile): void {
     const before = this.profile; this.profile = p; const el = this.el; if (!el) return;
     if (!el.isConnected) (this.root.querySelector('.lobby-shell') ?? this.root).append(el);
-    const out = petsOut(p.pets, this.recalled);
+    // H3: the saved layout (or the starter room) draws the furniture and decides where people and pets can stand.
+    const home = homeOf(p, this.map.home); this.blocks = homeBlocks(home, this.map.home); this.drawFurniture(home);
+    for (const a of [this.me, ...this.pets.values()]) if (a && blockedAt(a.at, this.blocks)) { a.at = clampWalk(a.at, this.blocks); a.to = undefined; this.place(a); }
+    const hero = heroOf(p);
+    if (hero !== this.hero && this.me) { this.hero = hero; this.me.el.querySelector('.home-flip')!.outerHTML = avatarHtml(hero); this.me.el.classList.toggle('drawn', !!DRAWN[hero]); this.endCheer(); this.place(this.me); }
+    const out = petsOut(p.pets, recalledOf(p));
     for (const [kind, a] of this.pets) if (!out.includes(kind)) { a.el.remove(); this.pets.delete(kind); }
     for (const kind of out) if (!this.pets.has(kind)) {
       const isNew = !!before && !before.pets?.owned.some(o => o.kind === kind);
@@ -133,17 +149,18 @@ export class PetHome {
 
   private drawPanel(): void {
     const el = this.el!; const panel = el.querySelector<HTMLElement>('#pet-home-panel')!; const v = this.view;
+    if (v !== 'decor' && this.placing) { this.placing = undefined; this.decorNote = ''; el.classList.remove('placing'); }
     for (const b of el.querySelectorAll<HTMLElement>('[data-home="panel"]')) { const on = b.dataset.view === v; b.setAttribute('aria-expanded', String(on)); b.classList.toggle('active', on); }
     el.classList.toggle('panel-open', !!v);
     if (!v || !this.profile) { panel.hidden = true; panel.innerHTML = ''; return; }
     const scroll = panel.querySelector('.home-panel-body')?.scrollTop;
     panel.hidden = false;
     panel.innerHTML = `<div class="home-panel-head"><h3 id="pet-home-panel-title" tabindex="-1">${panelTitle[v]}</h3><button data-home="panel-close" class="round-glass" aria-label="ปิดแผง">${icon('close')}</button></div>
-      <div class="home-panel-body">${v === 'hero' ? this.heroPanel(this.profile) : petHomePanel(this.profile, this.maps, this.map, v, petsOut(this.profile.pets, this.recalled))}</div>`;
+      <div class="home-panel-body">${v === 'hero' ? this.heroPanel(this.profile) : v === 'decor' ? this.decorPanel(this.profile) : petHomePanel(this.profile, this.maps, this.map, v, petsOut(this.profile.pets, recalledOf(this.profile)))}</div>`;
     if (scroll) panel.querySelector('.home-panel-body')!.scrollTop = scroll;
   }
 
-  // OD-64: any hero in the company can walk the home; a device preference until save v75 (H3).
+  // OD-64: any hero in the company can walk the home (saved in `profile.home.hero`, save v75).
   private heroPanel(p: Profile): string {
     const ids = p.company;
     return `<div class="pet-page"><p class="camp-note">เลือกฮีโร่ที่จะเดินเล่นในบ้าน · ไม่เปลี่ยนทีมหรือการต่อสู้</p><div class="pet-release-list">${ids.map(id => {
@@ -151,10 +168,54 @@ export class PetHome {
       return `<button id="home-hero-${id}" class="pet-release home-hero-row secondary" data-home="hero" data-hero="${id}" aria-pressed="${on}">${portrait(id)}<span>${this.heroName(id)}</span><b>${on ? 'อยู่ในบ้าน' : 'เลือก'}</b></button>`; }).join('')}</div></div>`;
   }
   private setHero(id: string): void {
-    const p = this.profile; if (!p || !this.me || homeHero(p.company, id) !== id) return;
-    this.hero = id; writeHero(id);
-    this.me.el.querySelector('.home-flip')!.outerHTML = avatarHtml(id); this.me.el.classList.toggle('drawn', !!DRAWN[id]); this.endCheer();
-    this.update(p); this.focusIn(`#home-hero-${id}`);
+    const p = this.profile; if (!p || !p.company.includes(id) || id === this.hero) return;
+    this.send({ kind: 'homeHero', heroId: id }); this.focusIn(`#home-hero-${id}`);
+  }
+
+  // ---- H3 decorating: shop, storage, the placed pieces, and tap-to-place on the floor grid. ----
+  private decorPanel(p: Profile): string {
+    const r = this.map.home; const home = homeOf(p, r);
+    if (this.placing) {
+      const def = furniture(r, this.placing.item)!;
+      return `<div class="home-placing"><p class="camp-note" id="home-place-hint">${this.placing.uid ? 'ย้าย' : 'วาง'}${def.name} · แตะพื้นห้องตรงที่ต้องการ</p>${this.decorNote ? `<p class="pet-why" id="home-place-why" role="status">${this.decorNote}</p>` : ''}
+        <div class="pet-actions"><button id="home-place-flip" class="secondary" data-home="place-flip" aria-pressed="${this.placing.flip}">หมุนกลับด้าน</button><button id="home-place-cancel" class="secondary" data-home="place-cancel">ยกเลิก</button></div></div>`;
+    }
+    const thumb = (id: FurnitureId) => `<img class="home-thumb" src="${FURNITURE_ART[id]}" alt="" draggable="false">`;
+    const shop = r.furniture.map(def => {
+      const why = buyReason(p, this.maps, this.map, def.id); const owned = home.owned[def.id] ?? 0;
+      return `<div class="home-shop-row" id="home-item-${def.id}">${thumb(def.id)}<span><b>${def.name}</b><small>มี ${owned}/${def.limit}${storedCount(home, def.id) ? ` · ในคลัง ${storedCount(home, def.id)}` : ''}</small></span>
+        <button id="home-buy-${def.id}" class="secondary" data-home="buy" data-item="${def.id}"${why ? ` disabled title="${buyWhy[why] ?? ''}"` : ''}>${def.price} ทอง</button>${storedCount(home, def.id) ? `<button id="home-place-${def.id}" class="primary" data-home="place-start" data-item="${def.id}">วาง</button>` : ''}</div>`;
+    }).join('');
+    const placed = home.placed.map(piece => `<div class="home-shop-row" id="home-piece-${piece.uid}">${thumb(piece.id)}<span><b>${furniture(r, piece.id)?.name ?? ''}</b></span>
+      <button id="home-move-${piece.uid}" class="secondary" data-home="move-start" data-uid="${piece.uid}">ย้าย</button><button id="home-flip-${piece.uid}" class="secondary" data-home="flip" data-uid="${piece.uid}">หมุน</button><button id="home-store-${piece.uid}" class="secondary" data-home="store" data-uid="${piece.uid}">เก็บ</button></div>`).join('');
+    return `<div class="pet-page"><div class="pet-eggs"><span class="glass-capsule">ทอง <b>${p.bank.gold}</b></span><span class="glass-capsule">วางแล้ว <b>${home.placed.length}/${r.maxPlaced}</b></span></div>
+      <p class="camp-note">ของแต่งบ้านซื้อด้วยทอง เป็นของตกแต่งเท่านั้น ไม่มีผลต่อการต่อสู้</p><h4 class="home-sub">ร้านของแต่งบ้าน</h4>${shop}
+      <h4 class="home-sub">ในห้อง</h4>${placed || '<p class="camp-note">ยังไม่มีของในห้อง</p>'}</div>`;
+  }
+  private startPlacing(p: { item: FurnitureId; uid?: number; flip: boolean }): void {
+    this.placing = p; this.decorNote = ''; this.el!.classList.add('placing'); this.drawPanel(); this.focusIn('#home-place-hint');
+  }
+  private stopPlacing(): void {
+    this.placing = undefined; this.decorNote = ''; this.el?.classList.remove('placing'); if (this.el) { this.drawPanel(); this.focusIn('#pet-home-panel-title'); }
+  }
+  // The tapped cell is the piece's bottom-middle cell; the rules check the spot before the command goes out.
+  private placeAt(p: HomePoint): void {
+    const pl = this.placing!; const r = this.map.home; const def = furniture(r, pl.item)!; const c = cellAt(r, p);
+    const at: HomeCell = { col: Math.min(r.cols - def.w, Math.max(0, c.col - Math.floor((def.w - 1) / 2))), row: Math.min(r.rows - def.h, Math.max(0, c.row - def.h + 1)) };
+    const why = placeReason(homeOf(this.profile!, r), r, pl.item, at, pl.uid);
+    if (why) { this.decorNote = `วางตรงนี้ไม่ได้ · ${placeWhy[why] ?? why}`; this.drawPanel(); return; }
+    this.send(pl.uid ? { kind: 'moveFurniture', uid: pl.uid, col: at.col, row: at.row, flip: pl.flip } : { kind: 'placeFurniture', item: pl.item, col: at.col, row: at.row, flip: pl.flip });
+    this.stopPlacing();
+  }
+  private drawFurniture(home: HomeState): void {
+    const layer = this.el!.querySelector<HTMLElement>('#pet-home-furniture')!; const r = this.map.home;
+    layer.innerHTML = home.placed.map(piece => {
+      const def = furniture(r, piece.id); if (!def) return '';
+      const box = cellRect(r, piece, def.w, def.h);
+      // Solid pieces stand on their footprint's front edge and sort with the actors; rugs lie under everyone.
+      const z = def.walkable ? 1 : Math.round(box.y1 * 10) - 5;
+      return `<img class="home-piece${def.walkable ? ' rug' : ''}${piece.flip ? ' flip' : ''}" data-item="${piece.id}" data-uid="${piece.uid}" src="${FURNITURE_ART[piece.id]}" alt="" draggable="false" style="left:${((box.x0 + box.x1) / 2).toFixed(3)}%;top:${box.y1.toFixed(3)}%;width:${(box.x1 - box.x0).toFixed(3)}%;z-index:${z}">`;
+    }).join('');
   }
 
   private addPet(kind: PetKind, isNew: boolean): void {
@@ -164,7 +225,7 @@ export class PetHome {
     el.innerHTML = `<span class="home-shadow" aria-hidden="true"></span><span class="home-body">${petFollowerSprite(kind)}</span><span class="home-mood" aria-hidden="true"></span>`;
     this.el.querySelector('#pet-home-actors')!.append(el);
     // New pets hop out of the nest; the others start spread over the floor.
-    const at = isNew ? { x: 24, y: 60 } : wanderTarget(this.rng);
+    const at = isNew ? clampWalk({ x: 24, y: 60 }, this.blocks) : wanderTarget(this.rng, this.blocks);
     const a: PetActor = { el, kind, at, speed: 0, left: this.rng() < .5, act: { kind: 'rest', seconds: 1 + this.rng() * 2 }, rest: 1 + this.rng() * 2 };
     this.pets.set(kind, a); this.place(a);
   }
@@ -182,21 +243,30 @@ export class PetHome {
         case 'cheer': this.cheer(); return;
         case 'pet': { const a = this.pets.get(b.dataset.pet as PetKind); if (a) { this.mood(a.kind, this.rng() < .5 ? 'love' : 'play', 1600, true); if (this.me) { this.me.left = a.at.x < this.me.at.x; this.place(this.me); } } return; }
         case 'release': {
-          const kind = b.dataset.pet!; this.recalled = this.recalled.includes(kind) ? this.recalled.filter(k => k !== kind) : [...this.recalled, kind];
-          writeRecalled(this.recalled); this.update(this.profile!); this.focusIn(`#home-release-${kind}`); return;
+          const kind = b.dataset.pet as PetKind; const out = !petsOut(this.profile!.pets, recalledOf(this.profile!)).includes(kind);
+          this.send({ kind: 'homePet', pet: kind, out }); this.focusIn(`#home-release-${kind}`); return;
         }
+        case 'buy': this.send({ kind: 'buyFurniture', item: b.dataset.item as FurnitureId }); this.focusIn(`#home-buy-${b.dataset.item}`); return;
+        case 'place-start': this.startPlacing({ item: b.dataset.item as FurnitureId, flip: false }); return;
+        case 'move-start': { const piece = homeOf(this.profile!, this.map.home).placed.find(x => x.uid === Number(b.dataset.uid)); if (piece) this.startPlacing({ item: piece.id, uid: piece.uid, flip: piece.flip }); return; }
+        case 'flip': { const piece = homeOf(this.profile!, this.map.home).placed.find(x => x.uid === Number(b.dataset.uid)); if (piece) this.send({ kind: 'moveFurniture', uid: piece.uid, col: piece.col, row: piece.row, flip: !piece.flip }); this.focusIn(`#home-flip-${b.dataset.uid}`); return; }
+        case 'store': this.send({ kind: 'storeFurniture', uid: Number(b.dataset.uid) }); this.focusIn('#pet-home-panel-title'); return;
+        case 'place-flip': if (this.placing) { this.placing.flip = !this.placing.flip; this.drawPanel(); this.focusIn('#home-place-flip'); } return;
+        case 'place-cancel': this.stopPlacing(); return;
       }
       return;
     }
     // A tap on the room (not a control or the panel) walks there.
     if (t.closest('.home-panel, .home-hud, .home-poses, .home-top, button')) return;
     const room = this.el!.getBoundingClientRect();
-    this.walkTo({ x: (e.clientX - room.left) / room.width * 100, y: (e.clientY - room.top) / room.height * 100 });
+    const at = { x: (e.clientX - room.left) / room.width * 100, y: (e.clientY - room.top) / room.height * 100 };
+    if (this.placing) { this.placeAt(at); return; }
+    this.walkTo(at);
   }
 
   private walkTo(p: HomePoint): void {
     const me = this.me; if (!me) return;
-    const to = clampWalk(p); me.pose = 'stand'; me.to = to; me.cheer = undefined; this.endCheer(); me.left = to.x < me.at.x ? true : to.x > me.at.x ? false : me.left;
+    const to = clampWalk(p, this.blocks); me.pose = 'stand'; me.to = to; me.cheer = undefined; this.endCheer(); me.left = to.x < me.at.x ? true : to.x > me.at.x ? false : me.left;
     this.el!.querySelector('#home-sit')!.setAttribute('aria-pressed', 'false');
     const mark = this.el!.querySelector<HTMLElement>('.home-marker')!; mark.hidden = false; mark.style.left = `${to.x}%`; mark.style.top = `${to.y}%`;
     mark.classList.remove('ping'); void mark.offsetWidth; mark.classList.add('ping');
@@ -250,7 +320,7 @@ export class PetHome {
     const dt = Math.min(.1, (now - this.last) / 1000); this.last = now;
     const still = this.reduced.matches;
     const me = this.me!;
-    if (me.to) { const s = stepToward(me.at, me.to, me.speed, dt); me.at = s.at; if (s.arrived) { me.to = undefined; this.el.querySelector<HTMLElement>('.home-marker')!.hidden = true; } this.place(me); }
+    if (me.to) { const s = stepToward(me.at, me.to, me.speed, dt, this.blocks); me.at = s.at; if (s.arrived) { me.to = undefined; this.el.querySelector<HTMLElement>('.home-marker')!.hidden = true; } this.place(me); }
     if (me.cheer !== undefined) { me.cheer -= dt; if (me.cheer <= 0) { me.cheer = undefined; if (me.pose === 'cheer') me.pose = 'stand'; this.endCheer(); this.place(me); } }
     for (const a of this.pets.values()) {
       let dirty = false;
@@ -258,9 +328,9 @@ export class PetHome {
       if (a.happy !== undefined) { a.happy -= dt; if (a.happy <= 0) { a.happy = undefined; dirty = true; } }
       // Reduced motion: pets stay where they are (bubbles still show).
       if (!still && a.happy === undefined) {
-        if (a.to) { const s = stepToward(a.at, a.to, a.speed, dt); a.at = s.at; dirty = true; if (s.arrived) { a.to = undefined; a.rest = .6 + this.rng() * 1.6; } }
+        if (a.to) { const s = stepToward(a.at, a.to, a.speed, dt, this.blocks); a.at = s.at; dirty = true; if (s.arrived) { a.to = undefined; a.rest = .6 + this.rng() * 1.6; } }
         else if ((a.rest -= dt) <= 0) {
-          a.act = nextActivity(this.rng, a.at);
+          a.act = nextActivity(this.rng, a.at, this.blocks);
           if (a.act.kind === 'rest') { a.rest = a.act.seconds; if (a.act.seconds > 4.2 && a.mood === undefined) this.mood(a.kind, 'sleepy', 1800); }
           else { a.to = a.act.to; a.speed = a.act.speed; a.left = a.to.x < a.at.x; }
           dirty = true;
@@ -292,7 +362,7 @@ export class PetHome {
   // Escape closes the panel, then the home. Arrows/WASD walk a short step (the keyboard way to move).
   private key(e: KeyboardEvent): void {
     if (!this.el || shortcutBlocked(e) || this.root.hidden || this.root.closest('[inert]') || this.root.querySelector('.pet-hatch')) return;
-    if (e.key === 'Escape') { e.preventDefault(); if (this.view) { const v = this.view; this.view = undefined; this.drawPanel(); this.focusIn(v === 'hero' ? '#pet-home-hero' : `#home-${v}`); } else this.hide(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); if (this.placing) { this.stopPlacing(); return; } if (this.view) { const v = this.view; this.view = undefined; this.drawPanel(); this.focusIn(v === 'hero' ? '#pet-home-hero' : `#home-${v}`); } else this.hide(); return; }
     const step: Record<string, [number, number]> = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -5], ArrowDown: [0, 5], a: [-8, 0], d: [8, 0], w: [0, -5], s: [0, 5] };
     const d = step[e.key.length === 1 ? e.key.toLowerCase() : e.key]; const tag = (e.target as HTMLElement).closest?.('.home-panel');
     if (!d || tag || !this.me || e.repeat && this.me.to) return;

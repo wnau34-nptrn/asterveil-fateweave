@@ -21,3 +21,7 @@
 เจ้าของ 2026-12-03 รับภาพ “รับทั้ง 4 ตัว แล้วนำเข้าเกมเลย” (Codex PR #423) · แพ็กด้วย `python3 -I scripts/pack-pet-home-heroes.py incoming/ART-PET-HOME-002/set-a` → atlas lossless ต่อฮีโร่ 4×2 (เดิน 0–5, นั่ง 6–7, ครึ่งขนาด) 0.6–0.8 MB โหลดเฉพาะฮีโร่ที่เลือก + `src/ui/pet-home-heroes.json`; ท่าดีใจเล่นท่าชนะที่อนุมัติแล้ว (`<art>_victory`) ปรับสเกลจากเฟรม 1 = seed ให้ยืนบนเส้นเดียวกับท่ายืน
 
 คลิป 390 × 844 (Chromium, ภาพหน้าจอตามเวลาจริง + ffmpeg; ไม่ใช่มือถือจริง) จาก `PET_HOME_CLIPS=1 npx playwright test tests/browser/pet-home-clips.spec.ts`: [เอกิส](clips/guardian.webm) · [ไลรา](clips/tracer.webm) · [ไอรา](clips/weaver.webm) · [เซเรน](clips/healer.webm) — เดิน 2 ช่วง นั่ง ดีใจ เดินต่อ — เจ้าของดูคลิปแล้วตอบ “อนุมัติทั้ง 4 ตัว merge ได้เลย” (2026-12-03)
+
+## H3 — ร้านของแต่งบ้านและการจัดห้อง (save v75)
+
+เจ้าของสั่ง “ทำระบบ H3 ต่อ” (2026-12-03) · ภาพจาก `tests/browser/pet-home.spec.ts` (decorating): [ร้าน](home-decor-shop-390.png) · [โหมดวาง (กริด + เหตุผลที่วางไม่ได้)](home-decor-place-390.png) · [หลังย้าย/หมุน/เก็บ](home-decor-moved-390.png) — ซื้อพรมเล็ก (200 → 140 ทอง) และม้านั่ง (→ 0) วางพรม แตะรังถูกปฏิเสธ “ทับรังสัตว์” ย้ายโต๊ะ หมุน เก็บม้านั่ง แล้วโหลดหน้าใหม่ผังยังอยู่ (Chromium เท่านั้น)

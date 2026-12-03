@@ -38,7 +38,7 @@ import { trioLive } from '../core/world/world-boss';
 import { worldBossBanner, worldBossPage, type WbCraft, type WbRank, type WbTab } from './world-boss-panel';
 import { petPage, petBlessingText } from './pet-panel';
 import { petSprite, PET_DEN_URL, PET_EGG_URL } from './pet-art';
-import { PetHome } from './pet-home';
+import { PetHome, type HomeCommand } from './pet-home';
 import { gachaBannerUrl, gachaPage, gachaTicketUrl, type GachaState, type GachaView } from './gacha-panel';
 import type { WbBoard, WorldBossStatus } from '../platform/server-client';
 import { sweepReasonText, sweepText, campLines, skillDescription, heroText, npcText, rewardText, shopText, journalText, mapQuestText, sideQuestText, itemLines, itemName, itemOwner, passiveText, potionText, resourceText } from './th';
@@ -54,6 +54,8 @@ export interface LobbyHost { archive(id: string, archived: boolean): void; autoT
   worldBossBoard?(rank: WbRank): void;
   // PET-3: hatch a choice egg into a kind; choose the pet for the next expedition (no kind = none).
   hatchEgg(kind: PetKind): void; choosePet(kind?: PetKind): void; feedPet(kind: PetKind, bags: number, food: PetFood): void;
+  // PET-HOME H3 (save v75): furniture shop/layout, the home hero and resting pets.
+  petHome(cmd: HomeCommand): void;
   enhance(uid: number, target: number): void; lock(uid:number):void; fuse(uid: number, donors:number[]): void; level(uid:number,target:number):void; reroll(uid: number, index: number): void; brew(potion: PotionId): void; claim(questId: string): void; claimBoard(tab: BoardTab, id: string, period: number): void; depart(mapId?: string, hard?: boolean): void; sweep(mapId: string, hard: boolean): void; startWorldBoss(boss?: WbBossId): void; claimWorldBoss(id: string, week: number): void; craftBossItem(boss: WbBossId, affixes: GearStat[], set?: SetId): void; worldBossStatus(): void; gachaPull(count: number): void; gachaExchange(heroId: string): void; home(): void }
 // `npcCheer`: the camp NPC whose service just succeeded (plays its cheer once).
 // `board`: the hiring board from the seed-free client view (`core/command/client-view.ts`), never worked out here.
@@ -144,7 +146,7 @@ export class LobbyUI {
   constructor(private readonly root: HTMLElement, private readonly map: MapDefinition, private readonly lookup: EncounterLookup, private readonly heroes: readonly HeroDefinition[], private readonly host: LobbyHost,
     private readonly maps: readonly MapDefinition[] = [map]) {
     this.build();this.storageUI=new StorageManager(map,host);
-    this.home=new PetHome(root,map,maps,()=>this.focus('#pet-den'),id=>this.heroes.find(h=>h.id===id)?.name??id);
+    this.home=new PetHome(root,map,maps,()=>this.focus('#pet-den'),cmd=>this.host.petHome(cmd),id=>this.heroes.find(h=>h.id===id)?.name??id);
     this.forgeUI=new ForgeWorkbench(map,heroes,lookup(map.tutorialEncounterId)!,{...host,quest:()=>this.questHint('smith')||'<p class="camp-note">เควสต์ของช่างตีเหล็กอยู่ที่กระดานเควสต์ในค่าย</p>'});
     this.characters=new CharacterPanel(root,map,heroes,lookup(map.tutorialEncounterId)!,{
       navigationVisible:open=>this.characterNavigation(open),

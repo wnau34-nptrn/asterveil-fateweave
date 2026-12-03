@@ -107,6 +107,8 @@ export interface MapDefinition {
   gacha: GachaRules;
   // PET-1 (OD-63, save v71): the six pets, their eggs and levels (shared by every map, `content/world/rules.ts`).
   pets: PetRules;
+  // PET-HOME H3 (OD-64, save v75): the pet home's furniture shop and room grid (shared by every map).
+  home: HomeRules;
   herbs: readonly (Point & { id: string })[];
   // Map 4 (save v68): the tide (`tide.ts`), moon lanterns (stepped on once per run; a seal objective), lost notes
   // (stepped on once per run; they come home into the camp journal whatever the outcome) and a side story that runs
@@ -460,6 +462,24 @@ export interface PetProgress { kind: PetKind; level: number; exp: number }
 // paid its egg (each once, the server's receipt `pet:egg:<map>`).
 export interface PetBook { eggs: number; shards: number; owned: PetProgress[]; chosen?: PetKind; from: string[] }
 export interface RunPet { kind: PetKind; level: number }
+// PET-HOME H3 (OD-64: furniture is bought with gold and is cosmetic only). The walkable floor is a `cols` × `rows` grid;
+// a piece covers `w` × `h` cells from its top-left cell. `walkable` pieces (rugs) lie flat: actors walk over them and they
+// only must not overlap each other. `flip` mirrors the art (the room is drawn front-on, so this is its “rotate”).
+export const FURNITURE_IDS = ['table_fruit', 'bench', 'rug_a', 'rug_b'] as const;
+export type FurnitureId = typeof FURNITURE_IDS[number];
+export interface FurnitureDefinition { id: FurnitureId; name: string; price: number; limit: number; w: number; h: number; walkable: boolean }
+export interface HomeCell { col: number; row: number }
+export interface HomePiece extends HomeCell { uid: number; id: FurnitureId; flip: boolean }
+export interface HomeRules {
+  cols: number; rows: number; furniture: readonly FurnitureDefinition[]; maxPlaced: number;
+  // The nest (the pet den) stands fixed; the door cells stay free and every free cell stays reachable from them.
+  nest: HomeCell & { w: number; h: number }; door: readonly HomeCell[];
+  starter: readonly Omit<HomePiece, 'uid'>[];
+}
+// `owned` counts every piece the company has (placed or stored); `placed` is the layout; `next` the next piece uid and
+// `bought` the purchases made (each purchase's ledger receipt). `hero` the hero walking in the home (OD-64) and
+// `recalled` the hatched pets resting in the nest (missing: the starter room, Aegis or the first member, all pets out).
+export interface HomeState { owned: Partial<Record<FurnitureId, number>>; placed: HomePiece[]; next: number; bought: number; hero?: string; recalled?: PetKind[] }
 export const SHOP_ITEMS = ['shard', 'contract', 'gearbox', 'repel'] as const;
 export type ShopItemId = typeof SHOP_ITEMS[number];
 export interface ShopRules {
@@ -574,6 +594,8 @@ export interface Profile {
   gacha?: GachaBook;
   // PET-1 (OD-63, save v71): eggs, egg shards, hatched pets and the one chosen for the next expedition (missing = none).
   pets?: PetBook;
+  // PET-HOME H3 (save v75): the pet home's furniture, layout, hero and resting pets (missing = the starter room).
+  home?: HomeState;
   // P04-02 (OD-22): story recruits already compensated (or met through the story), each at most once. Missing = none.
   storyShards?: string[];
   // `items` kept in the bag and `salvaged` because the bag was full (2D-2).
@@ -624,6 +646,8 @@ export type ProfileEvent =
   // bags eaten so far (the server's receipt `pet:feed:<kind>:<fed>`). `petShards`: egg shards elites paid at settling
   // (`serial` the company's expedition count after it, receipt `pet:shards:<serial>`).
   | { type: 'petFed'; kind: PetKind; bags: number; gold: number; shards: number; level: number; exp: number; fed: number }
+  | { type: 'furnitureBought'; item: FurnitureId; gold: number; serial: number }
+  | { type: 'homeChanged'; change: 'place' | 'move' | 'store' | 'hero' | 'pet' }
   | { type: 'petShards'; shards: number; serial: number }
   | { type: 'wbClaimed'; week: number; id: string; reward: SweepReward; boss?: WbBossId; shards?: number }
   | { type: 'bossCrafted'; uid: number; boss: WbBossId }

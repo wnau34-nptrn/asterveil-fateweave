@@ -159,15 +159,29 @@
 /* H2: ART-PET-HOME-001 room plate, composed for 390×844 and stretched to the frame so the % floor and prop boxes
    (src/core/world/pet-home.ts) stay where the art put them. Props anchor centre/bottom (NOTES.md of the package). */
 .home-backdrop { position: absolute; inset: 0; background: #6b3f26 center / 100% 100% no-repeat; }
-.home-rug, .home-prop { position: absolute; transform: translate(-50%, -100%); pointer-events: none; user-select: none; height: auto; }
-.home-rug { z-index: 1; }
-.home-rug[data-rug="a"] { left: 53%; top: 75%; width: 44%; }
-.home-rug[data-rug="b"] { left: 23%; top: 61%; width: 25%; }
+.home-prop, .home-piece { position: absolute; transform: translate(-50%, -100%); pointer-events: none; user-select: none; height: auto; }
 .home-nest { left: 21.5%; top: 56%; width: 29%; aspect-ratio: 2 / 1; z-index: 555; }
 .home-nest img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .home-nest[data-egg="true"] img[data-egg="false"], .home-nest[data-egg="false"] img[data-egg="true"] { display: none; }
-.home-table { left: 56%; top: 54%; width: 20%; z-index: 535; }
-.home-bench { left: 82.5%; top: 59%; width: 21%; z-index: 585; }
+/* H3 (save v75): furniture from the saved layout, placed by `drawFurniture` on the floor grid; rugs lie flat under everyone. */
+.home-furniture { position: absolute; inset: 0; pointer-events: none; }
+.home-piece.rug { transform: translate(-50%, -100%); }
+.home-piece.flip { transform: translate(-50%, -100%) scaleX(-1); }
+.home-grid { position: absolute; left: 7%; top: 50%; width: 86%; height: 29%; display: none; pointer-events: none; z-index: 1500;
+  background-image: linear-gradient(#f2d59666 1px, transparent 1px), linear-gradient(90deg, #f2d59666 1px, transparent 1px);
+  background-size: calc(100% / var(--cols)) calc(100% / var(--rows)); outline: 1px solid #f2d59699; }
+.pet-home.placing .home-grid { display: block; }
+.pet-home.placing .home-hud, .pet-home.placing .home-panel-head, .pet-home.placing .home-poses { display: none; }
+/* Arranging needs the whole floor (y ≤ 79 %): the compact bar docks under it, in the HUD's place. */
+.pet-home.placing .home-panel { bottom: 0; max-height: 20%; padding-bottom: max(6px, env(safe-area-inset-bottom)); border-radius: 14px 14px 0 0; }
+.pet-home.placing .home-panel-body { padding-top: 8px; }
+.home-placing { display: grid; gap: 4px; } .home-placing p { margin: 0; }
+.home-placing .pet-actions { display: flex; gap: 8px; flex-wrap: wrap; } .home-placing button { min-height: 44px; }
+.home-sub { margin: 8px 0 2px; font-size: 14px; color: var(--gold-light, #f2d596); }
+.home-shop-row { display: grid; grid-template-columns: 56px 1fr auto auto auto; gap: 6px 8px; align-items: center; padding: 6px 8px; border-radius: 12px; background: #10233a99; border: 1px solid #ffffff1f; }
+.home-shop-row span { display: grid; } .home-shop-row small { opacity: .8; font-size: 12px; }
+.home-shop-row button { min-height: 44px; padding: 0 10px; }
+.home-thumb { width: 56px; height: 40px; object-fit: contain; }
 .home-marker { position: absolute; width: 54px; height: 20px; transform: translate(-50%, -50%); border-radius: 50%; border: 3px solid #f2d596; box-shadow: 0 0 10px #f2d596aa; pointer-events: none; z-index: 1; }
 .home-marker.ping { animation: home-ping .6s ease-out; }
 @keyframes home-ping { from { scale: .4; opacity: .2; } to { scale: 1; opacity: 1; } }
