@@ -128,7 +128,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     try {
       await open(page, '?end=victory&cast=trial');
       for (const id of heroes)
-        await expect.poll(async () => (await life(page)).heroes[id]?.texture).toBe(`unit-pilot-${id}`);
+        await expect.poll(async () => (await life(page)).heroes[id]?.texture).toMatch(new RegExp(`^unit-(pilot|idle)-${id}$`));   // W1d loop may be playing
       await page.locator('#target-f1').click();
       await expect.poll(async () => (await life(page)).finale, { timeout: 8000 }).toBe('victory');
       for (const id of heroes) {
