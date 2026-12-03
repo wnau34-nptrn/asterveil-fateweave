@@ -1004,3 +1004,41 @@ RETURN: incoming/ART-MAP5-EVENTS-001/
 ## 35. ART-UNIT-ANIMATION-LIFE-001 / 002 — ท่ายืนวนลูปและท่าชนะของฮีโร่ฝั่งเรา
 
 ที่มา: เจ้าของสั่ง 2026-11-27 “ข้อ 8–10 ส่ง brief ให้ Codex” ทำข้อ 8 (idle loop 4 เฟรม) และข้อ 10 (ท่าชนะ 6 เฟรม) ส่วนข้อ 9 (เฟรมรับดาเมจ) ไม่ต้องทำ เพราะฮีโร่ทั้ง 15 ตัวมีครบแล้ว ชุด 1 นำร่องคือเอกิส ไลรา ไอรา เซเรน ส่งได้ทันที ชุด 2 (อีก 11 ตัว) ทำหลังเจ้าของอนุมัติ motion ชุด 1 ข้อเท็จจริงที่ตรวจแล้ว ตาราง seed และกล่อง prompt อยู่ใน [CODEX-HERO-LIFE-TH.md](CODEX-HERO-LIFE-TH.md)
+
+## 37. ART-PET-HOME-004 — ภาพห้องบ้านสัตว์เลี้ยงอีก 3 ฉาก (ฉากหลังที่ผู้เล่นซื้อด้วยทอง)
+
+> **พักไว้ (2026-12-03):** เจ้าของเปลี่ยนห้องเป็นด้านในเต็นท์ “เต็นท์พัก” ส่ง [ART-PET-HOME-005](CODEX-TENT-ROOM-TH.md) ก่อน แล้วปรับ prompt นี้ให้วาดสามฉากจากภาพเต็นท์ที่เจ้าของเลือก (แทนห้องไม้ ART-PET-HOME-001)
+
+ที่มา: เจ้าของสั่ง 2026-12-03 “ทำภาพห้องวาดใหม่แต่ละแบบ ส่ง brief ให้ Codex เลย / เปลี่ยนฉากหลังห้องไม่ฟรี ต้องซื้อเหมือนกัน” · ฉากหลังในเกม (save v76, PR #432) ซื้อด้วยทอง 200 (draft) แล้วสลับฟรี ตอนนี้เป็นโทนสี CSS บนภาพ ART-PET-HOME-001 จนกว่าภาพจริงจะเข้า · id/ชื่อ/ราคาอยู่ใน `rules.home.backdrops` (`src/content/world/rules.ts`) Claude แปลงเป็น WebP และเปลี่ยน `tone` เป็นภาพ
+
+```text
+CODEX HANDOFF — ART-PET-HOME-004
+Asterveil · Fateweave: three alternative pet-home room plates (purchasable backdrops)
+
+GOAL: Three new room background plates, each a complete redraw of the existing cozy pet lodge in a different mood. Same layout and geometry as the shipped plate so every prop, pet and hero already in the game stands correctly on any of them.
+
+REPO: wnau34-nptrn/asterveil-fateweave, base branch feature/fateweave-initial-prototype. Create branch art/art-pet-home-004. Add files only under incoming/ART-PET-HOME-004/. Do not change src/, tests/, public/, .github/ or docs/. Push with normal git (no API image upload), fetch the branch back, compare SHA-256 of every file with validation.json (hash every file except validation.json itself) and fully decode every PNG. Never use files from asterveil-rise-beyond.
+
+READ FIRST: incoming/ART-PET-HOME-001/ (NOTES.md placement section, room_bg.png, prompts.json — reuse its wording and settings, nest/table/bench/rug PNGs, preview-390/), src/core/world/pet-home.ts (HOME_FLOOR: floor x 7–93 %, y 50–79 %), src/content/world/rules.ts `home` (backdrops, grid 12×6). Art style (owner rule): semi-chibi game world, clean outlines, saturated cel/painterly shading like the shipped plate.
+
+KEEP IDENTICAL TO room_bg.png (same composition, only mood/palette/decoration change):
+- 780×1688 RGB PNG; rows 0–843 the upper wall half; rows 844–1333 contain ONLY floor, with the playable area x 7–93 %, y 50–79 % of the 390×844 frame left empty and readable; rows 1334–1687 continue the horizontal planks behind the DOM HUD.
+- Same structure and positions: back wall facing the viewer, one tall arched window in the centre, a wall lamp on each side, a bookshelf on the right, the paw-print cloth banner top-left, hanging vines at the top. Colours, light and small decoration change; the window view and ornaments change (see below).
+- The floor stays a mid-tone, low-contrast warm-or-matching wood so the shipped props (warm brown nest/table/bench, navy rugs) and heroes/pets keep a clear silhouette: no strong patterns, highlights or objects on the floor, no cast shadows from invisible objects, no floor rug, no furniture, no nest, no characters, no pets, no text or numbers, no UI.
+- Same painterly cel style, outline weight and detail density; no photo realism.
+
+THE THREE ROOMS (id — Thai name — mood):
+1. dusk — ยามพลบค่ำ — deep indigo twilight: window shows a violet-to-teal evening sky with the first stars and a thin crescent moon above distant hills and the floating castle silhouette; lamps glow warm amber and are the main light; walls and wood cooled to plum/dark walnut; vines carry small glowing blue blossoms.
+2. mint — สวนมิ้นต์ — bright garden room: window opens on a sunny mint-green garden with rolling lawn and a hedge arch; walls painted soft mint/sage with light pine timber; lamps replaced by glass lanterns with warm light; vines heavy with green leaves and tiny white flowers; bookshelf stays.
+3. rose — ชมพูกลีบกุหลาบ — soft rose room: window shows a pink cherry-blossom grove with drifting petals; walls blush pink with pale rosewood trim; lamps with rose-glass shades; vines with pink and white blossoms; a few petals may rest ON THE WALL BASE only (never on the playable floor).
+
+DELIVERABLES: room_dusk.png, room_mint.png, room_rose.png (780×1688, RGB, exactly), preview-390/ (for each room: the 390×844 view with the shipped nest_empty, table_fruit, bench and rug_a/rug_b composed at the anchors in NOTES.md, plus the room alone; and a 3-up contact sheet with room_bg.png for comparison), floor-check.png (for each room, the playable floor area x 7–93 %, y 50–79 % cropped and shown with a 12×6 grid overlay so emptiness and contrast can be judged), manifest.json (id, file, size, SHA-256), validation.json, NOTES.md with the generation prompts and any retries, build_assets.py if you post-process.
+
+ACCEPTANCE: (1) each plate is exactly 780×1688 RGB; (2) wall/floor split, window, lamps, bookshelf, banner and floor planks sit in the same places as room_bg.png (compare by overlay); (3) the playable floor is empty, low-contrast and does not hide the shipped props, pets or heroes in the 390 px previews; (4) the three rooms are distinct at a glance in the contact sheet and each reads as its name; (5) same style, outline weight and detail density as room_bg.png; (6) no characters, pets, furniture, rugs, nest, text, numbers or UI; (7) SHA-256 matches after fetching back.
+
+NOT YOURS: WebP conversion, wiring the backdrops, shop UI, prices, tests and in-game screenshots — Claude does these. Artwork selection and approval are the owner's decisions; technical checks are not approval. If a plate fails a check, deliver your best version and say which check it fails.
+
+RETURN: incoming/ART-PET-HOME-004/
+```
+
+**หลัง Codex ส่ง (Claude ทำ ใช้ skill `fateweave-art-intake`):** ตรวจแฮช/ขนาด → แปลง WebP lossless `public/assets/pets/home/room_<id>.<hash>.webp` (โหลดเฉพาะฉากที่ใช้) → แทน `tone` ใน `rules.home.backdrops` ด้วยภาพ (ฉากที่ภาพยังไม่เข้ามาคงโทนสีเดิม) → ภาพ 390 px ให้เจ้าของเลือก/อนุมัติ

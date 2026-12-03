@@ -475,11 +475,13 @@ export interface HomeRules {
   // The nest (the pet den) stands fixed; the door cells stay free and every free cell stays reachable from them.
   nest: HomeCell & { w: number; h: number }; door: readonly HomeCell[];
   starter: readonly Omit<HomePiece, 'uid'>[];
+  // v76: the room's backdrop (cosmetic, bought once with gold, then free to switch); the first one is the default and free. `tone` is a CSS filter on the plate.
+  backdrops: readonly { id: string; name: string; price: number; tone: string }[];
 }
 // `owned` counts every piece the company has (placed or stored); `placed` is the layout; `next` the next piece uid and
 // `bought` the purchases made (each purchase's ledger receipt). `hero` the hero walking in the home (OD-64) and
 // `recalled` the hatched pets resting in the nest (missing: the starter room, Aegis or the first member, all pets out).
-export interface HomeState { owned: Partial<Record<FurnitureId, number>>; placed: HomePiece[]; next: number; bought: number; hero?: string; recalled?: PetKind[] }
+export interface HomeState { owned: Partial<Record<FurnitureId, number>>; placed: HomePiece[]; next: number; bought: number; hero?: string; recalled?: PetKind[]; backdrop?: string; backdrops?: string[] }
 export const SHOP_ITEMS = ['shard', 'contract', 'gearbox', 'repel'] as const;
 export type ShopItemId = typeof SHOP_ITEMS[number];
 export interface ShopRules {
@@ -647,7 +649,8 @@ export type ProfileEvent =
   // (`serial` the company's expedition count after it, receipt `pet:shards:<serial>`).
   | { type: 'petFed'; kind: PetKind; bags: number; gold: number; shards: number; level: number; exp: number; fed: number }
   | { type: 'furnitureBought'; item: FurnitureId; gold: number; serial: number }
-  | { type: 'homeChanged'; change: 'place' | 'move' | 'store' | 'hero' | 'pet' }
+  | { type: 'backdropBought'; id: string; gold: number; serial: number }
+  | { type: 'homeChanged'; change: 'place' | 'move' | 'store' | 'hero' | 'pet' | 'backdrop' }
   | { type: 'petShards'; shards: number; serial: number }
   | { type: 'wbClaimed'; week: number; id: string; reward: SweepReward; boss?: WbBossId; shards?: number }
   | { type: 'bossCrafted'; uid: number; boss: WbBossId }

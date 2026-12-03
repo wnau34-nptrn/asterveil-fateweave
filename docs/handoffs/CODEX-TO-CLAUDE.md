@@ -3,7 +3,7 @@
 - เจ้าของ: ย้ายทางเข้าบ้านสัตว์เลี้ยงไปที่ประตูเต็นท์ (ตรงธงเต็นท์กลาง) เป็นกรอบประตูสวยๆ มีป้าย ไม่ใช่เบาะฟัก; ต่อมา “มันจะไม่ใช่ห้องสัตว์เลี้ยงแล้ว แต่จะเป็นห้องภายในเต็นท์ ป้ายก็อาจจะเป็นแค่คำว่าทางเข้า” และเลือกชื่อที่ Claude แนะนำ “เต็นท์พัก” (“ตามนั้น”)
 - `#pet-den` เป็นประตูโค้ง SVG ในโค้ด (ไม่มีไฟล์ภาพใหม่) อยู่ใน world ที่ pan ได้; `place()` ใน lobby-ui วางที่จุด (1074, 612) ของภาพ 2400×1000 ด้วย scale เดียวกับ backdrop; ป้าย “ทางเข้า” + badge ไข่; สัตว์ที่เลือกนั่งหน้าประตู
 - ข้อความ UI “บ้านสัตว์เลี้ยง/รังสัตว์เลี้ยง/บ้านของ/เยี่ยมบ้าน…” → “เต็นท์พัก/เต็นท์ของ/เยี่ยมเต็นท์…” (pet-home, game-shell, friends-panel, lobby-ui) id/โค้ด/เซฟไม่เปลี่ยน
-- Brief ART-PET-HOME-004 ด้านในเต็นท์แทน room_bg: [CODEX-TENT-ROOM-TH](CODEX-TENT-ROOM-TH.md) (เขียน prompt แล้ว ยังไม่ส่ง Codex)
+- Brief ART-PET-HOME-005 ด้านในเต็นท์แทน room_bg: [CODEX-TENT-ROOM-TH](CODEX-TENT-ROOM-TH.md) (เขียน prompt แล้ว ยังไม่ส่ง Codex)
 - ทดสอบ: typecheck, lint, vitest 2521 ผ่าน, Playwright pet camp/home/visit/feed/live 11 ผ่าน; ภาพ [pet-door](../validation/pets/pet-door/) เจ้าของยังไม่ได้ดูบนเครื่องจริง
 
 ## 2026-12-03 — PET-HOME H5 ห้องสดเรียลไทม์ (Claude · `claude/pet-home-h5`)
@@ -14,6 +14,11 @@
 - เครื่อง: `ui/home-live-link.ts` + `PetHome` (ป้ายห้องสด ชื่อแฝง ไหลตำแหน่ง แก้ตำแหน่งจากห้อง refresh เมื่อเจ้าของแต่งห้อง); ออฟไลน์ไม่เปลี่ยน ไม่แตะเซฟ (v75)
 - เทสต์: Vitest 2,521 ผ่าน (ใหม่ `tests/home-live.test.ts` 9 เคส: pure + Worker/ห้องผ่าน fake socket ใน `server-fakes.ts`), Playwright `pet-home-live.spec.ts` สองบัญชีเห็นกันเดิน/สัตว์ตรงกัน + spec บ้านเดิมผ่าน, typecheck/lint/build, `wrangler deploy --dry-run` เห็น `HomeRoom`
 - ยังไม่ได้ลองบน Cloudflare จริงสองเครื่อง; ตัวเลข `LIVE` เป็นร่าง [ภาพ 390 px](../validation/pets/pet-home/README_TH.md)
+
+## 2026-12-03 — บ้านสัตว์เลี้ยง: เปลี่ยนฉากหลังห้อง (save v76) (Claude)
+
+- Branch `claude/pet-home-backdrop`: เจ้าของสั่ง “เพิ่มให้สามารถเปลี่ยนฉากหลังได้” → `home.backdrop` (v76, optional), คำสั่ง `homeBackdrop`, `setHomeBackdrop`, 4 ฉากใน `rules.home.backdrops` (เจ้าของสั่งต้องซื้อ: 200 ทอง draft ครั้งเดียว, ledger `home:buy`, คำสั่ง `buyBackdrop`), แผงแต่งห้องมีปุ่มเลือก; ฉากอื่นเป็นโทนสี CSS บนภาพห้องเดียวจนกว่าจะมีภาพจริง (brief ART-PET-HOME-004 ส่งแล้ว: คิว §37).
+- เทสต์: typecheck, lint, vitest ทั้งหมด (2514 ผ่าน; อัปค่า SAVE_VERSION 75→76 ในเทสต์เดิม), Playwright pet-home + pet-home-visit. ไม่แตะกฎการต่อสู้/ตัวเลข. [README](../validation/pets/pet-home/README_TH.md)
 
 ## 2026-12-03 — PET-HOME H4 เยี่ยมบ้านเพื่อน + สมุดเยี่ยม (Claude · `claude/pet-home-h4`)
 

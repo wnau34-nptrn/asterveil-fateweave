@@ -163,7 +163,7 @@ describe('PET-4 world and save', () => {
     expect(withGargoyle.version).toBe(lookup(map.tutorialEncounterId)!.version + 1);
   });
   it('save v72: a v71 battle in progress with a pet restarts from its entry; without a pet it keeps its commands', () => {
-    expect(SAVE_VERSION).toBe(75);
+    expect(SAVE_VERSION).toBe(76);
     const profile = newProfile(map, 1); const run = newExpedition(map, lookup, 9, undefined, true);
     run.battle = { kind: 'random', encounterId: map.tutorialEncounterId, entry: { ...run.hp }, commands: [] };
     const d = battleData(run, map, lookup)!; const s = createBattle(d);
