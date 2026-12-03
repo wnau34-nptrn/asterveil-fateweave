@@ -1,0 +1,37 @@
+{
+ "tolerance": 0.12,
+ "minInliers": 12,
+ "report": {
+  "toma-victory": [
+   {
+    "frame": 0,
+    "height": 460,
+    "scale": 1.0,
+    "inliers": 2627,
+    "idle": true,
+    "status": "idle"
+   },
+   {
+    "frame": 1,
+    "height": 520,
+    "scale": 1.097,
+    "inliers": 438,
+    "status": "ok"
+   },
+   {
+    "frame": 2,
+    "height": 543,
+    "scale": 1.0,
+    "inliers": 274,
+    "status": "ok"
+   },
+   {
+    "frame": 3,
+    "height": 513,
+    "scale": 1.084,
+    "inliers": 308,
+    "status": "ok"
+   }
+  ]
+ }
+}

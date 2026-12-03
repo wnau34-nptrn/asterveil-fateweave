@@ -1,0 +1,1697 @@
+{
+  "mira": {
+    "status": "pass",
+    "review": "Fist clears the hood in the held pose. Bow keeps its seed position and angle.",
+    "canvas": [
+      768,
+      768
+    ],
+    "seedOffset": [
+      128,
+      256
+    ],
+    "seed": "incoming/ART-UNIT-ANIMATION-A4-001/heroes/seeds/mira-seed.png",
+    "seedSha256": "c0dfe376ceb6d507e915322c26a2f353b0c48e1c89a4ccadc1a67178d3d1451a",
+    "groundRow": 752,
+    "scale": 0.6790123456790124,
+    "runtime": "Play once and hold frame 6",
+    "selectedRaw": "mira-keys-b.png",
+    "selectedTweenRaw": "mira-inbetweens.png",
+    "visibleChange": {
+      "thresholdPx": 69.0,
+      "heldHandDistancePx": {
+        "fist": 278.63
+      },
+      "heldPropGripDistancePx": {},
+      "headTiltDegrees": -7.51
+    },
+    "noPopRatio": 0.0502,
+    "noPopRatioByHand": {
+      "fist": 0.0502
+    },
+    "frames": [
+      {
+        "path": "cells/mira-victory/000.png",
+        "headWidth": 110,
+        "figureHeight": 460,
+        "headDeltaPercent": 0,
+        "motion": {
+          "hands": {
+            "fist": [
+              383.0,
+              533.0
+            ]
+          },
+          "handDistancePx": {
+            "fist": 0.0
+          },
+          "propGripDistancePx": {
+            "bow": 0.0
+          },
+          "eyeLine": [
+            [
+              406,
+              402
+            ],
+            [
+              442,
+              414
+            ]
+          ],
+          "headTiltDegrees": 0.0
+        },
+        "props": {
+          "bow": {
+            "anchor": [
+              538,
+              556
+            ],
+            "angleDegrees": 0,
+            "spanPx": 362.49,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 460,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          19,
+          0
+        ]
+      },
+      {
+        "path": "cells/mira-victory/001.png",
+        "headWidth": 112.04,
+        "figureHeight": 470,
+        "motion": {
+          "hands": {
+            "fist": [
+              389.84,
+              521.01
+            ]
+          },
+          "handDistancePx": {
+            "fist": 13.8
+          },
+          "propGripDistancePx": {
+            "bow": 0.0
+          },
+          "eyeLine": [
+            [
+              410.21,
+              392.0
+            ],
+            [
+              448.91,
+              395.4
+            ]
+          ],
+          "headTiltDegrees": -13.41
+        },
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": 1.85,
+        "props": {
+          "bow": {
+            "anchor": [
+              538.0,
+              556.0
+            ],
+            "angleDegrees": 0,
+            "spanPx": 362.49,
+            "scale": 1,
+            "deltaPercent": 0,
+            "opaqueBounds": [
+              479,
+              322,
+              599,
+              683
+            ]
+          }
+        },
+        "compositeHeight": 470,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          30,
+          0
+        ]
+      },
+      {
+        "path": "cells/mira-victory/002.png",
+        "headWidth": 112.04,
+        "figureHeight": 467,
+        "motion": {
+          "hands": {
+            "fist": [
+              334.65,
+              364.77
+            ]
+          },
+          "handDistancePx": {
+            "fist": 175.04
+          },
+          "propGripDistancePx": {
+            "bow": 0.0
+          },
+          "eyeLine": [
+            [
+              415.46,
+              392.6
+            ],
+            [
+              452.12,
+              396.68
+            ]
+          ],
+          "headTiltDegrees": -12.08
+        },
+        "headWidthBasis": "drawn in-between landmarks",
+        "headDeltaPercent": 1.85,
+        "props": {
+          "bow": {
+            "anchor": [
+              538.0,
+              556.0
+            ],
+            "angleDegrees": 0,
+            "spanPx": 362.49,
+            "scale": 1,
+            "deltaPercent": 0,
+            "opaqueBounds": [
+              479,
+              322,
+              599,
+              683
+            ]
+          }
+        },
+        "compositeHeight": 467,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          4,
+          0
+        ]
+      },
+      {
+        "path": "cells/mira-victory/003.png",
+        "headWidth": 111.36,
+        "figureHeight": 493,
+        "motion": {
+          "hands": {
+            "fist": [
+              293.59,
+              273.26
+            ]
+          },
+          "handDistancePx": {
+            "fist": 274.7
+          },
+          "propGripDistancePx": {
+            "bow": 0.0
+          },
+          "eyeLine": [
+            [
+              398.16,
+              382.58
+            ],
+            [
+              435.51,
+              386.65
+            ]
+          ],
+          "headTiltDegrees": -12.22
+        },
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": 1.23,
+        "props": {
+          "bow": {
+            "anchor": [
+              538.0,
+              556.0
+            ],
+            "angleDegrees": 0,
+            "spanPx": 362.49,
+            "scale": 1,
+            "deltaPercent": 0,
+            "opaqueBounds": [
+              479,
+              322,
+              599,
+              683
+            ]
+          }
+        },
+        "compositeHeight": 493,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          30,
+          0
+        ]
+      },
+      {
+        "path": "cells/mira-victory/004.png",
+        "headWidth": 110.68,
+        "figureHeight": 494,
+        "motion": {
+          "hands": {
+            "fist": [
+              287.88,
+              273.26
+            ]
+          },
+          "handDistancePx": {
+            "fist": 276.61
+          },
+          "propGripDistancePx": {
+            "bow": 0.0
+          },
+          "eyeLine": [
+            [
+              396.86,
+              383.6
+            ],
+            [
+              434.88,
+              389.37
+            ]
+          ],
+          "headTiltDegrees": -9.81
+        },
+        "headWidthBasis": "interpolated neighboring landmarks",
+        "headDeltaPercent": 0.62,
+        "props": {
+          "bow": {
+            "anchor": [
+              538.0,
+              556.0
+            ],
+            "angleDegrees": 0,
+            "spanPx": 362.49,
+            "scale": 1,
+            "deltaPercent": 0,
+            "opaqueBounds": [
+              479,
+              322,
+              599,
+              683
+            ]
+          }
+        },
+        "compositeHeight": 494,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          29,
+          0
+        ]
+      },
+      {
+        "path": "cells/mira-victory/005.png",
+        "headWidth": 110.0,
+        "figureHeight": 494,
+        "motion": {
+          "hands": {
+            "fist": [
+              282.16,
+              273.26
+            ]
+          },
+          "handDistancePx": {
+            "fist": 278.63
+          },
+          "propGripDistancePx": {
+            "bow": 0.0
+          },
+          "eyeLine": [
+            [
+              395.56,
+              384.62
+            ],
+            [
+              434.26,
+              392.09
+            ]
+          ],
+          "headTiltDegrees": -7.51
+        },
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": 0.0,
+        "props": {
+          "bow": {
+            "anchor": [
+              538.0,
+              556.0
+            ],
+            "angleDegrees": 0,
+            "spanPx": 362.49,
+            "scale": 1,
+            "deltaPercent": 0,
+            "opaqueBounds": [
+              479,
+              322,
+              599,
+              683
+            ]
+          }
+        },
+        "compositeHeight": 494,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          27,
+          15
+        ]
+      }
+    ]
+  },
+  "toma": {
+    "status": "pass",
+    "review": "Flask clears the crown in peak and settles with its top near the eye line. The free thumb is raised in front of the apron, above the satchel.",
+    "canvas": [
+      768,
+      768
+    ],
+    "seedOffset": [
+      128,
+      256
+    ],
+    "seed": "incoming/ART-UNIT-ANIMATION-A4-001/heroes/seeds/toma-seed.png",
+    "seedSha256": "39edb773bacfd7a2e5335b8a204ad2157b8007b1b8655883860b8ccbd82cdc8e",
+    "groundRow": 752,
+    "scale": 0.6857142857142857,
+    "runtime": "Play once and hold frame 6",
+    "selectedRaw": "toma-keys-b.png",
+    "selectedTweenRaw": "toma-inbetweens.png",
+    "visibleChange": {
+      "thresholdPx": 69.0,
+      "heldHandDistancePx": {
+        "thumb": 100.77,
+        "flaskHand": 71.17
+      },
+      "heldPropGripDistancePx": {
+        "flask": 70.79
+      },
+      "headTiltDegrees": -10.74
+    },
+    "noPopRatio": 0.246,
+    "noPopRatioByHand": {
+      "thumb": 0.0744,
+      "flaskHand": 0.246
+    },
+    "frames": [
+      {
+        "path": "cells/toma-victory/000.png",
+        "headWidth": 120,
+        "figureHeight": 460,
+        "headDeltaPercent": 0,
+        "motion": {
+          "hands": {
+            "thumb": [
+              357.0,
+              521.0
+            ],
+            "flaskHand": [
+              521.0,
+              407.0
+            ]
+          },
+          "handDistancePx": {
+            "thumb": 0.0,
+            "flaskHand": 0.0
+          },
+          "propGripDistancePx": {
+            "flask": 0.0
+          },
+          "eyeLine": [
+            [
+              381,
+              416
+            ],
+            [
+              418,
+              409
+            ]
+          ],
+          "headTiltDegrees": 0.0
+        },
+        "props": {
+          "flask": {
+            "anchor": [
+              520,
+              407
+            ],
+            "angleDegrees": 0,
+            "spanPx": 127.91,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 460,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          26,
+          0
+        ]
+      },
+      {
+        "path": "cells/toma-victory/001.png",
+        "headWidth": 120.69,
+        "figureHeight": 520,
+        "motion": {
+          "hands": {
+            "thumb": [
+              362.17,
+              525.8
+            ],
+            "flaskHand": [
+              523.31,
+              371.51
+            ]
+          },
+          "handDistancePx": {
+            "thumb": 7.05,
+            "flaskHand": 35.57
+          },
+          "propGripDistancePx": {
+            "flask": 36.32
+          },
+          "eyeLine": [
+            [
+              382.74,
+              368.09
+            ],
+            [
+              423.89,
+              354.37
+            ]
+          ],
+          "headTiltDegrees": -7.73
+        },
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": 0.57,
+        "props": {
+          "flask": {
+            "anchor": [
+              523.31,
+              370.83
+            ],
+            "angleDegrees": 0.0,
+            "spanPx": 127.91,
+            "scale": 1,
+            "deltaPercent": 0,
+            "opaqueBounds": [
+              462,
+              314,
+              540,
+              441
+            ]
+          }
+        },
+        "compositeHeight": 520,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          26,
+          0
+        ]
+      },
+      {
+        "path": "cells/toma-victory/002.png",
+        "headWidth": 121.37,
+        "figureHeight": 519,
+        "motion": {
+          "hands": {
+            "thumb": [
+              359.54,
+              468.51
+            ],
+            "flaskHand": [
+              496.69,
+              305.31
+            ]
+          },
+          "handDistancePx": {
+            "thumb": 52.55,
+            "flaskHand": 104.56
+          },
+          "propGripDistancePx": {
+            "flask": 104.33
+          },
+          "eyeLine": [
+            [
+              376.69,
+              367.71
+            ],
+            [
+              418.51,
+              355.37
+            ]
+          ],
+          "headTiltDegrees": -5.73
+        },
+        "headWidthBasis": "drawn in-between landmarks",
+        "headDeltaPercent": 1.14,
+        "props": {
+          "flask": {
+            "anchor": [
+              496.69,
+              305.31
+            ],
+            "angleDegrees": -1,
+            "spanPx": 127.91,
+            "scale": 1,
+            "deltaPercent": 0,
+            "opaqueBounds": [
+              435,
+              249,
+              513,
+              376
+            ]
+          }
+        },
+        "compositeHeight": 519,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          9,
+          0
+        ]
+      },
+      {
+        "path": "cells/toma-victory/003.png",
+        "headWidth": 123.43,
+        "figureHeight": 518,
+        "motion": {
+          "hands": {
+            "thumb": [
+              334.23,
+              429.06
+            ],
+            "flaskHand": [
+              476.86,
+              269.29
+            ]
+          },
+          "handDistancePx": {
+            "thumb": 94.72,
+            "flaskHand": 144.61
+          },
+          "propGripDistancePx": {
+            "flask": 144.31
+          },
+          "eyeLine": [
+            [
+              341.77,
+              348.83
+            ],
+            [
+              381.54,
+              326.89
+            ]
+          ],
+          "headTiltDegrees": -18.17
+        },
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": 2.86,
+        "props": {
+          "flask": {
+            "anchor": [
+              476.86,
+              269.29
+            ],
+            "angleDegrees": -2.0,
+            "spanPx": 127.91,
+            "scale": 1,
+            "deltaPercent": 0,
+            "opaqueBounds": [
+              416,
+              213,
+              492,
+              340
+            ]
+          }
+        },
+        "compositeHeight": 540,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          28,
+          0
+        ]
+      },
+      {
+        "path": "cells/toma-victory/004.png",
+        "headWidth": 122.06,
+        "figureHeight": 518,
+        "motion": {
+          "hands": {
+            "thumb": [
+              332.09,
+              435.23
+            ],
+            "flaskHand": [
+              457.57,
+              355.0
+            ]
+          },
+          "handDistancePx": {
+            "thumb": 89.31,
+            "flaskHand": 82.02
+          },
+          "propGripDistancePx": {
+            "flask": 81.25
+          },
+          "eyeLine": [
+            [
+              333.46,
+              356.37
+            ],
+            [
+              378.71,
+              341.29
+            ]
+          ],
+          "headTiltDegrees": -7.72
+        },
+        "headWidthBasis": "drawn in-between landmarks",
+        "headDeltaPercent": 1.71,
+        "props": {
+          "flask": {
+            "anchor": [
+              457.57,
+              355.0
+            ],
+            "angleDegrees": -1,
+            "spanPx": 127.91,
+            "scale": 1,
+            "deltaPercent": 0,
+            "opaqueBounds": [
+              396,
+              299,
+              473,
+              426
+            ]
+          }
+        },
+        "compositeHeight": 518,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          7,
+          0
+        ]
+      },
+      {
+        "path": "cells/toma-victory/005.png",
+        "headWidth": 120.0,
+        "figureHeight": 511,
+        "motion": {
+          "hands": {
+            "thumb": [
+              333.43,
+              423.03
+            ],
+            "flaskHand": [
+              452.74,
+              427.14
+            ]
+          },
+          "handDistancePx": {
+            "thumb": 100.77,
+            "flaskHand": 71.17
+          },
+          "propGripDistancePx": {
+            "flask": 70.79
+          },
+          "eyeLine": [
+            [
+              342.34,
+              368.86
+            ],
+            [
+              380.74,
+              353.77
+            ]
+          ],
+          "headTiltDegrees": -10.74
+        },
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": 0.0,
+        "props": {
+          "flask": {
+            "anchor": [
+              450.0,
+              417.54
+            ],
+            "angleDegrees": 0.0,
+            "spanPx": 127.91,
+            "scale": 1,
+            "deltaPercent": 0,
+            "opaqueBounds": [
+              388,
+              361,
+              467,
+              488
+            ]
+          }
+        },
+        "compositeHeight": 511,
+        "ground": 752,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          30,
+          6
+        ]
+      }
+    ]
+  },
+  "corin": {
+    "status": "pass",
+    "review": "Fist retracts from the punch, first touches the palm in frame 3, and stays at the chest. Eyes and smile remain visible through the bow. Beads hang outside the palm.",
+    "canvas": [
+      768,
+      768
+    ],
+    "seedOffset": [
+      128,
+      256
+    ],
+    "seed": "incoming/ART-UNIT-ANIMATION-A7-001/saints/metta/seeds/metta.png",
+    "seedSha256": "62126d7f84767d640e41a96515df67774fd153221fc43ad16c75e410f6b26fd2",
+    "groundRow": 751,
+    "scale": 0.7078651685393258,
+    "runtime": "Play once and hold frame 6",
+    "selectedRaw": "corin-keys-b.png",
+    "selectedTweenRaw": "corin-inbetweens.png",
+    "visibleChange": {
+      "thresholdPx": 68.7,
+      "heldHandDistancePx": {
+        "fist": 131.92,
+        "palm": 105.43
+      },
+      "heldPropGripDistancePx": {
+        "beads": 92.12
+      },
+      "headTiltDegrees": -8.6
+    },
+    "noPopRatio": 0.3061,
+    "noPopRatioByHand": {
+      "fist": 0.184,
+      "palm": 0.3061
+    },
+    "frames": [
+      {
+        "path": "cells/corin-victory/000.png",
+        "headWidth": 126,
+        "figureHeight": 458,
+        "headDeltaPercent": 0,
+        "motion": {
+          "hands": {
+            "fist": [
+              276.0,
+              479.0
+            ],
+            "palm": [
+              518.0,
+              537.0
+            ]
+          },
+          "handDistancePx": {
+            "fist": 0.0,
+            "palm": 0.0
+          },
+          "propGripDistancePx": {
+            "beads": 0.0
+          },
+          "eyeLine": [
+            [
+              417,
+              416
+            ],
+            [
+              457,
+              430
+            ]
+          ],
+          "headTiltDegrees": 0.0
+        },
+        "props": {
+          "beads": {
+            "anchor": [
+              519,
+              531
+            ],
+            "angleDegrees": 0,
+            "spanPx": 131.97,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 458,
+        "ground": 751,
+        "edgePixels": 0,
+        "magentaPixels": 6,
+        "opaqueGroundPixelsL_R": [
+          33,
+          0
+        ]
+      },
+      {
+        "path": "cells/corin-victory/001.png",
+        "headWidth": 127.42,
+        "figureHeight": 491,
+        "motion": {
+          "hands": {
+            "fist": [
+              271.58,
+              457.79
+            ],
+            "palm": [
+              492.44,
+              556.89
+            ]
+          },
+          "handDistancePx": {
+            "fist": 21.67,
+            "palm": 32.39
+          },
+          "propGripDistancePx": {
+            "beads": 26.31
+          },
+          "eyeLine": [
+            [
+              432.98,
+              386.29
+            ],
+            [
+              470.49,
+              400.45
+            ]
+          ],
+          "headTiltDegrees": 1.39
+        },
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": 1.12,
+        "props": {
+          "beads": {
+            "anchor": [
+              503.06,
+              551.93
+            ],
+            "angleDegrees": 0.0,
+            "spanPx": 131.97,
+            "scale": 1,
+            "deltaPercent": 0,
+            "opaqueBounds": [
+              464,
+              538,
+              544,
+              669
+            ]
+          }
+        },
+        "compositeHeight": 491,
+        "ground": 751,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          32,
+          0
+        ]
+      },
+      {
+        "path": "cells/corin-victory/002.png",
+        "headWidth": 127.42,
+        "figureHeight": 488,
+        "motion": {
+          "hands": {
+            "fist": [
+              415.87,
+              477.07
+            ],
+            "palm": [
+              457.63,
+              491.22
+            ]
+          },
+          "handDistancePx": {
+            "fist": 139.88,
+            "palm": 75.77
+          },
+          "propGripDistancePx": {
+            "beads": 73.72
+          },
+          "eyeLine": [
+            [
+              428.61,
+              387.88
+            ],
+            [
+              467.54,
+              401.33
+            ]
+          ],
+          "headTiltDegrees": -0.23
+        },
+        "headWidthBasis": "drawn in-between landmarks",
+        "headDeltaPercent": 1.12,
+        "props": {
+          "beads": {
+            "anchor": [
+              458.34,
+              489.1
+            ],
+            "angleDegrees": -5,
+            "spanPx": 131.97,
+            "scale": 1,
+            "deltaPercent": 0,
+            "opaqueBounds": [
+              426,
+              475,
+              508,
+              605
+            ]
+          }
+        },
+        "compositeHeight": 488,
+        "ground": 751,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          1,
+          0
+        ]
+      },
+      {
+        "path": "cells/corin-victory/003.png",
+        "headWidth": 128.12,
+        "figureHeight": 488,
+        "motion": {
+          "hands": {
+            "fist": [
+              393.58,
+              472.11
+            ],
+            "palm": [
+              419.78,
+              497.6
+            ]
+          },
+          "handDistancePx": {
+            "fist": 117.78,
+            "palm": 105.83
+          },
+          "propGripDistancePx": {
+            "beads": 91.99
+          },
+          "eyeLine": [
+            [
+              411.99,
+              406.28
+            ],
+            [
+              458.0,
+              418.31
+            ]
+          ],
+          "headTiltDegrees": -4.64
+        },
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": 1.69,
+        "props": {
+          "beads": {
+            "anchor": [
+              436.06,
+              491.22
+            ],
+            "angleDegrees": -8.0,
+            "spanPx": 131.97,
+            "scale": 1,
+            "deltaPercent": 0,
+            "opaqueBounds": [
+              407,
+              477,
+              491,
+              605
+            ]
+          }
+        },
+        "compositeHeight": 488,
+        "ground": 751,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          37,
+          0
+        ]
+      },
+      {
+        "path": "cells/corin-victory/004.png",
+        "headWidth": 126.0,
+        "figureHeight": 493,
+        "motion": {
+          "hands": {
+            "fist": [
+              402.83,
+              474.9
+            ],
+            "palm": [
+              451.67,
+              487.64
+            ]
+          },
+          "handDistancePx": {
+            "fist": 126.9,
+            "palm": 82.68
+          },
+          "propGripDistancePx": {
+            "beads": 80.66
+          },
+          "eyeLine": [
+            [
+              421.24,
+              382.88
+            ],
+            [
+              459.46,
+              397.74
+            ]
+          ],
+          "headTiltDegrees": 1.96
+        },
+        "headWidthBasis": "drawn in-between landmarks",
+        "headDeltaPercent": -0.0,
+        "props": {
+          "beads": {
+            "anchor": [
+              452.38,
+              485.52
+            ],
+            "angleDegrees": -6,
+            "spanPx": 131.97,
+            "scale": 1,
+            "deltaPercent": 0,
+            "opaqueBounds": [
+              421,
+              471,
+              504,
+              600
+            ]
+          }
+        },
+        "compositeHeight": 493,
+        "ground": 751,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          2,
+          0
+        ]
+      },
+      {
+        "path": "cells/corin-victory/005.png",
+        "headWidth": 126.0,
+        "figureHeight": 493,
+        "motion": {
+          "hands": {
+            "fist": [
+              407.66,
+              470.65
+            ],
+            "palm": [
+              421.11,
+              495.43
+            ]
+          },
+          "handDistancePx": {
+            "fist": 131.92,
+            "palm": 105.43
+          },
+          "propGripDistancePx": {
+            "beads": 92.12
+          },
+          "eyeLine": [
+            [
+              408.37,
+              370.13
+            ],
+            [
+              445.89,
+              377.21
+            ]
+          ],
+          "headTiltDegrees": -8.6
+        },
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": -0.0,
+        "props": {
+          "beads": {
+            "anchor": [
+              438.1,
+              486.93
+            ],
+            "angleDegrees": -8.0,
+            "spanPx": 131.97,
+            "scale": 1,
+            "deltaPercent": 0,
+            "opaqueBounds": [
+              409,
+              473,
+              493,
+              601
+            ]
+          }
+        },
+        "compositeHeight": 493,
+        "ground": 751,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          35,
+          24
+        ]
+      }
+    ]
+  },
+  "cerise": {
+    "status": "pass",
+    "review": "Fans rise into a wide V, remain high in held, and keep clear silhouettes away from the ribbons.",
+    "canvas": [
+      768,
+      768
+    ],
+    "seedOffset": [
+      128,
+      256
+    ],
+    "seed": "incoming/ART-UNIT-ANIMATION-A7-002/seeds/lalin.png",
+    "seedSha256": "3fc6f8259ca286dc11d2952c05a19518896d9cb56ea4a361d4c11c9fffccbeb6",
+    "groundRow": 750,
+    "scale": 0.6824324324324325,
+    "runtime": "Play once and hold frame 6",
+    "selectedRaw": "cerise-keys-b.png",
+    "selectedTweenRaw": "cerise-inbetweens.png",
+    "visibleChange": {
+      "thresholdPx": 68.55,
+      "heldHandDistancePx": {
+        "fanLeft": 70.03,
+        "fanRight": 134.87
+      },
+      "heldPropGripDistancePx": {
+        "fan-left": 70.03,
+        "fan-right": 134.87
+      },
+      "headTiltDegrees": -8.61
+    },
+    "noPopRatio": 0.285,
+    "noPopRatioByHand": {
+      "fanLeft": 0.285,
+      "fanRight": 0.0299
+    },
+    "frames": [
+      {
+        "path": "cells/cerise-victory/000.png",
+        "headWidth": 101,
+        "figureHeight": 457,
+        "headDeltaPercent": 0,
+        "motion": {
+          "hands": {
+            "fanLeft": [
+              265.0,
+              410.0
+            ],
+            "fanRight": [
+              510.0,
+              535.0
+            ]
+          },
+          "handDistancePx": {
+            "fanLeft": 0.0,
+            "fanRight": 0.0
+          },
+          "propGripDistancePx": {
+            "fan-left": 0.0,
+            "fan-right": 0.0
+          },
+          "eyeLine": [
+            [
+              395,
+              391
+            ],
+            [
+              427,
+              406
+            ]
+          ],
+          "headTiltDegrees": 0.0
+        },
+        "props": {
+          "fan-left": {
+            "anchor": [
+              265,
+              410
+            ],
+            "angleDegrees": 0,
+            "spanPx": 152.16,
+            "scale": 1,
+            "deltaPercent": 0
+          },
+          "fan-right": {
+            "anchor": [
+              510,
+              535
+            ],
+            "angleDegrees": 0,
+            "spanPx": 144.92,
+            "scale": 1,
+            "deltaPercent": 0
+          }
+        },
+        "compositeHeight": 457,
+        "ground": 750,
+        "edgePixels": 0,
+        "magentaPixels": 11,
+        "opaqueGroundPixelsL_R": [
+          19,
+          0
+        ]
+      },
+      {
+        "path": "cells/cerise-victory/001.png",
+        "headWidth": 103.05,
+        "figureHeight": 431,
+        "motion": {
+          "hands": {
+            "fanLeft": [
+              286.05,
+              419.64
+            ],
+            "fanRight": [
+              511.93,
+              540.43
+            ]
+          },
+          "handDistancePx": {
+            "fanLeft": 23.15,
+            "fanRight": 5.76
+          },
+          "propGripDistancePx": {
+            "fan-left": 23.15,
+            "fan-right": 5.76
+          },
+          "eyeLine": [
+            [
+              398.65,
+              399.84
+            ],
+            [
+              429.36,
+              412.81
+            ]
+          ],
+          "headTiltDegrees": -2.22
+        },
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": 2.03,
+        "props": {
+          "fan-left": {
+            "anchor": [
+              286.05,
+              419.64
+            ],
+            "angleDegrees": 0.0,
+            "spanPx": 152.16,
+            "scale": 1,
+            "deltaPercent": 0,
+            "opaqueBounds": [
+              204,
+              334,
+              318,
+              498
+            ]
+          },
+          "fan-right": {
+            "anchor": [
+              511.93,
+              540.43
+            ],
+            "angleDegrees": 0.0,
+            "spanPx": 144.92,
+            "scale": 1,
+            "deltaPercent": 0,
+            "opaqueBounds": [
+              490,
+              497,
+              614,
+              628
+            ]
+          }
+        },
+        "compositeHeight": 431,
+        "ground": 750,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          10,
+          0
+        ]
+      },
+      {
+        "path": "cells/cerise-victory/002.png",
+        "headWidth": 102.36,
+        "figureHeight": 433,
+        "motion": {
+          "hands": {
+            "fanLeft": [
+              252.15,
+              392.39
+            ],
+            "fanRight": [
+              513.52,
+              464.04
+            ]
+          },
+          "handDistancePx": {
+            "fanLeft": 21.8,
+            "fanRight": 71.05
+          },
+          "propGripDistancePx": {
+            "fan-left": 21.8,
+            "fan-right": 71.05
+          },
+          "eyeLine": [
+            [
+              394.78,
+              397.84
+            ],
+            [
+              426.17,
+              408.08
+            ]
+          ],
+          "headTiltDegrees": -7.05
+        },
+        "headWidthBasis": "drawn in-between landmarks",
+        "headDeltaPercent": 1.35,
+        "props": {
+          "fan-left": {
+            "anchor": [
+              252.15,
+              392.39
+            ],
+            "angleDegrees": -4,
+            "spanPx": 152.16,
+            "scale": 1,
+            "deltaPercent": 0,
+            "opaqueBounds": [
+              171,
+              306,
+              279,
+              472
+            ]
+          },
+          "fan-right": {
+            "anchor": [
+              513.52,
+              464.04
+            ],
+            "angleDegrees": -42,
+            "spanPx": 144.92,
+            "scale": 1,
+            "deltaPercent": 0,
+            "opaqueBounds": [
+              511,
+              373,
+              612,
+              522
+            ]
+          }
+        },
+        "compositeHeight": 445,
+        "ground": 750,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          8,
+          0
+        ]
+      },
+      {
+        "path": "cells/cerise-victory/003.png",
+        "headWidth": 102.36,
+        "figureHeight": 443,
+        "motion": {
+          "hands": {
+            "fanLeft": [
+              220.36,
+              342.12
+            ],
+            "fanRight": [
+              498.11,
+              342.8
+            ]
+          },
+          "handDistancePx": {
+            "fanLeft": 81.24,
+            "fanRight": 192.57
+          },
+          "propGripDistancePx": {
+            "fan-left": 81.24,
+            "fan-right": 192.57
+          },
+          "eyeLine": [
+            [
+              365.03,
+              387.16
+            ],
+            [
+              399.84,
+              396.72
+            ]
+          ],
+          "headTiltDegrees": -9.76
+        },
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": 1.35,
+        "props": {
+          "fan-left": {
+            "anchor": [
+              220.36,
+              342.12
+            ],
+            "angleDegrees": -4.0,
+            "spanPx": 152.16,
+            "scale": 1,
+            "deltaPercent": 0,
+            "opaqueBounds": [
+              139,
+              255,
+              247,
+              422
+            ]
+          },
+          "fan-right": {
+            "anchor": [
+              498.11,
+              342.8
+            ],
+            "angleDegrees": -76.0,
+            "spanPx": 144.92,
+            "scale": 1,
+            "deltaPercent": 0,
+            "opaqueBounds": [
+              477,
+              241,
+              591,
+              377
+            ]
+          }
+        },
+        "compositeHeight": 510,
+        "ground": 750,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          13,
+          0
+        ]
+      },
+      {
+        "path": "cells/cerise-victory/004.png",
+        "headWidth": 101.68,
+        "figureHeight": 437,
+        "motion": {
+          "hands": {
+            "fanLeft": [
+              211.04,
+              350.17
+            ],
+            "fanRight": [
+              481.28,
+              404.76
+            ]
+          },
+          "handDistancePx": {
+            "fanLeft": 80.57,
+            "fanRight": 133.37
+          },
+          "propGripDistancePx": {
+            "fan-left": 80.57,
+            "fan-right": 133.37
+          },
+          "eyeLine": [
+            [
+              359.81,
+              392.48
+            ],
+            [
+              394.61,
+              402.72
+            ]
+          ],
+          "headTiltDegrees": -8.72
+        },
+        "headWidthBasis": "drawn in-between landmarks",
+        "headDeltaPercent": 0.68,
+        "props": {
+          "fan-left": {
+            "anchor": [
+              211.04,
+              350.17
+            ],
+            "angleDegrees": -6,
+            "spanPx": 152.16,
+            "scale": 1,
+            "deltaPercent": 0,
+            "opaqueBounds": [
+              130,
+              263,
+              235,
+              430
+            ]
+          },
+          "fan-right": {
+            "anchor": [
+              481.28,
+              404.76
+            ],
+            "angleDegrees": -75,
+            "spanPx": 144.92,
+            "scale": 1,
+            "deltaPercent": 0,
+            "opaqueBounds": [
+              462,
+              303,
+              575,
+              440
+            ]
+          }
+        },
+        "compositeHeight": 488,
+        "ground": 750,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          4,
+          0
+        ]
+      },
+      {
+        "path": "cells/cerise-victory/005.png",
+        "headWidth": 101.0,
+        "figureHeight": 436,
+        "motion": {
+          "hands": {
+            "fanLeft": [
+              207.32,
+              370.28
+            ],
+            "fanRight": [
+              471.43,
+              405.76
+            ]
+          },
+          "handDistancePx": {
+            "fanLeft": 70.03,
+            "fanRight": 134.87
+          },
+          "propGripDistancePx": {
+            "fan-left": 70.03,
+            "fan-right": 134.87
+          },
+          "eyeLine": [
+            [
+              351.32,
+              394.84
+            ],
+            [
+              388.17,
+              405.76
+            ]
+          ],
+          "headTiltDegrees": -8.61
+        },
+        "headWidthBasis": "key landmarks",
+        "headDeltaPercent": 0.0,
+        "props": {
+          "fan-left": {
+            "anchor": [
+              207.32,
+              370.28
+            ],
+            "angleDegrees": -8.0,
+            "spanPx": 152.16,
+            "scale": 1,
+            "deltaPercent": 0,
+            "opaqueBounds": [
+              126,
+              282,
+              228,
+              451
+            ]
+          },
+          "fan-right": {
+            "anchor": [
+              471.43,
+              405.76
+            ],
+            "angleDegrees": -78.0,
+            "spanPx": 144.92,
+            "scale": 1,
+            "deltaPercent": 0,
+            "opaqueBounds": [
+              447,
+              303,
+              564,
+              439
+            ]
+          }
+        },
+        "compositeHeight": 469,
+        "ground": 750,
+        "edgePixels": 0,
+        "magentaPixels": 0,
+        "opaqueGroundPixelsL_R": [
+          6,
+          15
+        ]
+      }
+    ]
+  }
+}

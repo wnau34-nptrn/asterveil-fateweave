@@ -1,0 +1,805 @@
+{
+  "mira": {
+    "plate": "mira-keys-b.png",
+    "seedHeadWidth": 110,
+    "poses": [
+      {
+        "headWidth": 165,
+        "rootX": [
+          358,
+          415
+        ],
+        "eyes": [
+          [
+            351,
+            277
+          ],
+          [
+            408,
+            282
+          ]
+        ],
+        "hands": {
+          "fist": [
+            321,
+            467
+          ]
+        },
+        "props": {
+          "bow": [
+            537,
+            510,
+            0
+          ]
+        }
+      },
+      {
+        "headWidth": 164,
+        "rootX": [
+          331,
+          415
+        ],
+        "eyes": [
+          [
+            306,
+            262
+          ],
+          [
+            361,
+            268
+          ]
+        ],
+        "hands": {
+          "fist": [
+            152,
+            101
+          ]
+        },
+        "props": {
+          "bow": [
+            512,
+            511,
+            0
+          ]
+        }
+      },
+      {
+        "headWidth": 162,
+        "rootX": [
+          338,
+          415
+        ],
+        "eyes": [
+          [
+            309,
+            265
+          ],
+          [
+            366,
+            276
+          ]
+        ],
+        "hands": {
+          "fist": [
+            142,
+            101
+          ]
+        },
+        "props": {
+          "bow": [
+            505,
+            511,
+            0
+          ]
+        }
+      }
+    ],
+    "seed": "incoming/ART-UNIT-ANIMATION-A4-001/heroes/seeds/mira-seed.png",
+    "status": "pass",
+    "review": "Fist clears the hood in the held pose. Bow keeps its seed position and angle.",
+    "hashPrefix": "c0dfe376ceb6d507",
+    "seedEyes": [
+      [
+        278,
+        146
+      ],
+      [
+        314,
+        158
+      ]
+    ],
+    "seedHands": {
+      "fist": [
+        255,
+        277
+      ]
+    },
+    "movingProps": [],
+    "tweenPlate": "mira-inbetweens.png",
+    "tweenCalibrationWidth": 162,
+    "tweenPoses": [
+      {
+        "headWidth": 165,
+        "rootX": [
+          353,
+          415
+        ],
+        "eyes": [
+          [
+            354,
+            276
+          ],
+          [
+            408,
+            282
+          ]
+        ],
+        "hands": {
+          "fist": [
+            235,
+            235
+          ]
+        },
+        "props": {
+          "bow": [
+            538,
+            513,
+            0
+          ]
+        }
+      },
+      null
+    ]
+  },
+  "toma": {
+    "plate": "toma-keys-b.png",
+    "seedHeadWidth": 120,
+    "poses": [
+      {
+        "headWidth": 176,
+        "rootX": [
+          310,
+          390
+        ],
+        "eyes": [
+          [
+            299,
+            256
+          ],
+          [
+            359,
+            236
+          ]
+        ],
+        "hands": {
+          "thumb": [
+            269,
+            486
+          ],
+          "flaskHand": [
+            504,
+            261
+          ]
+        },
+        "props": {
+          "flask": [
+            504,
+            260,
+            0
+          ]
+        }
+      },
+      {
+        "headWidth": 180,
+        "rootX": [
+          306,
+          375
+        ],
+        "eyes": [
+          [
+            258,
+            227
+          ],
+          [
+            316,
+            195
+          ]
+        ],
+        "hands": {
+          "thumb": [
+            247,
+            344
+          ],
+          "flaskHand": [
+            455,
+            111
+          ]
+        },
+        "props": {
+          "flask": [
+            455,
+            111,
+            -2
+          ]
+        }
+      },
+      {
+        "headWidth": 175,
+        "rootX": [
+          299,
+          357
+        ],
+        "eyes": [
+          [
+            278,
+            257
+          ],
+          [
+            334,
+            235
+          ]
+        ],
+        "hands": {
+          "thumb": [
+            265,
+            336
+          ],
+          "flaskHand": [
+            439,
+            342
+          ]
+        },
+        "props": {
+          "flask": [
+            435,
+            328,
+            0
+          ]
+        }
+      }
+    ],
+    "seed": "incoming/ART-UNIT-ANIMATION-A4-001/heroes/seeds/toma-seed.png",
+    "status": "pass",
+    "review": "Flask clears the crown in peak and settles with its top near the eye line. The free thumb is raised in front of the apron, above the satchel.",
+    "hashPrefix": "39edb773bacfd7a2",
+    "seedEyes": [
+      [
+        253,
+        160
+      ],
+      [
+        290,
+        153
+      ]
+    ],
+    "seedHands": {
+      "thumb": [
+        229,
+        265
+      ],
+      "flaskHand": [
+        393,
+        151
+      ]
+    },
+    "movingProps": [
+      "flask"
+    ],
+    "tweenPlate": "toma-inbetweens.png",
+    "tweenCalibrationWidth": 175,
+    "tweenPoses": [
+      {
+        "headWidth": 177,
+        "rootX": [
+          308,
+          384
+        ],
+        "eyes": [
+          [
+            298,
+            255
+          ],
+          [
+            359,
+            237
+          ]
+        ],
+        "hands": {
+          "thumb": [
+            273,
+            402
+          ],
+          "flaskHand": [
+            473,
+            164
+          ]
+        },
+        "props": {
+          "flask": [
+            473,
+            164,
+            -1
+          ]
+        }
+      },
+      {
+        "headWidth": 178,
+        "rootX": [
+          306,
+          365
+        ],
+        "eyes": [
+          [
+            260,
+            239
+          ],
+          [
+            326,
+            217
+          ]
+        ],
+        "hands": {
+          "thumb": [
+            258,
+            354
+          ],
+          "flaskHand": [
+            441,
+            237
+          ]
+        },
+        "props": {
+          "flask": [
+            441,
+            237,
+            -1
+          ]
+        }
+      }
+    ]
+  },
+  "corin": {
+    "plate": "corin-keys-b.png",
+    "seedHeadWidth": 126,
+    "poses": [
+      {
+        "headWidth": 180,
+        "rootX": [
+          359,
+          416
+        ],
+        "eyes": [
+          [
+            383,
+            280
+          ],
+          [
+            436,
+            300
+          ]
+        ],
+        "hands": {
+          "fist": [
+            155,
+            381
+          ],
+          "palm": [
+            467,
+            521
+          ]
+        },
+        "props": {
+          "beads": [
+            482,
+            514,
+            0
+          ]
+        }
+      },
+      {
+        "headWidth": 181,
+        "rootX": [
+          343,
+          412
+        ],
+        "eyes": [
+          [
+            343,
+            308
+          ],
+          [
+            408,
+            325
+          ]
+        ],
+        "hands": {
+          "fist": [
+            317,
+            401
+          ],
+          "palm": [
+            354,
+            437
+          ]
+        },
+        "props": {
+          "beads": [
+            377,
+            428,
+            -8
+          ]
+        }
+      },
+      {
+        "headWidth": 178,
+        "rootX": [
+          316,
+          412
+        ],
+        "eyes": [
+          [
+            311,
+            256
+          ],
+          [
+            364,
+            266
+          ]
+        ],
+        "hands": {
+          "fist": [
+            310,
+            398
+          ],
+          "palm": [
+            329,
+            433
+          ]
+        },
+        "props": {
+          "beads": [
+            353,
+            421,
+            -8
+          ]
+        }
+      }
+    ],
+    "seed": "incoming/ART-UNIT-ANIMATION-A7-001/saints/metta/seeds/metta.png",
+    "status": "pass",
+    "review": "Fist retracts from the punch, first touches the palm in frame 3, and stays at the chest. Eyes and smile remain visible through the bow. Beads hang outside the palm.",
+    "hashPrefix": "62126d7f84767d64",
+    "seedEyes": [
+      [
+        289,
+        160
+      ],
+      [
+        329,
+        174
+      ]
+    ],
+    "seedHands": {
+      "fist": [
+        148,
+        223
+      ],
+      "palm": [
+        390,
+        281
+      ]
+    },
+    "movingProps": [
+      "beads"
+    ],
+    "tweenTimes": [
+      0.94,
+      0.48
+    ],
+    "tweenPlate": "corin-inbetweens.png",
+    "tweenCalibrationWidth": 178,
+    "tweenPoses": [
+      {
+        "headWidth": 180,
+        "rootX": [
+          357,
+          415
+        ],
+        "eyes": [
+          [
+            376,
+            282
+          ],
+          [
+            431,
+            301
+          ]
+        ],
+        "hands": {
+          "fist": [
+            358,
+            408
+          ],
+          "palm": [
+            417,
+            428
+          ]
+        },
+        "props": {
+          "beads": [
+            418,
+            425,
+            -5
+          ]
+        }
+      },
+      {
+        "headWidth": 178,
+        "rootX": [
+          338,
+          413
+        ],
+        "eyes": [
+          [
+            350,
+            275
+          ],
+          [
+            404,
+            296
+          ]
+        ],
+        "hands": {
+          "fist": [
+            324,
+            405
+          ],
+          "palm": [
+            393,
+            423
+          ]
+        },
+        "props": {
+          "beads": [
+            394,
+            420,
+            -6
+          ]
+        }
+      }
+    ]
+  },
+  "cerise": {
+    "plate": "cerise-keys-b.png",
+    "seedHeadWidth": 101,
+    "poses": [
+      {
+        "headWidth": 151,
+        "rootX": [
+          315,
+          381
+        ],
+        "eyes": [
+          [
+            341,
+            271
+          ],
+          [
+            386,
+            290
+          ]
+        ],
+        "hands": {
+          "fanLeft": [
+            176,
+            300
+          ],
+          "fanRight": [
+            507,
+            477
+          ]
+        },
+        "props": {
+          "fan-left": [
+            176,
+            300,
+            0
+          ],
+          "fan-right": [
+            507,
+            477,
+            0
+          ]
+        }
+      },
+      {
+        "headWidth": 150,
+        "rootX": [
+          308,
+          369
+        ],
+        "eyes": [
+          [
+            302,
+            253
+          ],
+          [
+            353,
+            267
+          ]
+        ],
+        "hands": {
+          "fanLeft": [
+            90,
+            187
+          ],
+          "fanRight": [
+            497,
+            188
+          ]
+        },
+        "props": {
+          "fan-left": [
+            90,
+            187,
+            -4
+          ],
+          "fan-right": [
+            497,
+            188,
+            -76
+          ]
+        }
+      },
+      {
+        "headWidth": 148,
+        "rootX": [
+          317,
+          355
+        ],
+        "eyes": [
+          [
+            311,
+            264
+          ],
+          [
+            365,
+            280
+          ]
+        ],
+        "hands": {
+          "fanLeft": [
+            100,
+            228
+          ],
+          "fanRight": [
+            487,
+            280
+          ]
+        },
+        "props": {
+          "fan-left": [
+            100,
+            228,
+            -8
+          ],
+          "fan-right": [
+            487,
+            280,
+            -78
+          ]
+        }
+      }
+    ],
+    "seed": "incoming/ART-UNIT-ANIMATION-A7-002/seeds/lalin.png",
+    "status": "pass",
+    "review": "Fans rise into a wide V, remain high in held, and keep clear silhouettes away from the ribbons.",
+    "hashPrefix": "3fc6f8259ca286dc",
+    "seedEyes": [
+      [
+        267,
+        135
+      ],
+      [
+        299,
+        150
+      ]
+    ],
+    "seedHands": {
+      "fanLeft": [
+        137,
+        154
+      ],
+      "fanRight": [
+        382,
+        279
+      ]
+    },
+    "movingProps": [
+      "fan-left",
+      "fan-right"
+    ],
+    "tweenPlate": "cerise-inbetweens.png",
+    "tweenCalibrationWidth": 148,
+    "tweenPoses": [
+      {
+        "headWidth": 150,
+        "rootX": [
+          319,
+          375
+        ],
+        "eyes": [
+          [
+            348,
+            269
+          ],
+          [
+            394,
+            284
+          ]
+        ],
+        "hands": {
+          "fanLeft": [
+            139,
+            261
+          ],
+          "fanRight": [
+            522,
+            366
+          ]
+        },
+        "props": {
+          "fan-left": [
+            139,
+            261,
+            -4
+          ],
+          "fan-right": [
+            522,
+            366,
+            -42
+          ]
+        }
+      },
+      {
+        "headWidth": 149,
+        "rootX": [
+          314,
+          363
+        ],
+        "eyes": [
+          [
+            309,
+            260
+          ],
+          [
+            360,
+            275
+          ]
+        ],
+        "hands": {
+          "fanLeft": [
+            91,
+            198
+          ],
+          "fanRight": [
+            487,
+            278
+          ]
+        },
+        "props": {
+          "fan-left": [
+            91,
+            198,
+            -6
+          ],
+          "fan-right": [
+            487,
+            278,
+            -75
+          ]
+        }
+      }
+    ]
+  }
+}

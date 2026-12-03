@@ -1,0 +1,37 @@
+{
+ "tolerance": 0.12,
+ "minInliers": 12,
+ "report": {
+  "mira-victory": [
+   {
+    "frame": 0,
+    "height": 460,
+    "scale": 1.0,
+    "inliers": 2587,
+    "idle": true,
+    "status": "idle"
+   },
+   {
+    "frame": 1,
+    "height": 471,
+    "scale": 0.986,
+    "inliers": 399,
+    "status": "ok"
+   },
+   {
+    "frame": 2,
+    "height": 494,
+    "scale": 0.999,
+    "inliers": 194,
+    "status": "ok"
+   },
+   {
+    "frame": 3,
+    "height": 495,
+    "scale": 1.0,
+    "inliers": 193,
+    "status": "ok"
+   }
+  ]
+ }
+}

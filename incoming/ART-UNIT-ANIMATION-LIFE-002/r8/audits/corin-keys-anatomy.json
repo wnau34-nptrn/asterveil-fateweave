@@ -1,0 +1,37 @@
+{
+ "tolerance": 0.12,
+ "minInliers": 12,
+ "report": {
+  "corin-victory": [
+   {
+    "frame": 0,
+    "height": 460,
+    "scale": 1.0,
+    "inliers": 1939,
+    "idle": true,
+    "status": "idle"
+   },
+   {
+    "frame": 1,
+    "height": 491,
+    "scale": 1.04,
+    "inliers": 315,
+    "status": "ok"
+   },
+   {
+    "frame": 2,
+    "height": 488,
+    "scale": 1.011,
+    "inliers": 119,
+    "status": "ok"
+   },
+   {
+    "frame": 3,
+    "height": 494,
+    "scale": 1.002,
+    "inliers": 117,
+    "status": "ok"
+   }
+  ]
+ }
+}

@@ -1,0 +1,306 @@
+{
+  "algorithm": "SHA-256",
+  "selfExcluded": "validation.json",
+  "files": {
+    "NOTES.md": {
+      "bytes": 13184,
+      "sha256": "13ab11d79523ca1a42f7e9f900d802531f2172c25107db1e16eef9fae5df9780"
+    },
+    "audits/cerise-anatomy.json": {
+      "bytes": 725,
+      "sha256": "84a0b8e9a3561dbd44e2527f916378ff95e86aa9681b5f420ef8be76e370d214"
+    },
+    "audits/cerise-anatomy.txt": {
+      "bytes": 67,
+      "sha256": "9c8d03053922797c963a0ddb0a801c43f5e4aa6a571d6cf8110c5f1aee3851d4"
+    },
+    "audits/cerise-keys-anatomy.json": {
+      "bytes": 519,
+      "sha256": "5260d8bdf2ef54736863426c865f98fa55ea52d950d8844184c806a5c6e7c9df"
+    },
+    "audits/cerise-keys-anatomy.txt": {
+      "bytes": 67,
+      "sha256": "9c8d03053922797c963a0ddb0a801c43f5e4aa6a571d6cf8110c5f1aee3851d4"
+    },
+    "audits/corin-anatomy.json": {
+      "bytes": 730,
+      "sha256": "d9757bc071c84568c1d2d616c15f560455924e2a76265e9e82b2101054a181e9"
+    },
+    "audits/corin-anatomy.txt": {
+      "bytes": 66,
+      "sha256": "2ed51a25dd42183947bdc189f095fcf8adfc219b64c85f7d83ebb99e62071bbd"
+    },
+    "audits/corin-keys-anatomy.json": {
+      "bytes": 521,
+      "sha256": "889b36896ca7d166187d41eb02df93bfbba8107dbab3bd596790ea661d0ae1f7"
+    },
+    "audits/corin-keys-anatomy.txt": {
+      "bytes": 66,
+      "sha256": "2ed51a25dd42183947bdc189f095fcf8adfc219b64c85f7d83ebb99e62071bbd"
+    },
+    "audits/key-poses-metrics.json": {
+      "bytes": 26078,
+      "sha256": "3e8a48ac2de6dd85e9fb9ac0d34c6c390a4feaa158468f57422fc639ba49e607"
+    },
+    "audits/mira-anatomy.json": {
+      "bytes": 729,
+      "sha256": "db456e120c8a7ea9262fce931e1ae1d828aa788af3da4d2cbd98603327626f98"
+    },
+    "audits/mira-anatomy.txt": {
+      "bytes": 65,
+      "sha256": "1098bfffb107032184a5771149b910982c411feee4355fe2ffd4a9ec08bf7a65"
+    },
+    "audits/mira-keys-anatomy.json": {
+      "bytes": 519,
+      "sha256": "9bd128b5c32c0c79c46a80a7bc62058a6c782f5d5112a7252553729257155c67"
+    },
+    "audits/mira-keys-anatomy.txt": {
+      "bytes": 65,
+      "sha256": "1098bfffb107032184a5771149b910982c411feee4355fe2ffd4a9ec08bf7a65"
+    },
+    "audits/toma-anatomy.json": {
+      "bytes": 729,
+      "sha256": "614d4e807aad6183f8ed5f73fdb993183404fed65bc99d0e80ed73687c71523d"
+    },
+    "audits/toma-anatomy.txt": {
+      "bytes": 65,
+      "sha256": "a40a8a2ea4761ca6af1b8656e32a27ba8aa531d6f73f57ab44091e5c55ba8b74"
+    },
+    "audits/toma-keys-anatomy.json": {
+      "bytes": 519,
+      "sha256": "4198c1aba196cfa64c6b6fe82fa0acdeba38b015c8e34f552423441729861dbb"
+    },
+    "audits/toma-keys-anatomy.txt": {
+      "bytes": 65,
+      "sha256": "a40a8a2ea4761ca6af1b8656e32a27ba8aa531d6f73f57ab44091e5c55ba8b74"
+    },
+    "cells/cerise-victory/000.png": {
+      "bytes": 393179,
+      "sha256": "54ff6a1d9a0c9f5ebc7470051458c775bc9499194d55d66ff20621e3882c78fb"
+    },
+    "cells/cerise-victory/001.png": {
+      "bytes": 310861,
+      "sha256": "9bbd7b73a601a8767323a35618f5aef3b3ea4159f85812c7381a3b8a4feb6ee1"
+    },
+    "cells/cerise-victory/002.png": {
+      "bytes": 305672,
+      "sha256": "1ba980221947c8810e495dbd31449616b2cfb87edb4e441588195992096582e9"
+    },
+    "cells/cerise-victory/003.png": {
+      "bytes": 325078,
+      "sha256": "9187ef7c9782172f76f0d062e68e591a90388993cec348c50235d1eaf1b0bdec"
+    },
+    "cells/cerise-victory/004.png": {
+      "bytes": 310454,
+      "sha256": "9147c449ca1a3bdfc0988310d73a297c36bd704ae2c6cba7bfab4fe3556772a1"
+    },
+    "cells/cerise-victory/005.png": {
+      "bytes": 326781,
+      "sha256": "1a0441a699bbd57679e0e50ad12c5c92b58800530d556afc8e95f41f8f79fcf6"
+    },
+    "cells/corin-victory/000.png": {
+      "bytes": 301136,
+      "sha256": "a6d444a3de41e161b9616d86a90e298b053d43a3d31f30c46fcda8fc29b85642"
+    },
+    "cells/corin-victory/001.png": {
+      "bytes": 299331,
+      "sha256": "7ccab3299c1244503caa91d913c5d4708c33431bc454fc4c6c7ed9a2594e81a9"
+    },
+    "cells/corin-victory/002.png": {
+      "bytes": 273486,
+      "sha256": "a251b3544eb81c3a86fe4ba9908db1fae322784f28386a8fa29d89a379b3b1e3"
+    },
+    "cells/corin-victory/003.png": {
+      "bytes": 279925,
+      "sha256": "ea121045445a70055cdd34accf20e112ed949cda053ee5451228b3c9b5b5344e"
+    },
+    "cells/corin-victory/004.png": {
+      "bytes": 274970,
+      "sha256": "e44407911e9b4c0bdb519a7639c2d06f2b9cdfc8336a631dfb6e5516a3aa986b"
+    },
+    "cells/corin-victory/005.png": {
+      "bytes": 276292,
+      "sha256": "d6ec7d57de83a98e16872da99cab70a089ad7407997ffbf5cea39b3548fe7b1f"
+    },
+    "cells/mira-victory/000.png": {
+      "bytes": 338931,
+      "sha256": "caa82bc1bd15a06b4ef75bbac88759319f97df40d09f1b53149831dcf1a4606a"
+    },
+    "cells/mira-victory/001.png": {
+      "bytes": 297386,
+      "sha256": "4f4d595748086557e31e55d26824ab8208a74f70f10ddbcb8aa57437a243d6b5"
+    },
+    "cells/mira-victory/002.png": {
+      "bytes": 289984,
+      "sha256": "5ebef0673c1ae1b16ea997628892e00990233790af80bce33df7b25252a933f6"
+    },
+    "cells/mira-victory/003.png": {
+      "bytes": 302418,
+      "sha256": "2d81e85a2e6ed06a45a6b37bee81533342e5179593c8487ef380a0998d0673f3"
+    },
+    "cells/mira-victory/004.png": {
+      "bytes": 292464,
+      "sha256": "773c370e8e128faf9eab15911a9e888fedb0e186c2c2f08649071eb597e2a736"
+    },
+    "cells/mira-victory/005.png": {
+      "bytes": 303394,
+      "sha256": "c919bebb2960d296b1636c23da843772d39b9d982f98a9d72d18565d2363107c"
+    },
+    "cells/toma-victory/000.png": {
+      "bytes": 270494,
+      "sha256": "e2c843bb4aa0818440f63854847df3fbedbde19f3763f48df85f57b171c15994"
+    },
+    "cells/toma-victory/001.png": {
+      "bytes": 281806,
+      "sha256": "9e6a42fc636f0fb76e052a55487241ac17afccbeed2f4004e66609162f8eea5b"
+    },
+    "cells/toma-victory/002.png": {
+      "bytes": 280234,
+      "sha256": "591597da0fc64c1b8ed21f48cd434d6c81b1bce295cfd496b5a7b3a1bc1ac4e6"
+    },
+    "cells/toma-victory/003.png": {
+      "bytes": 287457,
+      "sha256": "f17cbbbdf28f7c8d844e2c965edf33f5ab26874dca0a3944569ec159b8c3f310"
+    },
+    "cells/toma-victory/004.png": {
+      "bytes": 276555,
+      "sha256": "c1b280124152395abd80f2630d5cc5156a2ce31d0c63dd8bae3e0347c884016e"
+    },
+    "cells/toma-victory/005.png": {
+      "bytes": 272582,
+      "sha256": "440021d9b986a166eae8e3c3e68db4f4d86907f7a14c4be40cb38062a426a82e"
+    },
+    "cerise-victory-preview-390.png": {
+      "bytes": 262183,
+      "sha256": "f3b2d52ebf95a8139e5f72486473337ecd63588abeb5d826eef30ab14854d0f8"
+    },
+    "cerise-victory-seed-vs-held.png": {
+      "bytes": 1173107,
+      "sha256": "bc813f3876c306d1dee91dc531120030f094b0ec1f39fc9a2a738c7e39ebf537"
+    },
+    "corin-victory-preview-390.png": {
+      "bytes": 218496,
+      "sha256": "e2afe408234d3f269cf23990ddeaea00023d43b8bb6cc9324f024c2fe17e33da"
+    },
+    "corin-victory-seed-vs-held.png": {
+      "bytes": 966987,
+      "sha256": "1039c92bfb2bbada45e38aafbe799a748216445d4a9a69c916cb648e47cafca6"
+    },
+    "held-4-vs-seed-390.png": {
+      "bytes": 159083,
+      "sha256": "3fb0d8888ec1506f4113dd21b614f891594a8923880d68c63f0a24285e3055dc"
+    },
+    "mira-victory-preview-390.png": {
+      "bytes": 234421,
+      "sha256": "6e562d68241e455537e2e980b51ed3bdfb4f6ca436d9f23d90372c261b104ba2"
+    },
+    "mira-victory-seed-vs-held.png": {
+      "bytes": 1017713,
+      "sha256": "c0bacdbef89a21e47628d4486435ca7d23ebe98e42bc5d6e3c92a320816c453f"
+    },
+    "prompts.json": {
+      "bytes": 32038,
+      "sha256": "29581f5f9768df8bbc429a31b9cb9d1ee49ad8daed41c4944375e2b8ad2e4073"
+    },
+    "props/cerise-fan-left.png": {
+      "bytes": 31121,
+      "sha256": "5dedbd372bc1ce5a0af6448fde2054d0e6ad7f47a5e87e0c60abc09d93700612"
+    },
+    "props/cerise-fan-right.png": {
+      "bytes": 35939,
+      "sha256": "1f7cdd86f07c051d1a4d91ecbd253b1f0137026c840fd0e60e07765d4546585f"
+    },
+    "props/corin-beads.png": {
+      "bytes": 16665,
+      "sha256": "4a01a51c517d7742cb2ac69fb60d8598598f03f36330901d78fd11ef694a4bd9"
+    },
+    "props/mira-bow.png": {
+      "bytes": 35118,
+      "sha256": "f2cae15e64e01724a9ea6c839b3939d15787211a56fa8dd251ded3ead39308d9"
+    },
+    "props/toma-flask.png": {
+      "bytes": 21622,
+      "sha256": "306a652c000c92b743ab0f66f74b45f6a27c23d07ee42282d8be46a3a3cb0b87"
+    },
+    "raw/cerise-inbetweens.png": {
+      "bytes": 2137637,
+      "sha256": "6ae919cd8237ba9425b9fc42c53a0702dc01c96f68593ca270547015d83c5a5b"
+    },
+    "raw/cerise-keys-a.png": {
+      "bytes": 2141072,
+      "sha256": "db05557b42aab38497bbe7066df165a1684b2851aa9d8a14bfcae8c9d54c6368"
+    },
+    "raw/cerise-keys-b.png": {
+      "bytes": 2182932,
+      "sha256": "29560395fd984ad342bd2ad8d61ed66e8fb335df677ac99c7bfcc6d5ca785a49"
+    },
+    "raw/corin-inbetweens.png": {
+      "bytes": 2213944,
+      "sha256": "36fbbe502b065d9547c96bb555b0195d10e11a6c6767bfed80ca1cd0aab756a5"
+    },
+    "raw/corin-keys-a.png": {
+      "bytes": 2229705,
+      "sha256": "9a73636f88e7e4d3013b7d855fdba785e77bfc43f507a107ab7ca1125f405094"
+    },
+    "raw/corin-keys-b.png": {
+      "bytes": 2183726,
+      "sha256": "04357ff8d95553188cc259b100c1180981bf2c4f6e0b2531740d863875025a48"
+    },
+    "raw/mira-inbetweens.png": {
+      "bytes": 2153850,
+      "sha256": "0a0329547e124f9f14dd49e8e3e61d26e46cab7a169ceb12c9473fe961b4c9b6"
+    },
+    "raw/mira-keys-a.png": {
+      "bytes": 2182744,
+      "sha256": "ab02c9745f853d281314ad4734598640258bcee44a6f15c67b8a3287e5f06645"
+    },
+    "raw/mira-keys-b.png": {
+      "bytes": 2175912,
+      "sha256": "3bcd39e1e47527600166845e2552346b240e3bf1f3493cb3fddbf391ea436815"
+    },
+    "raw/toma-inbetweens.png": {
+      "bytes": 2191043,
+      "sha256": "3dcf53e6d9e0ea38049e6b7cb8b1f4b89ee7aa691b8c089c8209b8cf63c20aa8"
+    },
+    "raw/toma-keys-a.png": {
+      "bytes": 2263919,
+      "sha256": "5eed6fba0ac4d4458c6fe264857dabd21f2bc39a25bfe058b649e9f9f9cd2468"
+    },
+    "raw/toma-keys-b.png": {
+      "bytes": 2155089,
+      "sha256": "08affc2e24c5b9cd24f752adb3ff6365f0b09683eb5b15461e396a092479ae7b"
+    },
+    "strips.json": {
+      "bytes": 37725,
+      "sha256": "8796900d0d09574c13912121cc80933fd0a549a5ee3da041bb61fbe9530cfce9"
+    },
+    "toma-victory-preview-390.png": {
+      "bytes": 220144,
+      "sha256": "1f8e53250e4dab56bdddcd5881ce5923e271cc7da9a8291c83a12d6370e0382d"
+    },
+    "toma-victory-seed-vs-held.png": {
+      "bytes": 889428,
+      "sha256": "2d753466cfe983e82a342c5b1e298485684dd9c0aa96e536dfe1c2c2416189ba"
+    },
+    "tools/build.py": {
+      "bytes": 22818,
+      "sha256": "20397acec0b1a8a44553ac402b83902ed2962dad025f99ad61dbbbd6178039c5"
+    },
+    "tools/check_cells.py": {
+      "bytes": 3768,
+      "sha256": "ad66aa3784df058a03abdcab79ec0aab2ab0c4346e728181c1d4eebceba11d36"
+    },
+    "tools/poses.json": {
+      "bytes": 13088,
+      "sha256": "3d5461db0e72b81ea67b5d1c6569b673a4bff0ce4e5f2ffc767a241b3354d809"
+    },
+    "tools/props.json": {
+      "bytes": 10999,
+      "sha256": "387792d5f2b994661936ac6cdfe435f6f24408e5882f5df5d620400f7629f544"
+    },
+    "tools/verify.py": {
+      "bytes": 1665,
+      "sha256": "c2d10aac514d6d0aff055626b3b0f69b3abbb244f9df2dc87954c962a73830c1"
+    }
+  }
+}
