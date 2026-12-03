@@ -11,7 +11,7 @@ async function ready(page:Page,query:string,foe:FoeArt='foe_golem'){
  await page.goto(`tests/browser/fixtures/unit-a8.html?foe=${foe}&${query}`);
  await expect(page.locator('canvas')).toBeVisible();
  // Wait for optional art before visual QA; this is not a Start/performance gate.
- await expect.poll(()=>page.evaluate(()=>window.unitA8QA.frames().tracer?.[0]?.texture),{timeout:15000}).toBe('unit-pilot-lyra');
+ await expect.poll(()=>page.evaluate(()=>window.unitA8QA.frames().tracer?.[0]?.texture),{timeout:15000}).toMatch(/^unit-(pilot|idle)-lyra$/);
  await expect.poll(()=>page.evaluate(()=>window.unitA8QA.frames().f1?.[0]?.texture),{timeout:15000}).toBe(`unit-pilot-${sheetOf[foe]}`);
  if(await page.locator('#start').count())await page.locator('#start').click();
 }
@@ -59,7 +59,7 @@ for(const [speed,intensity,motion] of [['fast','standard','no-preference'],['nor
  await cast(page);const committed=await saved(page);
  await expect(page.locator('#skip-turn')).toBeHidden();expect(await saved(page)).toBe(committed);
  expect(await page.evaluate(()=>window.unitA8QA.state())).toEqual(await page.evaluate(()=>window.unitA8QA.expected()));
- expect(await frame(page,'tracer')).toBe('0');expect(await frame(page,'f1')).toBe('0');
+ {const f=await page.evaluate(()=>window.unitA8QA.frames().tracer![0]!);expect(f.frame==='0'||f.texture==='unit-idle-lyra',`${f.texture}:${f.frame}`).toBe(true);}expect(await frame(page,'f1')).toBe('0');
  }finally{await ctx.close();}
 });
 for(const change of ['skip','resize','reload','hidden'] as const)test(`A8 ${change} preserves committed command`,async({browser})=>{

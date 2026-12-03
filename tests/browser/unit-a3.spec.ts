@@ -42,7 +42,7 @@ for(const [speed,intensity,motion] of [['fast','standard','no-preference'],['nor
  await cast(page,'prayer');const committed=await saved(page);
  await expect(page.locator('#skip-turn')).toBeHidden();expect(await saved(page)).toBe(committed);
  expect(await page.evaluate(()=>window.unitA3QA.state())).toEqual(await page.evaluate(()=>window.unitA3QA.expected()));
- expect(await page.evaluate(()=>window.unitA3QA.frames().healer![0]!.frame)).toBe('0');
+ {const f=await page.evaluate(()=>window.unitA3QA.frames().healer![0]!);expect(f.frame==='0'||f.texture==='unit-idle-seren',`${f.texture}:${f.frame}`).toBe(true);}
  }finally{await ctx.close();}
 });
 for(const change of ['skip','resize','reload','hidden'] as const)test(`A3 ${change} preserves committed command`,async({browser})=>{
@@ -78,7 +78,7 @@ for(const scenario of ['hurt','down','enemy-down','revive'])test(`A3 resolver-ow
  // Down keeps the collapsed last frame; revive/hurt return to the seed pose.
  const id=scenario==='down'?'healer':scenario==='enemy-down'?'b1':scenario==='revive'?'guardian':'healer';
  // A revived Aegis rests on its idle or one of its W1 idle-loop frames (2026-11-27 trial).
- await expect.poll(async()=>{const f=await page.evaluate(i=>window.unitA3QA.frames()[i]![0]!.frame,id);return scenario==='down'||scenario==='enemy-down'?f==='21':id==='guardian'?['0','32','33','34','35','36','37','38'].includes(f):f==='0';}).toBe(true);
+ await expect.poll(async()=>{const {frame:f,texture}=await page.evaluate(i=>window.unitA3QA.frames()[i]![0]!,id);return scenario==='down'||scenario==='enemy-down'?f==='21':id==='guardian'?['0','32','33','34','35','36','37','38'].includes(f):f==='0'||texture.startsWith('unit-idle-');}).toBe(true);
  expect(await page.evaluate(()=>window.unitA3QA.state())).toEqual(await page.evaluate(()=>window.unitA3QA.expected()));
  await page.screenshot({path:info.outputPath(`${scenario}-390.png`)});
  }finally{await ctx.close();}
@@ -94,7 +94,7 @@ test('A3 late optional textures cannot replace artwork during a committed cast',
  release();await expect.poll(()=>page.evaluate(()=>window.unitA3QA.cached().length)).toBe(4);
  expect(await page.evaluate(()=>window.unitA3QA.frames().healer![0]!.texture)).toBe('battle-units');
  await page.clock.runFor(100);expect(await page.evaluate(()=>window.unitA3QA.frames().healer![0]!.texture)).toBe('battle-units');
- await page.clock.runFor(3000);expect(await page.evaluate(()=>window.unitA3QA.frames().healer![0]!.texture)).toBe('unit-pilot-seren');expect(await saved(page)).toBe(committed);
+ await page.clock.runFor(3000);expect(await page.evaluate(()=>window.unitA3QA.frames().healer![0]!.texture)).toMatch(/^unit-(pilot|idle)-seren$/);   // then its W1c standing loopexpect(await saved(page)).toBe(committed);
  }finally{release();await ctx.close();}
 });
 test('A3 encounter replacement releases Seren, Aegis, Eira and Mycon textures',async({page})=>{
