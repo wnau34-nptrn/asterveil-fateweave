@@ -1,4 +1,4 @@
-# Current state — updated 2026-12-03 (pet home H3; save v75)
+# Current state — updated 2026-12-03 (pet home H4; save v75)
 
 Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` and `docs/handoffs/archive/`.
 
@@ -35,7 +35,7 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 - PET-4/5 (save v72, round-end assist) and PET-6 (#403, feeding) done; details moved to [archive/2026-12-03](docs/handoffs/archive/2026-12-03/CURRENT_STATE-moved.md).
 - **PET-7 merged ([#404](https://github.com/wnau34-nptrn/asterveil-fateweave/pull/404))**: Lv5/Lv10 steps for all six pets, approved fox HP bonus and follow-up bite, owl hasten retained. Encounter version +1 when a pet joins. Save v73 restarts pre-v73 battles with Lv5+ pets. [Simulation](docs/validation/pets/PET7_SIM.md).
 - Hero life: every active hero has a drawn idle and a drawn victory cheer (LIFE-001/002). Details: [archive/2026-12-03](docs/handoffs/archive/2026-12-03/CURRENT_STATE-moved.md), [validation](docs/validation/hero-life-2026-11-27/README_TH.md).
-- **Pet home** ([plan](docs/design/PET_HOME_PLAN_TH.md), OD-64): H1–H3 done — den opens a portrait home (walk/sit/cheer, pets with moods, hero pick), Codex room + set A hero art, furniture shop (gold, cosmetic) + grid layout in save v75 ([390 px](docs/validation/pets/pet-home/README_TH.md)). Next: 002 sets B–D art; H4 visits/guestbook (D1) and H5 live room (Durable Object).
+- **Pet home** ([plan](docs/design/PET_HOME_PLAN_TH.md), OD-64): H1–H4 done — den opens a portrait home (walk/sit/cheer, pets with moods, hero pick), Codex room + set A hero art, furniture shop (gold, cosmetic) + grid layout in save v75 ([390 px](docs/validation/pets/pet-home/README_TH.md)). H4: friends tab 🏠 visits (mutual friends, works offline) + guestbook (D1 migration 0008). Next: 002 sets B–D art; H5 live room (Durable Object).
 - Auto battle (OD-62): random battles + World Boss, device stop-HP/skill settings; numbers draft. [Validation](docs/validation/auto-battle/README_TH.md).
 
 - Map 5 (OD-60): complete in game (save v70, giant tuned, art #357–#371, side events #366; owner approved). [Validation](docs/validation/map5-mine/README_TH.md).
@@ -46,4 +46,4 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 
 ## Opening prompt for next chat
 
-Claude: บ้านสัตว์เลี้ยง H4 เยี่ยมบ้านเพื่อน + สมุดเยี่ยม (D1, ใช้ได้ตอนเจ้าของออฟไลน์) ตาม [PET_HOME_PLAN_TH](docs/design/PET_HOME_PLAN_TH.md) §H4/H5 (OD-64: เพื่อนสองฝ่าย แขก ≤4) หรือนำเข้า ART-PET-HOME-002 ชุด B–D เมื่อ Codex ส่ง
+Claude: บ้านสัตว์เลี้ยง H5 ห้องสดเรียลไทม์ (Durable Object + WebSocket hibernation, แขก ≤4 + เจ้าของ, OD-64) ตาม [PET_HOME_PLAN_TH](docs/design/PET_HOME_PLAN_TH.md) §H5 หรือนำเข้า ART-PET-HOME-002 ชุด B–D เมื่อ Codex ส่ง

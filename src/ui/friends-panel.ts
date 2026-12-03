@@ -36,7 +36,7 @@ export class FriendsPanel {
   private block: string | null = null; private wait = 0;
   private active = false;
   fetchedAt = 0;
-  constructor(private readonly client: ServerClient, private readonly onUnread: (n: number) => void) {
+  constructor(private readonly client: ServerClient, private readonly onUnread: (n: number) => void, private readonly onVisit?: (ref: string, handle: string) => void) {
     this.root = el('section', 'friends-view'); this.root.id = 'friends-view'; this.root.hidden = true; this.root.setAttribute('aria-label', 'เพื่อนและแชทส่วนตัว');
     this.root.innerHTML = '<div id="friends-home">'
       + '<div class="friends-code"><p>รหัสเพื่อนของคุณ <b id="friend-code">…</b></p><div class="friends-code-row"><button type="button" class="secondary" id="friend-copy" data-friend="copy">คัดลอกรหัส</button><button type="button" class="secondary" id="friend-new-code" data-friend="new-code">ขอรหัสใหม่</button></div></div>'
@@ -117,7 +117,9 @@ export class FriendsPanel {
       const open = keyed(btn('', { friend: 'open', ref: f.ref, handle: f.handle }, 'secondary friends-open', `แชทกับ ${f.handle}${f.unread ? ` · ข้อความใหม่ ${f.unread}` : ''}`), `open:${f.ref}`);
       open.append(el('span', 'friends-name', f.handle)); if (f.unread) open.append(el('span', 'friends-unread', String(Math.min(f.unread, 99))));
       const more = keyed(btn('⋯', { friend: 'menu', ref: f.ref }, 'chat-more', `ตัวเลือกของ ${f.handle}`), `menu:${f.ref}`); more.setAttribute('aria-expanded', String(this.menuFor === f.ref));
-      li.append(open, more);
+      // PET-HOME H4: visit the friend's pet home (mutual friends only; the server checks again).
+      const visit = this.onVisit ? keyed(btn('🏠', { friend: 'visit', ref: f.ref, handle: f.handle }, 'chat-more friends-visit', `เยี่ยมบ้านของ ${f.handle}`), `visit:${f.ref}`) : undefined;
+      li.append(open, ...(visit ? [visit] : []), more);
       if (this.menuFor === f.ref) { const m = el('div', 'friends-actions friends-menu'); m.setAttribute('role', 'group'); m.setAttribute('aria-label', `ตัวเลือกของ ${f.handle}`); m.append(confirmBtn('ลบเพื่อน', 'remove', f.ref, f.handle), confirmBtn('บล็อก', 'block', f.ref, f.handle)); li.append(m); }
       return li;
     }), 'ยังไม่มีเพื่อน · ส่งรหัสของคุณให้เพื่อน หรือใส่รหัสของเพื่อนด้านบน'));
@@ -157,6 +159,7 @@ export class FriendsPanel {
       }
       case 'menu': this.menuFor = this.menuFor === ref ? undefined : ref; this.renderLists(); this.q<HTMLButtonElement>(`[data-key="${CSS.escape(`menu:${ref}`)}"]`)?.focus(); break;
       case 'open': this.openConv(ref, b.dataset.handle ?? ''); break;
+      case 'visit': this.onVisit?.(ref, b.dataset.handle ?? ''); break;
       case 'back': this.leaveConv(); break;
       case 'block-conv': {
         if (!this.conv) break;

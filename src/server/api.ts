@@ -1,6 +1,9 @@
 import { CHANNELS, dmChannel, WORLD_CHANNEL, type ChannelKind } from '../core/chat/channels';
 import { formatFriendCode, FRIEND_LIMITS, FRIEND_REF } from '../core/chat/friends';
 import { chatHandle } from './chat';
+import { deleteGuestbook, guestbook, writeGuestbook } from './home';
+import { GUESTBOOK } from '../core/world/home-visit';
+import { filterChat } from '../core/chat/filter';
 import { blockByRef, cancelRequest, friendCode, friendOverview, mutualFriend, removeFriend, requestByCode, respondRequest, unblock } from './friends';
 import { checkUpload, MAX_PAYLOAD_BYTES } from '../core/cloud/cloud-save';
 import { SAVE_VERSION } from '../core/save/expedition-save';
@@ -137,11 +140,13 @@ const ROUTES: Record<string, 'GET' | 'POST'> = {
   '/v1/chat': 'GET', '/v1/chat/send': 'POST', '/v1/chat/report': 'POST', '/v1/admin/chat': 'GET', '/v1/admin/chat/hide': 'POST', '/v1/admin/chat/mute': 'POST',
   '/v1/friends': 'GET', '/v1/friends/request': 'POST', '/v1/friends/respond': 'POST', '/v1/friends/cancel': 'POST', '/v1/friends/remove': 'POST',
   '/v1/friends/block': 'POST', '/v1/friends/unblock': 'POST', '/v1/friends/code': 'POST',
+  '/v1/home/visit': 'GET', '/v1/home/guestbook': 'GET', '/v1/home/guestbook/write': 'POST', '/v1/home/guestbook/delete': 'POST',
 };
 const ACCOUNT_ROUTES = new Set(['/v1/account', '/v1/link', '/v1/signin', '/v1/recovery-code', '/v1/recover', '/v1/sessions/revoke', '/v1/account/delete', '/v1/account/cancel',
   '/v1/token/rotate', '/v1/telemetry', '/v1/feedback', '/v1/admin/telemetry', '/v1/admin/feedback',
   '/v1/chat', '/v1/chat/send', '/v1/chat/report', '/v1/admin/chat', '/v1/admin/chat/hide', '/v1/admin/chat/mute',
-  '/v1/friends', '/v1/friends/request', '/v1/friends/respond', '/v1/friends/cancel', '/v1/friends/remove', '/v1/friends/block', '/v1/friends/unblock', '/v1/friends/code']);
+  '/v1/friends', '/v1/friends/request', '/v1/friends/respond', '/v1/friends/cancel', '/v1/friends/remove', '/v1/friends/block', '/v1/friends/unblock', '/v1/friends/code',
+  '/v1/home/visit', '/v1/home/guestbook', '/v1/home/guestbook/write', '/v1/home/guestbook/delete']);
 // P09-02g: what a `deleting` account may still do (read the account, cancel, sign devices out; P09-03: keep its
 // credential fresh and report errors).
 const WHILE_DELETING = new Set(['/v1/account', '/v1/account/cancel', '/v1/sessions/revoke', '/v1/account/delete', '/v1/token/rotate', '/v1/telemetry']);
@@ -361,6 +366,7 @@ async function accountRoute(request: Request, path: string, deps: ApiDeps, now: 
   const accountId = auth.accountId;
   if (path.startsWith('/v1/chat') || path.startsWith('/v1/admin/chat')) return chatRoute(request, path, accountId, auth.status, ip, deps, now);
   if (path.startsWith('/v1/friends')) return friendsRoute(request, path, accountId, auth.status, ip, deps, now);
+  if (path.startsWith('/v1/home/')) return homeRoute(request, path, accountId, auth.status, deps, now);
   if (path === '/v1/telemetry' || path === '/v1/feedback' || path.startsWith('/v1/admin/')) return reportRoute(request, path, accountId, auth.status, deps, now);
   if (!await allowed(deps, `account:${accountId}`, LIMITS.accountPerMinute, 60_000, now)) return limited(60);
   if (auth.status === 'deleting' && !WHILE_DELETING.has(path)) return deletingError();
@@ -607,4 +613,53 @@ async function friendsRoute(request: Request, path: string, accountId: string, s
       return out === 'blocked' ? json({ ok: true }) : out === 'not_found' ? error('not_found', 404) : error(out, 409);
     }
   }
+}
+
+// PET-HOME H4 (OD-64: mutual friends only; docs/design/PET_HOME_PLAN_TH.md §H4). A visitor names the owner by their own
+// opaque friend ref; every reason a ref cannot be visited (not friends, a block either way, an inactive account) answers
+// the same 403 `not_friends`. The home comes from the owner's account object, so it opens while the owner is offline.
+// The guestbook: a visitor reads and writes (`friend`); the owner reads their own (no `friend`) and deletes notes.
+async function homeRoute(request: Request, path: string, accountId: string, status: string, deps: ApiDeps, now: number): Promise<Response> {
+  if (deps.friends === false) return error('friends_off', 403);
+  if (status === 'deleting') return deletingError();
+  const owner = async (ref: string): Promise<string | Response> => {
+    if (!FRIEND_REF.test(ref)) return error('invalid_request', 400);
+    return await mutualFriend(deps.db, accountId, ref) ?? error('not_friends', 403);
+  };
+  // The owner's home, from their account object; a home not unlocked yet (pets locked) is closed to visitors.
+  const homeOf = async (other: string): Promise<{ open: boolean } | Response> => {
+    const answer = await deps.game(other).fetch(new Request('https://game/home'));
+    if (!answer.ok) return error('home_unavailable', 503);
+    const home = await answer.json() as { open: boolean };
+    return home.open ? home : error('home_closed', 404);
+  };
+  if (request.method === 'GET') {
+    if (!deps.limiter.allow(`homeread:${accountId}`, GUESTBOOK.readsPerSecond, 1000, now)) return limited(1);
+    const friend = new URL(request.url).searchParams.get('friend');
+    if (path === '/v1/home/visit') {
+      const other = await owner(friend ?? ''); if (other instanceof Response) return other;
+      const home = await homeOf(other); if (home instanceof Response) return home;
+      return json({ handle: await chatHandle(other), home });
+    }
+    const home = friend === null ? accountId : await owner(friend); if (home instanceof Response) return home;
+    const rows = await guestbook(deps.db, home);
+    const entries = await Promise.all(rows.map(async r => ({ id: r.id, handle: await chatHandle(r.author), body: r.body, at: r.at, mine: r.author === accountId })));
+    return json({ entries, owner: home === accountId });
+  }
+  if (!await allowed(deps, `homewrite:${accountId}`, GUESTBOOK.writesPerMinute, 60_000, now)) return limited(60);
+  const body = await readJson(request);
+  if (body instanceof Response) return body;
+  if (path === '/v1/home/guestbook/delete') {
+    const id = body.id;
+    if (!Number.isSafeInteger(id) || (id as number) < 1) return error('invalid_request', 400);
+    return await deleteGuestbook(deps.db, accountId, id as number) ? json({ ok: true }) : error('not_found', 404);
+  }
+  const other = await owner(str(body.friend)); if (other instanceof Response) return other;
+  const open = await homeOf(other); if (open instanceof Response) return open;
+  const text = str(body.text);
+  if ([...text].length > GUESTBOOK.maxChars) return error('too_long', 400);
+  const filtered = filterChat(text);
+  if (!filtered.ok) return error(filtered.error, 400);
+  const out = await writeGuestbook(deps.db, other, accountId, filtered.text, now);
+  return out === 'written' ? json({ ok: true, text: filtered.text }, 201) : error('daily_limit', 429);
 }

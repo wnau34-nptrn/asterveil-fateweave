@@ -1,3 +1,11 @@
+## 2026-12-03 — PET-HOME H4 เยี่ยมบ้านเพื่อน + สมุดเยี่ยม (Claude · `claude/pet-home-h4`)
+
+- เจ้าของสั่ง “ทำ H4 ต่อ” (OD-64: เพื่อนสองฝ่ายเท่านั้น) รายละเอียด [แผน §H4](../design/PET_HOME_PLAN_TH.md)
+- เซิร์ฟเวอร์: มุมมองบ้านสำหรับแขก (`core/world/home-visit.ts`, DO `/home` ไม่ผูก session → เปิดได้ตอนเจ้าของออฟไลน์) Worker `/v1/home/*` ตรวจ `mutualFriend` บ้านที่ยังไม่ปลดล็อกสัตว์ = `home_closed`; D1 migration **0008** `home_guestbook` + purge; ตัวกรองข้อความเดียวกับแชท
+- เครื่อง: ปุ่ม 🏠 ในแท็บเพื่อน → บ้านเพื่อนแบบอ่านอย่างเดียว เดินด้วยฮีโร่ของเรา 📖 สมุดเยี่ยม (แขกเขียน เจ้าของลบ)
+- เทสต์: Vitest 2,512 (ใหม่ `tests/home-visit.test.ts` ผ่าน Worker+SQLite: สิทธิ์ บล็อก ตัวกรอง เพดานรายวัน ลบ purge) typecheck/lint/build ผ่าน; Chromium `pet-home-visit` (สองบัญชี), `pet-home`, `friends-od56`, `pets-camp-map`, `pet-feed` ผ่าน; [ภาพ](../validation/pets/pet-home/README_TH.md)
+- deploy จะ apply migration 0008 ผ่าน workflow เดิม; H5 (ห้องสด Durable Object) ยังไม่เริ่ม
+
 ## 2026-12-03 — PET-HOME H3 ร้านของแต่งบ้าน + ผังห้อง, save v75 (Claude · `claude/pet-home-h3`)
 
 - เจ้าของสั่ง “ทำระบบ H3 ต่อ” ตาม OD-64 (ของแต่งซื้อด้วยทอง ไม่มีโบนัส; ผู้เล่นเลือกฮีโร่ในบ้าน) รายละเอียด [แผน §H3](../design/PET_HOME_PLAN_TH.md)

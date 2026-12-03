@@ -90,6 +90,10 @@ export interface FriendEntry { ref: string; handle: string; at: number }
 export interface FriendRow { ref: string; handle: string; since: number; unread: number }
 export interface FriendsView { code: string; friends: FriendRow[]; incoming: FriendEntry[]; outgoing: FriendEntry[]; blocked: FriendEntry[]; unread: number; limits: { maxFriends: number; maxOutgoing: number } }
 export type FriendAction = 'respond' | 'cancel' | 'remove' | 'block' | 'unblock';
+// PET-HOME H4: a friend's home (checked again on the device with `parseHomeVisit`) and the guestbook.
+export interface HomeVisitAnswer { handle: string; home: unknown }
+export interface GuestbookEntry { id: number; handle: string; body: string; at: number; mine: boolean }
+export interface GuestbookView { entries: GuestbookEntry[]; owner: boolean }
 export interface ChatAdmin { rows: ChatAdminRow[]; mutes: { account: string; until: number }[] }
 export interface TelemetryRow { day: string; kind: string; key: string; count: number }
 const SERVER_KEY = 'fateweave-server';
@@ -376,6 +380,11 @@ export class ServerClient {
     return this.once(`/v1/friends/${action}`, action === 'respond' ? { ref, accept: accept === true } : { ref }, [200], () => true as const);
   }
   friendNewCode(): Promise<AccountOutcome<string>> { return this.once('/v1/friends/code', {}, [200], b => (b as { code: string }).code); }
+  // PET-HOME H4 (mutual friends only; the server answers 403 `not_friends` otherwise).
+  homeVisit(friend: string): Promise<AccountOutcome<HomeVisitAnswer>> { return this.once(`/v1/home/visit?friend=${encodeURIComponent(friend)}`, undefined, [200], b => b as HomeVisitAnswer); }
+  guestbook(friend?: string): Promise<AccountOutcome<GuestbookView>> { return this.once(`/v1/home/guestbook${friend ? `?friend=${encodeURIComponent(friend)}` : ''}`, undefined, [200], b => b as GuestbookView); }
+  guestbookWrite(friend: string, text: string): Promise<AccountOutcome<string>> { return this.once('/v1/home/guestbook/write', { friend, text }, [201], b => (b as { text: string }).text); }
+  guestbookDelete(id: number): Promise<AccountOutcome<true>> { return this.once('/v1/home/guestbook/delete', { id }, [200], () => true as const); }
   async chatAdmin(): Promise<AccountOutcome<ChatAdmin>> {
     const headers = this.bearer(false);
     if (!headers) return { kind: 'failed', reason: 'unauthorized' };
