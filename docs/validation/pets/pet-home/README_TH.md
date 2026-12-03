@@ -2,7 +2,7 @@
 
 เจ้าของสั่ง 2026-12-03 “ตามที่แนะนำ เปิดงานบ้านสัตว์เลี้ยง” · แผน [PET_HOME_PLAN_TH.md](../../../design/PET_HOME_PLAN_TH.md)
 
-ภาพ Chromium 390 × 844 จาก `tests/browser/pet-home.spec.ts` (ห้องยังวาดด้วย CSS รอ ART-PET-HOME-001):
+ภาพ Chromium 390 × 844 จาก `tests/browser/pet-home.spec.ts` · ห้องและพร็อพจาก ART-PET-HOME-001 (Codex PR #421) เจ้าของ 2026-12-03 “รับทั้งชุด แล้วนำเข้าเกมแทนห้องที่วาดด้วย CSS เลย” — แปลง WebP lossless (ตรงพิกเซล) ที่ `public/assets/pets/home/` รวม ~2.2 MB (ห้อง 1.24 MB) โหลดเฉพาะเมื่อเปิดบ้าน:
 
 | ไฟล์ | สิ่งที่เห็น |
 | --- | --- |

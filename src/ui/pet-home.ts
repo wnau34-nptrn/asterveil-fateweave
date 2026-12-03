@@ -2,7 +2,7 @@ import { clampWalk, homeHero, HOME_SPAWN, MOOD_EMOJI, nextActivity, petsOut, see
 import type { MapDefinition, PetKind, Profile } from '../core/world/types';
 import { icon } from './icons';
 import { heroArt, portrait } from './portraits';
-import { petFollowerSprite, PET_DEN_URL, PET_EGG_URL } from './pet-art';
+import { HOME_ART, petFollowerSprite, PET_EGG_URL } from './pet-art';
 import { petHomePanel, type PetHomeView } from './pet-panel';
 import { shortcutBlocked } from '../platform/keyboard';
 
@@ -59,11 +59,11 @@ export class PetHome {
     const el = document.createElement('section'); this.el = el;
     el.id = 'pet-home'; el.className = 'pet-home'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'pet-home-title');
     el.innerHTML = `<div class="home-room" id="pet-home-room">
-        <div class="home-wall" aria-hidden="true"><span class="home-window"><i></i></span><span class="home-lamp" data-side="l"></span><span class="home-lamp" data-side="r"></span><span class="home-banner"></span><span class="home-shelf"></span></div>
-        <div class="home-floor" aria-hidden="true"><span class="home-rug" data-rug="a"></span><span class="home-rug" data-rug="b"></span></div>
-        <span class="home-prop home-nest" data-prop="nest" style="--dsheet:url(${PET_DEN_URL})" aria-hidden="true"></span>
-        <span class="home-prop home-table" data-prop="table" aria-hidden="true"><i></i><i></i></span>
-        <span class="home-prop home-bench" data-prop="bench" aria-hidden="true"></span>
+        <div class="home-backdrop" aria-hidden="true" style="background-image:url(${HOME_ART.room})"></div>
+        <img class="home-rug" data-rug="a" src="${HOME_ART.rugA}" alt="" draggable="false"><img class="home-rug" data-rug="b" src="${HOME_ART.rugB}" alt="" draggable="false">
+        <span class="home-prop home-nest" data-prop="nest" aria-hidden="true"><img data-egg="false" src="${HOME_ART.nestEmpty}" alt="" draggable="false"><img data-egg="true" src="${HOME_ART.nestEgg}" alt="" draggable="false"></span>
+        <img class="home-prop home-table" data-prop="table" src="${HOME_ART.table}" alt="" draggable="false">
+        <img class="home-prop home-bench" data-prop="bench" src="${HOME_ART.bench}" alt="" draggable="false">
         <span class="home-marker" hidden aria-hidden="true"></span>
         <div class="home-actors" id="pet-home-actors"></div>
       </div>

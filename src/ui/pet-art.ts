@@ -28,3 +28,12 @@ export const petFollowerSprite = (kind: PetKind): string =>
   `${petSprite(kind, 'idle', 'follow-idle')}<span class="pet-sprite follow-walk" data-pet="${kind}" style="--r:${petRow(kind)};--wsheet:url(${PET_WALK_URL})" aria-hidden="true"></span>`;
 export const blessingIcon = (kind: PetBlessing, cls = ''): string =>
   `<span class="blessing-icon${cls ? ` ${cls}` : ''}" data-blessing="${kind}" style="--bi:${BLESSING_ORDER.indexOf(kind)};--isheet:url(${PET_ICON_URL})" aria-hidden="true"></span>`;
+
+// PET-HOME H2: ART-PET-HOME-001 (owner 2026-12-03 “รับทั้งชุด แล้วนำเข้าเกมแทนห้องที่วาดด้วย CSS เลย”). Lossless WebP from
+// incoming/ART-PET-HOME-001: the 780×1688 room plate (2× of 390×844) and starter props (centre/bottom anchors). They load
+// only when the home opens.
+const home = (name: string, v: string): string => `${import.meta.env.BASE_URL}assets/pets/home/${name}.webp?v=${v}`;
+export const HOME_ART = {
+  room: home('room_bg', 'a503b846'), nestEmpty: home('nest_empty', 'f564962f'), nestEgg: home('nest_egg', '32f21edf'),
+  table: home('table_fruit', 'd047ca78'), bench: home('bench', '37276b64'), rugA: home('rug_a', '3a612d7e'), rugB: home('rug_b', 'b9872e11'),
+} as const;
