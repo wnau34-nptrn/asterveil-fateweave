@@ -1,0 +1,559 @@
+{
+  "manifestCoverage": "All files except validation.json, checked separately after fetch.",
+  "files": {
+    "NOTES.md": {
+      "sha256": "d1808c8af778958f04baed62574288732471a84055b0800faf2f43f7c3e5c8c6",
+      "bytes": 3873
+    },
+    "build_assets.py": {
+      "sha256": "47eaf80e57285636f7ee04b1798b03073f72ea335eac42a051a1d9156782e9f1",
+      "bytes": 25748
+    },
+    "preview-390/brann-edges-dark.png": {
+      "sha256": "8c7902c713b7dc4541b9ad0e068611134b0a709c18e2edf3a1dd0623158dc4d1",
+      "bytes": 193240,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/brann-edges-light.png": {
+      "sha256": "29f51cd05f24912e2834fef1016b1964107872b350e7f0745f072cb052df950e",
+      "bytes": 197955,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/brann-sit.png": {
+      "sha256": "b75a85b9a6e182441e73297f72c450116a899a47f36897a0caac64a25e8aea3e",
+      "bytes": 24027,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/brann-sit.webp": {
+      "sha256": "87d9257f6f82a311b5b31c3d0ac95d8725cb07b462d43f3c18e9fb1b75d94d84",
+      "bytes": 50328,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 2
+    },
+    "preview-390/brann-walk.png": {
+      "sha256": "c824ea48ea136d0c3b796823237f686ed176b9217b8decba4d5776f50b795007",
+      "bytes": 26093,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/brann-walk.webp": {
+      "sha256": "943cb39f01c35bea03111593fa630e5c150e263f636d95a66355f846fc740faf",
+      "bytes": 153346,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 6
+    },
+    "preview-390/lalin-edges-dark.png": {
+      "sha256": "8daec827a398f8174223aaf01595b87750dafa6d747af78460ab79724a3aa05e",
+      "bytes": 128995,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/lalin-edges-light.png": {
+      "sha256": "87323093f0b2bfc31ddcc699a67a1681e8783b9ee47cebd6563d62316ad383d6",
+      "bytes": 133227,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/lalin-sit.png": {
+      "sha256": "443d9a0f0f96b7fcd35c387b0789522d021c45caaafa6f877faa8dac8dc2e197",
+      "bytes": 15282,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/lalin-sit.webp": {
+      "sha256": "3687485d3a6e111d234d1e01de78bdddf758d779a46c2e130f23663d94d2e9f4",
+      "bytes": 35752,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 2
+    },
+    "preview-390/lalin-walk.png": {
+      "sha256": "ef1fd996dd1e5b27c1c265203b499e9ab86e55e58eaed0fd9d9921a4e2c398f8",
+      "bytes": 17892,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/lalin-walk.webp": {
+      "sha256": "8e2d70cbf7e669fd04a7c34d55b043cf0c89c0a333437ff0aa1fbe4a12bf323e",
+      "bytes": 106258,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 6
+    },
+    "preview-390/lio-edges-dark.png": {
+      "sha256": "cd0edf35e4902a941b9c10a0d3d30abd5b3fa8e3f058c0063b3eeb114934def6",
+      "bytes": 155614,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/lio-edges-light.png": {
+      "sha256": "f9270c52e1c3fc63dee5269a45024d2e18cd5ea4c585dd73b9467b953cfcf7e0",
+      "bytes": 159231,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/lio-sit.png": {
+      "sha256": "5139add2d86d69d142cc333edf4615e26d7c3b9faa4d861a682189bbf501d5c4",
+      "bytes": 19611,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/lio-sit.webp": {
+      "sha256": "ff225432f9a99f53dd3e7bb32f6d914f912c9e9d8793e3432a2187fa767e9607",
+      "bytes": 41478,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 2
+    },
+    "preview-390/lio-walk.png": {
+      "sha256": "d949b97fc4f24bd66ae431c405ca37d9feeb4e31a2493af24d318dafee8fa593",
+      "bytes": 20970,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/lio-walk.webp": {
+      "sha256": "abe399c881ce222a974e4ae3fb1ed82fae963795700d7f170e50d8a59888b2a2",
+      "bytes": 122374,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 6
+    },
+    "preview-390/metta-edges-dark.png": {
+      "sha256": "001cbee280feb6412ee5fcb623ad71a99889246ad42c3b99ac076def21adaf1f",
+      "bytes": 130649,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/metta-edges-light.png": {
+      "sha256": "468cbce1b730a566c95e6d515841a9264f5ae81f42ead8f01812f0c18d42a009",
+      "bytes": 131457,
+      "size": [
+        390,
+        596
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/metta-sit.png": {
+      "sha256": "31ccb015cbade50e8a1f867c1cb7f8668a91f2fc6c0169a293208aef9252f4c7",
+      "bytes": 17004,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/metta-sit.webp": {
+      "sha256": "818297125ae9ab0a3f1a8ca1514e28c8789e39014656e7c2d66a2c3254922028",
+      "bytes": 33066,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 2
+    },
+    "preview-390/metta-walk.png": {
+      "sha256": "20c8a55d9076cec11aa0d1f22b3227a701a3ef98c285e08cda9f062a0dbc6c76",
+      "bytes": 17587,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/metta-walk.webp": {
+      "sha256": "f6c6b9ba0c0b6fbc111cd191ff5da530ae2264f1638e531dd159f8728423f962",
+      "bytes": 97552,
+      "size": [
+        390,
+        170
+      ],
+      "mode": "RGBA",
+      "frames": 6
+    },
+    "preview-390/set-c-sit-review.png": {
+      "sha256": "c6ad9ec44793bd6424ef832d6eea310a977c76e371545e74e32ffdbcd1f80d73",
+      "bytes": 148270,
+      "size": [
+        390,
+        744
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "preview-390/set-c-walk-loop.webp": {
+      "sha256": "1c7a0b717ea8528b99d2c1f3f594646e3d0d3e5e62cad57f923fb2631270203a",
+      "bytes": 530104,
+      "size": [
+        390,
+        342
+      ],
+      "mode": "RGBA",
+      "frames": 6
+    },
+    "prompts.json": {
+      "sha256": "aa555d4eb0d376244af9dbabc2731fb7019044c433d23974537c2982b8cb8bd3",
+      "bytes": 17190
+    },
+    "props/brann-hammer.png": {
+      "sha256": "620302cc97fef96b7b847f6b246f473edc6d736f58b85ba7979ea2d5db05aff8",
+      "bytes": 98832,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "props/lalin-fan-left.png": {
+      "sha256": "eacece07ba4ebd9b4afc8bcb59464ce94b7a2c155c171ff676b80fd54cd61f44",
+      "bytes": 29055,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "props/lalin-fan-right.png": {
+      "sha256": "45541ecd757cb238312327cdae6a3334ad60695f0cc49e6cf7102b8340868832",
+      "bytes": 34034,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "props/lio-lute.png": {
+      "sha256": "7c3a38df56ce3c14495d8229cd731f4b4f7a8e8adaead854d70110f1d2db6e0f",
+      "bytes": 43495,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "props/metta-beads.png": {
+      "sha256": "3e316aa218c8e9ad0daf3016c4203ee1aafe1766bd2ef01f098609798fb3663a",
+      "bytes": 14880,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "raw/brann-keys.png": {
+      "sha256": "1f66780d1166d752feb35e74cc004c3cf5fcec1b68483e1743e5335a93f30f20",
+      "bytes": 2044868,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/brann-transitions.png": {
+      "sha256": "bcdaff91e9d96bd59e0cfe5ebc4a8d6560103b851ec7581f0055cfbd95f1748e",
+      "bytes": 2203319,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/lalin-keys-first.png": {
+      "sha256": "b3b8a442a5ed1b3352c7b0250720ea64547593e7a24e3a66f558b469dc761bbb",
+      "bytes": 1953159,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/lalin-keys.png": {
+      "sha256": "cefe84333b4fa47f5ccc84626b605ef8e1bbe9e104315bd07ddca23973835b55",
+      "bytes": 2071363,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/lalin-transitions.png": {
+      "sha256": "a76904025699d8bd9a2ca924e5c134a83847e03b69160daf0dff9a13d3fe6dc4",
+      "bytes": 2181246,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/lio-keys.png": {
+      "sha256": "5ecb5035fb54d16d2acabebca692b123d0171f6e1b64d01b75a9d363a969588f",
+      "bytes": 2029853,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/lio-transitions.png": {
+      "sha256": "883a16f2ae3f1af3a1cffcae7f49f36c8d0d7a271fe78841913a518c1b5a64dc",
+      "bytes": 2216853,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/metta-keys-retry.png": {
+      "sha256": "f45a7b509c3057d5ef1ea3e8daced5f8427afa60b47cd937c7f1a5f11055c0c2",
+      "bytes": 1959223,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/metta-keys.png": {
+      "sha256": "99c4ea0709e380e306aa085d0111e8a991950a26e76f999e208d354b6d826e46",
+      "bytes": 1915504,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "raw/metta-transitions.png": {
+      "sha256": "71ae7a75dd3133a6705c954d0286ce9c938797eb6ba032431fcb8a7fe7d86324",
+      "bytes": 2144838,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGB",
+      "frames": 1
+    },
+    "rig.json": {
+      "sha256": "e18fc892408e233414ce336ec82d3dd92c47a52e974b1ac0f506c21e6c08b066",
+      "bytes": 27114
+    },
+    "seeds/brann.png": {
+      "sha256": "35f1aeb0f99c4d86d2b2427592ae846657d4cf413c5c217e063eaf3067bb29de",
+      "bytes": 427361,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "seeds/lalin.png": {
+      "sha256": "3fc6f8259ca286dc11d2952c05a19518896d9cb56ea4a361d4c11c9fffccbeb6",
+      "bytes": 388422,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "seeds/lio.png": {
+      "sha256": "e6760e48b0403e13318830df87fd5891d50c9e57a972c5e9e8f3f6d729298a47",
+      "bytes": 389693,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "seeds/metta.png": {
+      "sha256": "62126d7f84767d640e41a96515df67774fd153221fc43ad16c75e410f6b26fd2",
+      "bytes": 297149,
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "seeds.json": {
+      "sha256": "30cd0d8bdda943dc6f40e081856ddbae7e4a822406187ccb3d8d186b8dd50a15",
+      "bytes": 884
+    },
+    "strips/brann_sit.png": {
+      "sha256": "3c9e231990a41f87c50ed8626564bcc52fa9e09f993b2b27dcc90a4e5f893280",
+      "bytes": 708358,
+      "size": [
+        1536,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips/brann_walk.png": {
+      "sha256": "3fcb234479248ffd6e0edb6bd0b96c84b7713cc670e0a46327c2d6e41d758634",
+      "bytes": 2137870,
+      "size": [
+        4608,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips/lalin_sit.png": {
+      "sha256": "056141a6f035b514a130b055e5ceaf0c7afa5f9d09119b59bacfaaacdb9cfae4",
+      "bytes": 454922,
+      "size": [
+        1536,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips/lalin_walk.png": {
+      "sha256": "c1bd05d0a508f11ec78b15309ca8d07893e028d306783f66f0709fe545c51687",
+      "bytes": 1501617,
+      "size": [
+        4608,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips/lio_sit.png": {
+      "sha256": "1a82668d9a72dcbfa69eefcb26b3654a4c7e0de98f9f97157acd303253979fd9",
+      "bytes": 579938,
+      "size": [
+        1536,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips/lio_walk.png": {
+      "sha256": "04db78dd58b0d7da9ab59e441646687f7d593840c782011ddbc37fcf96d779eb",
+      "bytes": 1756906,
+      "size": [
+        4608,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips/metta_sit.png": {
+      "sha256": "8bfdb32011811a6742d31b1f971f4c0f87a0647fa2af49cfe0555a92072e91b4",
+      "bytes": 493897,
+      "size": [
+        1536,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips/metta_walk.png": {
+      "sha256": "0be9b494814f240b75c893d671bc91fcebca438a50176c414538c53e859cadf9",
+      "bytes": 1453586,
+      "size": [
+        4608,
+        768
+      ],
+      "mode": "RGBA",
+      "frames": 1
+    },
+    "strips.json": {
+      "sha256": "72f17be05f63681e94c56cf97ad01bc3bbac8fa75b2fa1560887bc66d80b33bc",
+      "bytes": 52832
+    }
+  }
+}
