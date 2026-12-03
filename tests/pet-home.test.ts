@@ -89,7 +89,10 @@ describe('pet home drawn heroes (ART-PET-HOME-002 sets A–D)', async () => {
       expect(e.walk).toEqual([0, 1, 2, 3, 4, 5]); expect(e.sit).toEqual([6, 7]);
       const file = `public/assets/pets/home/${e.image}`; expect(existsSync(file)).toBe(true);
       expect(statSync(file).size).toBeLessThan(1_000_000); // one hero loads at a time
-      expect(e.box).toEqual({ x: -88, y: -32, w: 688, h: 544 });
+      // The crop box in the standing cell's space: walk/sit keep the standing figure's size (the seed render of Eira was
+      // larger than her game cell, owner report 2026-12-03 “เดินแล้วตัวโตขึ้น นั่งแล้วตัวโตขึ้น”).
+      if (e.art === 'eira') expect(e.box).toEqual({ x: -51.05, y: 20.44, w: 614.09, h: 485.56 }); // × 457/512, sole row 506
+      else expect(e.box).toEqual({ x: -88, y: -32, w: 688, h: 544 });
       expect(e.cheer!.frames.length).toBeGreaterThanOrEqual(5);
       expect(existsSync(`public/assets/units/${e.cheer!.image}`)).toBe(true);
       // The first cheer frame is the seed: it stands on the seed's sole line (row 497 for sets B–D, 512 for set A) at about the standing height.
