@@ -3,7 +3,7 @@
 - Claude ตรวจ #421: SHA-256 16 ไฟล์ตรง, PNG เปิดได้, พร็อพ alpha จริง มุมใส ฐานแตะขอบล่าง ไม่มีขอบม่วงแดง; ข้อสังเกตลายไข่บน `nest_egg` แบน เจ้าของตอบ “รับทั้งชุด แล้วนำเข้าเกมแทนห้องที่วาดด้วย CSS เลย”
 - แปลง 7 PNG เป็น WebP lossless (ตรวจตรงพิกเซล) `public/assets/pets/home/` (`HOME_ART` ใน `src/ui/pet-art.ts`) วางตามจุดยึดใน NOTES ของแพ็กเกจ ฉากยืดเต็มกรอบเพื่อให้พิกัด % ของพื้น/กรอบชนตรงภาพ; ลบห้อง CSS; แถบบนเพิ่มพื้นเข้มให้อ่านชื่อได้
 - เทสต์: typecheck/lint/build, Vitest 2,495, Chromium `pet-home` 3 ผ่าน; [ภาพ 390 px](../validation/pets/pet-home/README_TH.md) (ยังไม่ใช่การอนุมัติภาพในเกมของเจ้าของ)
-- ART-PET-HOME-002 ชุด A (Codex #423, SHA-256 57 ไฟล์ตรง) เจ้าของ “รับทั้ง 4 ตัว แล้วนำเข้าเกมเลย”: `scripts/pack-pet-home-heroes.py` แพ็ก atlas ต่อฮีโร่ + ท่าดีใจจากท่าชนะเดิมที่ปรับสเกลให้ตรงท่ายืน; แก้ปุ่มสัตว์ไม่ให้รับพื้น hover/active ของปุ่มทั่วไป; [คลิป 390 px](../validation/pets/pet-home/README_TH.md) รอเจ้าของอนุมัติ motion; Vitest 2,496 ผ่าน
+- ART-PET-HOME-002 ชุด A (Codex #423, SHA-256 57 ไฟล์ตรง) เจ้าของ “รับทั้ง 4 ตัว แล้วนำเข้าเกมเลย”: `scripts/pack-pet-home-heroes.py` แพ็ก atlas ต่อฮีโร่ + ท่าดีใจจากท่าชนะเดิมที่ปรับสเกลให้ตรงท่ายืน; แก้ปุ่มสัตว์ไม่ให้รับพื้น hover/active ของปุ่มทั่วไป; [คลิป 390 px](../validation/pets/pet-home/README_TH.md) เจ้าของ “อนุมัติทั้ง 4 ตัว merge ได้เลย” แล้วขอ prompt ชุด B–D (เขียนใน CODEX-PET-HOME-TH.md); Vitest 2,496 ผ่าน
 
 ## 2026-12-03 — PET-HOME H1 บ้านสัตว์เลี้ยง (Claude · `claude/pet-home-h1`)
 

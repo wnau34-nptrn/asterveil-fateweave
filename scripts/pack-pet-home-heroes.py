@@ -17,8 +17,9 @@ MANIFEST = os.path.join(ROOT, 'src/ui/pet-home-heroes.json')
 UNITS = os.path.join(ROOT, 'public/assets/units')
 VICTORY = os.path.join(ROOT, 'src/game/visuals/victory-atlases.json')
 # Art id → hero id (src/game/visuals/unit-frames.ts `unitRegistry` sheets).
-HERO = {'aegis': 'guardian', 'lyra': 'tracer', 'eira': 'weaver', 'seren': 'healer'}
-CROP = (40, 224, 728, 768)  # x0, y0, x1, y1 on the 768 canvas; holds every cel of set A with margin
+HERO = {'aegis': 'guardian', 'lyra': 'tracer', 'eira': 'weaver', 'seren': 'healer',
+        **{a: a for a in ('garran', 'mira', 'toma', 'sefa', 'brann', 'lio', 'metta', 'lalin', 'kael', 'wynne', 'astrid')}}
+CROP = (40, 224, 728, 768)  # x0, y0, x1, y1 on the 768 canvas; the B–D briefs ask Codex to stay inside it
 SCALE = 2
 SEED_AT = (128, 256)
 

@@ -89,3 +89,109 @@ FILES: seeds/ (copies + hashes), raw/, strips/<hero>_walk.png and <hero>_sit.png
 
 APPROVAL: picking art and approving motion is the owner's; CI or tests are not approval. Claude packs the atlas (lossless), wires it into the home and records 390 px clips for the owner.
 ```
+
+## ART-PET-HOME-002 ชุด B–D (เจ้าของ 2026-12-03 “อนุมัติทั้ง 4 ตัว merge ได้เลย แล้วขอ prompt ชุด B–D”)
+
+ส่งพร้อมกันได้ทั้งสามชุด (ไม่ขึ้นต่อกัน) แต่ละชุดใช้ branch และ PR ของตัวเอง
+
+### Prompt copy-ready (ชุด B)
+
+```text
+CODEX ART TASK — ART-PET-HOME-002 set B (art only): pet-home walk and sit strips for Garran, Mira, Toma, Sefa
+
+Read AGENTS.md, CLAUDE.md, docs/handoffs/ANIMATION_PROMPT_QUALITY_TH.md, docs/handoffs/CODEX-PET-HOME-TH.md and docs/handoffs/CODEX-HERO-LIFE-TH.md (seed table and sections "ชุด 2 R7"/"ชุด 2 R8") first. Repository wnau34-nptrn/asterveil-fateweave. Create branch art/art-pet-home-002-b from feature/fateweave-initial-prototype. Add files only under incoming/ART-PET-HOME-002/set-b/. Do not change src/, tests/, public/, .github/, existing art or other incoming folders (set A is already in the game). Open a PR into feature/fateweave-initial-prototype; do not merge.
+
+STATUS: thank you for set A — the owner approved all four (Aegis, Lyra, Eira, Seren: “อนุมัติทั้ง 4 ตัว merge ได้เลย”) and they are in the game. Use exactly the same method, format and file layout as incoming/ART-PET-HOME-002/set-a/ (copy its build_assets.py approach); only the characters change.
+
+CONTEXT: the pet home (src/ui/pet-home.ts) lets the player pick any hero to walk around a cosy portrait room with their pets (owner decision OD-64). Cheering uses each hero's approved in-game victory strip, so DO NOT draw a cheer. In game the figure is about 111 px tall on a 390 px phone; details under ~5 px do not read.
+
+CHARACTERS AND SEEDS (art ids garran, mira, toma, sefa): the seed PNGs and SHA-256 listed in the seed table of CODEX-HERO-LIFE-TH.md. Verify each hash before you start. Facing right as in the seed (the game mirrors for left).
+
+DELIVER PER CHARACTER:
+1. walk — 6 frames, a seamless loop (~100 ms per frame): contact, down, passing, up, contact (other foot), passing. Relaxed homely stroll, not a march or a run. Cape/hair/cloth follow through one frame late. Head height bobs at most 8 px on the 768 canvas.
+2. sit — 2 frames: (1) settling down, (2) held: sitting on the floor (or on an implied low cushion — do not draw the cushion), relaxed happy face. Held frame is shown for as long as the player stays seated. Make the held frame read clearly as SITTING at 111 px (hips on the ground, knees up or legs forward) — not a crouch or a kneel.
+Character notes: Sefa: keep both daggers in reverse grip, blades fully visible in sit. Toma: goggles stay on the forehead as in the seed; the flask may rest in the lap when seated. Garran: the spear stays upright (it may lean on the shoulder when seated, never cut by the canvas top).
+
+METHOD (what made set A and LIFE-002 R7/R8 pass):
+- PROPS ARE NOT REDRAWN: cut each held prop (Garran spear + shield, Mira bow, Toma flask, Sefa both reverse-grip daggers) out of the seed once as an RGBA layer and place it with a rigid transform only (move + rotate; no scale, warp or redraw). In walk the prop rides with the hand; in sit it rests in the lap or leans beside the figure, fully visible. Repaint only the fingers that wrap it.
+- SCALE FROM THE HEAD: one uniform scale per character so the head width (ear to ear, hair excluded) equals the seed's. Gate: within ±4 % in every frame.
+- GROUND: the lowest seed row with alpha >= 128, + 256 on the 768 canvas (the seed pasted unscaled at (128,256)). Walk: the planted sole on that row in every frame (no sliding, no floating). Sit: the seat (hips) on that row in the held frame.
+- CROP BOX (new, for the game packer): every pixel with alpha > 0 must stay inside x 40–727 and y 224–767 of the 768 canvas in every frame. Report each frame's alpha bbox in strips.json.
+- BACKGROUND: generate on flat solid #FF00FF with wide gutters, then key it out and decontaminate edge colours. Gate: alpha = 0 in gutters/corners, no magenta-hue pixel at alpha > 0, edges checked on dark #1b2233 and bright #f2efe6.
+- KEY POSES FIRST: walk contact + passing and the sit held frame with the seed as the only image input; check the gates; then in-betweens.
+- NO DEAD END: after two failed attempts deliver the best as "candidate" with the measured deviations; the owner decides from the in-game clip.
+
+FORMAT: 768×768 RGBA frames, one horizontal strip per pose per character (strips/<art id>_walk.png 6 cels, strips/<art id>_sit.png 2 cels), body only (no VFX, sparkles, motion lines, shadow, floor or text), same face, hair, costume colours and props as the seed, semi-chibi style of the seed (big head, short thick limbs, clean outline, saturated cel shading), original art only.
+
+FILES: seeds/ (copies + hashes), raw/, props/, strips/, preview-390/ (each loop at in-game size on the room floor colour #8f5934, plus a sit review sheet), prompts.json, seeds.json, rig.json, strips.json (frame order, ground row, head width per frame, prop transforms, alpha bbox per frame), validation.json (SHA-256 of every file), NOTES.md, the reproducible handoff script. Push with normal git, fetch back and verify every SHA-256 against validation.json and decode every PNG with Pillow.
+
+APPROVAL: picking art and approving motion is the owner's; CI or tests are not approval. Claude packs the atlas (lossless), wires it into the home and records 390 px clips for the owner.
+```
+
+### Prompt copy-ready (ชุด C)
+
+```text
+CODEX ART TASK — ART-PET-HOME-002 set C (art only): pet-home walk and sit strips for Brann, Lio, Corin, Cerise
+
+Read AGENTS.md, CLAUDE.md, docs/handoffs/ANIMATION_PROMPT_QUALITY_TH.md, docs/handoffs/CODEX-PET-HOME-TH.md and docs/handoffs/CODEX-HERO-LIFE-TH.md (seed table and sections "ชุด 2 R7"/"ชุด 2 R8") first. Repository wnau34-nptrn/asterveil-fateweave. Create branch art/art-pet-home-002-c from feature/fateweave-initial-prototype. Add files only under incoming/ART-PET-HOME-002/set-c/. Do not change src/, tests/, public/, .github/, existing art or other incoming folders (set A is already in the game). Open a PR into feature/fateweave-initial-prototype; do not merge.
+
+STATUS: thank you for set A — the owner approved all four (Aegis, Lyra, Eira, Seren: “อนุมัติทั้ง 4 ตัว merge ได้เลย”) and they are in the game. Use exactly the same method, format and file layout as incoming/ART-PET-HOME-002/set-a/ (copy its build_assets.py approach); only the characters change.
+
+CONTEXT: the pet home (src/ui/pet-home.ts) lets the player pick any hero to walk around a cosy portrait room with their pets (owner decision OD-64). Cheering uses each hero's approved in-game victory strip, so DO NOT draw a cheer. In game the figure is about 111 px tall on a 390 px phone; details under ~5 px do not read.
+
+CHARACTERS AND SEEDS (art ids brann, lio, metta, lalin): the seed PNGs and SHA-256 listed in the seed table of CODEX-HERO-LIFE-TH.md. Verify each hash before you start. Facing right as in the seed (the game mirrors for left).
+
+DELIVER PER CHARACTER:
+1. walk — 6 frames, a seamless loop (~100 ms per frame): contact, down, passing, up, contact (other foot), passing. Relaxed homely stroll, not a march or a run. Cape/hair/cloth follow through one frame late. Head height bobs at most 8 px on the 768 canvas.
+2. sit — 2 frames: (1) settling down, (2) held: sitting on the floor (or on an implied low cushion — do not draw the cushion), relaxed happy face. Held frame is shown for as long as the player stays seated. Make the held frame read clearly as SITTING at 111 px (hips on the ground, knees up or legs forward) — not a crouch or a kneel.
+Character notes: Brann: the hammer may rest across the lap or lean against his shoulder when seated. Lio: the lute stays in his arms; seated he may hold it as if about to strum. Corin: the bead strand hangs from the palm hand, fully visible. Cerise: no turn, facing right; fans stay closed or half-open while walking so they fit the crop box; open fans resting in her lap when seated.
+
+METHOD (what made set A and LIFE-002 R7/R8 pass):
+- PROPS ARE NOT REDRAWN: cut each held prop (Brann hammer, Lio lute, Corin prayer-bead strand, Cerise both fans) out of the seed once as an RGBA layer and place it with a rigid transform only (move + rotate; no scale, warp or redraw). In walk the prop rides with the hand; in sit it rests in the lap or leans beside the figure, fully visible. Repaint only the fingers that wrap it.
+- SCALE FROM THE HEAD: one uniform scale per character so the head width (ear to ear, hair excluded) equals the seed's. Gate: within ±4 % in every frame.
+- GROUND: the lowest seed row with alpha >= 128, + 256 on the 768 canvas (the seed pasted unscaled at (128,256)). Walk: the planted sole on that row in every frame (no sliding, no floating). Sit: the seat (hips) on that row in the held frame.
+- CROP BOX (new, for the game packer): every pixel with alpha > 0 must stay inside x 40–727 and y 224–767 of the 768 canvas in every frame. Report each frame's alpha bbox in strips.json.
+- BACKGROUND: generate on flat solid #FF00FF with wide gutters, then key it out and decontaminate edge colours. Gate: alpha = 0 in gutters/corners, no magenta-hue pixel at alpha > 0, edges checked on dark #1b2233 and bright #f2efe6.
+- KEY POSES FIRST: walk contact + passing and the sit held frame with the seed as the only image input; check the gates; then in-betweens.
+- NO DEAD END: after two failed attempts deliver the best as "candidate" with the measured deviations; the owner decides from the in-game clip.
+
+FORMAT: 768×768 RGBA frames, one horizontal strip per pose per character (strips/<art id>_walk.png 6 cels, strips/<art id>_sit.png 2 cels), body only (no VFX, sparkles, motion lines, shadow, floor or text), same face, hair, costume colours and props as the seed, semi-chibi style of the seed (big head, short thick limbs, clean outline, saturated cel shading), original art only.
+
+FILES: seeds/ (copies + hashes), raw/, props/, strips/, preview-390/ (each loop at in-game size on the room floor colour #8f5934, plus a sit review sheet), prompts.json, seeds.json, rig.json, strips.json (frame order, ground row, head width per frame, prop transforms, alpha bbox per frame), validation.json (SHA-256 of every file), NOTES.md, the reproducible handoff script. Push with normal git, fetch back and verify every SHA-256 against validation.json and decode every PNG with Pillow.
+
+APPROVAL: picking art and approving motion is the owner's; CI or tests are not approval. Claude packs the atlas (lossless), wires it into the home and records 390 px clips for the owner.
+```
+
+### Prompt copy-ready (ชุด D)
+
+```text
+CODEX ART TASK — ART-PET-HOME-002 set D (art only): pet-home walk and sit strips for Kael, Wynne, Astrid
+
+Read AGENTS.md, CLAUDE.md, docs/handoffs/ANIMATION_PROMPT_QUALITY_TH.md, docs/handoffs/CODEX-PET-HOME-TH.md and docs/handoffs/CODEX-HERO-LIFE-TH.md (seed table and sections "ชุด 2 R7"/"ชุด 2 R8") first. Repository wnau34-nptrn/asterveil-fateweave. Create branch art/art-pet-home-002-d from feature/fateweave-initial-prototype. Add files only under incoming/ART-PET-HOME-002/set-d/. Do not change src/, tests/, public/, .github/, existing art or other incoming folders (set A is already in the game). Open a PR into feature/fateweave-initial-prototype; do not merge.
+
+STATUS: thank you for set A — the owner approved all four (Aegis, Lyra, Eira, Seren: “อนุมัติทั้ง 4 ตัว merge ได้เลย”) and they are in the game. Use exactly the same method, format and file layout as incoming/ART-PET-HOME-002/set-a/ (copy its build_assets.py approach); only the characters change.
+
+CONTEXT: the pet home (src/ui/pet-home.ts) lets the player pick any hero to walk around a cosy portrait room with their pets (owner decision OD-64). Cheering uses each hero's approved in-game victory strip, so DO NOT draw a cheer. In game the figure is about 111 px tall on a 390 px phone; details under ~5 px do not read.
+
+CHARACTERS AND SEEDS (art ids kael, wynne, astrid): the seed PNGs and SHA-256 listed in the seed table of CODEX-HERO-LIFE-TH.md. Verify each hash before you start. Facing right as in the seed (the game mirrors for left).
+
+DELIVER PER CHARACTER:
+1. walk — 6 frames, a seamless loop (~100 ms per frame): contact, down, passing, up, contact (other foot), passing. Relaxed homely stroll, not a march or a run. Cape/hair/cloth follow through one frame late. Head height bobs at most 8 px on the 768 canvas.
+2. sit — 2 frames: (1) settling down, (2) held: sitting on the floor (or on an implied low cushion — do not draw the cushion), relaxed happy face. Held frame is shown for as long as the player stays seated. Make the held frame read clearly as SITTING at 111 px (hips on the ground, knees up or legs forward) — not a crouch or a kneel.
+Character notes: Kael: martial artist, an easy relaxed walk with loose fists, not a fighting stance; seated cross-legged, hands on knees. Wynne: the charm-doll stays hugged in one arm; talismans may sway (follow-through one frame late). Astrid: the astrolabe ring stays in one hand at the seed angle; seated it rests in her lap.
+
+METHOD (what made set A and LIFE-002 R7/R8 pass):
+- PROPS ARE NOT REDRAWN: cut each held prop (Wynne charm-doll and talismans, Astrid astrolabe ring (Kael holds nothing: hands/fists only)) out of the seed once as an RGBA layer and place it with a rigid transform only (move + rotate; no scale, warp or redraw). In walk the prop rides with the hand; in sit it rests in the lap or leans beside the figure, fully visible. Repaint only the fingers that wrap it.
+- SCALE FROM THE HEAD: one uniform scale per character so the head width (ear to ear, hair excluded) equals the seed's. Gate: within ±4 % in every frame.
+- GROUND: the lowest seed row with alpha >= 128, + 256 on the 768 canvas (the seed pasted unscaled at (128,256)). Walk: the planted sole on that row in every frame (no sliding, no floating). Sit: the seat (hips) on that row in the held frame.
+- CROP BOX (new, for the game packer): every pixel with alpha > 0 must stay inside x 40–727 and y 224–767 of the 768 canvas in every frame. Report each frame's alpha bbox in strips.json.
+- BACKGROUND: generate on flat solid #FF00FF with wide gutters, then key it out and decontaminate edge colours. Gate: alpha = 0 in gutters/corners, no magenta-hue pixel at alpha > 0, edges checked on dark #1b2233 and bright #f2efe6.
+- KEY POSES FIRST: walk contact + passing and the sit held frame with the seed as the only image input; check the gates; then in-betweens.
+- NO DEAD END: after two failed attempts deliver the best as "candidate" with the measured deviations; the owner decides from the in-game clip.
+
+FORMAT: 768×768 RGBA frames, one horizontal strip per pose per character (strips/<art id>_walk.png 6 cels, strips/<art id>_sit.png 2 cels), body only (no VFX, sparkles, motion lines, shadow, floor or text), same face, hair, costume colours and props as the seed, semi-chibi style of the seed (big head, short thick limbs, clean outline, saturated cel shading), original art only.
+
+FILES: seeds/ (copies + hashes), raw/, props/, strips/, preview-390/ (each loop at in-game size on the room floor colour #8f5934, plus a sit review sheet), prompts.json, seeds.json, rig.json, strips.json (frame order, ground row, head width per frame, prop transforms, alpha bbox per frame), validation.json (SHA-256 of every file), NOTES.md, the reproducible handoff script. Push with normal git, fetch back and verify every SHA-256 against validation.json and decode every PNG with Pillow.
+
+APPROVAL: picking art and approving motion is the owner's; CI or tests are not approval. Claude packs the atlas (lossless), wires it into the home and records 390 px clips for the owner.
+```
