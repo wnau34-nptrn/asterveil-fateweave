@@ -5,16 +5,16 @@ import unitAtlases from '../src/game/visuals/unit-atlases.json';
 import { unitRegistry, victoryAtlasUrls, victorySheets } from '../src/game/visuals/unit-frames';
 
 // ART-UNIT-ANIMATION-LIFE-001 R3 (owner picks 2026-11-27: Aegis R3, Eira R3b, Seren R3): small optional cheer atlases.
-// LIFE-002 trial (Kael/Wynne/Astrid) and R7 (owner 2026-12-03 “เอาเข้าเกมทั้ง 7 ตัวแล้วทำคลิปให้ดู”): sole within 2 px of the hero's own idle.
-const trialSheets = new Set(['astrid', 'kael', 'wynne', 'mira', 'garran', 'brann', 'sefa', 'toma', 'metta', 'lalin']);
+// LIFE-002 trial (Kael/Wynne/Astrid) and R7 (owner 2026-12-03 “ตามที่แนะนำ เอาเข้า 3 ตัว ที่เหลือส่ง Codex แก้”: Garran, Brann, Sefa): sole within 2 px of the hero's own idle.
+const trialSheets = new Set(['astrid', 'kael', 'wynne', 'garran', 'brann', 'sefa']);
 // R7 cells keep a faint (alpha < 16) fringe up to 3 rows under the sole after resampling; their visible sole (alpha >= 16)
 // is measured on row 496 like the idle frame (build_victory.py report).
-const fringeSheets = new Set(['mira', 'garran', 'brann', 'sefa', 'toma', 'metta', 'lalin']);
+const fringeSheets = new Set(['garran', 'brann', 'sefa']);
 
 describe('drawn victory cheers', () => {
   const entries = victory as Record<string, { image: string; atlas: string; frames: number; decodedBytes: number; downloadBytes: number }>;
   it('ships one small atlas per picked hero, kept off the main unit atlases', () => {
-    expect(victorySheets().sort()).toEqual(['aegis', 'astrid', 'brann', 'eira', 'garran', 'kael', 'lalin', 'lio', 'lyra', 'metta', 'mira', 'sefa', 'seren', 'toma', 'wynne']);
+    expect(victorySheets().sort()).toEqual(['aegis', 'astrid', 'brann', 'eira', 'garran', 'kael', 'lio', 'lyra', 'sefa', 'seren', 'wynne']);
     for (const [sheet, entry] of Object.entries(entries)) {
       expect(existsSync(`public/assets/units/${entry.image}`), sheet).toBe(true);
       expect(entry.downloadBytes, sheet).toBeLessThanOrEqual(500_000);

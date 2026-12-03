@@ -1,3 +1,10 @@
+## 2026-12-03 — LIFE-002 R7 ท่าชนะ 3 ตัว + บรีฟ R8 (Claude · `claude/optimistic-fermi-a9k6xt`)
+
+- Codex ส่ง R7 (#384 `c0e0980`) ตามบรีฟ “ชุด 2 R7” (ของถือตัดจาก seed, สเกลจากหัว, พื้น magenta) Claude ตรวจ SHA-256 116 ไฟล์ แพ็กด้วย `build_victory.py --life002-r7` ทำคลิป 390 px ครบ 7 ตัว
+- เจ้าของ “ตามที่แนะนำ เอาเข้า 3 ตัว ที่เหลือส่ง Codex แก้”: การ์แรน แบรนน์ เซฟา เข้าเกม (atlas `<sheet>_victory`) มิรา โทมา โคริน เซริส → บรีฟ “ชุด 2 R8” (ท่าต้องต่างจากท่ายืน ≥15% ความสูงตัว, ไม่กระโดดจากเฟรมแรก, โครินเห็นหน้า)
+- W1e ท่ายืน 7 ตัว merge แล้ว (#418) เทสต์ที่คาดเฟรม 0 ยอมรับท่ายืนแล้วใน unit-a4…a9/wba/wbb
+- เทสต์: Vitest unit-victory/presentation coverage/encounter budget, typecheck, lint ผ่าน; [README](../validation/hero-life-2026-11-27/life002-r7/README_TH.md)
+
 ## 2026-12-03 — LIFE-001 W1c ท่ายืนไลรา ไอรา เซเรน (Claude · `claude/optimistic-fermi-a9k6xt`)
 
 - เจ้าของสั่ง “ทำท่ายืนของสามตัวต่อเลย” ดัดภาพแบบเอกิส W1b แต่ดัดจากเฟรม 0 ในเกม (seed ย่อมาไม่ตรงเฟรม 0) ด้วย `build_idle_w1c.py` + mask ใน `w1c-trio-idle/tools/warp_idle_trio.py` 8 เฟรม × 400 ms

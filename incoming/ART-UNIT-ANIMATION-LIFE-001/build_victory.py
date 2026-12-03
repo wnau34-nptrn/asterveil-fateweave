@@ -103,7 +103,9 @@ def verified_trial_picks(root):
     return picks, sum(map(len, manifests.values()))
 
 
-R7_SHEETS = {'mira': 'mira', 'garran': 'garran', 'brann': 'brann', 'sefa': 'sefa', 'toma': 'toma', 'corin': 'metta', 'cerise': 'lalin'}
+# Owner 2026-12-03 “ตามที่แนะนำ เอาเข้า 3 ตัว ที่เหลือส่ง Codex แก้”: Garran, Brann and Sefa go in; Mira, Toma, Corin
+# and Cerise go back to Codex (R8).
+R7_SHEETS = {'garran': 'garran', 'brann': 'brann', 'sefa': 'sefa'}
 
 
 def verified_r7_picks(folder):
