@@ -43,5 +43,32 @@
     "frames": 5,
     "decodedBytes": 709236,
     "downloadBytes": 252774
+  },
+  "kael": {
+    "image": "kael_victory.61fdf33e5958.webp",
+    "atlas": "kael_victory.87d2cf1bbf34.json",
+    "width": 156,
+    "height": 1014,
+    "frames": 5,
+    "decodedBytes": 632736,
+    "downloadBytes": 185380
+  },
+  "wynne": {
+    "image": "wynne_victory.43307581853d.webp",
+    "atlas": "wynne_victory.df32f3f3b4c5.json",
+    "width": 132,
+    "height": 997,
+    "frames": 5,
+    "decodedBytes": 526416,
+    "downloadBytes": 217536
+  },
+  "astrid": {
+    "image": "astrid_victory.ca7d1b4a0b39.webp",
+    "atlas": "astrid_victory.9f8e99cac541.json",
+    "width": 692,
+    "height": 203,
+    "frames": 5,
+    "decodedBytes": 561904,
+    "downloadBytes": 216077
   }
 }
