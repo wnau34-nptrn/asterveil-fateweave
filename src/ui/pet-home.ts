@@ -2,9 +2,25 @@ import { clampWalk, homeHero, HOME_SPAWN, MOOD_EMOJI, nextActivity, petsOut, see
 import type { MapDefinition, PetKind, Profile } from '../core/world/types';
 import { icon } from './icons';
 import { heroArt, portrait } from './portraits';
-import { petFollowerSprite, PET_DEN_URL, PET_EGG_URL } from './pet-art';
+import { HOME_ART, petFollowerSprite, PET_EGG_URL } from './pet-art';
 import { petHomePanel, type PetHomeView } from './pet-panel';
 import { shortcutBlocked } from '../platform/keyboard';
+import homeHeroes from './pet-home-heroes.json';
+
+// H2: ART-PET-HOME-002 drawn walk/sit (owner 2026-12-03 “รับทั้ง 4 ตัว แล้วนำเข้าเกมเลย”) and the approved victory cheer,
+// mapped onto the standing cell (scripts/pack-pet-home-heroes.py). Heroes without an entry keep the code bob/squash/hop.
+interface CheerFrame { x: number; y: number; w: number; h: number; fx: number; fy: number; fw: number; fh: number }
+interface DrawnHero { image: string; box: { x: number; y: number; w: number; h: number }; cheer?: { image: string; width: number; height: number; frameMs: number; frames: CheerFrame[] } }
+const DRAWN = homeHeroes as Record<string, DrawnHero>;
+const homeAsset = (name: string): string => `${import.meta.env.BASE_URL}assets/pets/home/${name}`;
+const unitAsset = (name: string): string => `${import.meta.env.BASE_URL}assets/units/${name}`;
+const pct = (v: number): string => `${(v / 512 * 100).toFixed(3)}%`;
+function avatarHtml(id: string): string {
+  const d = DRAWN[id];
+  const drawn = d ? `<span class="home-drawn" style="left:${pct(d.box.x)};top:${pct(d.box.y)};width:${pct(d.box.w)};height:${pct(d.box.h)};--hsheet:url(${homeAsset(d.image)})"></span>` : '';
+  const cheer = d?.cheer ? `<span class="home-cheer-art" hidden style="--csheet:url(${unitAsset(d.cheer.image)})"></span>` : '';
+  return `<span class="home-flip"><span class="home-body">${heroArt(id)}</span>${drawn}${cheer}</span>`;
+}
 
 // PET-HOME-1 (owner 2026-12-03, docs/design/PET_HOME_PLAN_TH.md): the pet home, opened from the camp den. A portrait room
 // drawn in DOM/CSS (like the map): tap the floor to walk, sit and cheer buttons, the hatched pets wander, run and rest
@@ -59,11 +75,11 @@ export class PetHome {
     const el = document.createElement('section'); this.el = el;
     el.id = 'pet-home'; el.className = 'pet-home'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'pet-home-title');
     el.innerHTML = `<div class="home-room" id="pet-home-room">
-        <div class="home-wall" aria-hidden="true"><span class="home-window"><i></i></span><span class="home-lamp" data-side="l"></span><span class="home-lamp" data-side="r"></span><span class="home-banner"></span><span class="home-shelf"></span></div>
-        <div class="home-floor" aria-hidden="true"><span class="home-rug" data-rug="a"></span><span class="home-rug" data-rug="b"></span></div>
-        <span class="home-prop home-nest" data-prop="nest" style="--dsheet:url(${PET_DEN_URL})" aria-hidden="true"></span>
-        <span class="home-prop home-table" data-prop="table" aria-hidden="true"><i></i><i></i></span>
-        <span class="home-prop home-bench" data-prop="bench" aria-hidden="true"></span>
+        <div class="home-backdrop" aria-hidden="true" style="background-image:url(${HOME_ART.room})"></div>
+        <img class="home-rug" data-rug="a" src="${HOME_ART.rugA}" alt="" draggable="false"><img class="home-rug" data-rug="b" src="${HOME_ART.rugB}" alt="" draggable="false">
+        <span class="home-prop home-nest" data-prop="nest" aria-hidden="true"><img data-egg="false" src="${HOME_ART.nestEmpty}" alt="" draggable="false"><img data-egg="true" src="${HOME_ART.nestEgg}" alt="" draggable="false"></span>
+        <img class="home-prop home-table" data-prop="table" src="${HOME_ART.table}" alt="" draggable="false">
+        <img class="home-prop home-bench" data-prop="bench" src="${HOME_ART.bench}" alt="" draggable="false">
         <span class="home-marker" hidden aria-hidden="true"></span>
         <div class="home-actors" id="pet-home-actors"></div>
       </div>
@@ -78,7 +94,7 @@ export class PetHome {
     el.addEventListener('click', e => this.click(e));
     const actors = el.querySelector('#pet-home-actors')!;
     const me = document.createElement('div'); me.className = 'home-avatar'; me.id = 'home-avatar'; me.setAttribute('aria-hidden', 'true');
-    me.innerHTML = `<span class="home-shadow"></span><span class="home-body">${heroArt(this.hero)}</span><span class="home-sparkle"></span>`;
+    me.innerHTML = `<span class="home-shadow"></span>${avatarHtml(this.hero)}<span class="home-sparkle"></span>`; me.classList.toggle('drawn', !!DRAWN[this.hero]);
     actors.append(me); this.me = { el: me, at: { ...HOME_SPAWN }, speed: WALK_SPEED, left: false, pose: 'stand' };
     this.update(p);
     this.place(this.me);
@@ -88,7 +104,7 @@ export class PetHome {
 
   hide(): void {
     if (!this.el) return;
-    cancelAnimationFrame(this.frame); this.el.remove(); this.el = undefined; this.me = undefined; this.pets.clear(); this.view = undefined;
+    cancelAnimationFrame(this.frame); window.clearTimeout(this.cheerTimer); this.el.remove(); this.el = undefined; this.me = undefined; this.pets.clear(); this.view = undefined;
     this.root.querySelector<HTMLElement>('.lobby-pan')?.removeAttribute('inert'); this.root.classList.remove('pet-home-open');
     this.closed();
   }
@@ -137,7 +153,7 @@ export class PetHome {
   private setHero(id: string): void {
     const p = this.profile; if (!p || !this.me || homeHero(p.company, id) !== id) return;
     this.hero = id; writeHero(id);
-    this.me.el.querySelector('.home-body')!.innerHTML = heroArt(id);
+    this.me.el.querySelector('.home-flip')!.outerHTML = avatarHtml(id); this.me.el.classList.toggle('drawn', !!DRAWN[id]); this.endCheer();
     this.update(p); this.focusIn(`#home-hero-${id}`);
   }
 
@@ -180,7 +196,7 @@ export class PetHome {
 
   private walkTo(p: HomePoint): void {
     const me = this.me; if (!me) return;
-    const to = clampWalk(p); me.pose = 'stand'; me.to = to; me.left = to.x < me.at.x ? true : to.x > me.at.x ? false : me.left;
+    const to = clampWalk(p); me.pose = 'stand'; me.to = to; me.cheer = undefined; this.endCheer(); me.left = to.x < me.at.x ? true : to.x > me.at.x ? false : me.left;
     this.el!.querySelector('#home-sit')!.setAttribute('aria-pressed', 'false');
     const mark = this.el!.querySelector<HTMLElement>('.home-marker')!; mark.hidden = false; mark.style.left = `${to.x}%`; mark.style.top = `${to.y}%`;
     mark.classList.remove('ping'); void mark.offsetWidth; mark.classList.add('ping');
@@ -189,7 +205,7 @@ export class PetHome {
   }
   private sit(): void {
     const me = this.me; if (!me) return; me.to = undefined;
-    me.pose = me.pose === 'sit' ? 'stand' : 'sit';
+    me.pose = me.pose === 'sit' ? 'stand' : 'sit'; me.cheer = undefined; this.endCheer();
     this.el!.querySelector('#home-sit')!.setAttribute('aria-pressed', String(me.pose === 'sit')); this.place(me);
   }
   // Cheering hops and sparkles; pets close by cheer back.
@@ -197,9 +213,30 @@ export class PetHome {
     const me = this.me; if (!me) return; me.to = undefined; me.pose = 'cheer'; me.cheer = 1.1;
     this.el!.querySelector('#home-sit')!.setAttribute('aria-pressed', 'false');
     me.el.classList.remove('cheering'); void me.el.offsetWidth; me.el.classList.add('cheering');
+    this.drawnCheer();
     for (const a of this.pets.values()) if (Math.hypot(a.at.x - me.at.x, (a.at.y - me.at.y) * 1.6) < 40) this.mood(a.kind, 'joy', 1500, true);
     this.place(me);
   }
+  // The drawn cheer plays its frames once and holds the last until the cheer ends (reduced motion: the held frame only).
+  private cheerTimer = 0;
+  private drawnCheer(): void {
+    const c = DRAWN[this.hero]?.cheer; const me = this.me; const art = me?.el.querySelector<HTMLElement>('.home-cheer-art');
+    if (!c || !me || !art) return;
+    window.clearTimeout(this.cheerTimer); me.el.classList.add('cheer-drawn'); art.hidden = false;
+    const show = (i: number) => { const f = c.frames[i]!;
+      Object.assign(art.style, { left: pct(f.x), top: pct(f.y), width: pct(f.w), height: pct(f.h),
+        backgroundSize: `${c.width / f.fw * 100}% ${c.height / f.fh * 100}%`,
+        backgroundPosition: `${c.width === f.fw ? 0 : f.fx / (c.width - f.fw) * 100}% ${c.height === f.fh ? 0 : f.fy / (c.height - f.fh) * 100}%` }); };
+    const last = c.frames.length - 1;
+    if (this.reduced.matches) { show(last); me.cheer = 1.1; return; }
+    me.cheer = c.frames.length * c.frameMs / 1000 + .7;
+    let i = 0; const step = () => { show(i); if (i++ < last) this.cheerTimer = window.setTimeout(step, c.frameMs); }; step();
+  }
+  private endCheer(): void {
+    window.clearTimeout(this.cheerTimer); const me = this.me; if (!me) return;
+    me.el.classList.remove('cheer-drawn', 'cheering'); const art = me.el.querySelector<HTMLElement>('.home-cheer-art'); if (art) art.hidden = true;
+  }
+
   private mood(kind: PetKind, mood: HomeMood, ms: number, happy = false): void {
     const a = this.pets.get(kind); if (!a) return;
     const bubble = a.el.querySelector<HTMLElement>('.home-mood')!; bubble.textContent = MOOD_EMOJI[mood]; bubble.dataset.mood = mood;
@@ -214,7 +251,7 @@ export class PetHome {
     const still = this.reduced.matches;
     const me = this.me!;
     if (me.to) { const s = stepToward(me.at, me.to, me.speed, dt); me.at = s.at; if (s.arrived) { me.to = undefined; this.el.querySelector<HTMLElement>('.home-marker')!.hidden = true; } this.place(me); }
-    if (me.cheer !== undefined) { me.cheer -= dt; if (me.cheer <= 0) { me.cheer = undefined; if (me.pose === 'cheer') me.pose = 'stand'; me.el.classList.remove('cheering'); this.place(me); } }
+    if (me.cheer !== undefined) { me.cheer -= dt; if (me.cheer <= 0) { me.cheer = undefined; if (me.pose === 'cheer') me.pose = 'stand'; this.endCheer(); this.place(me); } }
     for (const a of this.pets.values()) {
       let dirty = false;
       if (a.mood !== undefined) { a.mood -= dt; if (a.mood <= 0) { a.mood = undefined; a.el.classList.remove('moody'); dirty = true; } }

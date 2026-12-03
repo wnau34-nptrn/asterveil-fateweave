@@ -71,3 +71,21 @@ describe('pet home panels', () => {
     expect(petHomePanel(p, MAPS, map, 'release', [])).toContain('aria-pressed="false"');
   });
 });
+
+describe('pet home drawn heroes (ART-PET-HOME-002 set A)', async () => {
+  const { default: drawn } = await import('../src/ui/pet-home-heroes.json');
+  const { existsSync, statSync } = await import('node:fs');
+  it('has walk 6 + sit 2 and a mapped victory cheer for Aegis, Lyra, Eira and Seren, within the image budget', () => {
+    expect(Object.keys(drawn).sort()).toEqual(['guardian', 'healer', 'tracer', 'weaver']);
+    for (const e of Object.values(drawn)) {
+      expect(e.walk).toEqual([0, 1, 2, 3, 4, 5]); expect(e.sit).toEqual([6, 7]);
+      const file = `public/assets/pets/home/${e.image}`; expect(existsSync(file)).toBe(true);
+      expect(statSync(file).size).toBeLessThan(1_000_000); // one hero loads at a time
+      expect(e.box).toEqual({ x: -88, y: -32, w: 688, h: 544 });
+      expect(e.cheer!.frames.length).toBeGreaterThanOrEqual(5);
+      expect(existsSync(`public/assets/units/${e.cheer!.image}`)).toBe(true);
+      // The first cheer frame is the seed: it stands on the cell's sole line at about the standing height.
+      const f = e.cheer!.frames[0]!; expect(f.y + f.h).toBeCloseTo(512, 0); expect(f.h).toBeGreaterThan(440);
+    }
+  });
+});
