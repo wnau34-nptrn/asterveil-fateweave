@@ -1,3 +1,10 @@
+## 2026-12-03 — LIFE-001 W1c ท่ายืนไลรา ไอรา เซเรน (Claude · `claude/optimistic-fermi-a9k6xt`)
+
+- เจ้าของสั่ง “ทำท่ายืนของสามตัวต่อเลย” ดัดภาพแบบเอกิส W1b แต่ดัดจากเฟรม 0 ในเกม (seed ย่อมาไม่ตรงเฟรม 0) ด้วย `build_idle_w1c.py` + mask ใน `w1c-trio-idle/tools/warp_idle_trio.py` 8 เฟรม × 400 ms
+- เฟรม 1–7 อยู่ใน atlas เสริม `<sheet>_idle` (`idle-atlases.json`) โหลดเบื้องหลังแบบท่าชนะ เพราะ atlas หลักเกินงบดาวน์โหลด ระหว่างรอใช้ลมหายใจโค้ด (`drawnIdle` ใน registry, `unitFrameView` สลับ texture)
+- เทสต์: Vitest 2,488, Chromium hero-life/unit-a1…a10/unit-loading/เอฟเฟกต์ 17 ไฟล์ผ่าน เทสต์เดิมที่คาดเฟรม 0 ยอมรับเฟรมท่ายืนแล้ว
+- เจ้าของ “อนุมัติ” 2026-12-03 หลังดู [คลิป 390 px](../validation/hero-life-2026-11-27/w1c-trio-idle/README_TH.md)
+
 ## 2026-12-02 — SFX-INTEGRATION-002 (Claude · `codex/blade-audio-samples`, PR #413, includes #414)
 
 - คิวสังเคราะห์ที่เหลือเล่นคลิป CC0 จาก SFX-INTAKE-002 แล้ว: จังหวะกวี ชนะ/แพ้ แผนที่ 13 คิว ค่าย `upgrade`/`anvil` และคิวใหม่ `equip` (สวมอุปกรณ์ในค่ายและกระเป๋าแผนที่ ไม่ใช้เสียง `guard` อีก) ตารางเลือกไฟล์และเหตุผลอยู่ใน [docs/AUDIO.md](../AUDIO.md#sfx-intake-002-cues-2026-12-02)
