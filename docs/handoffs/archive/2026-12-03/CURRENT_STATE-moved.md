@@ -12,3 +12,8 @@
 ## Moved 2026-12-03 (pet home H3)
 
 - Hero life: code breath/barrier/turn light/sparkles/slump (#376). Every hero has a warped drawn idle (W1b–W1e, owner-approved 2026-11-27…12-03, [W1e](docs/validation/hero-life-2026-11-27/w1e-idle/README_TH.md)). Drawn victory cheers in game: Aegis, Eira, Seren, Lyra, Lio, Kael, Wynne, Astrid, Garran/Brann/Sefa (R7, owner “ตามที่แนะนำ เอาเข้า 3 ตัว ที่เหลือส่ง Codex แก้”, [clips](docs/validation/hero-life-2026-11-27/life002-r7/README_TH.md)) and Mira/Toma/Corin/Cerise (R8, owner “อนุมัติทั้ง 4 ตัว เอาเข้าเกม”, [clips](docs/validation/hero-life-2026-11-27/life002-r8/README_TH.md)): every active hero has a drawn victory cheer. [Validation](docs/validation/hero-life-2026-11-27/README_TH.md), [brief](docs/handoffs/CODEX-HERO-LIFE-TH.md), [history](docs/handoffs/archive/2026-12-03/CURRENT_STATE-hero-life.md).
+
+
+## Moved 2026-12-03 (rest tent task)
+
+- **Pet home** ([plan](docs/design/PET_HOME_PLAN_TH.md), OD-64): H1–H5 done — den opens a portrait home (walk/sit/cheer, pets with moods, hero pick), Codex room + set A hero art, furniture shop + grid layout (save v75), H4 visits from the friends tab + guestbook (D1 0008), **H5 live room**: `HomeRoom` Durable Object (hibernation, migration v5, switch `PET_HOME=on` in dev) — owner + ≤4 mutual-friend guests see each other walk/sit/cheer, pets walk a shared seeded route, 5th guest refused with reason, dropped connection keeps its id 8 s ([390 px](docs/validation/pets/pet-home/README_TH.md)). Next: ART-PET-HOME-002 sets B–D, ART-PET-HOME-003 furniture.

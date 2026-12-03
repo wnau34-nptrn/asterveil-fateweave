@@ -737,7 +737,7 @@ export class GameShell {
     const out = await this.server.homeVisit(ref);
     const view = out.kind === 'ok' ? parseHomeVisit(out.value.home, this.home, heroCatalog(this.lookup, this.home).map(h => h.id)) : undefined;
     if (!view || this.root.dataset.view !== 'lobby' || !this.game) {
-      this.lobbyMessage = out.kind === 'refused' && out.error === 'not_friends' ? 'เยี่ยมบ้านได้เฉพาะเพื่อนที่ยอมรับกันทั้งสองฝ่าย' : out.kind === 'refused' && out.error === 'home_closed' ? 'เพื่อนยังไม่ได้เปิดบ้านสัตว์เลี้ยง (เปิดหลังผ่านแผนที่ 4)' : view ? 'เยี่ยมบ้านเพื่อนได้จากค่าย' : 'เปิดบ้านของเพื่อนไม่ได้ตอนนี้ · ลองอีกครั้ง';
+      this.lobbyMessage = out.kind === 'refused' && out.error === 'not_friends' ? 'เยี่ยมเต็นท์ได้เฉพาะเพื่อนที่ยอมรับกันทั้งสองฝ่าย' : out.kind === 'refused' && out.error === 'home_closed' ? 'เพื่อนยังไม่ได้เปิดเต็นท์พัก (เปิดหลังผ่านแผนที่ 4)' : view ? 'เยี่ยมเต็นท์เพื่อนได้จากค่าย' : 'เปิดเต็นท์ของเพื่อนไม่ได้ตอนนี้ · ลองอีกครั้ง';
       if (this.root.dataset.view === 'lobby' && this.game) this.drawLobby();
       return;
     }
@@ -791,9 +791,9 @@ export class GameShell {
       : e.type === 'gacha' ? `${e.entry.kind === 'pull' ? `ทอชะตา ${e.entry.results.length} ครั้ง` : 'แลกแต้ม'} · ${e.entry.results.filter(r => r.full).map(r => `${name(r.heroId)} ตัวเต็ม`).join(' ') || 'ได้เศษ'} · ตั๋วเหลือ ${result.profile.gacha?.tickets ?? 0} แต้ม ${result.profile.gacha?.points ?? 0}`
       : e.type === 'hatched' ? `ไข่ฟักเป็น${this.map.pets.kinds.find(k => k.id === e.kind)?.name ?? ''}แล้ว${result.profile.pets?.chosen === e.kind ? ' · พาไปเดินทางครั้งหน้า' : ''}`
       : e.type === 'petFed' ? `${this.map.pets.kinds.find(k => k.id === e.kind)?.name ?? ''}กินอาหาร ${e.bags} ถุง${e.gold ? ` (${e.gold} ทอง)` : ` (เศษไข่ ${e.shards})`} · Lv${e.level}${e.level < this.map.pets.maxLevel ? ` อาหาร ${e.exp}/${e.level}` : ' เต็มแล้ว'}`
-      : e.type === 'furnitureBought' ? `ซื้อ${this.map.home.furniture.find(f => f.id === e.item)?.name ?? ''}แล้ว (${e.gold} ทอง) · เก็บไว้ในคลังบ้านสัตว์เลี้ยง`
+      : e.type === 'furnitureBought' ? `ซื้อ${this.map.home.furniture.find(f => f.id === e.item)?.name ?? ''}แล้ว (${e.gold} ทอง) · เก็บไว้ในคลังเต็นท์พัก`
       : e.type === 'backdropBought' ? `ซื้อฉากหลัง${this.map.home.backdrops.find(b => b.id === e.id)?.name ?? ''}แล้ว (${e.gold} ทอง)`
-      : e.type === 'homeChanged' ? 'จัดบ้านสัตว์เลี้ยงแล้ว'
+      : e.type === 'homeChanged' ? 'จัดเต็นท์พักแล้ว'
       : e.type === 'petChosen' ? (e.kind ? `พา${this.map.pets.kinds.find(k => k.id === e.kind)?.name ?? ''}ไปเดินทางครั้งหน้า` : 'เดินทางโดยไม่พาสัตว์')
       : e.type === 'claimed' ? `ได้รับรางวัลเควสต์ · ${rewardText(this.map.sideQuests.find(q => q.id === e.questId)!.reward)}` : e.type === 'party' && e.heroId && e.lane ? `จัดแผนแล้ว · ${name(e.heroId)}ยืน${laneName(e.lane)}` : e.type === 'party' && e.auto ? this.autoTeamText(result.profile, !!e.changed) : e.type === 'party' && e.presetAction ? this.presetText(result.profile, e.preset!, e.presetAction, e.left) : 'จัดทีมแล้ว';
     this.lobbyCheer = e.type === 'hired' || e.type === 'upgraded' ? e.heroId : '';

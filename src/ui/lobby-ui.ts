@@ -37,7 +37,7 @@ import { weekOf } from '../core/world/board';
 import { trioLive } from '../core/world/world-boss';
 import { worldBossBanner, worldBossPage, type WbCraft, type WbRank, type WbTab } from './world-boss-panel';
 import { petPage, petBlessingText } from './pet-panel';
-import { petSprite, PET_DEN_URL, PET_EGG_URL } from './pet-art';
+import { petSprite, PET_EGG_URL } from './pet-art';
 import { PetHome, type GuestbookPort, type HomeCommand, type HomeVisit } from './pet-home';
 import { gachaBannerUrl, gachaPage, gachaTicketUrl, type GachaState, type GachaView } from './gacha-panel';
 import type { WbBoard, WorldBossStatus } from '../platform/server-client';
@@ -69,9 +69,30 @@ const npcSpots: Readonly<Record<NpcId, { x: number; px: number; sheet: Sheet }>>
   smith: { x: 7, px: 4.5, sheet: 'forge' }, keeper: { x: 21, px: 15.5, sheet: 'gear' }, trainer: { x: 35, px: 26.5, sheet: 'tree' },
   broker: { x: 65, px: 73.5, sheet: 'hire' }, herbalist: { x: 79, px: 84.5, sheet: 'brew' }, scout: { x: 93, px: 95.5, sheet: 'team' },
 };
-// PET-3: the pet den stands with the staff on the right side of the camp, between the broker and the herbalist (the middle of the
-// camp, around the fire, belongs to the team; a basket there covered the firepit).
-const petDenSpot = { x: 72, px: 79 };
+// Tent entrance (owner 2026-12-03: the room is the inside of the tent, the sign just says “ทางเข้า”): a framed doorway at the entrance of the middle tent of the camp backdrop, where its
+// banner hangs, with a signpost. It pans with the camp and `place()` puts it on the banner's spot in the 2400 × 1000 painting
+// with the backdrop's own scale; the nest basket lives inside the room. Drawn in code: no new art file.
+const PET_DOOR_AT = { x: 1074, y: 612 };
+const PET_DOOR_FRAME = `<svg class="door-frame" viewBox="0 0 130 176" aria-hidden="true" focusable="false"><defs>
+<radialGradient id="door-glow" cx="50%" cy="72%" r="70%"><stop offset="0" stop-color="#ffe2a0"/><stop offset=".45" stop-color="#f0a24c"/><stop offset="1" stop-color="#5a2a1c"/></radialGradient>
+<linearGradient id="door-wood" x1="0" x2="1"><stop offset="0" stop-color="#4a2a17"/><stop offset=".5" stop-color="#8a5630"/><stop offset="1" stop-color="#4a2a17"/></linearGradient>
+<linearGradient id="door-gold" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff0bd"/><stop offset=".5" stop-color="#e0b05a"/><stop offset="1" stop-color="#9a6a24"/></linearGradient>
+<linearGradient id="door-cloth" x1="0" x2="1"><stop offset="0" stop-color="#1d5a63"/><stop offset="1" stop-color="#2f8088"/></linearGradient></defs>
+<ellipse cx="65" cy="170" rx="62" ry="6" fill="#1a0e08" opacity=".45"/>
+<path d="M27 168V66a38 38 0 0 1 76 0v102z" fill="url(#door-glow)"/>
+<path class="door-light" d="M30 168V70a35 35 0 0 1 70 0v98z" fill="#ffd27a" opacity=".25"/>
+<path d="M27 150h76v18H27z" fill="#a8643a" opacity=".55"/><ellipse cx="65" cy="160" rx="30" ry="6" fill="#c0473c" opacity=".7"/><ellipse cx="65" cy="160" rx="24" ry="4" fill="none" stroke="#f2c46a" stroke-width="1" opacity=".8"/>
+<path d="M36 112h18M36 104h18" stroke="#6a3a20" stroke-width="2" opacity=".55"/><path d="M78 96l3-8 3 8 8 1-6 5 2 8-7-4-7 4 2-8-6-5z" fill="#fff4c8" opacity=".55"/>
+<path d="M27 66a38 38 0 0 1 38-38v8a30 30 0 0 0-30 30v102h-8z" fill="url(#door-cloth)"/><path d="M103 66a38 38 0 0 0-38-38v8a30 30 0 0 1 30 30v102h8z" fill="url(#door-cloth)"/>
+<path d="M27 120q14 4 15 48h-15zM103 120q-14 4-15 48h15z" fill="url(#door-cloth)"/><path d="M27 120q14 4 15 48M103 120q-14 4-15 48" fill="none" stroke="#e0b05a" stroke-width="1.5"/>
+<path d="M14 170V64a51 51 0 0 1 102 0v106h-13V66a38 38 0 0 0-76 0v104z" fill="url(#door-wood)" stroke="#2a160b" stroke-width="2"/>
+<path d="M19 64a46 46 0 0 1 92 0" fill="none" stroke="url(#door-gold)" stroke-width="3.5"/><path d="M27 66a38 38 0 0 1 76 0" fill="none" stroke="url(#door-gold)" stroke-width="2"/>
+<g fill="url(#door-gold)" stroke="#5a3712" stroke-width="1"><path d="M54 8h22l-3 22H57z"/><rect x="8" y="160" width="25" height="12" rx="2"/><rect x="97" y="160" width="25" height="12" rx="2"/><rect x="9" y="96" width="23" height="6" rx="2"/><rect x="98" y="96" width="23" height="6" rx="2"/></g>
+<g fill="#5a3712"><ellipse cx="65" cy="22" rx="4.2" ry="3.6"/><circle cx="59.5" cy="16" r="1.9"/><circle cx="63" cy="13.6" r="1.9"/><circle cx="67" cy="13.6" r="1.9"/><circle cx="70.5" cy="16" r="1.9"/></g>
+<g class="door-lamps"><path d="M6 72h8M116 72h8" stroke="#2a160b" stroke-width="2"/><rect x="2" y="74" width="9" height="13" rx="2" fill="#ffcf73" stroke="#5a3712" stroke-width="1.5"/><rect x="119" y="74" width="9" height="13" rx="2" fill="#ffcf73" stroke="#5a3712" stroke-width="1.5"/></g>
+<g class="door-vine" fill="#4f8a3c" stroke="#2c5a22" stroke-width=".8"><path d="M16 62q8-34 40-44" fill="none" stroke="#3a6a2a" stroke-width="2"/><ellipse cx="20" cy="50" rx="5" ry="3" transform="rotate(-50 20 50)"/><ellipse cx="28" cy="36" rx="5" ry="3" transform="rotate(-30 28 36)"/><ellipse cx="40" cy="25" rx="5" ry="3" transform="rotate(-10 40 25)"/><ellipse cx="14" cy="76" rx="4.5" ry="2.8" transform="rotate(-80 14 76)"/><path d="M114 62q-8-34-40-44" fill="none" stroke="#3a6a2a" stroke-width="2"/><ellipse cx="110" cy="50" rx="5" ry="3" transform="rotate(50 110 50)"/><ellipse cx="102" cy="36" rx="5" ry="3" transform="rotate(30 102 36)"/><ellipse cx="90" cy="25" rx="5" ry="3" transform="rotate(10 90 25)"/></g>
+<g fill="#f6b3c8" stroke="#a8506c" stroke-width=".6"><circle cx="24" cy="43" r="2.6"/><circle cx="35" cy="30" r="2.2"/><circle cx="106" cy="43" r="2.6"/><circle cx="95" cy="30" r="2.2"/></g>
+<path d="M22 172h86l-6-6H28z" fill="#8c7a66" stroke="#3a2e24" stroke-width="1.5"/></svg>`;
 const npcOfSheet = (sheet: Sheet | null): NpcId | undefined => NPC_IDS.find(id => npcSpots[id].sheet === sheet);
 const outcomeText = { complete: 'สำเร็จการเดินทาง', withdrawn: 'ถอนตัวกลับค่าย', wiped: 'ทีมล้มหมด · การเดินทางล้มเหลว' } as const;
 const groupName: Record<Group, string> = { deployed: 'ลงสนาม', reserve: 'สำรอง', bench: 'ในค่าย' };
@@ -401,7 +422,7 @@ export class LobbyUI {
   // The scene and the NPC tap targets pan together (portrait phones); the HUD stays put above them.
   private build(): void {
     this.root.innerHTML = `<div class="lobby-shell"><div class="lobby-backdrop" aria-hidden="true" style="background-image:url(${lobbyArt('lobby_bg')})"></div><div class="lobby-pan"><div class="lobby-world"><div class="lobby-scene-host"></div>
-      <div class="lobby-npcs">${NPC_IDS.map(id => `<button id="npc-${id}" data-lobby="npc" data-npc="${id}" class="npc-hit" style="--nx:${npcSpots[id].x}%;--npx:${npcSpots[id].px}%" aria-label="${npcText[id].name} ${npcText[id].role}"></button>`).join('')}<button id="pet-den" data-lobby="pets" class="pet-den no-pet" style="--nx:${petDenSpot.x}%;--npx:${petDenSpot.px}%" aria-label="รังสัตว์เลี้ยง"></button></div></div></div><div class="lobby-hud"></div></div>`;
+      <div class="lobby-npcs">${NPC_IDS.map(id => `<button id="npc-${id}" data-lobby="npc" data-npc="${id}" class="npc-hit" style="--nx:${npcSpots[id].x}%;--npx:${npcSpots[id].px}%" aria-label="${npcText[id].name} ${npcText[id].role}"></button>`).join('')}<button id="pet-den" data-lobby="pets" class="pet-door no-pet" aria-label="ทางเข้าห้องในเต็นท์">${PET_DOOR_FRAME}<span class="door-sign" aria-hidden="true"><b>ทางเข้า</b></span><span class="door-pet" aria-hidden="true"></span></button></div></div></div><div class="lobby-hud"></div></div>`;
     const pan = this.root.querySelector<HTMLElement>('.lobby-pan')!; const shell = this.root.querySelector<HTMLElement>('.lobby-shell')!;
     const edges = () => { const max = pan.scrollWidth - pan.clientWidth; shell.classList.toggle('pan-start', pan.scrollLeft <= 4); shell.classList.toggle('pan-end', pan.scrollLeft >= max - 4); };
     // The camp painting is drawn on a screen-sized backdrop that follows the pan, not on the 3-screen-wide world:
@@ -410,6 +431,7 @@ export class LobbyUI {
     const place = () => {
       const worldW = pan.scrollWidth, h = pan.clientHeight; const scale = Math.max(worldW / 2400, h / 1000); const iw = 2400 * scale, ih = 1000 * scale;
       backdrop.style.backgroundSize = `${iw}px ${ih}px`; backdrop.style.backgroundPosition = `${(worldW - iw) / 2 - pan.scrollLeft}px ${(h - ih) * .72}px`;
+      const door = this.root.querySelector<HTMLElement>('#pet-den'); if (door) { door.style.left = `${(worldW - iw) / 2 + PET_DOOR_AT.x * scale}px`; door.style.top = `${(h - ih) * .72 + PET_DOOR_AT.y * scale}px`; door.style.setProperty('--bs', `${scale}px`); }
     };
     pan.addEventListener('scroll', () => { edges(); place(); }, { passive: true });
     let width = 0; new ResizeObserver(() => { if (pan.clientWidth !== width) { width = pan.clientWidth; this.centreScene(); } edges(); place(); }).observe(pan);
@@ -557,7 +579,7 @@ export class LobbyUI {
       ${last ? `<p class="lobby-result glass-capsule ${toast}" data-outcome="${last.outcome}" role="status">${icon(last.outcome === 'wiped' ? 'danger' : last.outcome === 'complete' ? 'star' : 'camp')}<span><b>${outcomeText[last.outcome]}</b> · เดิน ${last.steps} ก้าว ชนะ ${last.wins} ศึก · ได้แร่ดาว ${last.ore}${last.gold ? ` เหรียญทอง ${last.gold}` : ''}${last.shard ? ` เศษกลาง ${last.shard}` : ''}${last.outcome === 'wiped' ? ' (เก็บได้ครึ่งเดียว)' : ''}${last.items ? ` · อุปกรณ์ ${last.items} ชิ้น` : ''}${last.salvaged ? ` (คลังเต็ม แยกชิ้นอัตโนมัติ ${last.salvaged})` : ''}${this.campLines(p)}</span></p>`
         : this.view!.message ? `<p class="lobby-result glass-capsule ${toast}" role="status"><span>${this.view!.message}</span></p>` : ''}
       ${this.sheet ? `<section id="lobby-sheet" class="lobby-sheet" role="dialog" aria-modal="false" aria-labelledby="lobby-sheet-title">
-        <div class="lobby-sheet-head">${this.sheet==='forge'&&forgeBody&&this.forgeUI.taskNavigation?`<button id="forge-open-tasks" data-forge="tasks" class="round-glass" aria-label="เลือกงานโรงตีเหล็ก">${icon('left')}</button>`:''}${this.sheet === 'tree' || this.sheet === 'gear' ? `<button id="lobby-sub-back" data-lobby="sub-back" class="round-glass" aria-label="${this.forgeStorageReturn?'กลับไปสร้างอาวุธ':'กลับไปจัดทีม'}">${icon('left')}</button>` : ''}<h2 id="lobby-sheet-title" tabindex="-1">${this.sheet === 'team' ? `${icon('flag')} จัดทีม <small>ถือครอง ${p.company.length}/${this.catalogSize(p)}</small>` : this.sheet === 'tree' ? `${icon('starFilled')} ผังสกิล` : this.sheet === 'gear' ? `${icon('gearBody')} อุปกรณ์ <small>คลัง ${p.items.length}/${storageCap(p,this.map)}</small>` : this.sheet === 'forge' ? `${icon('forge')} ${this.forgeUI.heading}` : this.sheet === 'hunt'?`${icon('goal')} แผนฟาร์ม`:this.sheet === 'brew' ? `${icon('brew')} นักปรุงยา` : this.sheet === 'maps' ? `${icon('map')} เลือกแผนที่` : this.sheet === 'board' ? `${icon('flag')} กระดานเควสต์ <small>รับได้ ${this.readyAll(p)}</small>` : this.sheet === 'wboss' ? `${icon('flag')} บอสโลก` : this.sheet === 'gacha' ? `${icon('reroll')} ทอชะตา` : this.sheet === 'pets' ? `${icon('star')} รังสัตว์เลี้ยง` : `${icon('gold')} ป้ายจ้างทหารรับจ้าง`}</h2>
+        <div class="lobby-sheet-head">${this.sheet==='forge'&&forgeBody&&this.forgeUI.taskNavigation?`<button id="forge-open-tasks" data-forge="tasks" class="round-glass" aria-label="เลือกงานโรงตีเหล็ก">${icon('left')}</button>`:''}${this.sheet === 'tree' || this.sheet === 'gear' ? `<button id="lobby-sub-back" data-lobby="sub-back" class="round-glass" aria-label="${this.forgeStorageReturn?'กลับไปสร้างอาวุธ':'กลับไปจัดทีม'}">${icon('left')}</button>` : ''}<h2 id="lobby-sheet-title" tabindex="-1">${this.sheet === 'team' ? `${icon('flag')} จัดทีม <small>ถือครอง ${p.company.length}/${this.catalogSize(p)}</small>` : this.sheet === 'tree' ? `${icon('starFilled')} ผังสกิล` : this.sheet === 'gear' ? `${icon('gearBody')} อุปกรณ์ <small>คลัง ${p.items.length}/${storageCap(p,this.map)}</small>` : this.sheet === 'forge' ? `${icon('forge')} ${this.forgeUI.heading}` : this.sheet === 'hunt'?`${icon('goal')} แผนฟาร์ม`:this.sheet === 'brew' ? `${icon('brew')} นักปรุงยา` : this.sheet === 'maps' ? `${icon('map')} เลือกแผนที่` : this.sheet === 'board' ? `${icon('flag')} กระดานเควสต์ <small>รับได้ ${this.readyAll(p)}</small>` : this.sheet === 'wboss' ? `${icon('flag')} บอสโลก` : this.sheet === 'gacha' ? `${icon('reroll')} ทอชะตา` : this.sheet === 'pets' ? `${icon('star')} เต็นท์พัก` : `${icon('gold')} ป้ายจ้างทหารรับจ้าง`}</h2>
           <button data-lobby="close" class="round-glass" aria-label="ปิด">${icon('close')}</button></div>
         <div class="lobby-content">${this.sheet==='forge'||this.sheet==='board'||this.sheet==='wboss'||this.sheet==='gacha'||this.sheet==='team'?'':this.sheet==='hire'&&!this.market&&this.preview===undefined?this.npcFold(p, 'hire'):this.sheet==='gear'?`<details class="storage-keeper"><summary>มิมี่ · งานผู้ดูแลคลัง</summary>${this.npcLine(this.sheet)}</details>`:this.npcFold(p, this.sheet as Sheet | null)}${this.locked(this.sheet) ? this.lockedPanel(this.locked(this.sheet)!) : this.sheet==='hunt'?this.huntUI.render(p,this.map,this.open('bossCharm')):this.sheet === 'team' ? this.team(p) : this.sheet === 'gear' && this.picked ? this.gear(p, this.picked) : this.sheet === 'forge' ? forgeBody : this.sheet === 'brew' ? this.brewing(p) : this.sheet === 'maps' ? this.mapList(p) : this.sheet === 'board' ? this.questBoard(p) : this.sheet === 'gacha' ? gachaPage(p, this.maps, this.map, this.gachaState) : this.sheet === 'pets' ? petPage(p, this.maps, this.map) : this.sheet === 'wboss' ? worldBossPage(p, this.maps, this.view!.day, this.view!.worldBoss, !!this.view!.online, { tab: this.wbTab, pick: this.wbPick, rank: this.wbRank, ...(this.rankBoard() !== undefined ? { board: this.rankBoard() } : {}), ...(this.wbCraft ? { craft: this.wbCraft } : {}) }) : this.board(p)}</div>${this.sheet==='team'&&!this.locked('team')?this.presetSaveBar(p):''}</section>` : ''}
       ${this.hatchOverlay()}
@@ -783,16 +805,21 @@ export class LobbyUI {
       <div class="hatch-stage" aria-hidden="true" style="--esheet:url(${PET_EGG_URL})"><span class="hatch-glow"></span><span class="hatch-egg"></span>${Array.from({ length: 6 }, (_, i) => `<i class="hatch-shell" style="--s:${i};--a:${i * 60 - 150}deg;--d:${60 + (i % 3) * 22}px"></i>`).join('')}<span class="hatch-flash"></span><span class="hatch-pet">${petSprite(show.kind, 'happy')}</span></div>
       <div class="hatch-text"><h2 id="pet-hatch-title">ไข่ฟักเป็น${def.name}!</h2><p><b>พร${b.name}</b> · ${b.text}</p><button id="pet-hatch-ok" data-lobby="pet-hatch-ok" class="primary">ตกลง</button></div></div>`;
   }
-  // PET-3: the den shows the chosen pet resting; unlocked after map 4. A dot counts the eggs waiting to hatch.
+  // The pet room doorway: the chosen pet waits at the threshold; a badge on the sign counts the eggs waiting to hatch
+  // (the nest itself is inside the room). Unlocked after map 4.
   private drawDen(p: Profile): void {
     const den = this.root.querySelector<HTMLElement>('#pet-den'); if (!den) return;
     const open = this.open('pets'); den.hidden = !open; if (!open) return;
     const book = p.pets; const chosen = book?.chosen; const eggs = book?.eggs ?? 0;
-    const html = `${chosen ? petSprite(chosen, 'happy') : ''}${eggs ? `<i class="den-badge" aria-hidden="true">${eggs}</i>` : ''}<span class="den-label">${chosen ? this.map.pets.kinds.find(k => k.id === chosen)?.name ?? '' : 'รังสัตว์'}</span>`;
-    if (den.dataset.drawn !== html) { den.innerHTML = html; den.dataset.drawn = html; }
-    den.classList.toggle('no-pet', !chosen); den.dataset.egg = String(eggs > 0); den.style.setProperty('--dsheet', `url(${PET_DEN_URL})`);
-    den.setAttribute('aria-label', `รังสัตว์เลี้ยง${chosen ? ` · พา${this.map.pets.kinds.find(k => k.id === chosen)?.name}` : ' · ยังไม่ได้เลือกสัตว์'}${eggs ? ` · มีไข่ ${eggs} ใบรอฟัก` : ''}`);
+    const slot = den.querySelector<HTMLElement>('.door-pet')!, sign = den.querySelector<HTMLElement>('.door-sign')!;
+    const html = chosen ? petSprite(chosen, 'happy') : '';
+    if (slot.dataset.drawn !== html) { slot.innerHTML = html; slot.dataset.drawn = html; }
+    const badge = eggs ? `<b>ทางเข้า</b><i class="den-badge">${eggs}</i>` : '<b>ทางเข้า</b>';
+    if (sign.innerHTML !== badge) sign.innerHTML = badge;
+    den.classList.toggle('no-pet', !chosen); den.dataset.egg = String(eggs > 0);
+    den.setAttribute('aria-label', `ทางเข้าห้องในเต็นท์${chosen ? ` · พา${this.map.pets.kinds.find(k => k.id === chosen)?.name}` : ' · ยังไม่ได้เลือกสัตว์'}${eggs ? ` · มีไข่ ${eggs} ใบรอฟัก` : ''}`);
   }
+
   // Lobby systems by chapter (A3). A locked sheet still opens, showing which map opens it.
   private open(feature: LobbyFeature): boolean { const p = this.view?.profile; return !p || featureOpen(p, this.maps, feature); }
   private locked(sheet: Sheet | null): LobbyFeature | undefined {

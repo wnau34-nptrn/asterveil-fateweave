@@ -6,18 +6,30 @@
 .pet-portrait { --pet-p: 56px; display: block; width: var(--pet-p); height: var(--pet-p); flex: none; border-radius: 50%; box-shadow: inset 0 0 0 2px #ffffff40;
   background: var(--sheet) calc(var(--pc) * var(--pet-p) * -1) calc(var(--pr) * var(--pet-p) * -1) / calc(var(--pet-p) * 3) calc(var(--pet-p) * 2) no-repeat; }
 
-/* Camp: the den is its own hotspot (not an `.npc-hit`: the six staff keep that class) placed with the same spot variables
-   as the staff; it shows the chosen pet resting beside the fire. */
-#lobby-view .pet-den { position: absolute; left: var(--nx); bottom: calc(var(--ground) + 21cqh); width: calc(var(--unit) * .5); aspect-ratio: 1; transform: translate(-50%, 3.1%);
-  z-index: 3; pointer-events: auto; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer;
-  display: grid; place-items: start center; align-content: start; border-radius: 16px; }
-#lobby-view .pet-den:focus-visible { outline: 2px solid var(--gold-light, #f2d596); outline-offset: -6px; }
-/* On portrait phones it stands at the staff's row, like the NPCs, in the right-hand side area of the 3-screen camp. */
-@container game (max-width: 760px) and (orientation: portrait) { #lobby-view .pet-den { left: var(--npx); width: calc(var(--unit) * .8); bottom: calc(var(--ground) + 8cqh); } }
-.pet-den .pet-sprite { --pet-size: 64px; filter: drop-shadow(0 4px 6px #08121fb0); }
-.pet-den .den-badge { position: absolute; top: -6px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--gold-light, #f2d596); color: #1a1208; font: 700 12px/20px inherit; text-align: center; }
-.pet-den .den-label { margin-top: -4px; white-space: nowrap; font-size: 11px; line-height: 16px; padding: 1px 8px; border-radius: 9px; background: #0c1a2ccc; color: #e8f1ff; }
-.pet-den.no-pet .pet-sprite { opacity: .6; filter: grayscale(.6) drop-shadow(0 4px 6px #08121fb0); }
+/* Camp: the pet room doorway (not an `.npc-hit`). It stands in the panning world; the lobby sets `left`/`top` (the foot of
+   the middle tent's banner in the painting) and `--bs` (one painting pixel) from the backdrop's own placement. 130 × 176 px of painting. */
+#lobby-view .pet-door { --bs: 1px; position: absolute; z-index: 0; pointer-events: auto;
+  width: calc(130 * var(--bs)); min-width: 64px; aspect-ratio: 130 / 176; transform: translate(-50%, -100%);
+  padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 50% 50% 8px 8px / 36% 36% 8px 8px; -webkit-tap-highlight-color: transparent; }
+#lobby-view .pet-door:focus-visible { outline: 2px solid var(--gold-light, #f2d596); outline-offset: 2px; }
+.pet-door .door-frame { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 6px 8px #08121fb0); }
+.pet-door .door-light { transition: opacity .25s; }
+.pet-door:is(:hover, :focus-visible) .door-light { opacity: .6; }
+.pet-door .door-lamps rect { filter: drop-shadow(0 0 4px #ffc45a); }
+/* The signpost to the right of the door: a hanging wooden plank whose arrow points at the doorway. */
+.pet-door .door-sign { position: absolute; left: 86%; top: 38%; display: flex; align-items: center; padding: 3px 10px 3px 16px; white-space: nowrap;
+  font-size: 12px; line-height: 18px; color: #fff2cc; text-shadow: 0 1px 1px #2a140a;
+  background: linear-gradient(180deg, #8f5a31, #5c3519); border: 1.5px solid #e0b05a; border-radius: 4px 6px 6px 4px;
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%); box-shadow: 0 3px 6px #0009; }
+.pet-door .door-sign::before { content: ''; position: absolute; left: 50%; bottom: 100%; width: 2px; height: 10px; background: #3a2212; }
+.pet-door .door-sign b { font-weight: 700; }
+.pet-door .door-sign .den-badge { margin-left: 6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--gold-light, #f2d596); color: #1a1208;
+  font: 700 11px/18px inherit; font-style: normal; text-align: center; }
+/* The chosen pet waits on the threshold, at the side of the doorway. */
+.pet-door .door-pet { position: absolute; left: 50%; bottom: 1%; transform: translateX(-50%); }
+.pet-door .door-pet .pet-sprite { --pet-size: max(44px, calc(56 * var(--bs))); filter: drop-shadow(0 3px 4px #08121fb0); }
+@media (prefers-reduced-motion: no-preference) { .pet-door .door-lamps rect { animation: door-lamp 3.2s ease-in-out infinite alternate; } }
+@keyframes door-lamp { from { opacity: .8; } to { opacity: 1; } }
 
 /* The pet page */
 .pet-page { display: grid; gap: 10px; }
@@ -128,16 +140,11 @@
   .hatch-glow, .hatch-pet, .hatch-text { animation: none; opacity: 1; } .hatch-glow { opacity: .55; }
 }
 
-/* PET-3c: walk loop on the map (ART-PET-003 pets_walk.webp, 4 frames, mirrored by `.face-left`), the den basket, blessing icons. */
+/* PET-3c: walk loop on the map (ART-PET-003 pets_walk.webp, 4 frames, mirrored by `.face-left`), blessing icons. */
 .pet-follower .follow-walk { display: none; background: var(--wsheet) 0 calc(var(--r) * var(--pet-size) * -1) / calc(var(--pet-size) * 4) calc(var(--pet-size) * 6) no-repeat;
   animation: pet-walk .36s steps(1) infinite; }
 .pet-follower.walking .follow-idle { display: none; } .pet-follower.walking .follow-walk { display: block; }
 @keyframes pet-walk { 0% { background-position-x: 0; } 25% { background-position-x: calc(var(--pet-size) * -1); } 50% { background-position-x: calc(var(--pet-size) * -2); } 75% { background-position-x: calc(var(--pet-size) * -3); } }
-#lobby-view .pet-den::before { content: ''; position: absolute; left: 50%; bottom: -14%; width: 108%; aspect-ratio: 1; transform: translateX(-50%); pointer-events: none;
-  background: var(--dsheet) 0 0 / 200% 100% no-repeat; filter: drop-shadow(0 4px 5px #08121f99); }
-#lobby-view .pet-den[data-egg="true"]::before { background-position: 100% 0; }
-#lobby-view .pet-den .pet-sprite, #lobby-view .pet-den .den-badge, #lobby-view .pet-den .den-label { position: relative; z-index: 1; }
-#lobby-view .pet-den .den-badge { position: absolute; }
 .blessing-icon { --bs: 20px; display: inline-block; width: var(--bs); height: var(--bs); margin-right: 4px; vertical-align: -4px; flex: none;
   background: var(--isheet) calc(var(--bi) * var(--bs) * -1) 0 / calc(var(--bs) * 6) var(--bs) no-repeat; }
 .hud-pet .blessing-icon { --bs: 24px; margin-right: 0; vertical-align: middle; }

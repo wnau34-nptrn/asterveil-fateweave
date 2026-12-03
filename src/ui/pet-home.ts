@@ -53,10 +53,10 @@ export type GuestbookPort = Pick<ServerClient, 'guestbook' | 'guestbookWrite' | 
 // H5: what each live-room status says (a refusal keeps the home working as before, alone).
 const LIVE_TEXT: Record<string, string> = {
   connecting: 'กำลังเข้าห้องสด…', reconnecting: 'กำลังต่อห้องสดใหม่…', room_full: `ห้องสดเต็ม · แขกได้พร้อมกัน ${LIVE.maxGuests} คน`, not_friends: 'ห้องสดเข้าได้เฉพาะเพื่อนที่ยอมรับกันสองฝ่าย',
-  home_closed: 'บ้านนี้ยังไม่เปิด', network: 'ห้องสดหลุด · เดินเล่นคนเดียวไปก่อน', replaced: 'เปิดบ้านนี้จากอีกหน้าอยู่', rate_limited: 'ส่งเร็วเกินไป · ออกจากห้องสดแล้ว',
+  home_closed: 'เต็นท์นี้ยังไม่เปิด', network: 'ห้องสดหลุด · เดินเล่นคนเดียวไปก่อน', replaced: 'เปิดเต็นท์นี้จากอีกหน้าอยู่', rate_limited: 'ส่งเร็วเกินไป · ออกจากห้องสดแล้ว',
   unauthorized: 'บัญชีบนเครื่องนี้ใช้ไม่ได้แล้ว', closed: 'ห้องสดปิดแล้ว', bad_message: 'ห้องสดปิดแล้ว' };
 const esc = (t: string): string => t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-const BOOK_ERROR: Record<string, string> = { home_closed: 'เพื่อนยังไม่ได้เปิดบ้านสัตว์เลี้ยง', not_friends: 'ฝากข้อความได้เฉพาะเพื่อนที่ยอมรับกันทั้งสองฝ่าย', daily_limit: `ฝากข้อความบ้านนี้ได้วันละ ${GUESTBOOK.perHomePerDay} ครั้ง`,
+const BOOK_ERROR: Record<string, string> = { home_closed: 'เพื่อนยังไม่ได้เปิดเต็นท์พัก', not_friends: 'ฝากข้อความได้เฉพาะเพื่อนที่ยอมรับกันทั้งสองฝ่าย', daily_limit: `ฝากข้อความเต็นท์นี้ได้วันละ ${GUESTBOOK.perHomePerDay} ครั้ง`,
   too_long: `ข้อความยาวเกิน ${GUESTBOOK.maxChars} ตัวอักษร`, link: 'ใส่ลิงก์ไม่ได้', email: 'ใส่อีเมลไม่ได้', number: 'ใส่ตัวเลขยาวไม่ได้', empty: 'พิมพ์ข้อความก่อน', repeat: 'ตัวอักษรซ้ำยาวเกินไป',
   friends_off: 'ระบบเพื่อนปิดอยู่ตอนนี้', network: 'เชื่อมต่อไม่ได้ · ลองอีกครั้ง', server: 'เซิร์ฟเวอร์ไม่ตอบ · ลองอีกครั้ง', unauthorized: 'บัญชีบนเครื่องนี้ใช้ไม่ได้แล้ว' };
 const FURNITURE_ART: Record<FurnitureId, string> = { table_fruit: HOME_ART.table, bench: HOME_ART.bench, rug_a: HOME_ART.rugA, rug_b: HOME_ART.rugB };
@@ -64,7 +64,7 @@ const placeWhy: Record<string, string> = { bounds: 'ล้นพื้นห้�
 const buyWhy: Record<string, string> = { gold: 'ทองไม่พอ', owned: 'มีแล้ว', limit: 'มีครบจำนวนแล้ว', locked: 'ยังไม่เปิดระบบสัตว์เลี้ยง', unknown: '' };
 
 const WALK_SPEED = 26; // percent of the frame per second
-const panelTitle: Record<PetHomeView, string> = { hatch: 'ฟักไข่', feed: 'ให้อาหาร', status: 'สถานะสัตว์เลี้ยง', release: 'ปล่อยเล่น', decor: 'แต่งห้อง', hero: 'เลือกฮีโร่ในบ้าน', guestbook: 'สมุดเยี่ยม' };
+const panelTitle: Record<PetHomeView, string> = { hatch: 'ฟักไข่', feed: 'ให้อาหาร', status: 'สถานะสัตว์เลี้ยง', release: 'ปล่อยเล่น', decor: 'แต่งห้อง', hero: 'เลือกฮีโร่ในเต็นท์', guestbook: 'สมุดเยี่ยม' };
 const hudItems: readonly [PetHomeView, string, string][] = [
   ['hatch', 'ฟักไข่', `<span class="home-egg-icon" style="--esheet:url(${PET_EGG_URL})"></span>`],
   ['feed', 'ให้อาหาร', '<span class="home-glyph">🥣</span>'],
@@ -126,11 +126,11 @@ export class PetHome {
         <span class="home-marker" hidden aria-hidden="true"></span>
         <div class="home-actors" id="pet-home-actors"></div>
       </div>
-      <header class="home-top"><button id="pet-home-back" data-home="back" class="round-glass" aria-label="กลับค่าย">${icon('left')}</button><h2 id="pet-home-title" tabindex="-1">บ้านสัตว์เลี้ยง</h2><button id="pet-home-hero" data-home="panel" data-view="hero" class="round-glass home-hero-pick" aria-expanded="false" aria-controls="pet-home-panel"></button><button id="pet-home-book" data-home="panel" data-view="guestbook" class="round-glass home-book" aria-expanded="false" aria-controls="pet-home-panel" aria-label="สมุดเยี่ยม">📖</button><span class="glass-capsule home-count" id="pet-home-count"></span></header>
+      <header class="home-top"><button id="pet-home-back" data-home="back" class="round-glass" aria-label="กลับค่าย">${icon('left')}</button><h2 id="pet-home-title" tabindex="-1">เต็นท์พัก</h2><button id="pet-home-hero" data-home="panel" data-view="hero" class="round-glass home-hero-pick" aria-expanded="false" aria-controls="pet-home-panel"></button><button id="pet-home-book" data-home="panel" data-view="guestbook" class="round-glass home-book" aria-expanded="false" aria-controls="pet-home-panel" aria-label="สมุดเยี่ยม">📖</button><span class="glass-capsule home-count" id="pet-home-count"></span></header>
       <p class="home-live glass-capsule" id="pet-home-live" role="status" hidden></p>
       <p class="home-hint" id="pet-home-hint">แตะพื้นเพื่อเดิน · แตะสัตว์เพื่อเล่นด้วย</p>
       <div class="home-poses"><button id="home-sit" data-home="sit" class="home-pose" aria-pressed="false"><span class="home-glyph">🪑</span><span>นั่ง</span></button><button id="home-cheer" data-home="cheer" class="home-pose"><span class="home-glyph">😊</span><span>ดีใจ</span></button></div>
-      <nav class="home-hud" aria-label="บ้านสัตว์เลี้ยง">${hudItems.map(([v, label, glyph]) => `<button id="home-${v}" data-home="panel" data-view="${v}" class="home-hud-button" aria-expanded="false" aria-controls="pet-home-panel">${glyph}<span>${label}</span><small class="home-badge" hidden></small></button>`).join('')}</nav>
+      <nav class="home-hud" aria-label="เต็นท์พัก">${hudItems.map(([v, label, glyph]) => `<button id="home-${v}" data-home="panel" data-view="${v}" class="home-hud-button" aria-expanded="false" aria-controls="pet-home-panel">${glyph}<span>${label}</span><small class="home-badge" hidden></small></button>`).join('')}</nav>
       <section id="pet-home-panel" class="home-panel" role="region" aria-labelledby="pet-home-panel-title" hidden></section>`;
     shell.append(el);
     this.root.querySelector<HTMLElement>('.lobby-pan')?.setAttribute('inert', '');
@@ -181,13 +181,13 @@ export class PetHome {
       window.clearTimeout(this.refreshTimer); this.refreshTimer = window.setTimeout(() => this.live?.send({ t: 'refresh' }), 400);
     }
     const owned = v ? v.pets.length : p.pets?.owned.length ?? 0;
-    el.querySelector('#pet-home-title')!.textContent = this.visiting ? `บ้านของ ${this.visiting.handle}` : 'บ้านสัตว์เลี้ยง';
-    const pick = el.querySelector<HTMLElement>('#pet-home-hero')!; pick.innerHTML = portrait(this.hero); pick.setAttribute('aria-label', `เลือกฮีโร่ในบ้าน · ตอนนี้ ${this.heroName(this.hero)}`);
+    el.querySelector('#pet-home-title')!.textContent = this.visiting ? `เต็นท์ของ ${this.visiting.handle}` : 'เต็นท์พัก';
+    const pick = el.querySelector<HTMLElement>('#pet-home-hero')!; pick.innerHTML = portrait(this.hero); pick.setAttribute('aria-label', `เลือกฮีโร่ในเต็นท์ · ตอนนี้ ${this.heroName(this.hero)}`);
     el.querySelector('#pet-home-count')!.textContent = v ? `🐾 ${out.length} ตัว` : `🐾 ${out.length}/${owned} ตัว`;
     el.querySelector('#pet-home-count')!.setAttribute('aria-label', v ? `สัตว์ในห้อง ${out.length} ตัว` : `สัตว์ในห้อง ${out.length} จาก ${owned} ตัว`);
     const eggs = v ? Number(v.egg) : p.pets?.eggs ?? 0; const badge = el.querySelector<HTMLElement>('#home-hatch .home-badge')!; badge.hidden = !eggs; badge.textContent = String(eggs);
     el.querySelector<HTMLElement>('.home-nest')!.dataset.egg = String(eggs > 0);
-    el.querySelector<HTMLElement>('#pet-home-hint')!.textContent = v ? 'มาเยี่ยมบ้านเพื่อน · แตะพื้นเพื่อเดิน · 📖 ฝากข้อความ' : owned ? 'แตะพื้นเพื่อเดิน · แตะสัตว์เพื่อเล่นด้วย' : 'ห้องยังว่าง · กด “ฟักไข่” เมื่อมีไข่';
+    el.querySelector<HTMLElement>('#pet-home-hint')!.textContent = v ? 'มาเยี่ยมเต็นท์เพื่อน · แตะพื้นเพื่อเดิน · 📖 ฝากข้อความ' : owned ? 'แตะพื้นเพื่อเดิน · แตะสัตว์เพื่อเล่นด้วย' : 'ห้องยังว่าง · กด “ฟักไข่” เมื่อมีไข่';
     this.drawPanel();
   }
 
@@ -212,9 +212,9 @@ export class PetHome {
     if (this.book === 'loading') return `<p class="camp-note" id="home-book-loading">กำลังโหลดสมุดเยี่ยม…</p>${this.bookNote ? `<p class="pet-why" id="home-book-why" role="status">${esc(this.bookNote)}</p>` : ''}`;
     const b = this.book; const when = (ms: number) => new Date(ms).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
     const rows = b.entries.map(e => `<li class="home-book-entry" id="home-book-${e.id}"><p><b>${esc(e.handle)}</b><small> · ${when(e.at)}</small></p><p>${esc(e.body)}</p>${b.owner ? `<button class="secondary" data-home="book-delete" data-id="${e.id}" aria-label="ลบข้อความของ ${esc(e.handle)}">ลบ</button>` : ''}</li>`).join('');
-    const form = this.visiting ? `<form class="home-book-form" id="home-book-form"><label for="home-book-text" class="chat-sr">ข้อความถึงเจ้าของบ้าน</label><input id="home-book-text" type="text" maxlength="${GUESTBOOK.maxChars}" autocomplete="off" placeholder="ฝากข้อความถึง ${esc(this.visiting.handle)}"><button class="primary" type="submit" id="home-book-send"${this.bookBusy ? ' disabled' : ''}>ฝาก</button></form>` : '';
+    const form = this.visiting ? `<form class="home-book-form" id="home-book-form"><label for="home-book-text" class="chat-sr">ข้อความถึงเจ้าของเต็นท์</label><input id="home-book-text" type="text" maxlength="${GUESTBOOK.maxChars}" autocomplete="off" placeholder="ฝากข้อความถึง ${esc(this.visiting.handle)}"><button class="primary" type="submit" id="home-book-send"${this.bookBusy ? ' disabled' : ''}>ฝาก</button></form>` : '';
     return `<div class="pet-page">${form}${this.bookNote ? `<p class="pet-why" id="home-book-why" role="status">${esc(this.bookNote)}</p>` : ''}
-      <p class="camp-note">${this.visiting ? 'ข้อความเห็นได้เฉพาะเจ้าของบ้านและเพื่อนที่มาเยี่ยม · อย่าใส่ข้อมูลส่วนตัว' : 'ข้อความจากเพื่อนที่มาเยี่ยม · ลบได้เฉพาะเจ้าของบ้าน'}</p>
+      <p class="camp-note">${this.visiting ? 'ข้อความเห็นได้เฉพาะเจ้าของเต็นท์และเพื่อนที่มาเยี่ยม · อย่าใส่ข้อมูลส่วนตัว' : 'ข้อความจากเพื่อนที่มาเยี่ยม · ลบได้เฉพาะเจ้าของเต็นท์'}</p>
       ${rows ? `<ol class="home-book-list" id="home-book-list">${rows}</ol>` : '<p class="camp-note" id="home-book-empty">ยังไม่มีข้อความ</p>'}</div>`;
   }
   private async loadBook(): Promise<void> {
@@ -243,9 +243,9 @@ export class PetHome {
   // OD-64: any hero in the company can walk the home (saved in `profile.home.hero`, save v75).
   private heroPanel(p: Profile): string {
     const ids = p.company;
-    return `<div class="pet-page"><p class="camp-note">เลือกฮีโร่ที่จะเดินเล่นในบ้าน · ไม่เปลี่ยนทีมหรือการต่อสู้</p><div class="pet-release-list">${ids.map(id => {
+    return `<div class="pet-page"><p class="camp-note">เลือกฮีโร่ที่จะเดินเล่นในเต็นท์ · ไม่เปลี่ยนทีมหรือการต่อสู้</p><div class="pet-release-list">${ids.map(id => {
       const on = id === this.hero;
-      return `<button id="home-hero-${id}" class="pet-release home-hero-row secondary" data-home="hero" data-hero="${id}" aria-pressed="${on}">${portrait(id)}<span>${this.heroName(id)}</span><b>${on ? 'อยู่ในบ้าน' : 'เลือก'}</b></button>`; }).join('')}</div></div>`;
+      return `<button id="home-hero-${id}" class="pet-release home-hero-row secondary" data-home="hero" data-hero="${id}" aria-pressed="${on}">${portrait(id)}<span>${this.heroName(id)}</span><b>${on ? 'อยู่ในเต็นท์' : 'เลือก'}</b></button>`; }).join('')}</div></div>`;
   }
   private setHero(id: string): void {
     const p = this.profile; if (!p || !p.company.includes(id) || id === this.hero) return;
@@ -276,7 +276,7 @@ export class PetHome {
     };
     const backdrops = `<h4 class="home-sub">ฉากหลังห้อง</h4><div class="pet-release-list home-backdrops" role="group" aria-label="ฉากหลังห้อง">${r.backdrops.map(bdRow).join('')}</div>`;
     return `<div class="pet-page"><div class="pet-eggs"><span class="glass-capsule">ทอง <b>${p.bank.gold}</b></span><span class="glass-capsule">วางแล้ว <b>${home.placed.length}/${r.maxPlaced}</b></span></div>
-      <p class="camp-note">ของแต่งบ้านซื้อด้วยทอง เป็นของตกแต่งเท่านั้น ไม่มีผลต่อการต่อสู้</p>${backdrops}<h4 class="home-sub">ร้านของแต่งบ้าน</h4>${shop}
+      <p class="camp-note">ของแต่งเต็นท์ซื้อด้วยทอง เป็นของตกแต่งเท่านั้น ไม่มีผลต่อการต่อสู้</p>${backdrops}<h4 class="home-sub">ร้านของแต่งเต็นท์</h4>${shop}
       <h4 class="home-sub">ในห้อง</h4>${placed || '<p class="camp-note">ยังไม่มีของในห้อง</p>'}</div>`;
   }
   private startPlacing(p: { item: FurnitureId; uid?: number; flip: boolean }): void {

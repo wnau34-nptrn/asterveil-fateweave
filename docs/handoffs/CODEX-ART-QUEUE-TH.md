@@ -1055,6 +1055,8 @@ RETURN: incoming/ART-PET-HOME-003/
 **หลัง Codex ส่ง (Claude ทำ ใช้ skill `fateweave-art-intake`):** ตรวจแฮช/alpha/ขนาด → แปลง WebP lossless ที่ `public/assets/pets/home/` → เพิ่มของใน `rules.home.furniture` + `FURNITURE_ART` (ราคา draft ที่เจ้าของไม่ได้กำหนด) → ไอคอนแทน emoji ปุ่ม HUD/ร้าน → ภาพ 390 px ให้เจ้าของเลือก/อนุมัติ (ถ้าเพิ่มของใหม่ต้องดูแล `maxPlaced` และ migration เซฟโดย skill `fateweave-rules-and-sim`)
 ## 37. ART-PET-HOME-004 — ภาพห้องบ้านสัตว์เลี้ยงอีก 3 ฉาก (ฉากหลังที่ผู้เล่นซื้อด้วยทอง)
 
+> **2026-12-03:** ห้องชื่อ “เต็นท์พัก” แต่เจ้าของ “ฉากหลังไม่ติดว่าต้องเป็นเต้น เป็นอะไรก็ได้ หลายๆ ธีม” — 004 ส่งได้ตามเดิม ธีมใหม่ที่ฉากต่างกันจริงอยู่ใน [ART-PET-HOME-005](CODEX-TENT-ROOM-TH.md)
+
 ที่มา: เจ้าของสั่ง 2026-12-03 “ทำภาพห้องวาดใหม่แต่ละแบบ ส่ง brief ให้ Codex เลย / เปลี่ยนฉากหลังห้องไม่ฟรี ต้องซื้อเหมือนกัน” · ฉากหลังในเกม (save v76, PR #432) ซื้อด้วยทอง 200 (draft) แล้วสลับฟรี ตอนนี้เป็นโทนสี CSS บนภาพ ART-PET-HOME-001 จนกว่าภาพจริงจะเข้า · id/ชื่อ/ราคาอยู่ใน `rules.home.backdrops` (`src/content/world/rules.ts`) Claude แปลงเป็น WebP และเปลี่ยน `tone` เป็นภาพ
 
 ```text

@@ -60,7 +60,7 @@ test('pet home visit: a friend opens the home from the friend list, writes the g
   await expect.poll(async () => (await visit.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
   await visit.click();
   await expect(pa.locator('#pet-home.visiting')).toBeVisible(); await expect(pa.locator('#chat-dialog')).toBeHidden();
-  await expect(pa.locator('#pet-home-title')).toContainText('บ้านของ'); await expect(pa.locator('.home-hud')).toBeHidden();
+  await expect(pa.locator('#pet-home-title')).toContainText('เต็นท์ของ'); await expect(pa.locator('.home-hud')).toBeHidden();
   await expect(pa.locator('.home-piece')).toHaveCount(4); await expect(pa.locator('.home-pet')).toHaveCount(3); // B's room and pets
   await expect(pa.locator('.home-nest')).toHaveAttribute('data-egg', 'true');
   await pa.waitForFunction(() => [...document.querySelectorAll<HTMLElement>('.home-pet .pet-sprite')].every(e => getComputedStyle(e).backgroundImage !== 'none')); await pa.waitForTimeout(600);
