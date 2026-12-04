@@ -29,6 +29,7 @@ import {
 import { collectOverflow, expandStorage, recycleSelection } from '../src/core/world/storage';
 import { chooseHuntTarget } from '../src/core/world/targeted-loot';
 import { raiseSkill, tradeTomes } from '../src/core/world/tomes';
+import { towerBattle, towerEncounter, towerRestart, towerStart, towerState } from '../src/core/world/tower';
 import type { Commander, Direction, ExpeditionState, Lane, Point, Profile, ProfileResult, WorldResult } from '../src/core/world/types';
 import {
   battleData, battleState, chooseEvent, chooseRunLoadout, draftOffers, draftPick, findTiles, finishBattle, interactMine, learnRunTalent, move, moveMember, openChest,
@@ -91,6 +92,14 @@ function turns(g: Game, limit = 400): Command[] {
   return s.commands;
 }
 
+// TOWER-1: a veteran camp (every system open) at the tower's first floor; the floor's battle begun; its first legal turn.
+const towerGame = (): Game => campGame({ veteran: true });
+const towerFight = (): Game => { const g = towerGame(); return { ...g, profile: towerStart(g.profile, maps, lookup, 1).profile }; };
+function towerTurn(g: Game): Command[] {
+  const data = towerEncounter(g.profile, home, lookup, 1)!; const s = towerState(g.profile, home, lookup)!; const heroId = currentActorId(s)!;
+  for (const e of s.enemies) { try { return resolveCommand(s, data, { beat: s.beat, heroId, action: 'attack', targetId: e.id }, true).state.commands; } catch { /* next target */ } }
+  throw new Error('no legal turn');
+}
 const gachaGame = (): Game => { const g = campGame(); g.profile.veteran = true; g.profile.gacha = { tickets: 10, points: 80, serial: 0, history: [] }; return g; };
 const petGame = (): Game => { const g = campGame(); g.profile.pets = { eggs: 1, shards: 0, owned: [], from: ['moon-lake'] }; return g; };
 type Direct = (g: Game) => ProfileResult | WorldResult | { game: Game } ;
@@ -166,6 +175,10 @@ const CASES: Record<CommandKind, Case> = {
   homePet: { game: () => { const g = petGame(); g.profile.pets!.owned.push({ kind: 'thicket_piglet', level: 1, exp: 0 }); return g; },
     cmd: { kind: 'homePet', pet: 'thicket_piglet', out: false }, direct: g => setPetOut(P(g), maps, home, 'thicket_piglet', false) },
   gachaExchange: { game: gachaGame, cmd: { kind: 'gachaExchange', heroId: 'kael', config: home.gacha.version }, direct: g => gachaExchange(P(g), maps, home, 'kael', home.gacha.version) },
+  towerStart: { game: towerGame, cmd: { kind: 'towerStart', floor: 1 }, direct: g => towerStart(P(g), maps, lookup, 1) },
+  towerBattle: { game: towerFight, cmd: { kind: 'towerBattle', commands: towerTurn(towerFight()) },
+    direct: g => { const r = towerBattle(P(g), maps, lookup, towerTurn(g)); return r.event.type === 'towerTurns' ? { game: { profile: { ...r.profile, last: null }, run: null } } : r as ProfileResult; } },
+  towerRestart: { game: towerFight, cmd: { kind: 'towerRestart' }, direct: g => towerRestart(P(g), maps) },
   depart: { game: campGame, cmd: { kind: 'depart', mapId: home.id, hard: false }, seeds: [7], direct: g => { const out = depart(P(g), home, lookup, 7); return { game: { profile: { ...out.profile, last: null }, run: out.run } }; } },
   move: { game: () => runGame(), cmd: { kind: 'move', dir: openDir() }, direct: g => move(R(g), home, openDir(), lookup) },
   mine: { game: runGame, cmd: { kind: 'mine', action: 'light-lantern' }, direct: g => interactMine(R(g), home, 'light-lantern', lookup) },

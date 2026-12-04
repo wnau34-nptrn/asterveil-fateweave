@@ -1,5 +1,5 @@
 import type { MineAction, MineDefinition, MineProgress } from './mine';
-import type { ActionId, PetAssist, BossPower, CharmPower, Command, TrioPower, GearSpecial, HeroDefinition, Outcome, PassiveId, TalentCap, TalentRule } from '../battle/types';
+import type { ActionId, PetAssist, BossPower, CharmPower, Command, EnemySlot, EnemyTrait, TrioPower, GearSpecial, HeroDefinition, Outcome, PassiveId, TalentCap, TalentRule } from '../battle/types';
 
 export type Direction = 'up' | 'down' | 'left' | 'right';
 export interface Point { x: number; y: number }
@@ -109,6 +109,8 @@ export interface MapDefinition {
   pets: PetRules;
   // PET-HOME H3 (OD-64, save v75): the pet home's furniture shop and room grid (shared by every map).
   home: HomeRules;
+  // TOWER-1 (OD-65): the Tower of Fate's floors (shared by every map, `content/world/tower.ts`).
+  tower: TowerRules;
   herbs: readonly (Point & { id: string })[];
   // Map 4 (save v68): the tide (`tide.ts`), moon lanterns (stepped on once per run; a seal objective), lost notes
   // (stepped on once per run; they come home into the camp journal whatever the outcome) and a side story that runs
@@ -601,6 +603,8 @@ export interface Profile {
   pets?: PetBook;
   // PET-HOME H3 (save v75): the pet home's furniture, layout, hero and resting pets (missing = the starter room).
   home?: HomeState;
+  // TOWER-1 (OD-65, save v77): the Tower of Fate's progress (missing = never entered).
+  tower?: TowerBook;
   // P04-02 (OD-22): story recruits already compensated (or met through the story), each at most once. Missing = none.
   storyShards?: string[];
   // `items` kept in the bag and `salvaged` because the bag was full (2D-2).
@@ -657,6 +661,13 @@ export type ProfileEvent =
   | { type: 'petShards'; shards: number; serial: number }
   | { type: 'wbClaimed'; week: number; id: string; reward: SweepReward; boss?: WbBossId; shards?: number }
   | { type: 'bossCrafted'; uid: number; boss: WbBossId }
+  // TOWER-1 (OD-65): a floor's battle began; a floor was won (`first`: its first clear, paying `reward`, receipt
+  // `tower:main:<floor>`; `rest`: the segment ended, HP is full again); a floor was lost or given up (`forfeit`) and the
+  // climb went back to `back`, the segment's first floor; the climb went back to the segment's first floor by choice.
+  | { type: 'towerStarted'; floor: number }
+  | { type: 'towerCleared'; floor: number; first: boolean; reward?: SweepReward; rest: boolean; rounds: number }
+  | { type: 'towerLost'; floor: number; back: number; forfeit?: true }
+  | { type: 'towerRestarted'; floor: number }
   | { type: 'bought'; item: ShopItemId; heroId?: string; uid?: number }
   | { type: 'refreshed' };
 export interface ProfileResult { profile: Profile; event: ProfileEvent }
@@ -706,7 +717,7 @@ export type BattleKind = 'tutorial' | 'random' | 'boss' | 'elite' | 'event';
 // `percent` (A10): the map strength stored at the start (foe HP and move damage; missing = 100).
 export interface ActiveBattle { kind: BattleKind; encounterId: string; entry: Record<string, number>; commands: Command[]; level?: number; percent?: number; source?: string; lanes?: Record<string, Lane> }
 export type RecruitPoint = 'prologue' | 'camp' | 'boss' | 'first-objective';
-export type LobbyFeature = 'tree' | 'forge' | 'brew' | 'gear' | 'level' | 'quests' | 'hire' | 'team' | 'market' | 'fuse' | 'craft' | 'hunt' | 'transfer' | 'bossCharm' | 'hard' | 'tomes' | 'gacha' | 'auto' | 'worldBoss' | 'pets';
+export type LobbyFeature = 'tree' | 'forge' | 'brew' | 'gear' | 'level' | 'quests' | 'hire' | 'team' | 'market' | 'fuse' | 'craft' | 'hunt' | 'transfer' | 'bossCharm' | 'hard' | 'tomes' | 'gacha' | 'auto' | 'worldBoss' | 'pets' | 'tower';
 export interface ExpeditionState {
   // Skill tomes (save v37, maps with `MapDefinition.tomes`): `tomes`/`riftCore` are this
   // run's finds (added to the profile when it settles) and `tomeWins` counts its ordinary wins toward the next tome.
@@ -809,3 +820,18 @@ export type WorldEvent =
 // The camp's EXP from one victory (P01: once per victory, never per member): `percent` is the level-gap multiplier.
 export interface ExpGain { gained: number; percent: number; level: number; levelsUp: number }
 export interface WorldResult { state: ExpeditionState; event: WorldEvent }
+
+// ---- TOWER-1 Tower of Fate (OD-65, docs/design/TOWER_PLAN_TH.md; numbers are drafts) ----
+// One fixed battle per floor (`encounterId` at `level`, `percent` of its HP and damage, extra `traits` on named foes);
+// `kind` 'elite' on floors ending in 5, 'boss' on 10/20/30 (keeps its boss mechanics). `reward` is paid on the first
+// clear only. `segment` floors share carried HP (rest after the last); `gates` open floors up to `floors` once the map of
+// `chapter` is cleared. `version` is the floors' content version: a battle saved under another version restarts.
+export type TowerFloorKind = 'battle' | 'elite' | 'boss';
+export interface TowerFloor { encounterId: string; kind: TowerFloorKind; level: number; percent?: number; traits?: Partial<Record<EnemySlot, readonly EnemyTrait[]>>; reward: SweepReward }
+export interface TowerRules { version: number; segment: number; gates: readonly { floors: number; chapter: number }[]; floors: readonly TowerFloor[] }
+// The floor's battle in progress: the content `version` it began under and every committed turn (replayed, never trusted).
+export interface TowerBattle { version: number; commands: Command[] }
+// `best`: the highest floor ever cleared (each first clear paid once). `floor`: the next floor to fight (the segment's
+// first floor after a loss). `hp`: carried HP of heroes who fought in this segment (missing = full). `battle`: the floor's
+// battle in progress (the camp is locked until it ends).
+export interface TowerBook { best: number; floor: number; hp?: Record<string, number>; battle?: TowerBattle }

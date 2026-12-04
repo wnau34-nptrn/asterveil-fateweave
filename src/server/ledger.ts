@@ -34,8 +34,10 @@ export interface ServerClock { day: number; next: number; now: number }
 // `shards`; egg shards elites paid at settling, receipt `pet:shards:<serial>` (the expedition count), `shards` paid.
 // PET-HOME H3 (OD-64): a furniture purchase, receipt `home:buy:<serial>` (`serial` the company's purchase count after
 // it), `ref` the piece, the gold spent as a negative `reward.gold`. Placing, moving and storing pieces pay nothing (no row).
+// TOWER-1 (OD-65): a tower floor's first clear, receipt `tower:main:<floor>` (`ref` the floor; one per floor per account,
+// never paid twice: the rules pay only a floor above `tower.best`).
 // Board and trio rows already carry the tickets they paid in `reward.tickets`.
-export interface LedgerRow { receipt: string; seq: number; kind: 'sweep' | 'board' | 'worldBoss' | 'gacha' | 'pet' | 'home'; period: string; ref: string; reward: SweepReward; day: number; at: number; boss?: WbBossId; shards?: number; gacha?: GachaEntry }
+export interface LedgerRow { receipt: string; seq: number; kind: 'sweep' | 'board' | 'worldBoss' | 'gacha' | 'pet' | 'home' | 'tower'; period: string; ref: string; reward: SweepReward; day: number; at: number; boss?: WbBossId; shards?: number; gacha?: GachaEntry }
 const bossPart = (boss: WbBossId | undefined, shards: number | undefined): Pick<LedgerRow, 'boss' | 'shards'> => boss ? { boss, ...(shards ? { shards } : {}) } : {};
 
 // The payouts an applied command made, read from its events. `sweepCount` is the profile's sweep count after the
@@ -67,6 +69,8 @@ export function ledgerRows(events: readonly ClientEvent[], sweepCount: number, d
       rows.push({ receipt: `home:buy:${e.serial}`, seq, kind: 'home', period: `d${day}`, ref: `bg:${e.id}`, reward: { ore: 0, gold: -e.gold }, day, at });
     } else if (e.type === 'petShards') {
       rows.push({ receipt: `pet:shards:${e.serial}`, seq, kind: 'pet', period: `d${day}`, ref: 'elite', reward: { ore: 0, gold: 0 }, day, at, shards: e.shards });
+    } else if (e.type === 'towerCleared' && e.first && e.reward) {
+      rows.push({ receipt: `tower:main:${e.floor}`, seq, kind: 'tower', period: `d${day}`, ref: `${e.floor}`, reward: e.reward, day, at });
     } else if (e.type === 'wbClaimed') {
       rows.push({ receipt: `wb:w${e.week}:${e.id}`, seq, kind: 'worldBoss', period: `w${e.week}`, ref: e.id, reward: e.reward, day, at, ...bossPart(e.boss, e.shards) });
     }
