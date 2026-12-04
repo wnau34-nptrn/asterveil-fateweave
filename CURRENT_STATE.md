@@ -1,4 +1,4 @@
-# Current state — updated 2026-12-04 (TOWER-1 rules, personal branches; save v77)
+# Current state — updated 2026-12-04 (TOWER-2 screens, personal branches; save v77)
 
 Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` and `docs/handoffs/archive/`.
 
@@ -24,13 +24,16 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 
 - OD-60 (2026-11-22 “ตามแนะนำทั้ง 4 ข้อ ทำต่อได้”): recruits by story on maps 4–8 (Cerise/Kael/Wynne/Corin/Astrid; Lio/Brann/Toma/Sefa scenes, duplicate if owned), cap +3 per map, other planned systems are separate tasks, maps one at a time.
 
-- OD-61/OD-58 notes: [archive/2026-11-28](docs/handoffs/archive/2026-11-28/CURRENT_STATE-moved.md).
+## Owner decisions since P10
+
+- OD-61 (C12 gate re-baseline) and OD-58 shard units/D24: moved verbatim to [archive/2026-11-28](docs/handoffs/archive/2026-11-28/CURRENT_STATE-moved.md).
+
 
 ## Open items
 
 - Pets (OD-63/64), hero life, pet home/rest tent and forge batch UX: done; notes moved to [archive/2026-12-04](docs/handoffs/archive/2026-12-04/CURRENT_STATE-moved.md).
-- **Personal branches (OD-29, 2026-12-04 “อนุมัติทำตามที่คุณแนะนำ”)**: all 17 trees now have p1–p4; the ten originals got theirs ([spec](docs/design/PERSONAL_BRANCHES_TH.md), [validation](docs/validation/personal-branches/README_TH.md)); no save change (works on v76 and v77); numbers draft; 390px tree pages and play feel not yet checked.
-- **Tower of Fate (OD-65, 2026-12-04 “ตามที่คุณแนะนำทั้งหมด”)**: TOWER-1 done — rules `core/world/tower.ts`, floors 1–10 `content/world/tower.ts` (draft numbers), save v77, commands `towerStart`/`towerBattle`/`towerRestart`, ledger `tower:main:<floor>`; no screen yet. [Plan](docs/design/TOWER_PLAN_TH.md) · [validation + sim](docs/validation/tower/README_TH.md). Next TOWER-2 (screens).
+- **Personal branches (OD-29, 2026-12-04 “อนุมัติทำตามที่คุณแนะนำ”)**: all 17 trees now have p1–p4; the ten originals got theirs ([spec](docs/design/PERSONAL_BRANCHES_TH.md), [validation](docs/validation/personal-branches/README_TH.md)); no save change; numbers draft; 390px tree pages and play feel not yet checked.
+- **Tower of Fate (OD-65, 2026-12-04 “ตามที่คุณแนะนำทั้งหมด”)**: TOWER-1 done — rules `core/world/tower.ts`, floors 1–10 `content/world/tower.ts` (draft numbers), save v77, commands `towerStart`/`towerBattle`/`towerRestart`, ledger `tower:main:<floor>`; screens done in TOWER-2 (gate `#tower-gate` in the camp, `ui/tower-panel.ts`, battle `kind: 'tower'`, no AUTO, give-up = loss). [Plan](docs/design/TOWER_PLAN_TH.md) · [validation + sim](docs/validation/tower/README_TH.md). Next TOWER-3 (art: check/send ART-WORLD-TOWER-001, owner picks art).
 - Auto battle (OD-62): random battles + World Boss, device stop-HP/skill settings; numbers draft. [Validation](docs/validation/auto-battle/README_TH.md).
 
 - Map 5 (OD-60): complete in game (save v70, giant tuned, art #357–#371, side events #366; owner approved). [Validation](docs/validation/map5-mine/README_TH.md).
@@ -41,4 +44,4 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 
 ## Opening prompt for next chat
 
-Claude (Sonnet, the strong model lays structure if a new UI architecture is needed): ทำ TOWER-2 หน้าจอหอคอยแห่งชะตาตาม OD-65 และ `docs/design/TOWER_PLAN_TH.md` — อ่าน CLAUDE.md, CURRENT_STATE.md, `docs/context/UI_INPUT_RULES.md`, หัวข้อ Tower of Fate ใน `docs/design/SYSTEMS_REFERENCE.md` และ `docs/validation/tower/README_TH.md` ก่อน; กฎ/เซฟเสร็จแล้ว (TOWER-1, เซฟ v77) ห้ามแก้กฎ — ทำจุดกดเข้าในฉากค่าย (ระหว่างรอภาพใช้ปุ่ม/ป้าย DOM), หน้ารายการชั้น 1–10 (ชั้นที่ผ่าน/ชั้นถัดไป/ล็อก, รางวัลครั้งแรก, เลือดติดตัวรายคน, ปุ่มเริ่มชั้น/เริ่มช่วงใหม่), การต่อสู้ในหอใช้ฉากรบเดิมผ่านคำสั่ง `towerStart`/`towerBattle`/`towerRestart` (ไม่มีปุ่ม AUTO, ปุ่มยอมแพ้ = แพ้), ผลชนะ/แพ้; ที่ 390px, เทสต์ Playwright + ภาพ 390px ให้เจ้าของ; เปิด PR เข้า `feature/fateweave-initial-prototype` แล้ว merge เมื่อผ่าน
+Claude (Sonnet): ทำ TOWER-3 ภาพหอคอยแห่งชะตาตาม OD-65 และ `docs/design/TOWER_PLAN_TH.md` ข้อ T10 — อ่าน CLAUDE.md, CURRENT_STATE.md, skill `fateweave-codex-art-brief`, `docs/handoffs/ANIMATION_PROMPT_QUALITY_TH.md` และใบสั่ง ART-WORLD-TOWER-001 ในคิวภาพ `docs/handoffs/CODEX-ART-QUEUE-TH.md` ข้อ 12 ก่อน; ตรวจใบสั่งให้ตรงสไตล์ semi-chibi และขนาดป้าย/ประตูที่ `#tower-gate` ใช้ (ตอนนี้เป็นป้าย DOM, กฎ/เซฟห้ามแก้) แล้วเตรียมส่ง Codex; เมื่อ Codex ส่งแพ็กเกจ ใช้ skill `fateweave-art-intake` นำเข้า — เจ้าของเลือกภาพเอง ห้ามอนุมัติแทน
