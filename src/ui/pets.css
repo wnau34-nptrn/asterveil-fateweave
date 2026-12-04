@@ -6,7 +6,8 @@
 .pet-portrait { --pet-p: 56px; display: block; width: var(--pet-p); height: var(--pet-p); flex: none; border-radius: 50%; box-shadow: inset 0 0 0 2px #ffffff40;
   background: var(--sheet) calc(var(--pc) * var(--pet-p) * -1) calc(var(--pr) * var(--pet-p) * -1) / calc(var(--pet-p) * 3) calc(var(--pet-p) * 2) no-repeat; }
 
-/* Camp: the pet room doorway (not an `.npc-hit`). It stands in the panning world; the lobby sets `left`/`top` (the foot of
+/* Camp: the pet room doorway (not an `.npc-hit`). It stands in the panning world behind the scene layer, so the team
+   around the fire is drawn in front of it; the lobby sets `left`/`top` (the foot of
    the middle tent's banner in the painting) and `--bs` (one painting pixel) from the backdrop's own placement. 130 × 176 px of painting. */
 #lobby-view .pet-door { --bs: 1px; position: absolute; z-index: 0; pointer-events: auto;
   width: calc(130 * var(--bs)); min-width: 64px; aspect-ratio: 130 / 176; transform: translate(-50%, -100%);

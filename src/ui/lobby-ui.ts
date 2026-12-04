@@ -70,7 +70,8 @@ const npcSpots: Readonly<Record<NpcId, { x: number; px: number; sheet: Sheet }>>
   broker: { x: 65, px: 73.5, sheet: 'hire' }, herbalist: { x: 79, px: 84.5, sheet: 'brew' }, scout: { x: 93, px: 95.5, sheet: 'team' },
 };
 // Tent entrance (owner 2026-12-03: the room is the inside of the tent, the sign just says “ทางเข้า”): a framed doorway at the entrance of the middle tent of the camp backdrop, where its
-// banner hangs, with a signpost. It pans with the camp and `place()` puts it on the banner's spot in the 2400 × 1000 painting
+// banner hangs, with a signpost. It is part of the painted camp, so it stands behind the team around the fire (DOM order
+// before the scene layer; the scene lets taps through). It pans with the camp and `place()` puts it on the banner's spot in the 2400 × 1000 painting
 // with the backdrop's own scale; the nest basket lives inside the room. Art: ART-PET-HOME-006 R1 (walnut door 390×528, 130 × 176
 // painting px, bottom-centre anchor) and its blank sign plank, lossless WebP; the label stays DOM text.
 const PET_DOOR_AT = { x: 1074, y: 612 };
@@ -405,8 +406,8 @@ export class LobbyUI {
   }
   // The scene and the NPC tap targets pan together (portrait phones); the HUD stays put above them.
   private build(): void {
-    this.root.innerHTML = `<div class="lobby-shell"><div class="lobby-backdrop" aria-hidden="true" style="background-image:url(${lobbyArt('lobby_bg')})"></div><div class="lobby-pan"><div class="lobby-world"><div class="lobby-scene-host"></div>
-      <div class="lobby-npcs">${NPC_IDS.map(id => `<button id="npc-${id}" data-lobby="npc" data-npc="${id}" class="npc-hit" style="--nx:${npcSpots[id].x}%;--npx:${npcSpots[id].px}%" aria-label="${npcText[id].name} ${npcText[id].role}"></button>`).join('')}<button id="pet-den" data-lobby="pets" class="pet-door no-pet" aria-label="ทางเข้าห้องในเต็นท์">${PET_DOOR_FRAME}<span class="door-sign" aria-hidden="true" style="background-image:url(${PET_DOOR_SIGN_URL})"><b>ทางเข้า</b></span><span class="door-pet" aria-hidden="true"></span></button></div></div></div><div class="lobby-hud"></div></div>`;
+    this.root.innerHTML = `<div class="lobby-shell"><div class="lobby-backdrop" aria-hidden="true" style="background-image:url(${lobbyArt('lobby_bg')})"></div><div class="lobby-pan"><div class="lobby-world"><button id="pet-den" data-lobby="pets" class="pet-door no-pet" aria-label="ทางเข้าห้องในเต็นท์">${PET_DOOR_FRAME}<span class="door-sign" aria-hidden="true" style="background-image:url(${PET_DOOR_SIGN_URL})"><b>ทางเข้า</b></span><span class="door-pet" aria-hidden="true"></span></button><div class="lobby-scene-host"></div>
+      <div class="lobby-npcs">${NPC_IDS.map(id => `<button id="npc-${id}" data-lobby="npc" data-npc="${id}" class="npc-hit" style="--nx:${npcSpots[id].x}%;--npx:${npcSpots[id].px}%" aria-label="${npcText[id].name} ${npcText[id].role}"></button>`).join('')}</div></div></div><div class="lobby-hud"></div></div>`;
     const pan = this.root.querySelector<HTMLElement>('.lobby-pan')!; const shell = this.root.querySelector<HTMLElement>('.lobby-shell')!;
     const edges = () => { const max = pan.scrollWidth - pan.clientWidth; shell.classList.toggle('pan-start', pan.scrollLeft <= 4); shell.classList.toggle('pan-end', pan.scrollLeft >= max - 4); };
     // The camp painting is drawn on a screen-sized backdrop that follows the pan, not on the 3-screen-wide world:
