@@ -1090,3 +1090,7 @@ RETURN: incoming/ART-PET-HOME-004/
 ```
 
 **หลัง Codex ส่ง (Claude ทำ ใช้ skill `fateweave-art-intake`):** ตรวจแฮช/ขนาด → แปลง WebP lossless `public/assets/pets/home/room_<id>.<hash>.webp` (โหลดเฉพาะฉากที่ใช้) → แทน `tone` ใน `rules.home.backdrops` ด้วยภาพ (ฉากที่ภาพยังไม่เข้ามาคงโทนสีเดิม) → ภาพ 390 px ให้เจ้าของเลือก/อนุมัติ
+
+## 38. ART-FORGE-ROOM-001 — ฉากในโรงตีเหล็ก + ไอคอน HUD 5 ปุ่ม (เจ้าของ 2026-12-04)
+
+Brief และ prompt copy-ready: [CODEX-FORGE-ROOM-TH.md](CODEX-FORGE-ROOM-TH.md) · สถานะ: เขียน prompt แล้ว ยังไม่ได้ส่ง

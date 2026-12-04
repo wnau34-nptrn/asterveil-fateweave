@@ -60,6 +60,19 @@ export class ForgeWorkbench {
   private get developmentView():boolean{return !this.choosingTask&&this.tab==='develop'&&!this.itemPicker&&this.uid!==undefined;}
   private get reviewFocus():string{if(this.tab!=='develop')return 'forge-'+this.tab;return this.mode==='reroll'?'forge-reroll-'+this.index:'forge-'+this.mode;}
   get taskNavigation():boolean{return !this.choosingTask;}
+  // Forge room (owner 2026-12-04): the room's HUD picks the same tasks as the launcher cards. `task` is the HUD key
+  // (a task id, or 'tasks' for the launcher); returns the element to focus, or undefined when the task is unknown.
+  chooseTask(id:string):string|undefined{
+    if(id==='tasks'){this.openTasks();return 'lobby-sheet-title';}
+    const task=forgeTasks.find(t=>t.id===id);if(!task)return;
+    this.servicePending=undefined;this.serviceReview=undefined;this.serviceSuccess=undefined;this.review=false;this.staleReview=false;this.success=undefined;
+    this.tab=task.tab;if(task.mode)this.mode=task.mode;this.choosingTask=false;this.taskReturn=undefined;this.picker=this.uid===undefined;this.target=0;this.detailsOpen=false;this.readyScroll=0;this.donors=undefined;this.donorUid=0;
+    return task.tab==='craft'?'forge-craft-hero':task.tab==='smelt'?'forge-target':this.picker?'lobby-sheet-title':'forge-change-item';
+  }
+  // Which HUD key matches what the panel shows now ('tasks' while the launcher is open).
+  get roomTask():string{if(this.choosingTask)return 'tasks';if(this.tab!=='develop')return this.tab;return this.mode==='enhance'||this.mode==='level'?this.mode:'tasks';}
+  // A task the camp has not unlocked yet stays disabled in the HUD, as on its launcher card.
+  taskOpen(id:string,open:(f:LobbyFeature)=>boolean):boolean{const task=forgeTasks.find(t=>t.id===id);return !!task&&(!task.feature||open(task.feature));}
   get scroll():number{return this.review?0:this.readyScroll;}
   backFromEnhancement():string|undefined{
     if(this.choosingTask&&this.taskReturn){const previous=this.taskReturn;this.tab=previous.tab;this.mode=previous.mode;this.picker=previous.picker;this.choosingTask=false;this.taskReturn=undefined;return 'forge-open-tasks';}
@@ -118,11 +131,7 @@ export class ForgeWorkbench {
     if(action==='next-preview'){if(this.serviceSuccess?.tab==='recycle'){this.uid=undefined;this.picker=true;}this.serviceSuccess=undefined;this.success=undefined;this.review=false;this.readyScroll=0;return 'lobby-sheet-title';}
     if(action!=='confirm'){this.servicePending=undefined;this.serviceReview=undefined;this.serviceSuccess=undefined;this.review=false;this.staleReview=false;this.success=undefined;}
     if(action==='tasks'){this.taskReturn={tab:this.tab,mode:this.mode,picker:this.picker};this.choosingTask=true;return 'lobby-sheet-title';}
-    if(action==='task'){
-      const task=forgeTasks.find(t=>t.id===b.dataset.task);if(!task)return;
-      this.tab=task.tab;if(task.mode)this.mode=task.mode;this.choosingTask=false;this.taskReturn=undefined;this.picker=this.uid===undefined;this.target=0;this.detailsOpen=false;this.readyScroll=0;this.donors=undefined;this.donorUid=0;
-      return task.tab==='craft'?'forge-craft-hero':task.tab==='smelt'?'forge-target':this.picker?'lobby-sheet-title':'forge-change-item';
-    }
+    if(action==='task')return this.chooseTask(b.dataset.task??'');
     if(action==='tab'&&Object.hasOwn(tabs,b.dataset.tab!)){this.target=0;this.tab=b.dataset.tab as Tab;this.picker=this.picker||this.uid===undefined;return 'forge-tab-'+this.tab;}
     if(action==='pick'){this.donors=undefined;this.donorUid=0;this.sourceIndex=0;this.uid=Number(b.dataset.uid);this.impactOpen=false;this.detailsOpen=false;this.readyScroll=0;this.picker=false;this.target=0;this.index=0;this.hero=findItem(p,this.uid)?.owner??'';return 'forge-change-item';}
     if(action==='picker'){this.picker=true;return this.tab==='develop'?'lobby-sheet-title':'forge-owner-filter';}
