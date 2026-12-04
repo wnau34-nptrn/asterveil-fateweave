@@ -134,15 +134,15 @@ test('pet home backdrop (save v76): buy a backdrop with gold, switch to it, it s
   await expect(page.locator('#home-backdrop-warm')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#home-backdrop-dusk')).toContainText('200 ทอง');
   await page.locator('#home-backdrop-dusk').click(); // buys it (no change of room yet)
-  await expect(page.locator('#home-backdrop-dusk')).toContainText('เลือก'); await expect(page.locator('.home-backdrop')).toHaveCSS('filter', 'none');
+  await expect(page.locator('#home-backdrop-dusk')).toContainText('เลือก'); await expect(page.locator('.home-backdrop')).toHaveCSS('background-image', /room_bg\.webp/);
   expect((await saved(page)).profile.bank.gold).toBe(100);
   await expect(page.locator('#home-backdrop-mint')).toBeDisabled(); // 100 gold is not enough
   await page.locator('#home-backdrop-dusk').click();
   await expect(page.locator('#home-backdrop-dusk')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.home-backdrop')).toHaveCSS('filter', /hue-rotate/);
+  await expect(page.locator('.home-backdrop')).toHaveCSS('background-image', /room_dusk\.webp/);
   await page.waitForTimeout(400); await page.screenshot({ path: `${shots}/home-backdrop-dusk-390.png` });
   await page.reload(); await page.locator('#continue').click(); await page.locator('#pet-den').click();
-  await expect(page.locator('.home-backdrop')).toHaveCSS('filter', /hue-rotate/);
+  await expect(page.locator('.home-backdrop')).toHaveCSS('background-image', /room_dusk\.webp/);
 });
 
 test.describe('with motion', () => {

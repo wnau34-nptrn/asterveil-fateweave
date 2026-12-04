@@ -1,3 +1,18 @@
+## 2026-12-04 — นำเข้าภาพ ART-PET-HOME-003 เฟอร์นิเจอร์ 10 ชิ้น + ไอคอน (Claude · `claude/focused-hopper-3aehsl`)
+
+- เจ้าของ: “Codex ส่งภาพ 003 มาแล้ว นำเข้าเกมเลย” แฮชครบ 31 ไฟล์ตรง validation.json ขนาด/RGBA ตาม brief แปลงเป็น WebP lossless
+- เพิ่ม id ใน `FURNITURE_IDS` + `rules.home.furniture` (ชื่อไทย/footprint ตาม brief ราคา 60–240 ทอง limit 1–4 เป็นร่าง) id ใหม่ต่อท้าย เซฟ v75/76 เดิมใช้ได้; ภาพที่ `HOME_FURNITURE_003`, ไอคอน `HOME_ICONS` แทน emoji/ไอคอนเดิมของปุ่ม HUD 5 ปุ่มและปุ่มนั่ง
+- ทดสอบ: typecheck, lint, vitest (+ เทสต์ครอบ id/แฮชภาพ), Playwright pet-home ([ห้องไม้](../validation/pets/pet-home/furniture-003-warm-390.png), [ถ้ำผลึก](../validation/pets/pet-home/furniture-003-crystal-390.png), [ร้าน](../validation/pets/pet-home/furniture-003-shop-390.png))
+- เจ้าของ 2026-12-04: “ภาพผ่านหมด ราคาตามนั้น” (ภาพและราคาร่างอนุมัติ); `maxPlaced` ยัง 16
+
+## 2026-12-04 — นำเข้าภาพ ART-PET-HOME-004/005/006 (Claude · `claude/focused-hopper-3aehsl`)
+
+- เจ้าของ: “Codex ส่งภาพมาแล้ว นำเข้าเกมเลย” ตรวจ SHA-256 ครบ 55 ไฟล์ตรง validation.json, decode ผ่าน แปลงเป็น WebP lossless (ตรวจพิกเซลตรงต้นฉบับ)
+- 004+005: ฉากหลังเต็นท์พักเป็นภาพวาดจริง 9 ฉาก (`room_<id>.webp` ~1 MB โหลดเฉพาะฉากที่ใช้ + swatch 128px ในรายการ) แทน CSS filter; เพิ่ม 5 ธีม tent/crystal/treehouse/moonlake/starlight ราคา 200 ทอง (ร่าง) id ใหม่เพิ่มต่อท้าย เซฟ v76 เดิมใช้ได้ ไม่ต้อง bump; `tone` ถูกลบจาก type, ภาพอยู่ที่ `HOME_BACKDROP_ART`
+- 006: ประตูค่ายเป็นภาพ R1 (`public/assets/lobby/tent_door.webp`) + แผ่นป้ายเปล่ากับข้อความ DOM “ทางเข้า” แทน SVG; R2 อยู่ใน `incoming/ART-PET-HOME-006/R2` ถ้าเจ้าของเลือก R2 แค่แปลงไฟล์นั้นแทน
+- ทดสอบ: typecheck, lint, vitest ทั้งชุดผ่าน (+ เทสต์ hash ภาพฉากหลัง), Playwright pet-home/pets-camp-map/pet-home-visit 10/10 ([ภาพรวม](../validation/pets/pet-home/backdrops-004-005-sheet.png), [ประตู](../validation/pets/pet-door/camp-door-390.png))
+- เจ้าของ 2026-12-04: “ใช้ R1 ฉากหลังผ่านหมด” — ประตู R1, ฉากหลังทั้งหมดอนุมัติ
+
 ## 2026-12-03 — เต็นท์พัก: เอร่าเดิน/นั่งแล้วตัวโตขึ้น (Claude · `claude/focused-hopper-3aehsl`)
 
 - เจ้าของ: “เดินแล้วตัวโตขึ้น นั่งแล้วตัวโตขึ้น” (ภาพเอร่า) สาเหตุ: seed ของเอร่าใน ART-PET-HOME-002 set A เป็นภาพที่ใหญ่กว่า cell ในเกม (สูง 512 กับ 457 px) แต่ `scripts/pack-pet-home-heroes.py` วางท่าเดิน/นั่ง/เชียร์ตาม seed ตรงๆ จึงโตขึ้น ~12% ตัวอื่น seed ตรงกับเกม

@@ -1,0 +1,37 @@
+{
+  "backdrops": [
+    {
+      "id": "dusk",
+      "name": "ยามพลบค่ำ",
+      "file": "room_dusk.png",
+      "size": [
+        780,
+        1688
+      ],
+      "bytes": 1264554,
+      "sha256": "60505c3c34d0168ea73af548e37b7b4f2dd2128a1a8c46e1cf64e295c42dc194"
+    },
+    {
+      "id": "mint",
+      "name": "สวนมิ้นต์",
+      "file": "room_mint.png",
+      "size": [
+        780,
+        1688
+      ],
+      "bytes": 1452884,
+      "sha256": "42e8286193dec9f0b993e04ea66cab9e3142e8ebdaac393535edcea456853f79"
+    },
+    {
+      "id": "rose",
+      "name": "ชมพูกลีบกุหลาบ",
+      "file": "room_rose.png",
+      "size": [
+        780,
+        1688
+      ],
+      "bytes": 1590296,
+      "sha256": "98f86991507a81f152771824edec5b2d48b1a6d1bf273ff3c371810c4f3146bd"
+    }
+  ]
+}

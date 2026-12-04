@@ -465,7 +465,10 @@ export interface RunPet { kind: PetKind; level: number }
 // PET-HOME H3 (OD-64: furniture is bought with gold and is cosmetic only). The walkable floor is a `cols` × `rows` grid;
 // a piece covers `w` × `h` cells from its top-left cell. `walkable` pieces (rugs) lie flat: actors walk over them and they
 // only must not overlap each other. `flip` mirrors the art (the room is drawn front-on, so this is its “rotate”).
-export const FURNITURE_IDS = ['table_fruit', 'bench', 'rug_a', 'rug_b'] as const;
+export const FURNITURE_IDS = [
+  'table_fruit', 'bench', 'rug_a', 'rug_b', // ART-PET-HOME-001
+  'bookshelf_low', 'lamp_floor', 'plant_pot', 'tree_big', 'chest', 'toy_box', 'climbing_post', 'fireplace', 'rug_moon', 'cushion_round', // 003
+] as const;
 export type FurnitureId = typeof FURNITURE_IDS[number];
 export interface FurnitureDefinition { id: FurnitureId; name: string; price: number; limit: number; w: number; h: number; walkable: boolean }
 export interface HomeCell { col: number; row: number }
@@ -475,8 +478,8 @@ export interface HomeRules {
   // The nest (the pet den) stands fixed; the door cells stay free and every free cell stays reachable from them.
   nest: HomeCell & { w: number; h: number }; door: readonly HomeCell[];
   starter: readonly Omit<HomePiece, 'uid'>[];
-  // v76: the room's backdrop (cosmetic, bought once with gold, then free to switch); the first one is the default and free. `tone` is a CSS filter on the plate.
-  backdrops: readonly { id: string; name: string; price: number; tone: string }[];
+  // v76: the room's backdrop (cosmetic, bought once with gold, then free to switch); the first one is the default and free. Each has its own painted plate (`HOME_BACKDROP_ART` in ui/pet-art.ts).
+  backdrops: readonly { id: string; name: string; price: number }[];
 }
 // `owned` counts every piece the company has (placed or stored); `placed` is the layout; `next` the next piece uid and
 // `bought` the purchases made (each purchase's ledger receipt). `hero` the hero walking in the home (OD-64) and

@@ -1,0 +1,98 @@
+{
+  "id": "ART-PET-HOME-006",
+  "recommended": "R1",
+  "color_mode": "RGBA",
+  "camp": {
+    "painting_size": [
+      2400,
+      1000
+    ],
+    "door_anchor_in_painting": [
+      1074,
+      612
+    ],
+    "door_size_in_painting": [
+      130,
+      176
+    ],
+    "vertical_anchor": 0.72,
+    "sign_offset_relative_to_door": [
+      0.86,
+      0.38
+    ],
+    "sign_preview_size_css_px": [
+      110,
+      32
+    ],
+    "sign_text_safe_area_xy_inclusive": [
+      60,
+      18,
+      300,
+      78
+    ]
+  },
+  "files": [
+    {
+      "file": "door_frame.png",
+      "size": [
+        390,
+        528
+      ],
+      "size_bytes": 304697,
+      "anchor": {
+        "kind": "bottom-center",
+        "xy": [
+          195,
+          528
+        ],
+        "normalized": [
+          0.5,
+          1
+        ]
+      },
+      "sha256": "c05d4b7d9041f130a5542a5e2434f25b4d6eefc0ded02b0d1576fbbb1134df12",
+      "variant": "R1"
+    },
+    {
+      "file": "R2/door_frame.png",
+      "size": [
+        390,
+        528
+      ],
+      "size_bytes": 325950,
+      "anchor": {
+        "kind": "bottom-center",
+        "xy": [
+          195,
+          528
+        ],
+        "normalized": [
+          0.5,
+          1
+        ]
+      },
+      "sha256": "c52eca2dde0449c9cee71909129eab82d014254634efaaeee72b9f249fdc576f",
+      "variant": "R2"
+    },
+    {
+      "file": "sign_plank.png",
+      "size": [
+        330,
+        96
+      ],
+      "size_bytes": 41349,
+      "anchor": {
+        "kind": "top-left",
+        "xy": [
+          0,
+          0
+        ],
+        "normalized": [
+          0,
+          0
+        ]
+      },
+      "sha256": "b41fdb636a20d3f9a40f51193d216080e6a24a0587f9b3fe4071445458a9ac10"
+    }
+  ]
+}

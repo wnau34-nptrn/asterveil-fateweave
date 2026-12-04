@@ -1,0 +1,128 @@
+{
+  "id": "ART-PET-HOME-006",
+  "sha256_excludes": [
+    "validation.json"
+  ],
+  "files": {
+    "NOTES.md": {
+      "size_bytes": 9703,
+      "sha256": "6e5eb1f7042ee4707797aaaeab3a4df2db70386743a000b90e6964b66ca1c80e"
+    },
+    "R2/door_frame.png": {
+      "size_bytes": 325950,
+      "sha256": "c52eca2dde0449c9cee71909129eab82d014254634efaaeee72b9f249fdc576f",
+      "png_size": [
+        390,
+        528
+      ],
+      "mode": "RGBA",
+      "fully_decoded": true,
+      "corner_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "opaque_bottom_pixels_in_middle_third": 130
+    },
+    "build_assets.py": {
+      "size_bytes": 9793,
+      "sha256": "4e8b60962c0afdeb412e478f718e3e656ba0a2e6866c973e06cb1960fe2deb53"
+    },
+    "door_frame.png": {
+      "size_bytes": 304697,
+      "sha256": "c05d4b7d9041f130a5542a5e2434f25b4d6eefc0ded02b0d1576fbbb1134df12",
+      "png_size": [
+        390,
+        528
+      ],
+      "mode": "RGBA",
+      "fully_decoded": true,
+      "corner_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "opaque_bottom_pixels_in_middle_third": 130
+    },
+    "manifest.json": {
+      "size_bytes": 1717,
+      "sha256": "62e1dd1c13f88d23cfea198604680d24a1066361ec3fd9fff0389987429b8540"
+    },
+    "preview-390/R1-camp.png": {
+      "size_bytes": 472660,
+      "sha256": "c55d83159195b55a5e4690485cf0f19cac201ae58c01f6c16b3b454ffa8f7704",
+      "png_size": [
+        390,
+        844
+      ],
+      "mode": "RGB",
+      "fully_decoded": true
+    },
+    "preview-390/R1-dark.png": {
+      "size_bytes": 28309,
+      "sha256": "ebe2b162ea93701aa6b032a24a3f229aaa6755ab60a40f9caa76d2b946950f82",
+      "png_size": [
+        390,
+        193
+      ],
+      "mode": "RGB",
+      "fully_decoded": true
+    },
+    "preview-390/R1-light.png": {
+      "size_bytes": 28834,
+      "sha256": "d5adec0dd3b53c7e3194cbb1affe0a2a8d25d63948d3093a9edc9f70cde015df",
+      "png_size": [
+        390,
+        193
+      ],
+      "mode": "RGB",
+      "fully_decoded": true
+    },
+    "preview-390/R2-camp.png": {
+      "size_bytes": 474053,
+      "sha256": "dc26a2a94433581d8691eb1d4ad1eab6abce42d9a342699bec48ee0c05a51504",
+      "png_size": [
+        390,
+        844
+      ],
+      "mode": "RGB",
+      "fully_decoded": true
+    },
+    "preview-390/R2-dark.png": {
+      "size_bytes": 29453,
+      "sha256": "700ea0762d5c39f12567c992fafff4f9d63d6b98005cfe3425d2bc3b11a2230f",
+      "png_size": [
+        390,
+        193
+      ],
+      "mode": "RGB",
+      "fully_decoded": true
+    },
+    "preview-390/R2-light.png": {
+      "size_bytes": 29802,
+      "sha256": "4103acb49714ec567f55c69f2ba2b6e55eac61835f41b1c022610355736fe377",
+      "png_size": [
+        390,
+        193
+      ],
+      "mode": "RGB",
+      "fully_decoded": true
+    },
+    "sign_plank.png": {
+      "size_bytes": 41349,
+      "sha256": "b41fdb636a20d3f9a40f51193d216080e6a24a0587f9b3fe4071445458a9ac10",
+      "png_size": [
+        330,
+        96
+      ],
+      "mode": "RGBA",
+      "fully_decoded": true,
+      "arrow_reaches_left_edge": true,
+      "ropes_reach_top_edge": true,
+      "text_safe_area_opaque": true
+    }
+  },
+  "visual_review": "Previewed at 390 px. Text appears only in the two camp previews. Owner selection pending."
+}

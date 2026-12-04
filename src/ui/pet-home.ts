@@ -7,7 +7,7 @@ import type { GuestbookView, ServerClient } from '../platform/server-client';
 import type { FurnitureId, HomeCell, HomeState, MapDefinition, PetKind, Profile } from '../core/world/types';
 import { icon } from './icons';
 import { heroArt, portrait } from './portraits';
-import { HOME_ART, petFollowerSprite, PET_EGG_URL } from './pet-art';
+import { HOME_ART, HOME_BACKDROP_ART, HOME_FURNITURE_003, HOME_ICONS, petFollowerSprite } from './pet-art';
 import { petHomePanel, type PetHomeView } from './pet-panel';
 import { shortcutBlocked } from '../platform/keyboard';
 import homeHeroes from './pet-home-heroes.json';
@@ -59,18 +59,19 @@ const esc = (t: string): string => t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '
 const BOOK_ERROR: Record<string, string> = { home_closed: 'เพื่อนยังไม่ได้เปิดเต็นท์พัก', not_friends: 'ฝากข้อความได้เฉพาะเพื่อนที่ยอมรับกันทั้งสองฝ่าย', daily_limit: `ฝากข้อความเต็นท์นี้ได้วันละ ${GUESTBOOK.perHomePerDay} ครั้ง`,
   too_long: `ข้อความยาวเกิน ${GUESTBOOK.maxChars} ตัวอักษร`, link: 'ใส่ลิงก์ไม่ได้', email: 'ใส่อีเมลไม่ได้', number: 'ใส่ตัวเลขยาวไม่ได้', empty: 'พิมพ์ข้อความก่อน', repeat: 'ตัวอักษรซ้ำยาวเกินไป',
   friends_off: 'ระบบเพื่อนปิดอยู่ตอนนี้', network: 'เชื่อมต่อไม่ได้ · ลองอีกครั้ง', server: 'เซิร์ฟเวอร์ไม่ตอบ · ลองอีกครั้ง', unauthorized: 'บัญชีบนเครื่องนี้ใช้ไม่ได้แล้ว' };
-const FURNITURE_ART: Record<FurnitureId, string> = { table_fruit: HOME_ART.table, bench: HOME_ART.bench, rug_a: HOME_ART.rugA, rug_b: HOME_ART.rugB };
+const FURNITURE_ART: Record<FurnitureId, string> = { table_fruit: HOME_ART.table, bench: HOME_ART.bench, rug_a: HOME_ART.rugA, rug_b: HOME_ART.rugB, ...HOME_FURNITURE_003 };
+const hudIcon = (url: string) => `<img class="home-icon" src="${url}" alt="" draggable="false">`;
 const placeWhy: Record<string, string> = { bounds: 'ล้นพื้นห้อง', nest: 'ทับรังสัตว์', overlap: 'ทับของชิ้นอื่น', door: 'ขวางประตู', path: 'ปิดทางเดินบางช่อง', full: 'วางของครบจำนวนแล้ว', stored: 'ไม่มีชิ้นนี้ในคลัง', unknown: '', locked: 'ยังไม่เปิดระบบสัตว์เลี้ยง' };
 const buyWhy: Record<string, string> = { gold: 'ทองไม่พอ', owned: 'มีแล้ว', limit: 'มีครบจำนวนแล้ว', locked: 'ยังไม่เปิดระบบสัตว์เลี้ยง', unknown: '' };
 
 const WALK_SPEED = 26; // percent of the frame per second
 const panelTitle: Record<PetHomeView, string> = { hatch: 'ฟักไข่', feed: 'ให้อาหาร', status: 'สถานะสัตว์เลี้ยง', release: 'ปล่อยเล่น', decor: 'แต่งห้อง', hero: 'เลือกฮีโร่ในเต็นท์', guestbook: 'สมุดเยี่ยม' };
 const hudItems: readonly [PetHomeView, string, string][] = [
-  ['hatch', 'ฟักไข่', `<span class="home-egg-icon" style="--esheet:url(${PET_EGG_URL})"></span>`],
-  ['feed', 'ให้อาหาร', '<span class="home-glyph">🥣</span>'],
-  ['status', 'สถานะ', icon('stat-level')],
-  ['release', 'ปล่อยเล่น', icon('tab-pet')],
-  ['decor', 'แต่งห้อง', '<span class="home-glyph">🪑</span>'],
+  ['hatch', 'ฟักไข่', hudIcon(HOME_ICONS.egg)],
+  ['feed', 'ให้อาหาร', hudIcon(HOME_ICONS.bowl)],
+  ['status', 'สถานะ', hudIcon(HOME_ICONS.status)],
+  ['release', 'ปล่อยเล่น', hudIcon(HOME_ICONS.play)],
+  ['decor', 'แต่งห้อง', hudIcon(HOME_ICONS.shop)],
 ];
 
 interface Walker { el: HTMLElement; at: HomePoint; to?: HomePoint; speed: number; left: boolean }
@@ -119,7 +120,7 @@ export class PetHome {
     const el = document.createElement('section'); this.el = el;
     el.id = 'pet-home'; el.className = this.visiting ? 'pet-home visiting' : 'pet-home'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'pet-home-title');
     el.innerHTML = `<div class="home-room" id="pet-home-room">
-        <div class="home-backdrop" aria-hidden="true" style="background-image:url(${HOME_ART.room})"></div>
+        <div class="home-backdrop" aria-hidden="true"></div>
         <span class="home-prop home-nest" data-prop="nest" aria-hidden="true"><img data-egg="false" src="${HOME_ART.nestEmpty}" alt="" draggable="false"><img data-egg="true" src="${HOME_ART.nestEgg}" alt="" draggable="false"></span>
         <div class="home-furniture" id="pet-home-furniture" aria-hidden="true"></div>
         <div class="home-grid" aria-hidden="true" style="--cols:${this.map.home.cols};--rows:${this.map.home.rows}"></div>
@@ -129,7 +130,7 @@ export class PetHome {
       <header class="home-top"><button id="pet-home-back" data-home="back" class="round-glass" aria-label="กลับค่าย">${icon('left')}</button><h2 id="pet-home-title" tabindex="-1">เต็นท์พัก</h2><button id="pet-home-hero" data-home="panel" data-view="hero" class="round-glass home-hero-pick" aria-expanded="false" aria-controls="pet-home-panel"></button><button id="pet-home-book" data-home="panel" data-view="guestbook" class="round-glass home-book" aria-expanded="false" aria-controls="pet-home-panel" aria-label="สมุดเยี่ยม">📖</button><span class="glass-capsule home-count" id="pet-home-count"></span></header>
       <p class="home-live glass-capsule" id="pet-home-live" role="status" hidden></p>
       <p class="home-hint" id="pet-home-hint">แตะพื้นเพื่อเดิน · แตะสัตว์เพื่อเล่นด้วย</p>
-      <div class="home-poses"><button id="home-sit" data-home="sit" class="home-pose" aria-pressed="false"><span class="home-glyph">🪑</span><span>นั่ง</span></button><button id="home-cheer" data-home="cheer" class="home-pose"><span class="home-glyph">😊</span><span>ดีใจ</span></button></div>
+      <div class="home-poses"><button id="home-sit" data-home="sit" class="home-pose" aria-pressed="false">${hudIcon(HOME_ICONS.chair)}<span>นั่ง</span></button><button id="home-cheer" data-home="cheer" class="home-pose"><span class="home-glyph">😊</span><span>ดีใจ</span></button></div>
       <nav class="home-hud" aria-label="เต็นท์พัก">${hudItems.map(([v, label, glyph]) => `<button id="home-${v}" data-home="panel" data-view="${v}" class="home-hud-button" aria-expanded="false" aria-controls="pet-home-panel">${glyph}<span>${label}</span><small class="home-badge" hidden></small></button>`).join('')}</nav>
       <section id="pet-home-panel" class="home-panel" role="region" aria-labelledby="pet-home-panel-title" hidden></section>`;
     shell.append(el);
@@ -163,9 +164,9 @@ export class PetHome {
     // H3: the saved layout (or the starter room) draws the furniture and decides where people and pets can stand.
     const v = this.visiting?.view;
     const home = v ? { ...homeOf({}, this.map.home), placed: v.placed } : homeOf(p, this.map.home); this.blocks = homeBlocks(home, this.map.home); this.drawFurniture(home);
-    // v76: the room's backdrop tone (a visited room shows the default: its owner's backdrop is not shared).
-    const tone = this.map.home.backdrops.find(b => b.id === (v ? this.map.home.backdrops[0]!.id : backdropOf(p, this.map.home)))?.tone ?? 'none';
-    el.querySelector<HTMLElement>('.home-backdrop')!.style.filter = tone;
+    // v76: the room's backdrop plate (a visited room shows the default: its owner's backdrop is not shared).
+    const bd = el.querySelector<HTMLElement>('.home-backdrop')!; const room = (HOME_BACKDROP_ART[v ? this.map.home.backdrops[0]!.id : backdropOf(p, this.map.home)] ?? HOME_BACKDROP_ART.warm!).room;
+    if (bd.dataset.room !== room) { bd.dataset.room = room; bd.style.backgroundImage = `url(${room})`; }
     for (const a of [this.me, ...this.pets.values()]) if (a && blockedAt(a.at, this.blocks)) { a.at = clampWalk(a.at, this.blocks); a.to = undefined; this.place(a); }
     const hero = heroOf(p);
     if (hero !== this.hero && this.me) { this.hero = hero; this.me.el.querySelector('.home-flip')!.outerHTML = avatarHtml(hero); this.me.el.classList.toggle('drawn', !!DRAWN[hero]); this.endCheer(); this.place(this.me); }
@@ -269,10 +270,10 @@ export class PetHome {
     const placed = home.placed.map(piece => `<div class="home-shop-row" id="home-piece-${piece.uid}">${thumb(piece.id)}<span><b>${furniture(r, piece.id)?.name ?? ''}</b></span>
       <button id="home-move-${piece.uid}" class="secondary" data-home="move-start" data-uid="${piece.uid}">ย้าย</button><button id="home-flip-${piece.uid}" class="secondary" data-home="flip" data-uid="${piece.uid}">หมุน</button><button id="home-store-${piece.uid}" class="secondary" data-home="store" data-uid="${piece.uid}">เก็บ</button></div>`).join('');
     const cur = backdropOf(p, r);
-    const bdRow = (b: { id: string; name: string; price: number; tone: string }) => {
+    const bdRow = (b: { id: string; name: string; price: number }) => {
       const owned = backdropOwned(p, r, b.id); const why = owned ? '' : buyBackdropReason(p, this.maps, this.map, b.id);
       const act = owned ? `<b>${b.id === cur ? 'ใช้อยู่' : 'เลือก'}</b>` : `<b>${b.price} ทอง</b>`;
-      return `<button id="home-backdrop-${b.id}" class="pet-release secondary" data-home="${owned ? 'backdrop' : 'backdrop-buy'}" data-backdrop="${b.id}" aria-pressed="${b.id === cur}"${why ? ` disabled title="${buyWhy[why] ?? ''}"` : ''}><span class="home-bd-swatch" style="background-image:url(${HOME_ART.room});filter:${b.tone}" aria-hidden="true"></span><span>${b.name}${owned ? '' : '<small> · ยังไม่มี</small>'}</span>${act}</button>`;
+      return `<button id="home-backdrop-${b.id}" class="pet-release secondary" data-home="${owned ? 'backdrop' : 'backdrop-buy'}" data-backdrop="${b.id}" aria-pressed="${b.id === cur}"${why ? ` disabled title="${buyWhy[why] ?? ''}"` : ''}><span class="home-bd-swatch" style="background-image:url(${HOME_BACKDROP_ART[b.id]?.swatch ?? ''})" aria-hidden="true"></span><span>${b.name}${owned ? '' : '<small> · ยังไม่มี</small>'}</span>${act}</button>`;
     };
     const backdrops = `<h4 class="home-sub">ฉากหลังห้อง</h4><div class="pet-release-list home-backdrops" role="group" aria-label="ฉากหลังห้อง">${r.backdrops.map(bdRow).join('')}</div>`;
     return `<div class="pet-page"><div class="pet-eggs"><span class="glass-capsule">ทอง <b>${p.bank.gold}</b></span><span class="glass-capsule">วางแล้ว <b>${home.placed.length}/${r.maxPlaced}</b></span></div>
