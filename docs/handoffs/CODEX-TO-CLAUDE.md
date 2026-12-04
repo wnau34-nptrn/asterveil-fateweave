@@ -1,3 +1,10 @@
+## 2026-12-04 — เส้นทางประจำตัว (กิ่ง p) ของตัวเดิม 10 ตัว OD-29 (Claude · `claude/trusting-meitner-68zw38`)
+
+- เจ้าของ: “ทำการตรวจสอบตัวที่ยังไม่มีเส้นทางประจำตัว … คุยกันก่อน” แล้ว “อนุมัติทำตามที่คุณแนะนำ” (ร่างใหม่ทั้ง 10 ตัวพร้อมกัน, Seren p4/Mira p4 ตามที่แนะนำ)
+- เพิ่ม p1–p4 ให้ guardian tracer weaver healer garran mira toma sefa brann lio (40 cap ใหม่ใน engine ที่คอมเมนต์ “OD-29”); สเปกและจุดที่ต่างจากร่างในแชต [PERSONAL_BRANCHES_TH](../design/PERSONAL_BRANCHES_TH.md); ไม่แก้เซฟ (v76) เพราะฟิลด์ใหม่ในสถานะศึกเป็น optional และเซฟ replay จากคำสั่ง
+- เทสต์: typecheck, lint, vitest ทั้งชุด (+ `tests/personal-branches.test.ts` 39 เทสต์, อัปเดต tree-points/talents), tree sim — บิลด์ประจำตัวชนะ 10/10 ทุกตัว ผลของ p1–p3 อยู่ที่ −1.1 ถึง +2.3 จุด HP ([validation](../validation/personal-branches/README_TH.md))
+- ค้าง: ภาพหน้าผังสกิล 390px และการลองเล่นจริงยังไม่ได้ทำ; ตัวเลขทั้งหมดเป็นร่าง
+
 ## 2026-12-04 — ประตู “ทางเข้า” บังทีมรอบกองไฟ (Claude · `claude/sleepy-sagan-heuvad`)
 
 - เจ้าของส่งภาพ iPhone: ประตูเต็นท์บังหัวสมาชิกแถวกลาง (ทีม 5 คน, จอ standalone ที่พื้นค่ายสูงขึ้น)

@@ -26,6 +26,10 @@ export const talentTrees: Readonly<Record<string, TalentTree>> = {
     node('c2v', 'ธงรวมพล', { cap: 'rallybanner' }, { branch: 'c', tier: 2, choice: 'rally', needs: 'c1s' }),
     node('c3', 'ยืนเคียงข้าง', { unlock: 'rouse' }, { branch: 'c', tier: 3 }),
     node('c4', 'ธงแห่งชะตา', { cap: 'fatebanner', amount: 10 }, { branch: 'c', tier: 4 }),
+    node('p1', 'คำสัญญาแรก', { cap: 'aegis1', amount: 8 }, { branch: 'p', tier: 1 }),
+    node('p2', 'ยืนไม่ถอย', { cap: 'aegis2', amount: 3 }, { branch: 'p', tier: 2, needs: 'p1' }),
+    node('p3', 'ธงเหนือผู้ล้า', { cap: 'aegis3', amount: 10 }, { branch: 'p', tier: 3, needs: 'p2' }),
+    node('p4', 'ป้อมที่ไม่ล่ม', { cap: 'aegis4', amount: 10 }, { branch: 'p', tier: 4, needs: 'p3' }),
   ],
   // Release A big trees (docs/design/SKILL_TREES_ALL_TH.md, owner-approved 2026-10-22). Each class keeps its two
   // starting skills; the tree adds its old ★3 skill and three new ones, and its old ★5 passive is a capstone.
@@ -48,6 +52,10 @@ export const talentTrees: Readonly<Record<string, TalentTree>> = {
     node('c2w', 'ปัดรอบตัว', { cap: 'parryall', amount: 40 }, { branch: 'c', tier: 2, choice: 'parry', needs: 'c1s' }),
     node('c3', 'ฟันกวาด', { unlock: 'sweep' }, { branch: 'c', tier: 3 }),
     node('c4', 'ระบำไม่สิ้นสุด', { cap: 'endlessdance' }, { branch: 'c', tier: 4 }),
+    node('p1', 'ดาบที่หันกลับ', { cap: 'lyra1', amount: 4 }, { branch: 'p', tier: 1 }),
+    node('p2', 'พุ่งหาตรา', { cap: 'lyra2', amount: 3 }, { branch: 'p', tier: 2, needs: 'p1' }),
+    node('p3', 'กวาดสองรอย', { cap: 'lyra3' }, { branch: 'p', tier: 3, needs: 'p2' }),
+    node('p4', 'ปิดบัญชี', { cap: 'lyra4', amount: 10 }, { branch: 'p', tier: 4, needs: 'p3' }),
   ],
   // Mage: A battle magic, B warding, C sealing.
   weaver: [
@@ -68,6 +76,10 @@ export const talentTrees: Readonly<Record<string, TalentTree>> = {
     node('c2d', 'ผนึกคุ้มกัน', { cap: 'sigilward', amount: 10 }, { branch: 'c', tier: 2, choice: 'sigil', needs: 'c1s' }),
     node('c3', 'ปลดพลังเวท', { unlock: 'dispel' }, { branch: 'c', tier: 3 }),
     node('c4', 'ผนึกชะตา', { cap: 'fateseal', amount: 10 }, { branch: 'c', tier: 4 }),
+    node('p1', 'เหตุก่อนคำทำนาย', { cap: 'eira1', amount: 4 }, { branch: 'p', tier: 1 }),
+    node('p2', 'ผนึกเป็นประจุ', { cap: 'eira2', amount: 1 }, { branch: 'p', tier: 2, needs: 'p1' }),
+    node('p3', 'ร้อยเหตุเป็นผล', { cap: 'eira3', amount: 1 }, { branch: 'p', tier: 3, needs: 'p2' }),
+    node('p4', 'จังหวะเหตุผล', { cap: 'eira4', amount: 2 }, { branch: 'p', tier: 4, needs: 'p3' }),
   ],
   // Priest: A healing, B protection, C blessings.
   healer: [
@@ -87,6 +99,10 @@ export const talentTrees: Readonly<Record<string, TalentTree>> = {
     node('c2q', 'พรทันใจ', { cap: 'quickprayer' }, { branch: 'c', tier: 2, choice: 'prayer' }),
     node('c3', 'พรต่อเนื่อง', { unlock: 'bless' }, { branch: 'c', tier: 3 }),
     node('c4', 'รุ่งอรุณ', { cap: 'dawn' }, { branch: 'c', tier: 4 }),
+    node('p1', 'มือที่ไม่ปล่อย', { cap: 'seren1', amount: 4 }, { branch: 'p', tier: 1 }),
+    node('p2', 'สวดถึงผู้ล้ม', { cap: 'seren2', amount: 2 }, { branch: 'p', tier: 2, needs: 'p1' }),
+    node('p3', 'ห่วงคนท้ายแถว', { cap: 'seren3', amount: 3 }, { branch: 'p', tier: 3, needs: 'p2' }),
+    node('p4', 'คำมั่นซ้ำสอง', { cap: 'seren4', amount: 2 }, { branch: 'p', tier: 4, needs: 'p3' }),
   ],
   // Spear: A bracing, B thrusting, C pinning and charging (save v50).
   garran: [
@@ -106,6 +122,10 @@ export const talentTrees: Readonly<Record<string, TalentTree>> = {
     node('c2r', 'ปักแรง', { cap: 'holdcounter', amount: 6 }, { branch: 'c', tier: 2, choice: 'hold', needs: 'c1s' }),
     node('c3', 'พุ่งหอก', { unlock: 'warcry' }, { branch: 'c', tier: 3 }),
     node('c4', 'ไม่ถอยสักก้าว', { cap: 'unyielding' }, { branch: 'c', tier: 4 }),
+    node('p1', 'ปลายทวนเฝ้าทาง', { cap: 'garran1', amount: 3 }, { branch: 'p', tier: 1 }),
+    node('p2', 'ตั้งซ้ำไม่รอ', { cap: 'garran2', amount: 1 }, { branch: 'p', tier: 2, needs: 'p1' }),
+    node('p3', 'แนวไม่ทิ้งใคร', { cap: 'garran3', amount: 10 }, { branch: 'p', tier: 3, needs: 'p2' }),
+    node('p4', 'พุ่งจากที่ตั้ง', { cap: 'garran4' }, { branch: 'p', tier: 4, needs: 'p3' }),
   ],
   // Archer: A marksman, B arrow rain, C ranger.
   mira: [
@@ -125,6 +145,10 @@ export const talentTrees: Readonly<Record<string, TalentTree>> = {
     node('c2c', 'ยิงคุ้มกัน', { cap: 'covershot', amount: 6 }, { branch: 'c', tier: 2, choice: 'disengage', needs: 'c1s' }),
     node('c3', 'ศรตามรอย', { unlock: 'track' }, { branch: 'c', tier: 3 }),
     node('c4', 'พรานเงียบ', { cap: 'stalker' }, { branch: 'c', tier: 4 }),
+    node('p1', 'ศรแรกของพราน', { cap: 'mira1', amount: 3 }, { branch: 'p', tier: 1 }),
+    node('p2', 'ตามรอยเหยื่อ', { cap: 'mira2', amount: 3 }, { branch: 'p', tier: 2, needs: 'p1' }),
+    node('p3', 'ไม่ปล่อยรอย', { cap: 'mira3' }, { branch: 'p', tier: 3, needs: 'p2' }),
+    node('p4', 'ล่าจนสุดทาง', { cap: 'mira4' }, { branch: 'p', tier: 4, needs: 'p3' }),
   ],
   // Recruit big trees (docs/design/SKILL_TREES_ALL_TH.md, owner 2026-10-23: moved up from release B because a new company
   // recruits these four after the prologue). Alchemist: A corrosion, B tonics, C smoke and reactions.
@@ -145,6 +169,10 @@ export const talentTrees: Readonly<Record<string, TalentTree>> = {
     node('c2w', 'ควันกว้าง', { cap: 'smokewide', amount: 25 }, { branch: 'c', tier: 2, choice: 'smoke', needs: 'c1s' }),
     node('c3', 'ตัวเร่งปฏิกิริยา', { unlock: 'catalyst' }, { branch: 'c', tier: 3 }),
     node('c4', 'ปฏิกิริยาลูกโซ่', { cap: 'chainreaction' }, { branch: 'c', tier: 4 }),
+    node('p1', 'สูตรแบ่งปัน', { cap: 'toma1', amount: 1 }, { branch: 'p', tier: 1 }),
+    node('p2', 'ควันบนรอยกรด', { cap: 'toma2', amount: 5 }, { branch: 'p', tier: 2, needs: 'p1' }),
+    node('p3', 'ปฏิกิริยาแผ่', { cap: 'toma3' }, { branch: 'p', tier: 3, needs: 'p2' }),
+    node('p4', 'กรดทั้งแนว', { cap: 'toma4' }, { branch: 'p', tier: 4, needs: 'p3' }),
   ],
   // Scout: A assassin, B shadow, C harrier.
   sefa: [
@@ -164,6 +192,10 @@ export const talentTrees: Readonly<Record<string, TalentTree>> = {
     node('c2q', 'มีดเร็ว', { cap: 'quickknives' }, { branch: 'c', tier: 2, choice: 'knives', needs: 'c1s' }),
     node('c3', 'ระเบิดพิษ', { unlock: 'disarm' }, { branch: 'c', tier: 3 }),
     node('c4', 'ฉวยโอกาส', { cap: 'opportunist', amount: 4 }, { branch: 'c', tier: 4 }),
+    node('p1', 'ปิดทางเงียบ', { cap: 'sefa1', amount: 4 }, { branch: 'p', tier: 1 }),
+    node('p2', 'ก่อนมันขยับ', { cap: 'sefa2', amount: 1 }, { branch: 'p', tier: 2, needs: 'p1' }),
+    node('p3', 'พิษตามรอย', { cap: 'sefa3', amount: 1 }, { branch: 'p', tier: 3, needs: 'p2' }),
+    node('p4', 'หลบแล้วสวน', { cap: 'sefa4', amount: 1 }, { branch: 'p', tier: 4, needs: 'p3' }),
   ],
   // Hammer warden: A stone bulwark, B rune hammer, C guardian stone.
   brann: [
@@ -183,6 +215,10 @@ export const talentTrees: Readonly<Record<string, TalentTree>> = {
     node('c2k', 'ศิลาหนา', { cap: 'thickstone', amount: 55 }, { branch: 'c', tier: 2, choice: 'guardstone', needs: 'c1s' }),
     node('c3', 'ปฐพีสั่น', { unlock: 'tremor' }, { branch: 'c', tier: 3 }),
     node('c4', 'หินฟื้นตัว', { cap: 'stoneregen', amount: 8 }, { branch: 'c', tier: 4 }),
+    node('p1', 'ฟังเสียงร้าว', { cap: 'brann1', amount: 4 }, { branch: 'p', tier: 1 }),
+    node('p2', 'หัวหน้ายืนหน้า', { cap: 'brann2', amount: 8 }, { branch: 'p', tier: 2, needs: 'p1' }),
+    node('p3', 'แรงจากแรงกด', { cap: 'brann3', amount: 2 }, { branch: 'p', tier: 3, needs: 'p2' }),
+    node('p4', 'สั่นถึงแนวหลัง', { cap: 'brann4' }, { branch: 'p', tier: 4, needs: 'p3' }),
   ],
   // Bard: A war songs, B soothing songs, C melody.
   lio: [
@@ -202,7 +238,13 @@ export const talentTrees: Readonly<Record<string, TalentTree>> = {
     node('c2d', 'โน้ตคู่', { cap: 'twinnote', amount: 70 }, { branch: 'c', tier: 2, choice: 'note', needs: 'c1s' }),
     node('c3', 'เพลงเดี่ยว', { unlock: 'solo' }, { branch: 'c', tier: 3 }),
     node('c4', 'จังหวะชีวิต', { cap: 'liferhythm', amount: 5 }, { branch: 'c', tier: 4 }),
+    node('p1', 'ท่อนเชื่อม', { cap: 'lio1' }, { branch: 'p', tier: 1 }),
+    node('p2', 'กล้าเมื่อคุ้นเพลง', { cap: 'lio2', amount: 1 }, { branch: 'p', tier: 2, needs: 'p1' }),
+    node('p3', 'ร้องให้สองคน', { cap: 'lio3' }, { branch: 'p', tier: 3, needs: 'p2' }),
+    node('p4', 'เสียงสะท้อนทะเลสาบ', { cap: 'lio4', amount: 30 }, { branch: 'p', tier: 4, needs: 'p3' }),
   ],
+  // Every tree above ends with its character's personal branch (OD-29, docs/design/PERSONAL_BRANCHES_TH.md): four paid
+  // sequential nodes opening at the tree tiers, from the same points as the class branches. Numbers are drafts.
   ...rosterBatch1Trees,
   ...rosterP03Trees,
 };

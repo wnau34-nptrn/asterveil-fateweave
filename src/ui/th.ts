@@ -5,7 +5,7 @@ import { TOME_LINES, TOME_SIZES, type BoardKind, type ContractKind, type SweepRe
 import type { EquipmentRules, ExpGain, ExpeditionState, Gear, GearSlot, GearStat, Item, PotionId, PotionRules, ResourceId, Resources, SetDefinition, SetId, TalentNodeDef, MapEventKind, EventChoice, EventRules, QuestObjective, SideQuestDefinition, SideQuestKind, ShopItemId, MapEventDefinition, Profile } from '../core/world/types';
 import type { GearSpecial, HeroDefinition } from '../core/battle/types';
 import { setCounts, statLines } from '../core/world/equipment';
-import { BEAT_MAX, braceStrikePower, CHARGE_EXPOSED, PIERCE_BEHIND, PIN_PERCENT, SHOVE_LOCK, SPEARWALL_MAX, SPEARWALL_STEP, DEEP_BEAT_LOW, ROUND_PAIR_BONUS, HEX_MAX, hexTickPower, PET_SOURCE, petPlan, CHI_MAX, RELEASE_PER_CHI, releasePower, saintRatioOf, CATALYST_PER_ROUND, CATALYST_SPLASH, HASTE_BATON, SLAM_GRUDGE, SLAM_GRUDGE_MAX, AEGIS_SHARD, ARCANE_MAX, DISPEL_PER_CHARGE, CIRCLE_HP_PERCENT, SOLO_NOTE, FINALE_PER_ROUND, NOTE_MAX_ROUNDS, CHALLENGE_GRUDGE_MAX, ROUSE_CUT, SANCTUARY_HEAL, BLADE_HITS, COAT_HITS, VENOM_MAX, VENOM_TICK, VENOM_ROUNDS, VENOM_BURST, DREAD_FINALE, FURY_EXPOSED, GUARD_STONE_HEAL, SOLO_TIMES, PARRY_REDUCTION, levelBarrier, rallyReductionOf, skillCooldown, skillLevel, ambushBonusOf, capAmount, corrodeBonusOf, finaleHealPower, guardReductionOf, hasCap, skillPower, songPower, talentRule, tauntReductionOf } from '../core/battle/engine';
+import { BEAT_MAX, braceStrikePower, CHARGE_EXPOSED, PIERCE_BEHIND, PIN_PERCENT, SHOVE_LOCK, SPEARWALL_MAX, SPEARWALL_STEP, DEEP_BEAT_LOW, ROUND_PAIR_BONUS, HEX_MAX, hexTickPower, PET_SOURCE, petPlan, CHI_MAX, RELEASE_PER_CHI, releasePower, saintRatioOf, CATALYST_PER_ROUND, CATALYST_SPLASH, HASTE_BATON, SLAM_GRUDGE, SLAM_GRUDGE_MAX, AEGIS_SHARD, ARCANE_MAX, DISPEL_PER_CHARGE, EIRA_STEADY_CUT, CIRCLE_HP_PERCENT, SOLO_NOTE, FINALE_PER_ROUND, NOTE_MAX_ROUNDS, CHALLENGE_GRUDGE_MAX, ROUSE_CUT, SANCTUARY_HEAL, BLADE_HITS, COAT_HITS, VENOM_MAX, VENOM_TICK, VENOM_ROUNDS, VENOM_BURST, DREAD_FINALE, FURY_EXPOSED, GUARD_STONE_HEAL, SOLO_TIMES, PARRY_REDUCTION, levelBarrier, rallyReductionOf, skillCooldown, skillLevel, ambushBonusOf, capAmount, corrodeBonusOf, finaleHealPower, guardReductionOf, hasCap, skillPower, songPower, talentRule, tauntReductionOf } from '../core/battle/engine';
 import type { IconName } from './icons';
 export const thaiFont = '"Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif';
 export const heroText: Record<string, { name: string; role: string; help: string; icon: string }> = {
@@ -180,10 +180,10 @@ export function skillDescription(action: ActionId, heroId: string, data: Encount
 // Branch names per class (A, B), matching docs/EXPEDITION_DESIGN.md "Talent tree".
 // Big skill trees (A6): three branch names per class, matching docs/design/SKILL_TREE_KNIGHT_TH.md.
 // Release A trees: docs/design/SKILL_TREES_ALL_TH.md.
-export const bigBranches: Record<string, readonly string[]> = { astrid: ['เบนชะตา', 'เลื่อนท่า', 'เข็มดาว', 'ประจำตัว'], wynne: ['ด้ายสาป', 'ดึงด้าย', 'ปมยาว', 'ประจำตัว'], kael: ['รวมปราณ', 'ปล่อยปราณ', 'เก็บแรง', 'ประจำตัว'], metta: ['หมัดเมตตา', 'คำสัตย์', 'แบ่งบาดแผล', 'ประจำตัว'], thiran: ['หมัดเมตตา', 'คำสัตย์', 'แบ่งบาดแผล', 'ประจำตัว'], lalin: ['จังหวะเดี่ยว', 'ประสาน', 'ก้าวส่งท้าย', 'ประจำตัว'], wila: ['จังหวะเดี่ยว', 'ประสาน', 'ก้าวส่งท้าย', 'ประจำตัว'], guardian: ['ปราการ', 'ลงทัณฑ์', 'ธงนำ'],
-  tracer: ['ตราล่า', 'ปลิดชีพ', 'ระบำดาบ'], weaver: ['เวทโจมตี', 'เวทป้องกัน', 'ผนึกเวท'], healer: ['เยียวยา', 'คุ้มครอง', 'พรศรัทธา'],
-  garran: ['ทวนรับ', 'ทวนรุก', 'ยึดแนว'], mira: ['แม่นธนู', 'ฝนธนู', 'พรานป่า'],
-  toma: ['กรดกัดกร่อน', 'ยาเสริม', 'ควันและปฏิกิริยา'], sefa: ['ลอบสังหาร', 'เงา', 'ก่อกวน'], brann: ['ปราการศิลา', 'ค้อนรูน', 'ศิลาผู้พิทักษ์'], lio: ['เพลงรบ', 'เพลงปลอบ', 'ท่วงทำนอง'] };
+export const bigBranches: Record<string, readonly string[]> = { astrid: ['เบนชะตา', 'เลื่อนท่า', 'เข็มดาว', 'ประจำตัว'], wynne: ['ด้ายสาป', 'ดึงด้าย', 'ปมยาว', 'ประจำตัว'], kael: ['รวมปราณ', 'ปล่อยปราณ', 'เก็บแรง', 'ประจำตัว'], metta: ['หมัดเมตตา', 'คำสัตย์', 'แบ่งบาดแผล', 'ประจำตัว'], thiran: ['หมัดเมตตา', 'คำสัตย์', 'แบ่งบาดแผล', 'ประจำตัว'], lalin: ['จังหวะเดี่ยว', 'ประสาน', 'ก้าวส่งท้าย', 'ประจำตัว'], wila: ['จังหวะเดี่ยว', 'ประสาน', 'ก้าวส่งท้าย', 'ประจำตัว'], guardian: ['ปราการ', 'ลงทัณฑ์', 'ธงนำ', 'ประจำตัว'],
+  tracer: ['ตราล่า', 'ปลิดชีพ', 'ระบำดาบ', 'ประจำตัว'], weaver: ['เวทโจมตี', 'เวทป้องกัน', 'ผนึกเวท', 'ประจำตัว'], healer: ['เยียวยา', 'คุ้มครอง', 'พรศรัทธา', 'ประจำตัว'],
+  garran: ['ทวนรับ', 'ทวนรุก', 'ยึดแนว', 'ประจำตัว'], mira: ['แม่นธนู', 'ฝนธนู', 'พรานป่า', 'ประจำตัว'],
+  toma: ['กรดกัดกร่อน', 'ยาเสริม', 'ควันและปฏิกิริยา', 'ประจำตัว'], sefa: ['ลอบสังหาร', 'เงา', 'ก่อกวน', 'ประจำตัว'], brann: ['ปราการศิลา', 'ค้อนรูน', 'ศิลาผู้พิทักษ์', 'ประจำตัว'], lio: ['เพลงรบ', 'เพลงปลอบ', 'ท่วงทำนอง', 'ประจำตัว'] };
 export const talentBranches: Record<string, readonly [string, string]> = {
   guardian: ['ผู้ลงทัณฑ์', 'ปราการ'], tracer: ['ดาบเจาะ', 'นักเต้นดาบ'], weaver: ['เวทโจมตี', 'เวทป้องกัน'], healer: ['ผู้เยียวยา', 'ผู้คุ้มครอง'],
   garran: ['ทวนรุก', 'ทวนรับ'], mira: ['นักแม่นธนู', 'ฝนธนู'], toma: ['กรดกัดกร่อน', 'ยาเสริม'], sefa: ['นักลอบ', 'นักหลบ'],
@@ -262,6 +262,47 @@ const capText: Record<TalentCap, { actions: readonly ActionId[]; help: (n: numbe
   wynne2: { actions: ['longthread'], help: n => `ด้ายยาวคูลดาวน์ลด ${n} รอบ` },
   wynne3: { actions: ['threadhex', 'knothex'], help: n => `สาปที่เต็ม ${HEX_MAX} ชั้นเสียเลือดเพิ่ม ${n} ต่อชั้น` },
   wynne4: { actions: ['threadhex', 'knothex', 'longthread', 'wovenhex'], help: () => 'ต่อสาปที่เต็มแล้ว อยู่ได้อีกอย่างน้อยสองจบรอบข้างหน้า' },
+  // OD-29 personal branches of the ten original characters.
+  aegis1: { actions: ['guard', 'rouse'], help: n => `รับแทนเพื่อนที่เลือดต่ำกว่าครึ่ง ลดความเสียหายเพิ่ม ${n}%` },
+  aegis2: { actions: ['guard', 'rouse'], help: n => `ทุกครั้งที่รับการโจมตีแทนเพื่อน ฟื้นเลือดตัวเอง ${n}` },
+  aegis3: { actions: ['rally'], help: n => `ตั้งรับหมู่: เพื่อนที่เลือดต่ำสุดตอนใช้ ลดความเสียหายเพิ่ม ${n}%` },
+  aegis4: { actions: ['rouse'], help: n => `ยืนเคียงข้างรับแทนเพื่อนเลือดต่ำสุดสองคน แต่ส่วนลดของยืนเคียงข้างเหลือ ${ROUSE_CUT - n}%` },
+  lyra1: { actions: ['execute'], help: n => `ฟันเจาะจุดใส่ศัตรูที่ท่าถัดไปเล็งเพื่อน (ไม่ใช่ไลรา) +${n}` },
+  lyra2: { actions: ['lunge'], help: n => `พุ่งตัดใส่เป้าที่ติดตรา +${n}` },
+  lyra3: { actions: ['sweep'], help: () => 'ฟันกวาดติดตราสองเป้าที่เลือดน้อยสุดแทนหนึ่ง' },
+  lyra4: { actions: ['finisher'], help: n => `ปลิดชีพใส่เป้าที่ติดตรา ใช้ตราเพื่อยกเกณฑ์เลือดขึ้น ${n}% แต่คูลดาวน์เพิ่ม 1 รอบ` },
+  eira1: { actions: ['bolt'], help: n => `ศรเวทใส่เป้าที่ท่าถัดไปเป็นพลังงาน +${n}` },
+  eira2: { actions: ['sigil'], help: n => `ตรึงเวทหยุดท่าได้ ได้ประจุเวท ${n} (ต้องติดตั้งปลดพลังเวท)` },
+  eira3: { actions: ['bolt'], help: n => `ศรเวทที่โดนเป้าซึ่งถูกตรึงเวทอยู่ ได้ประจุเวทเพิ่ม ${n}` },
+  eira4: { actions: ['dispel'], help: n => `ปลดพลังเวทใช้ประจุครั้งละไม่เกิน ${n} เก็บที่เหลือไว้ คูลดาวน์ลด 1 รอบ แต่ประจุละ ${DISPEL_PER_CHARGE - EIRA_STEADY_CUT}` },
+  seren1: { actions: ['heal'], help: n => `รักษาเพื่อนที่เลือดต่ำกว่าครึ่ง +${n}` },
+  seren2: { actions: ['prayer'], help: n => `สวดภาวนาฟื้นเพิ่มคนละ ${n} เมื่อมีเพื่อนล้มอยู่` },
+  seren3: { actions: ['prayer'], help: n => `สวดภาวนา: เพื่อนที่เลือดต่ำสุดฟื้นเพิ่ม ${n}` },
+  seren4: { actions: ['revive'], help: n => `ฟื้นคืนได้ 2 ครั้งต่อศึก ครั้งที่สองได้เลือดครึ่งหนึ่ง แต่คูลดาวน์เพิ่ม ${n} รอบ` },
+  garran1: { actions: ['brace'], help: n => `ตั้งทวนแทงสวน +${n}` },
+  garran2: { actions: ['brace'], help: n => `ตั้งทวนแทงสวนได้ คูลดาวน์ตั้งทวนลด ${n} รอบ` },
+  garran3: { actions: ['spearwall'], help: n => `กำแพงทวน: เพื่อนแนวหน้าที่เลือดต่ำสุดรับกายภาพลดลงอีก ${n}%` },
+  garran4: { actions: ['warcry'], help: () => 'พุ่งหอกระหว่างตั้งทวนหรือกำแพงทวนของตัวเอง ไม่เปิดช่องรับความเสียหายเพิ่ม แต่ท่าตั้งรับนั้นจบทันที' },
+  mira1: { actions: ['hinder'], help: n => `ยิงสกัดใส่เป้าที่ยังไม่ถูกสกัด +${n}` },
+  mira2: { actions: ['track'], help: n => `ศรตามรอยใส่เป้าที่ถูกสกัด +${n}` },
+  mira3: { actions: ['track'], help: () => 'ศรตามรอยที่ยิงซ้ำตอนจบรอบ เลือกศัตรูที่ถูกสกัดก่อน' },
+  mira4: { actions: ['hinder'], help: () => 'ยิงสกัดใส่เป้าที่เลือดต่ำกว่าครึ่ง แรงขึ้นสองเท่า แต่ไม่ทำให้ช้า' },
+  toma1: { actions: ['acid'], help: n => `กรดกัดกร่อนแรงขึ้น +${n}` },
+  toma2: { actions: ['smoke'], help: n => `ขวดควันใส่เป้าที่ถูกกัดกร่อน ลดท่าถัดไปเพิ่ม ${n}%` },
+  toma3: { actions: ['catalyst'], help: () => 'ตัวเร่งปฏิกิริยากระเด็นไปศัตรูทุกตัวที่ถูกกัดกร่อน แทนตัวข้างเคียง' },
+  toma4: { actions: ['acid'], help: () => 'ขวดกรดโดนศัตรูทั้งแถวของเป้า แต่โบนัสกัดกร่อนเหลือครึ่งหนึ่ง' },
+  sefa1: { actions: ['ambush'], help: n => `จู่โจมใส่ศัตรูที่ท่าถัดไปเล็งแถวหลัง +${n}` },
+  sefa2: { actions: ['backstab'], help: n => `พายุคมใส่เป้าที่ยังไม่ได้ลงมือในรอบนี้ +${n} ต่อครั้ง` },
+  sefa3: { actions: ['disarm'], help: n => `ระเบิดพิษที่กระเด็นโดนศัตรูข้างเคียง ติดพิษ ${n} ชั้น` },
+  sefa4: { actions: ['evade', 'backstab'], help: n => `ก้าวเงาหลบได้ คูลดาวน์พายุคมลด ${n} รอบ` },
+  brann1: { actions: ['slam'], help: n => `ทุบค้อนรูนใส่เป้าที่ท่าถัดไปเป็นท่าใหญ่ +${n}` },
+  brann2: { actions: ['taunt'], help: n => `ยั่วยุขณะเลือดต่ำกว่าครึ่ง ลดความเสียหายเพิ่ม ${n}%` },
+  brann3: { actions: ['quake'], help: n => `ทุบปฐพีฟื้นเลือดตัวเอง ${n} ต่อศัตรูที่โดนซึ่งท่าถัดไปเล็งแบรนน์` },
+  brann4: { actions: ['tremor'], help: () => 'ปฐพีสั่นดึงท่าถัดไปของศัตรูแถวหลังมาที่แบรนน์ แทนตัวที่โดน' },
+  lio1: { actions: ['valor', 'mend', 'dread'], help: () => 'เปลี่ยนเพลงแล้ว เพลงใหม่นับว่าเล่นมาแล้ว 1 รอบ' },
+  lio2: { actions: ['valor'], help: n => `เพลงกล้าที่เล่นต่อเนื่องอย่างน้อย 2 รอบ แรงขึ้นอีก +${n}` },
+  lio3: { actions: ['solo'], help: () => 'เพลงเดี่ยวให้เพื่อนที่โจมตีแรงสุดอีกคนด้วย แต่ผลเพิ่มของทั้งสองคนเหลือครึ่งหนึ่ง' },
+  lio4: { actions: ['finale'], help: n => `บทสุดท้ายไม่หยุดเพลง เพลงเดิมเล่นต่อโดยเริ่มนับใหม่ แต่บทสุดท้ายอ่อนลง ${n}%` },
   kael1: { actions: ['gatherfist'], help: n => `หมัดรวมปราณเพิ่ม ${n} เมื่อเริ่มจากปราณ 0` },
   kael2: { actions: ['flowfist'], help: n => `หมัดสายน้ำที่เริ่มจากปราณ 0 คูลดาวน์ลด ${n} รอบ` },
   kael3: { actions: ['releasefist'], help: n => `ปล่อยปราณที่จ่ายครบสามแต้มเพิ่ม ${n}` },

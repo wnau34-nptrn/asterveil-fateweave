@@ -102,12 +102,13 @@ describe('legal big-tree builds by point total', () => {
       for (const t of seen) { expect(talentsValid(map, id, 10, t, 3), `${id} ${JSON.stringify(t)}`).toBe(true); expect(talentsValid(map, id, 10, t, 2)).toBe(false); }
     }
   });
-  it('12 points leave a choice in every class; 15 would buy everything a class tree holds at Lv10', () => {
-    expect(countBuilds('guardian', 12)).toMatchObject({ full: 160, spare: 0, skills: 4 });
-    expect(countBuilds('healer', 12)).toMatchObject({ full: 48, spare: 0, skills: 4 });
-    expect(countBuilds('guardian', 15)).toMatchObject({ full: 8, spare: 1 });
-    expect(countBuilds('healer', 15)).toMatchObject({ full: 8, spare: 2 });
+  // OD-29: every tree now ends with a personal branch, so 15 points at Lv10 still leave a choice (no spare points).
+  it('12 and 15 points leave a choice in every class, and no point is spare at Lv10', () => {
+    expect(countBuilds('guardian', 12)).toMatchObject({ full: 1478, spare: 0, skills: 4 });
+    expect(countBuilds('healer', 12)).toMatchObject({ full: 818, spare: 0, skills: 4 });
+    expect(countBuilds('guardian', 15)).toMatchObject({ full: 220, spare: 0 });
+    expect(countBuilds('healer', 15)).toMatchObject({ full: 56, spare: 0 });
     expect(countBuilds('metta', 15)).toMatchObject({ full: 56, spare: 0 });
     for (const id of bigTreeIds()) { const c = countBuilds(id, 12); expect(c.spare, id).toBe(0); expect(c.full, id).toBeGreaterThanOrEqual(40); expect(c.skills, id).toBe(c.allSkills); }
-  });
+  }, 60_000);
 });

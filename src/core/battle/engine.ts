@@ -74,12 +74,15 @@ export const tauntReductionOf = (data: EncounterDefinition, heroId: string | und
   fraction((hasPassive(data, heroId, 'stoneskin') ? data.rules.stoneskinReduction : data.rules.tauntReduction) + talentRule(data, heroId, 'tauntReduction'));
 // Corrode grows with the alchemist's Support (docs/STATS_DESIGN.md: Acid Flask "Attack / Support"); talents add flat.
 export const corrodeBonusOf = (data: EncounterDefinition, heroId: string | undefined): number =>
-  Math.round(data.rules.corrodeBonus * (100 + (data.heroes.find(h => h.id === heroId)?.skillBonus ?? 0)) / 100) + talentRule(data, heroId, 'corrodeBonus');
+  Math.round(data.rules.corrodeBonus * (100 + (data.heroes.find(h => h.id === heroId)?.skillBonus ?? 0)) / 100) + talentRule(data, heroId, 'corrodeBonus') + capAmount(data, heroId, 'toma1');
 export const ambushBonusOf = (data: EncounterDefinition, heroId: string | undefined): number => data.rules.ambushBonus + talentRule(data, heroId, 'ambushBonus');
 // Every hero hit adds the target's corrosion and the bard's song of valor while it plays.
 // A foe exposed by the moth takes its extra damage while the exposure lasts.
 export const hitBonus = (state: BattleState, data: EncounterDefinition, enemyId: string): number =>
-  corrodeBonus(state, data, enemyId) + (state.song?.action === 'valor' ? songPower(data, state.song.heroId, 'valor') : 0) + exposedBonus(state, enemyId);
+  corrodeBonus(state, data, enemyId) + (state.song?.action === 'valor' ? songPower(data, state.song.heroId, 'valor') + valorHeld(state, data) : 0) + exposedBonus(state, enemyId);
+// Lio's p2 (OD-29): a song of valor that has played two rounds or more adds a little more.
+const valorHeld = (state: BattleState, data: EncounterDefinition): number =>
+  state.song && state.round - (state.song.since ?? state.round) >= 2 ? capAmount(data, state.song.heroId, 'lio2') : 0;
 const exposedBonus = (state: BattleState, enemyId: string): number => {
   const x = state.enemies.find(e => e.id === enemyId)?.exposed; return x && x.until > state.round ? x.amount : 0;
 };
@@ -239,6 +242,8 @@ export const VENOM_MAX = 3; export const VENOM_TICK = 3; export const VENOM_ROUN
 export const SLAM_GRUDGE = 30; export const SLAM_GRUDGE_MAX = 15;
 export const slamGrudge = (taken: number): number => Math.min(SLAM_GRUDGE_MAX, Math.floor(taken * SLAM_GRUDGE / 100));
 export const AEGIS_SHARD = 4; export const ARCANE_MAX = 3; export const DISPEL_PER_CHARGE = 8;
+// Eira's p4 (OD-29): each charge of a capped arcane release deals this much less.
+export const EIRA_STEADY_CUT = 2;
 export const SOLO_NOTE = 6; export const FINALE_PER_ROUND = 20;
 export const GUARD_STONE_HEAL = 6; export const DREAD_FINALE = 10; export const SOLO_TIMES = 2; export const FURY_EXPOSED = 10;
 // Alchemist chain reaction (capstone): a corroded foe that falls passes its corrosion to another standing foe of its row
@@ -620,7 +625,9 @@ function trackingShots(state: BattleState, data: EncounterDefinition, events: Ba
   state.tracking = state.tracking.filter(t => t.round > state.round); if (!state.tracking.length) delete state.tracking;
   // Save v55: the repeat shot bounces to the standing foe with the least HP (not the first target, which often fell).
   for (const t of due) {
-    const foe = state.enemies.filter(e => e.hp > 0).sort((a, b) => a.hp - b.hp || a.id.localeCompare(b.id))[0];
+    // Mira's p3 (OD-29): a hindered foe first.
+    const live = state.enemies.filter(e => e.hp > 0); const slow = t.slowFirst ? live.filter(e => isDelayed(e, state.round)) : [];
+    const foe = (slow.length ? slow : live).sort((a, b) => a.hp - b.hp || a.id.localeCompare(b.id))[0];
     if (foe && living(state, t.heroId)) strikeBack(state, data, t.heroId, foe, t.power, events, 'Tracking shot.');
   }
 }
@@ -843,7 +850,9 @@ function finishOrAdvance(state: BattleState, data: EncounterDefinition, events: 
         for (const h of state.heroes) {
           // A bard's solo gives that ally the song three times over.
           const times = (h.solo?.round ?? 0) >= state.round ? SOLO_TIMES : 1;
-          const amount = h.hp > 0 ? Math.min(power * times, data.heroes.find(d => d.id === h.id)!.maxHp - h.hp) : 0;
+          // Lio's p3 (OD-29): a shared solo gives each ally half the extra.
+          const sung = power + (times > 1 && h.solo?.half ? Math.floor(power * (times - 1) / 2) : power * (times - 1));
+          const amount = h.hp > 0 ? Math.min(sung, data.heroes.find(d => d.id === h.id)!.maxHp - h.hp) : 0;
           if (amount) { h.hp += amount; events.push({ type: 'heal', sourceId: state.song.heroId, targetId: h.id, amount, text: 'The song mends the party.' }); }
         }
       }
@@ -974,6 +983,8 @@ function hit(state: BattleState, data: EncounterDefinition, enemy: EnemyState, i
   if (brace && enemy.hp > 0 && intent.kind === 'physical' && living(state, brace.heroId) && data.heroes.find(h => h.id === recipient.id)!.lane === 'front') {
     strikeBack(state, data, brace.heroId, enemy, brace.wall ? skillPower(data, brace.heroId, 'spearwall') : bracePower(data, brace.heroId), events, brace.wall ? 'Spear wall counters.' : 'Braced spear counters.');
     spearFury(state, data, brace.heroId);
+    // Garran's p2 (OD-29): a braced counter readies the next brace sooner.
+    if (!brace.wall && hasCap(data, brace.heroId, 'garran2')) shorten(state.heroes.find(h => h.id === brace.heroId), 'brace', state.round);
     if (brace.wall) brace.stacks = Math.min(SPEARWALL_MAX, (brace.stacks ?? 0) + 1); else state.counter = null;
   }
 }
@@ -989,7 +1000,7 @@ export function shoveReason(state: BattleState, data: EncounterDefinition, enemy
 }
 // Spear brace counter power, raised by the heavy-counter passive.
 export const bracePower = (data: EncounterDefinition, heroId: string): number =>
-  Math.round(skillPower(data, heroId, 'brace') * (hasPassive(data, heroId, 'heavycounter') ? 1 + data.rules.heavyCounter : 1));
+  Math.round(skillPower(data, heroId, 'brace') * (hasPassive(data, heroId, 'heavycounter') ? 1 + data.rules.heavyCounter : 1)) + capAmount(data, heroId, 'garran1');
 // Spear fury (capstone): each counter readies his piercing thrust one round sooner.
 function spearFury(state: BattleState, data: EncounterDefinition, heroId: string): void {
   if (hasCap(data, heroId, 'spearfury')) shorten(state.heroes.find(h => h.id === heroId), 'pierce', state.round);
@@ -1046,7 +1057,7 @@ function automaticTurns(state: BattleState, data: EncounterDefinition, turns: Tu
     const events: BattleEvent[] = [];
     const enemy = state.enemies.find(e => e.id === actorId)!;
     if (intent) {
-      const g = state.guard; const guard = g && (g.sourceId === actorId || g.uses || g.all) && g.targetId === intent.targetId && living(state, g.heroId) ? g : null;
+      const g = state.guard; const guard = g && (g.sourceId === actorId || g.uses || g.all) && (g.targetId === intent.targetId || g.alsoId === intent.targetId) && living(state, g.heroId) ? g : null;
       // One enemy hit on one hero: a shadow step dodges it, otherwise reductions apply and it lands.
       const strike = (recipient: HeroState, guard: BattleState['guard']) => {
         // An archer's disengage dodges physical hits only.
@@ -1057,6 +1068,8 @@ function automaticTurns(state: BattleState, data: EncounterDefinition, turns: Tu
           const mend = Math.min(talentRule(data, recipient.id, 'dodgeHeal'), data.heroes.find(h => h.id === recipient.id)!.maxHp - recipient.hp);
           if (mend > 0) { recipient.hp += mend; events.push({ type: 'heal', sourceId: recipient.id, targetId: recipient.id, amount: mend, text: 'The scout recovers after dodging.' }); }
           if (hasPassive(data, recipient.id, 'shadowcounter')) strikeBack(state, data, recipient.id, enemy, data.rules.shadowCounter, events, 'The scout strikes back from the shadows.');
+          // Sefa's p4 (OD-29): a dodge readies her blade storm sooner.
+          if (hasCap(data, recipient.id, 'sefa4')) shorten(recipient, 'backstab', state.round);
         } else {
           // Reductions apply in order: Guard, a taunting warden (stoneskin ★5 is stronger), then a knight's rally.
           const strong = enraged(state, data, enemy.id) ? Math.ceil(intent.damage * (1 + data.rules.traits!.enragePercent / 100)) : intent.damage;
@@ -1070,14 +1083,21 @@ function automaticTurns(state: BattleState, data: EncounterDefinition, turns: Tu
           const tonic = (recipient.exposed?.round ?? 0) >= state.round ? Math.ceil(quiet * (1 + recipient.exposed!.percent / 100)) : quiet;
           // A charging spear (save v50) is open to every hit until his next turn.
           const raw = state.charge?.heroId === recipient.id ? Math.ceil(tonic * (1 + CHARGE_EXPOSED / 100)) : tonic;
-          let incoming = guard ? Math.ceil(raw * (1 - guardReductionOf(data, guard.heroId))) : raw;
-          // A knight standing beside an ally (rouse, save v53) takes the covered hit lighter still.
-          if (guard?.rouse) incoming = Math.ceil(incoming * (1 - ROUSE_CUT / 100));
+          // Aegis's p1 (OD-29): covering an ally below half HP cuts more.
+          const covered = guard && state.heroes.find(h => h.id === (guard.alsoId === intent.targetId ? guard.alsoId : guard.targetId));
+          const promise = covered && covered.id !== guard!.heroId && covered.hp * 2 < data.heroes.find(h => h.id === covered.id)!.maxHp ? capAmount(data, guard!.heroId, 'aegis1') / 100 : 0;
+          let incoming = guard ? Math.ceil(raw * (1 - Math.min(0.9, guardReductionOf(data, guard.heroId) + promise))) : raw;
+          // A knight standing beside an ally (rouse, save v53) takes the covered hit lighter still (less when Aegis's p4
+          // spreads it over two allies).
+          if (guard?.rouse) incoming = Math.ceil(incoming * (1 - (ROUSE_CUT - capAmount(data, guard.heroId, 'aegis4')) / 100));
           let protector = guard?.heroId;
-          if (state.taunt?.heroId === recipient.id) incoming = Math.ceil(incoming * (1 - tauntReductionOf(data, recipient.id)));
+          // Brann's p2 (OD-29): a taunt below half HP cuts more.
+          const foreman = recipient.hp * 2 < data.heroes.find(h => h.id === recipient.id)!.maxHp ? capAmount(data, recipient.id, 'brann2') / 100 : 0;
+          if (state.taunt?.heroId === recipient.id) incoming = Math.ceil(incoming * (1 - Math.min(0.9, tauntReductionOf(data, recipient.id) + foreman)));
           const rally = state.rally;
           if (rally && rally.ids.includes(recipient.id) && living(state, rally.heroId)) {
-            incoming = Math.ceil(incoming * (1 - rallyReductionOf(data, rally.heroId))); rally.ids.splice(rally.ids.indexOf(recipient.id), 1); protector ??= rally.heroId;
+            const low = rally.low === recipient.id ? capAmount(data, rally.heroId, 'aegis3') / 100 : 0;
+            incoming = Math.ceil(incoming * (1 - Math.min(0.9, rallyReductionOf(data, rally.heroId) + low))); rally.ids.splice(rally.ids.indexOf(recipient.id), 1); protector ??= rally.heroId;
           }
           if (state.bulwark && living(state, state.bulwark.heroId) && data.heroes.find(h => h.id === recipient.id)!.lane === 'front') incoming = Math.ceil(incoming * (1 - skillPower(data, state.bulwark.heroId, 'bulwark') / 100));
           // Talents: a braced spear's front wall; a spear wall's landed counters cut later front-lane hits (save v50); then a
@@ -1086,6 +1106,12 @@ function automaticTurns(state: BattleState, data: EncounterDefinition, turns: Tu
           if (brace && intent.kind === 'physical' && living(state, brace.heroId) && data.heroes.find(h => h.id === recipient.id)!.lane === 'front') {
             if (hasCap(data, brace.heroId, 'frontwall')) incoming = Math.ceil(incoming * (1 - capAmount(data, brace.heroId, 'frontwall') / 100));
             if (brace.wall && brace.stacks) incoming = Math.ceil(incoming * (1 - brace.stacks * SPEARWALL_STEP / 100));
+            // Garran's p3 (OD-29): the most hurt front-lane ally behind the wall takes less still.
+            if (brace.wall && hasCap(data, brace.heroId, 'garran3')) {
+              const ratio = (h: HeroState) => h.hp / data.heroes.find(d => d.id === h.id)!.maxHp;
+              const low = state.heroes.filter(h => h.hp > 0 && data.heroes.find(d => d.id === h.id)!.lane === 'front').reduce<HeroState | undefined>((a, h) => !a || ratio(h) < ratio(a) ? h : a, undefined);
+              if (low?.id === recipient.id) incoming = Math.ceil(incoming * (1 - capAmount(data, brace.heroId, 'garran3') / 100));
+            }
           }
           if (state.solace?.targetId === recipient.id && living(state, state.solace.heroId)) incoming = Math.ceil(incoming * (1 - capAmount(data, state.solace.heroId, 'solace') / 100));
           // A dancer's deep beat steadies this ally against the next hit it takes; the cut comes back at the attacker.
@@ -1111,6 +1137,11 @@ function automaticTurns(state: BattleState, data: EncounterDefinition, turns: Tu
           const defense = defenseOf(data, recipient.id, intent.kind); if (defense) incoming = Math.ceil(incoming * (1 - defense / 100));
           if (state.song?.action === 'valor' && living(state, state.song.heroId) && hasCap(data, state.song.heroId, 'chorus')) incoming = Math.max(0, incoming - capAmount(data, state.song.heroId, 'chorus'));
           hit(state, data, enemy, intent, recipient, incoming, events, protector);
+          // Aegis's p2 (OD-29): each covered hit mends him a little.
+          if (guard && guard.heroId === recipient.id && recipient.hp > 0 && hasCap(data, recipient.id, 'aegis2')) {
+            const mend = Math.min(capAmount(data, recipient.id, 'aegis2'), data.heroes.find(h => h.id === recipient.id)!.maxHp - recipient.hp);
+            if (mend > 0) { recipient.hp += mend; events.push({ type: 'heal', sourceId: recipient.id, targetId: recipient.id, amount: mend, text: 'The knight keeps his promise.' }); }
+          }
           if (parry && !parry.all) parried(state, data, enemy, recipient, events);
           if (counterStep && counterStep.amount > 0 && enemy.hp > 0 && living(state, counterStep.heroId)) {
             const back = Math.min(enemy.hp, tired(data, counterStep.heroId, veiled(state, data, enemy, counterStep.amount))); enemy.hp -= back;
@@ -1290,7 +1321,7 @@ export function targetOptions(state: BattleState, data: EncounterDefinition, her
   // A priest's revive raises an ally who fell in this battle, once per battle; a blessing goes to another standing ally.
   if (action === 'revive') return data.heroes.map(h => {
     const ally = state.heroes.find(s => s.id === h.id)!;
-    const reason = unavailable || (state.revived?.includes(heroId) ? 'Revive is used once per battle.' : ally.hp > 0 ? 'This ally is standing.' : !ally.fell ? 'Only an ally who fell in this battle.' : '');
+    const reason = unavailable || ((state.revived ?? []).filter(id => id === heroId).length >= (hasCap(data, heroId, 'seren4') ? 2 : 1) ? 'Revive is used once per battle.' : ally.hp > 0 ? 'This ally is standing.' : !ally.fell ? 'Only an ally who fell in this battle.' : '');
     return { id: h.id, name: h.name, valid: !reason, reason };
   });
   // Recruit trees: fury goes to any standing ally; decoy, guardian stone and solo to another one (solo needs a song
@@ -1365,7 +1396,8 @@ export function resolveCommand(initial: BattleState, data: EncounterDefinition, 
     const banner = (actor.empowered?.round ?? 0) >= state.round ? actor.empowered!.percent : 0;
     const raised = banner || baton ? Math.round(power * (100 + banner + baton) / 100) : power;
     // A bard's solo gives this hero the song of valor twice more.
-    const solo = (actor.solo?.round ?? 0) >= state.round && state.song?.action === 'valor' && living(state, state.song.heroId) ? songPower(data, state.song.heroId, 'valor') * (SOLO_TIMES - 1) : 0;
+    const extra = (actor.solo?.round ?? 0) >= state.round && state.song?.action === 'valor' && living(state, state.song.heroId) ? songPower(data, state.song.heroId, 'valor') * (SOLO_TIMES - 1) : 0;
+    const solo = actor.solo?.half ? Math.floor(extra / 2) : extra;
     const spite = power > 0 ? grudge : 0; if (spite) grudge = 0;
     const amount = Math.min(foe.hp, tired(data, hero.id, veiled(state, data, foe, raised + boss + solo + spite + hitBonus(state, data, foe.id) + talentHitBonus(state, data, hero.id, foe)))); foe.hp -= amount; directDamage += amount;
     if (amount > 0 && foe.crystalArmor) crystalHits.set(foe, (crystalHits.get(foe) ?? 0) + amount);
@@ -1405,9 +1437,9 @@ export function resolveCommand(initial: BattleState, data: EncounterDefinition, 
   const weaken = (foe: EnemyState, percent: number) => {
     foe.weaken = Math.max(foe.weaken ?? 0, percent); events.push({ type: 'weaken', sourceId: hero.id, targetId: foe.id, amount: foe.weaken, text: 'Next move weakened.' });
   };
-  const corrode = (foe: EnemyState) => {
+  const corrode = (foe: EnemyState, half = false) => {
     if (foe.hp <= 0) return;
-    foe.corrodedUntil = state.round + data.rules.corrodeDuration + (hasPassive(data, hero.id, 'potent') ? 1 : 0); foe.corrodeBonus = corrodeBonusOf(data, hero.id);
+    foe.corrodedUntil = state.round + data.rules.corrodeDuration + (hasPassive(data, hero.id, 'potent') ? 1 : 0); foe.corrodeBonus = half ? Math.floor(corrodeBonusOf(data, hero.id) / 2) : corrodeBonusOf(data, hero.id);
     events.push({ type: 'corrode', sourceId: hero.id, targetId: foe.id, amount: foe.corrodeBonus, text: 'Enemy corroded.' });
   };
   // Hexer: lay `add` stacks (cap 3) living `life` more round-ends after this one's; a full stack refreshed by Wynne's
@@ -1613,7 +1645,11 @@ export function resolveCommand(initial: BattleState, data: EncounterDefinition, 
     }
     case 'attack': case 'execute': case 'lunge': {
       const bonus = hero.empoweredByStatuses && enemy!.markedUntil > state.round ? data.rules.markedBonus : 0;
-      damage((command.action === 'attack' ? hero.attack : skill.power) + bonus); if (bonus) enemy!.markedUntil = 0;
+      // Lyra's p1 (OD-29): a precision strike on a foe about to hit someone else; p2: a lunge on a marked foe.
+      const next = command.action === 'execute' ? nextIntent() : null;
+      const turned = next && !next.all && next.targetId !== hero.id && state.heroes.some(h => h.id === next.targetId) ? capAmount(data, hero.id, 'lyra1') : 0;
+      const reach = command.action === 'lunge' && enemy!.markedUntil > state.round ? capAmount(data, hero.id, 'lyra2') : 0;
+      damage((command.action === 'attack' ? hero.attack : skill.power) + bonus + turned + reach); if (bonus) enemy!.markedUntil = 0;
       // Duelist talent: a precision strike on a marked enemy restores her HP.
       if (bonus && command.action === 'execute') heal(hero.id, talentRule(data, hero.id, 'executeHeal'));
       break;
@@ -1634,9 +1670,14 @@ export function resolveCommand(initial: BattleState, data: EncounterDefinition, 
       break;
     }
     case 'bolt': {
-      const power = skill.power + capAmount(data, hero.id, 'piercebolt'); const landed = directDamage; damage(power); if (hasCap(data, hero.id, 'splitbolt')) splash(power);
+      // Eira's p1 (OD-29): a bolt at a foe whose next move is energy; p3: a bolt on a sealed foe charges more.
+      const power = skill.power + capAmount(data, hero.id, 'piercebolt'); const landed = directDamage; const sealed = enemy!.interruptedBy !== undefined;
+      damage(power + (nextIntent()?.kind === 'energy' ? capAmount(data, hero.id, 'eira1') : 0)); if (hasCap(data, hero.id, 'splitbolt')) splash(power);
       // Save v55: a bolt that lands charges Eira's arcane release (only a mage who carries it).
-      if (directDamage > landed && hero.actions.includes('dispel') && (actor.arcane ?? 0) < ARCANE_MAX) { actor.arcane = (actor.arcane ?? 0) + 1; events.push({ type: 'arcane', sourceId: hero.id, targetId: hero.id, amount: 1, text: 'Arcane charge.' }); }
+      if (directDamage > landed && hero.actions.includes('dispel') && (actor.arcane ?? 0) < ARCANE_MAX) {
+        const gain = Math.min(ARCANE_MAX - (actor.arcane ?? 0), 1 + (sealed ? capAmount(data, hero.id, 'eira3') : 0));
+        actor.arcane = (actor.arcane ?? 0) + gain; events.push({ type: 'arcane', sourceId: hero.id, targetId: hero.id, amount: gain, text: 'Arcane charge.' });
+      }
       // Arcane charge (capstone): each bolt readies the storm one round sooner.
       if (hasCap(data, hero.id, 'arcanecharge')) shorten(actor, 'storm', state.round);
       break;
@@ -1658,22 +1699,28 @@ export function resolveCommand(initial: BattleState, data: EncounterDefinition, 
       const live = state.enemies.filter(e => e.hp > 0); const front = live.filter(e => row(e.id) === 'front');
       const hit = front.length ? front : live;
       for (const foe of hit) strike(foe, skill.power, 'The sweep cuts the row.');
-      const low = hit.filter(e => e.hp > 0).reduce<EnemyState | undefined>((a, e) => !a || e.hp < a.hp ? e : a, undefined);
-      if (low) { low.markedUntil = Math.max(low.markedUntil, state.round + data.rules.markDuration + (hasPassive(data, hero.id, 'keeneye') ? 1 : 0)); events.push({ type: 'mark', sourceId: hero.id, targetId: low.id, text: 'Enemy marked.' }); }
+      // Lyra's p3 (OD-29): the two lowest are marked.
+      const lows = hit.filter(e => e.hp > 0).sort((a, b) => a.hp - b.hp || hit.indexOf(a) - hit.indexOf(b)).slice(0, hasCap(data, hero.id, 'lyra3') ? 2 : 1);
+      for (const low of lows) { low.markedUntil = Math.max(low.markedUntil, state.round + data.rules.markDuration + (hasPassive(data, hero.id, 'keeneye') ? 1 : 0)); events.push({ type: 'mark', sourceId: hero.id, targetId: low.id, text: 'Enemy marked.' }); }
       break;
     }
     case 'storm': for (const foe of state.enemies.filter(e => e.hp > 0)) strike(foe, skill.power, 'The storm strikes every enemy.'); break;
     case 'aegis': for (const h of state.heroes) { barrier(h, skill.power); if (h.hp > 0 && h.barrier > 0) h.shard = { heroId: hero.id, amount: AEGIS_SHARD }; } break;
     // Save v55 arcane release: spends every arcane charge (an energy hit that reaches the back row past the front).
     case 'dispel': {
-      const charges = actor.arcane ?? 0; delete actor.arcane;
-      damage(skill.power + charges * DISPEL_PER_CHARGE);
+      // Eira's p4 (OD-29): spends at most its cap, keeps the rest, readies sooner and deals less a charge.
+      const steady = hasCap(data, hero.id, 'eira4'); const held = actor.arcane ?? 0; const charges = steady ? Math.min(held, capAmount(data, hero.id, 'eira4')) : held;
+      if (held - charges > 0) actor.arcane = held - charges; else delete actor.arcane;
+      if (steady) cooldownAdjustment--;
+      damage(skill.power + charges * (DISPEL_PER_CHARGE - (steady ? EIRA_STEADY_CUT : 0)));
       if (charges) events.push({ type: 'arcane', sourceId: hero.id, targetId: hero.id, amount: -charges, text: 'Arcane charges released.' });
       break;
     }
     case 'revive': {
       const ally = state.heroes.find(h => h.id === command.targetId)!; const def = data.heroes.find(h => h.id === ally.id)!;
-      ally.hp = Math.max(1, Math.round(def.maxHp * skill.power / 100)); ally.revivedRound = state.round; delete ally.fell;
+      // Seren's p4 (OD-29): a second revive brings half as much, and every revive cools longer.
+      const again = !!state.revived?.includes(hero.id); if (hasCap(data, hero.id, 'seren4')) cooldownAdjustment += capAmount(data, hero.id, 'seren4');
+      ally.hp = Math.max(1, Math.round(def.maxHp * skill.power / 100 / (again ? 2 : 1))); ally.revivedRound = state.round; delete ally.fell;
       state.revived = [...state.revived ?? [], hero.id];
       events.push({ type: 'revive', sourceId: hero.id, targetId: ally.id, amount: ally.hp, text: 'Revived.' }); break;
     }
@@ -1700,6 +1747,10 @@ export function resolveCommand(initial: BattleState, data: EncounterDefinition, 
       break;
     }
     case 'warcry':
+      // Garran's p4 (OD-29): charging out of his own brace or wall spends it and leaves him covered.
+      if (state.counter?.heroId === hero.id && hasCap(data, hero.id, 'garran4')) {
+        state.counter = null; damage(skill.power); events.push({ type: 'buff', sourceId: hero.id, targetId: hero.id, amount: 0, text: 'Charging from the brace.' }); break;
+      }
       damage(skill.power); state.charge = { heroId: hero.id };
       events.push({ type: 'buff', sourceId: hero.id, targetId: hero.id, amount: CHARGE_EXPOSED, text: 'Charging and open.' }); break;
     case 'disengage': {
@@ -1714,18 +1765,26 @@ export function resolveCommand(initial: BattleState, data: EncounterDefinition, 
       for (const foe of state.enemies.filter(e => e.hp > 0 && row(e.id) === 'front')) strike(foe, skill.power, 'The volley pins the front row.');
       state.pinned = state.round + 1; events.push({ type: 'pin', sourceId: hero.id, targetId: hero.id, text: 'The front row stops screening.' }); break;
     case 'track':
-      damage(skill.power);
-      if (isDelayed(enemy!, state.round)) state.tracking = [...state.tracking ?? [], { heroId: hero.id, enemyId: enemy!.id, round: state.round, power: skill.power }];
+      // Mira's p2 (OD-29): harder on a hindered foe; p3: the repeat looks for a hindered foe first.
+      damage(skill.power + (isDelayed(enemy!, state.round) ? capAmount(data, hero.id, 'mira2') : 0));
+      if (isDelayed(enemy!, state.round)) state.tracking = [...state.tracking ?? [], { heroId: hero.id, enemyId: enemy!.id, round: state.round, power: skill.power, ...(hasCap(data, hero.id, 'mira3') ? { slowFirst: true } : {}) }];
       break;
     // Blade storm (save v56): BLADE_HITS separate hits on one foe, each with every per-hit bonus.
-    case 'backstab': for (let i = 0; i < BLADE_HITS && enemy!.hp > 0; i++) strike(enemy!, skill.power, 'Blade storm.'); break;
+    case 'backstab': {
+      // Sefa's p2 (OD-29): every cut on a foe still to act this round.
+      const early = state.order.indexOf(enemy!.id) > state.turnIndex ? capAmount(data, hero.id, 'sefa2') : 0;
+      for (let i = 0; i < BLADE_HITS && enemy!.hp > 0; i++) strike(enemy!, skill.power + early, 'Blade storm.');
+      break;
+    }
     // ---- Recruit big trees ----
     case 'smoke': {
       // Smoke: the target's next move is cut whatever its kind (a wide smoke cuts the target's whole row by less; a
       // poison smoke corrodes the target too). Nothing is cancelled, so a boss's signature move is only cut.
       // Save v52: smoke on a target already corroded spreads half its cut (20%) to the target's neighbours.
       const wide = hasCap(data, hero.id, 'smokewide'); const soaked = (enemy!.corrodedUntil ?? 0) > state.round;
-      for (const foe of state.enemies.filter(e => e.hp > 0 && (e.id === enemy!.id || (wide && row(e.id) === row(enemy!.id))))) weaken(foe, wide ? capAmount(data, hero.id, 'smokewide') : skill.power);
+      // Toma's p2 (OD-29): smoke on a corroded target cuts it more.
+      const acrid = soaked ? capAmount(data, hero.id, 'toma2') : 0;
+      for (const foe of state.enemies.filter(e => e.hp > 0 && (e.id === enemy!.id || (wide && row(e.id) === row(enemy!.id))))) weaken(foe, (wide ? capAmount(data, hero.id, 'smokewide') : skill.power) + (foe.id === enemy!.id ? acrid : 0));
       if (soaked) for (const foe of foeNeighbours(state, data, enemy!.id)) weaken(foe, Math.round(skill.power / 2));
       if (hasCap(data, hero.id, 'smokepoison')) corrode(enemy!);
       break;
@@ -1738,7 +1797,9 @@ export function resolveCommand(initial: BattleState, data: EncounterDefinition, 
     }
     case 'catalyst': {
       // Save v52: a corroded target's acid works once at once (the corrosion stays) and half the hit splashes on its neighbours.
-      const soaked = (enemy!.corrodedUntil ?? 0) > state.round; const beside = soaked ? foeNeighbours(state, data, enemy!.id) : [];
+      // Toma's p3 (OD-29): the splash reaches every other corroded foe instead of the neighbours.
+      const soaked = (enemy!.corrodedUntil ?? 0) > state.round;
+      const beside = !soaked ? [] : hasCap(data, hero.id, 'toma3') ? state.enemies.filter(e => e.hp > 0 && e.id !== enemy!.id && (e.corrodedUntil ?? 0) > state.round) : foeNeighbours(state, data, enemy!.id);
       const burst = skill.power + (soaked ? CATALYST_PER_ROUND : 0);
       damage(burst);
       for (const foe of beside) strike(foe, Math.floor(burst * CATALYST_SPLASH / 100), 'The catalyst splashes.');
@@ -1762,7 +1823,15 @@ export function resolveCommand(initial: BattleState, data: EncounterDefinition, 
       const stacks = enemy!.venom?.heroId === hero.id ? enemy!.venom.stacks : 0; delete enemy!.venom;
       damage(skill.power);
       if (stacks && enemy!.hp > 0) strike(enemy!, stacks * VENOM_BURST, 'The venom bursts.');
-      if (stacks) for (const foe of foeNeighbours(state, data, enemy!.id)) strike(foe, Math.floor(stacks * VENOM_BURST / 2), 'The venom splashes.');
+      if (stacks) for (const foe of foeNeighbours(state, data, enemy!.id)) {
+        strike(foe, Math.floor(stacks * VENOM_BURST / 2), 'The venom splashes.');
+        // Sefa's p3 (OD-29): the splash poisons the neighbour too.
+        if (foe.hp > 0 && hasCap(data, hero.id, 'sefa3')) {
+          const added = Math.min(VENOM_MAX, (foe.venom?.heroId === hero.id ? foe.venom.stacks : 0) + capAmount(data, hero.id, 'sefa3'));
+          foe.venom = { heroId: hero.id, stacks: added, until: state.round + VENOM_ROUNDS - 1 };
+          events.push({ type: 'venom', sourceId: hero.id, targetId: foe.id, amount: added, text: 'Poisoned.' });
+        }
+      }
       break;
     }
     case 'stonearmor': barrier(actor, Math.round(hero.maxHp * skill.power / 100)); break;
@@ -1777,7 +1846,10 @@ export function resolveCommand(initial: BattleState, data: EncounterDefinition, 
     }
     case 'tremor': {
       const live = state.enemies.filter(e => e.hp > 0); const front = live.filter(e => row(e.id) === 'front');
-      for (const foe of front.length ? front : live) { strike(foe, skill.power, 'The ground shakes.'); if (foe.hp > 0) foe.drawnBy = { heroId: hero.id, round: nextIntentOf(state, data, foe.id)?.round ?? state.round }; }
+      // Brann's p4 (OD-29): the back row's next moves are drawn instead of the foes hit.
+      const hit = front.length ? front : live; for (const foe of hit) strike(foe, skill.power, 'The ground shakes.');
+      const back = state.enemies.filter(e => e.hp > 0 && row(e.id) === 'back');
+      for (const foe of hasCap(data, hero.id, 'brann4') && back.length ? back : hit.filter(e => e.hp > 0)) foe.drawnBy = { heroId: hero.id, round: nextIntentOf(state, data, foe.id)?.round ?? state.round };
       break;
     }
     case 'note': {
@@ -1790,8 +1862,12 @@ export function resolveCommand(initial: BattleState, data: EncounterDefinition, 
       break;
     }
     case 'solo': {
-      const ally = state.heroes.find(h => h.id === command.targetId)!; ally.solo = { heroId: hero.id, round: state.round + 1 };
+      // Lio's p3 (OD-29): the hardest-hitting other ally shares the solo, each with half the extra.
+      const shared = hasCap(data, hero.id, 'lio3');
+      const ally = state.heroes.find(h => h.id === command.targetId)!; ally.solo = { heroId: hero.id, round: state.round + 1, ...(shared ? { half: true } : {}) };
       events.push({ type: 'buff', sourceId: hero.id, targetId: ally.id, amount: SOLO_TIMES, text: 'Solo.' });
+      const second = shared ? data.heroes.filter(h => h.id !== ally.id && h.id !== hero.id && living(state, h.id)).reduce<HeroDefinition | undefined>((a, h) => !a || h.attack > a.attack ? h : a, undefined) : undefined;
+      if (second) { state.heroes.find(h => h.id === second.id)!.solo = { heroId: hero.id, round: state.round + 1, half: true }; events.push({ type: 'buff', sourceId: hero.id, targetId: second.id, amount: SOLO_TIMES, text: 'Solo.' }); }
       const foe = targetOptions(state, data, hero.id, 'attack').filter(t => t.valid).map(t => state.enemies.find(e => e.id === t.id)!).sort((a, b) => a.hp - b.hp || a.id.localeCompare(b.id))[0];
       if (foe) strike(foe, SOLO_NOTE, 'The solo carries a sharp note.');
       break;
@@ -1800,12 +1876,21 @@ export function resolveCommand(initial: BattleState, data: EncounterDefinition, 
       const maxHp = data.enemies.find(e => e.id === enemy!.id)!.maxHp;
       // Deadline (capstone) raises the threshold.
       const threshold = hasCap(data, hero.id, 'deadline') ? capAmount(data, hero.id, 'deadline') / 100 : data.rules.finisherThreshold;
-      damage(enemy!.hp < maxHp * threshold ? skill.power * 2 : skill.power); break;
+      // Lyra's p4 (OD-29): a marked target's mark is spent to raise the threshold, and the finisher cools a round longer.
+      const sealed = hasCap(data, hero.id, 'lyra4') && enemy!.markedUntil > state.round;
+      damage(enemy!.hp < maxHp * (threshold + (sealed ? capAmount(data, hero.id, 'lyra4') / 100 : 0)) ? skill.power * 2 : skill.power);
+      if (sealed) { enemy!.markedUntil = 0; cooldownAdjustment++; }
+      break;
     }
     case 'weakshot': damage(skill.power + (isDelayed(enemy!, state.round) ? data.rules.weakshotBonus : 0)); break;
     case 'quake': {
       const live = state.enemies.filter(e => e.hp > 0); const front = live.filter(e => row(e.id) === 'front');
-      for (const foe of front.length ? front : live) { strike(foe, skill.power, 'Earthshaker.'); if (hasCap(data, hero.id, 'skyhammer')) heal(hero.id, capAmount(data, hero.id, 'skyhammer')); }
+      for (const foe of front.length ? front : live) {
+        // Brann's p3 (OD-29): each foe about to strike him mends him a little.
+        const pressed = nextIntentOf(state, data, foe.id)?.targetId === hero.id;
+        strike(foe, skill.power, 'Earthshaker.'); if (hasCap(data, hero.id, 'skyhammer')) heal(hero.id, capAmount(data, hero.id, 'skyhammer'));
+        if (pressed && hasCap(data, hero.id, 'brann3')) heal(hero.id, capAmount(data, hero.id, 'brann3'));
+      }
       break;
     }
     case 'sigil': {
@@ -1817,11 +1902,22 @@ export function resolveCommand(initial: BattleState, data: EncounterDefinition, 
         if (intent && hasCap(data, hero.id, 'sigilward')) barrier(state.heroes.find(h => h.id === intent.targetId)!, capAmount(data, hero.id, 'sigilward'));
         // Fate seal (capstone): a seal that lands shields the mage.
         if (hasCap(data, hero.id, 'fateseal')) barrier(actor, capAmount(data, hero.id, 'fateseal'));
+        // Eira's p2 (OD-29): a landed seal charges her arcane release.
+        if (hasCap(data, hero.id, 'eira2') && hero.actions.includes('dispel') && (actor.arcane ?? 0) < ARCANE_MAX) {
+          const gain = Math.min(ARCANE_MAX - (actor.arcane ?? 0), capAmount(data, hero.id, 'eira2')); actor.arcane = (actor.arcane ?? 0) + gain;
+          events.push({ type: 'arcane', sourceId: hero.id, targetId: hero.id, amount: gain, text: 'Arcane charge.' });
+        }
       } else if (enemy!.hp > 0 && intent?.kind === 'energy' && blocked) events.push(resistEvent(hero.id, enemy!.id, blocked));
       break;
     }
     case 'rally':
       state.rally = { heroId: hero.id, ids: state.heroes.filter(h => h.hp > 0).flatMap(h => hasCap(data, hero.id, 'rallybanner') ? [h.id, h.id] : [h.id]) };
+      // Aegis's p3 (OD-29): the most hurt ally (by HP share) when he rallies is covered more.
+      if (hasCap(data, hero.id, 'aegis3')) {
+        const ratio = (h: HeroState) => h.hp / data.heroes.find(d => d.id === h.id)!.maxHp;
+        const low = state.heroes.filter(h => h.hp > 0).reduce<HeroState | undefined>((a, h) => !a || ratio(h) < ratio(a) ? h : a, undefined);
+        if (low) state.rally.low = low.id;
+      }
       events.push({ type: 'rally', sourceId: hero.id, targetId: hero.id, text: 'Every ally’s first hit is reduced until the knight’s next turn.' });
       // Rally modifiers (A6): a bright banner shields every standing ally; a valor banner raises hero hits this round.
       if (hasCap(data, hero.id, 'brightbanner')) for (const h of state.heroes.filter(a => a.hp > 0)) {
@@ -1844,8 +1940,12 @@ export function resolveCommand(initial: BattleState, data: EncounterDefinition, 
       const allies = state.heroes.filter(h => h.hp > 0 && h.id !== hero.id);
       const ratio = (h: HeroState) => h.hp / data.heroes.find(d => d.id === h.id)!.maxHp;
       const low = allies.reduce((a, h) => ratio(h) < ratio(a) ? h : a);
-      state.guard = { heroId: hero.id, targetId: low.id, sourceId: state.intent!.sourceId, all: true, rouse: true };
-      events.push({ type: 'guard', sourceId: hero.id, targetId: low.id, text: 'Stand beside.' }); break;
+      // Aegis's p4 (OD-29): the next most hurt ally is covered too.
+      const also = hasCap(data, hero.id, 'aegis4') ? allies.filter(h => h.id !== low.id).reduce<HeroState | undefined>((a, h) => !a || ratio(h) < ratio(a) ? h : a, undefined) : undefined;
+      state.guard = { heroId: hero.id, targetId: low.id, sourceId: state.intent!.sourceId, all: true, rouse: true, ...(also ? { alsoId: also.id } : {}) };
+      events.push({ type: 'guard', sourceId: hero.id, targetId: low.id, text: 'Stand beside.' });
+      if (also) events.push({ type: 'guard', sourceId: hero.id, targetId: also.id, text: 'Stand beside.' });
+      break;
     }
     case 'sanctuary':
       // Save v53: a lasting sanctuary, spent by the first hit that would down the ally.
@@ -1860,7 +1960,9 @@ export function resolveCommand(initial: BattleState, data: EncounterDefinition, 
       // The song ends and is released at once: valor strikes every enemy, mending heals every ally, dread cuts every
       // enemy's next move. An encore (capstone) plays the same song again at once, once per battle.
       // Save v54: the longer the song has played, the stronger its finale.
-      const rounds = Math.min(NOTE_MAX_ROUNDS, state.round - (state.song!.since ?? state.round)); const grown = (n: number) => Math.round(n * (100 + rounds * FINALE_PER_ROUND) / 100);
+      // Lio's p4 (OD-29): the finale is weaker, and the song plays on from a fresh count.
+      const echo = hasCap(data, hero.id, 'lio4') ? capAmount(data, hero.id, 'lio4') : 0;
+      const rounds = Math.min(NOTE_MAX_ROUNDS, state.round - (state.song!.since ?? state.round)); const grown = (n: number) => Math.round(n * (100 + rounds * FINALE_PER_ROUND) / 100 * (100 - echo) / 100);
       const song = state.song!.action; state.song = null;
       events.push({ type: 'finale', sourceId: hero.id, targetId: hero.id, text: song === 'valor' ? 'Finale of valor.' : song === 'mend' ? 'Finale of mending.' : 'Finale of dread.' });
       if (song === 'valor') for (const foe of state.enemies.filter(e => e.hp > 0)) strike(foe, grown(skill.power), 'The finale strikes every enemy.');
@@ -1869,20 +1971,29 @@ export function resolveCommand(initial: BattleState, data: EncounterDefinition, 
         const power = grown(finaleHealPower(data, hero.id));
         for (const h of state.heroes) heal(h.id, power);
       }
-      if (hasCap(data, hero.id, 'encore') && !state.encored?.includes(hero.id)) {
+      if (hasCap(data, hero.id, 'lio4')) {
+        state.song = { heroId: hero.id, action: song, since: state.round };
+        events.push({ type: 'song', sourceId: hero.id, targetId: hero.id, amount: songPower(data, hero.id, song), text: 'The song plays on.' });
+      } else if (hasCap(data, hero.id, 'encore') && !state.encored?.includes(hero.id)) {
         state.encored = [...state.encored ?? [], hero.id]; state.song = { heroId: hero.id, action: song, since: state.round };
         events.push({ type: 'song', sourceId: hero.id, targetId: hero.id, amount: songPower(data, hero.id, song), text: 'Encore.' });
       }
       break;
     }
     case 'ambush':
-      damage(skill.power + ambushBonus(state, data, enemy!.id, hero.id));
+      {
+        // Sefa's p1 (OD-29): a foe about to strike the back lane.
+        const n = nextIntent(); const rear = n && !n.all && data.heroes.find(h => h.id === n.targetId)?.lane === 'back' ? capAmount(data, hero.id, 'sefa1') : 0;
+        damage(skill.power + ambushBonus(state, data, enemy!.id, hero.id) + rear);
+      }
       // Scout shadow layer (talent): an ambush leaves her in shadow step.
       if (hasCap(data, hero.id, 'shadowlayer') && !actor.evading) { actor.evading = true; events.push({ type: 'evade', sourceId: hero.id, targetId: hero.id, text: 'Scout evades the next hit until its next turn.' }); }
       break;
-    case 'slam': damage(skill.power + (nextIntent()?.targetId === hero.id ? data.rules.quakeBonus : 0) + slamGrudge(bruise)); if (hasCap(data, hero.id, 'runequake')) splash(skill.power, true); break;
+    // Brann's p1 (OD-29): a slam on a foe about to make a big move.
+    case 'slam': damage(skill.power + (nextIntent()?.targetId === hero.id ? data.rules.quakeBonus : 0) + slamGrudge(bruise) + (bigMove(state, data, enemy!.id, nextIntent()) ? capAmount(data, hero.id, 'brann1') : 0)); if (hasCap(data, hero.id, 'runequake')) splash(skill.power, true); break;
     case 'valor': case 'mend': case 'dread':
-      state.song = { heroId: hero.id, action: command.action, since: state.round };
+      // Lio's p1 (OD-29): a song that follows one of his own counts as already played one round.
+      state.song = { heroId: hero.id, action: command.action, since: state.round - (state.song?.heroId === hero.id && hasCap(data, hero.id, 'lio1') ? 1 : 0) };
       events.push({ type: 'song', sourceId: hero.id, targetId: hero.id, amount: songPower(data, hero.id, command.action), text: command.action === 'valor' ? 'Song of valor: every hero hit is stronger.' : command.action === 'mend' ? 'Song of mending: the party heals each round.' : 'Song of dread: every enemy move is weaker.' });
       // Bard life rhythm (capstone): each new song shields every standing ally.
       if (hasCap(data, hero.id, 'liferhythm')) for (const h of state.heroes) barrier(h, capAmount(data, hero.id, 'liferhythm'));
@@ -1893,16 +2004,24 @@ export function resolveCommand(initial: BattleState, data: EncounterDefinition, 
     // Shadow step (save v57, owner 2026-11-06): a hit first, then the dodge as before.
     case 'evade': damage(skill.power); actor.evading = true; delete actor.evadeBy; delete actor.evadePhysical; if (hasCap(data, hero.id, 'doubleshadow')) actor.evadeExtra = 1; events.push({ type: 'evade', sourceId: hero.id, targetId: hero.id, text: 'Scout evades the next hit until its next turn.' }); break;
     case 'hinder': {
-      damage(skill.power);
+      // Mira's p1 (OD-29): the first shot on a foe not yet hindered; p4: a wounded foe is hunted instead of slowed.
+      const fresh = !isDelayed(enemy!, state.round) ? capAmount(data, hero.id, 'mira1') : 0;
+      if (hasCap(data, hero.id, 'mira4') && enemy!.hp * 2 < data.enemies.find(e => e.id === enemy!.id)!.maxHp) { damage((skill.power + fresh) * 2); break; }
+      damage(skill.power + fresh);
       if (enemy!.hp > 0) { enemy!.delayedRound = state.round + 1; events.push({ type: 'delay', sourceId: hero.id, targetId: enemy!.id, text: 'Enemy acts last next round.' }); }
       if (enemy!.hp > 0 && hasCap(data, hero.id, 'heavyhinder')) enemy!.delayedAlso = state.round + 2;
       break;
     }
     case 'acid':
       // The flask's own hit lands before the corrosion takes hold.
-      damage(skill.power);
-      // Acid spread (talent): every other living enemy is corroded too, without damage.
-      for (const foe of state.enemies.filter(e => e.hp > 0 && (e.id === enemy!.id || hasCap(data, hero.id, 'acidspread')))) corrode(foe);
+      // Toma's p4 (OD-29): the flask splashes the target's whole row, at half the corrosion.
+      {
+        const line = hasCap(data, hero.id, 'toma4'); const splashRow = row(enemy!.id);
+        const flasked = line ? state.enemies.filter(e => e.hp > 0 && row(e.id) === splashRow) : [enemy!];
+        for (const foe of flasked) strike(foe, skill.power, 'Hero attacks.');
+        // Acid spread (talent): every other living enemy is corroded too, without damage.
+        for (const foe of state.enemies.filter(e => e.hp > 0 && (flasked.includes(e) || hasCap(data, hero.id, 'acidspread')))) corrode(foe, line);
+      }
       break;
     case 'haste': {
       // Haste (owner 2026-10-23): an ally still to act this round acts right after the alchemist; one who has acted
@@ -1945,7 +2064,8 @@ export function resolveCommand(initial: BattleState, data: EncounterDefinition, 
     }
     case 'heal': {
       const hpBefore=state.heroes.find(h=>h.id===command.targetId)!.hp;
-      heal(command.targetId, skill.power);
+      // Seren's p1 (OD-29): more for an ally below half HP.
+      heal(command.targetId, skill.power + (hpBefore * 2 < data.heroes.find(h => h.id === command.targetId)!.maxHp ? capAmount(data, hero.id, 'seren1') : 0));
       // Priest talents: a small barrier, a half heal for the most hurt other ally, and solace on the target.
       const shield = talentRule(data, hero.id, 'healBarrier'); const target = state.heroes.find(h => h.id === command.targetId)!;
       if (shield > target.barrier) { events.push({ type: 'barrier', sourceId: hero.id, targetId: target.id, amount: shield - target.barrier, text: 'Added barrier.' }); target.barrier = shield; }
@@ -1957,11 +2077,16 @@ export function resolveCommand(initial: BattleState, data: EncounterDefinition, 
       if(target.id!==hero.id&&target.hp>hpBefore)bossBarrier(state,data,hero.id,target.id,'lantern',events);
       break;
     }
-    case 'prayer':
-      for (const h of state.heroes) heal(h.id, skill.power);
+    case 'prayer': {
+      // Seren's p2 (OD-29): more while an ally is down; p3: more for the most hurt.
+      const ratio = (h: HeroState) => h.hp / data.heroes.find(d => d.id === h.id)!.maxHp;
+      const fallen = state.heroes.some(h => h.hp <= 0) ? capAmount(data, hero.id, 'seren2') : 0;
+      const low = state.heroes.filter(h => h.hp > 0).reduce<HeroState | undefined>((a, h) => !a || ratio(h) < ratio(a) ? h : a, undefined);
+      for (const h of state.heroes) heal(h.id, skill.power + fallen + (h === low ? capAmount(data, hero.id, 'seren3') : 0));
       // Long prayer (tree modifier): half of it heals again as the next round begins.
       if (hasCap(data, hero.id, 'longprayer')) state.prayerEcho = { heroId: hero.id, round: state.round + 1, amount: Math.floor(skill.power / 2) };
       break;
+    }
   }
   for (const [foe, amount] of crystalHits) {
     const armor = data.enemies.find(e => e.id === foe.id)?.crystalArmor;
