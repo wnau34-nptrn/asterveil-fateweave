@@ -96,8 +96,9 @@ export const gameRules: GameRules = {
       { id: 'rug_b', name: 'พรมดาวเล็ก', price: 60, limit: 3, w: 3, h: 1, walkable: true },
     ],
     backdrops: [
-      { id: 'warm', name: 'ห้องอบอุ่น', price: 0, tone: 'none' }, { id: 'dusk', name: 'ยามพลบค่ำ', price: 200, tone: 'hue-rotate(-28deg) saturate(.95) brightness(.78)' },
-      { id: 'mint', name: 'สวนมิ้นต์', price: 200, tone: 'hue-rotate(62deg) saturate(.85) brightness(.98)' }, { id: 'rose', name: 'ชมพูกลีบกุหลาบ', price: 200, tone: 'hue-rotate(-52deg) saturate(.8) brightness(1.08)' },
+      { id: 'warm', name: 'ห้องอบอุ่น', price: 0 }, { id: 'dusk', name: 'ยามพลบค่ำ', price: 200 }, { id: 'mint', name: 'สวนมิ้นต์', price: 200 },
+      { id: 'rose', name: 'ชมพูกลีบกุหลาบ', price: 200 }, { id: 'tent', name: 'กระโจมค่าย', price: 200 }, { id: 'crystal', name: 'ถ้ำผลึก', price: 200 },
+      { id: 'treehouse', name: 'บ้านต้นไม้', price: 200 }, { id: 'moonlake', name: 'ศาลาทะเลสาบจันทร์', price: 200 }, { id: 'starlight', name: 'หอดูดาว', price: 200 },
     ],
     nest: { col: 0, row: 0, w: 4, h: 1 }, door: [{ col: 5, row: 5 }, { col: 6, row: 5 }],
     starter: [

@@ -7,7 +7,7 @@ import type { GuestbookView, ServerClient } from '../platform/server-client';
 import type { FurnitureId, HomeCell, HomeState, MapDefinition, PetKind, Profile } from '../core/world/types';
 import { icon } from './icons';
 import { heroArt, portrait } from './portraits';
-import { HOME_ART, petFollowerSprite, PET_EGG_URL } from './pet-art';
+import { HOME_ART, HOME_BACKDROP_ART, petFollowerSprite, PET_EGG_URL } from './pet-art';
 import { petHomePanel, type PetHomeView } from './pet-panel';
 import { shortcutBlocked } from '../platform/keyboard';
 import homeHeroes from './pet-home-heroes.json';
@@ -119,7 +119,7 @@ export class PetHome {
     const el = document.createElement('section'); this.el = el;
     el.id = 'pet-home'; el.className = this.visiting ? 'pet-home visiting' : 'pet-home'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'pet-home-title');
     el.innerHTML = `<div class="home-room" id="pet-home-room">
-        <div class="home-backdrop" aria-hidden="true" style="background-image:url(${HOME_ART.room})"></div>
+        <div class="home-backdrop" aria-hidden="true"></div>
         <span class="home-prop home-nest" data-prop="nest" aria-hidden="true"><img data-egg="false" src="${HOME_ART.nestEmpty}" alt="" draggable="false"><img data-egg="true" src="${HOME_ART.nestEgg}" alt="" draggable="false"></span>
         <div class="home-furniture" id="pet-home-furniture" aria-hidden="true"></div>
         <div class="home-grid" aria-hidden="true" style="--cols:${this.map.home.cols};--rows:${this.map.home.rows}"></div>
@@ -163,9 +163,9 @@ export class PetHome {
     // H3: the saved layout (or the starter room) draws the furniture and decides where people and pets can stand.
     const v = this.visiting?.view;
     const home = v ? { ...homeOf({}, this.map.home), placed: v.placed } : homeOf(p, this.map.home); this.blocks = homeBlocks(home, this.map.home); this.drawFurniture(home);
-    // v76: the room's backdrop tone (a visited room shows the default: its owner's backdrop is not shared).
-    const tone = this.map.home.backdrops.find(b => b.id === (v ? this.map.home.backdrops[0]!.id : backdropOf(p, this.map.home)))?.tone ?? 'none';
-    el.querySelector<HTMLElement>('.home-backdrop')!.style.filter = tone;
+    // v76: the room's backdrop plate (a visited room shows the default: its owner's backdrop is not shared).
+    const bd = el.querySelector<HTMLElement>('.home-backdrop')!; const room = (HOME_BACKDROP_ART[v ? this.map.home.backdrops[0]!.id : backdropOf(p, this.map.home)] ?? HOME_BACKDROP_ART.warm!).room;
+    if (bd.dataset.room !== room) { bd.dataset.room = room; bd.style.backgroundImage = `url(${room})`; }
     for (const a of [this.me, ...this.pets.values()]) if (a && blockedAt(a.at, this.blocks)) { a.at = clampWalk(a.at, this.blocks); a.to = undefined; this.place(a); }
     const hero = heroOf(p);
     if (hero !== this.hero && this.me) { this.hero = hero; this.me.el.querySelector('.home-flip')!.outerHTML = avatarHtml(hero); this.me.el.classList.toggle('drawn', !!DRAWN[hero]); this.endCheer(); this.place(this.me); }
@@ -269,10 +269,10 @@ export class PetHome {
     const placed = home.placed.map(piece => `<div class="home-shop-row" id="home-piece-${piece.uid}">${thumb(piece.id)}<span><b>${furniture(r, piece.id)?.name ?? ''}</b></span>
       <button id="home-move-${piece.uid}" class="secondary" data-home="move-start" data-uid="${piece.uid}">ย้าย</button><button id="home-flip-${piece.uid}" class="secondary" data-home="flip" data-uid="${piece.uid}">หมุน</button><button id="home-store-${piece.uid}" class="secondary" data-home="store" data-uid="${piece.uid}">เก็บ</button></div>`).join('');
     const cur = backdropOf(p, r);
-    const bdRow = (b: { id: string; name: string; price: number; tone: string }) => {
+    const bdRow = (b: { id: string; name: string; price: number }) => {
       const owned = backdropOwned(p, r, b.id); const why = owned ? '' : buyBackdropReason(p, this.maps, this.map, b.id);
       const act = owned ? `<b>${b.id === cur ? 'ใช้อยู่' : 'เลือก'}</b>` : `<b>${b.price} ทอง</b>`;
-      return `<button id="home-backdrop-${b.id}" class="pet-release secondary" data-home="${owned ? 'backdrop' : 'backdrop-buy'}" data-backdrop="${b.id}" aria-pressed="${b.id === cur}"${why ? ` disabled title="${buyWhy[why] ?? ''}"` : ''}><span class="home-bd-swatch" style="background-image:url(${HOME_ART.room});filter:${b.tone}" aria-hidden="true"></span><span>${b.name}${owned ? '' : '<small> · ยังไม่มี</small>'}</span>${act}</button>`;
+      return `<button id="home-backdrop-${b.id}" class="pet-release secondary" data-home="${owned ? 'backdrop' : 'backdrop-buy'}" data-backdrop="${b.id}" aria-pressed="${b.id === cur}"${why ? ` disabled title="${buyWhy[why] ?? ''}"` : ''}><span class="home-bd-swatch" style="background-image:url(${HOME_BACKDROP_ART[b.id]?.swatch ?? ''})" aria-hidden="true"></span><span>${b.name}${owned ? '' : '<small> · ยังไม่มี</small>'}</span>${act}</button>`;
     };
     const backdrops = `<h4 class="home-sub">ฉากหลังห้อง</h4><div class="pet-release-list home-backdrops" role="group" aria-label="ฉากหลังห้อง">${r.backdrops.map(bdRow).join('')}</div>`;
     return `<div class="pet-page"><div class="pet-eggs"><span class="glass-capsule">ทอง <b>${p.bank.gold}</b></span><span class="glass-capsule">วางแล้ว <b>${home.placed.length}/${r.maxPlaced}</b></span></div>

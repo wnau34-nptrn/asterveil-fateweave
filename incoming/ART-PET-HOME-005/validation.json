@@ -1,0 +1,68 @@
+{
+  "algorithm": "SHA-256",
+  "plate_size": [
+    780,
+    1688
+  ],
+  "plate_mode": "RGB",
+  "floor_start_y": 844,
+  "playable_crop_exclusive": [
+    55,
+    844,
+    725,
+    1334
+  ],
+  "grid_columns_rows": [
+    12,
+    6
+  ],
+  "playable_floor": {
+    "tent": {
+      "median_luminance_0_to_255": 115.55,
+      "p95_minus_p5_luminance_0_to_255": 9.0
+    },
+    "crystal": {
+      "median_luminance_0_to_255": 109.16,
+      "p95_minus_p5_luminance_0_to_255": 8.0
+    },
+    "treehouse": {
+      "median_luminance_0_to_255": 124.61,
+      "p95_minus_p5_luminance_0_to_255": 9.0
+    },
+    "moonlake": {
+      "median_luminance_0_to_255": 152.61,
+      "p95_minus_p5_luminance_0_to_255": 9.0
+    },
+    "starlight": {
+      "median_luminance_0_to_255": 99.85,
+      "p95_minus_p5_luminance_0_to_255": 9.0
+    }
+  },
+  "files": {
+    "NOTES.md": "daeae6398d69eba08c9d6bb44368a28dab52f1cc3e9e88419a89172fb09862e6",
+    "build_assets.py": "824b5e2d0f301b7a385199c92c0900dd1ab4f516cea3c19f12a64b7f4106f43e",
+    "floor-check.png": "c80e4978cb2a51cab27da0e50a0aacd45986cfc2a5d1c20a6b49dc491a159cc9",
+    "manifest.json": "02d7c9ebaee3b8ce4442215838c7488377be47a74b366380f80e17f870f44e6c",
+    "preview-390/contact-sheet.png": "bb595871e416e90ae57628c16a86bb449ef5cc77fc339e5c8f3acb12bb227240",
+    "preview-390/crystal-props.png": "746d1e0ec1bfa303eae34ac5e804f07f515beb92e8a9a4ad9d75846727c71215",
+    "preview-390/crystal-room.png": "6d3c165afb6de55fadfdf59540292209590267df9057a61603635852d1954ed5",
+    "preview-390/moonlake-props.png": "21ae7dc2732e50904909231ba6d3636602c3f13494a35c655f42077f5aa9e57e",
+    "preview-390/moonlake-room.png": "5b851b1044325190cd5bd8c0f73aacae3b0f47cd6ce60b46e32cc4dabb63deb8",
+    "preview-390/starlight-props.png": "6d8e593b9cb87185f3e399ba10c85161288c740b0f8803e77fb2ac8fcdc7bcea",
+    "preview-390/starlight-room.png": "6d723657aa6c8fcaf7f4dfe9f52e6bbcb5890b0bd7cf5ad09f05cf89234c5234",
+    "preview-390/tent-props.png": "7d770b8ccce00e711e9a60cef414af32127f7a4eaa16ebb34e4f69ded80f89e6",
+    "preview-390/tent-room.png": "da5b9df78f261a0ce944af81f1c0cc77925e3563064f66f736f5f4b38aa3e855",
+    "preview-390/treehouse-props.png": "c81a53d1f07081a01e0c7539fb46d61e13bf37ece4d613f11d7ff39190f22ac2",
+    "preview-390/treehouse-room.png": "539bdb26b876069cca382033105831826515a2dc98bcde14bdea3ec569bd200a",
+    "raw/crystal.png": "2367ffee5dcc7f3d9754630dcce7d0edb157e1a63c0fdfd7fd37e588ab05bfd0",
+    "raw/moonlake.png": "ff476db00b03d2b4dd5b64992365a78c84e7aa84efb4e2c6dca6356a22a1df7e",
+    "raw/starlight.png": "ed6f7097d19e691e1909a786b2461aa83ddfb56fa289c99f962e0d5b9f233f10",
+    "raw/tent.png": "8330e9b6e4d7b68aa847e927b4a1f2779424b75122852e35c3fa0b7ca5dddea4",
+    "raw/treehouse.png": "4af58667c80fed3827de046785f13eb78f1cb26206b2f9e46a26bce0aa0b8f02",
+    "room_crystal.png": "c2b8cbfac4b66d52cee0894b22200163aecdc70a78ef37228c7810ee8a179409",
+    "room_moonlake.png": "93d9a8623535c8e884966edc3afb140ad57d1398257ea3ccdf3a09089d05cef1",
+    "room_starlight.png": "77451bf5b52b01829c3f191b0e998d0e6c0256d47b58226e16e61550af7ca317",
+    "room_tent.png": "c0c101c3aaf48c79343e99e9b42698bba1670580ed8b2ba550f930d0c224a8ed",
+    "room_treehouse.png": "87a8836a44b314e1733550827c17d9413adf77b3ec2c84c83af00e06bedf2775"
+  }
+}

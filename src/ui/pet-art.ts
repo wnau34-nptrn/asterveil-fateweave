@@ -37,3 +37,12 @@ export const HOME_ART = {
   room: home('room_bg', 'a503b846'), nestEmpty: home('nest_empty', 'f564962f'), nestEgg: home('nest_egg', '32f21edf'),
   table: home('table_fruit', 'd047ca78'), bench: home('bench', '37276b64'), rugA: home('rug_a', '3a612d7e'), rugB: home('rug_b', 'b9872e11'),
 } as const;
+// ART-PET-HOME-004 (dusk/mint/rose repaints of the wooden room) and 005 (five themed rooms), owner 2026-12-04 “นำเข้าเกมเลย”:
+// one 780×1688 lossless plate per backdrop, loaded only when that backdrop is shown, plus a 128 px swatch of its wall for the list.
+const plate = (id: string, room: string, swatch: string) => [id, { room: home(`room_${id}`, room), swatch: home(`swatch_${id}`, swatch) }] as const;
+export const HOME_BACKDROP_ART: Readonly<Record<string, { room: string; swatch: string }>> = Object.fromEntries([
+  ['warm', { room: HOME_ART.room, swatch: home('swatch_warm', '034c5fa0') }],
+  plate('dusk', '1e78352f', '2fdb5fe3'), plate('mint', '463bc1b7', '85a31727'), plate('rose', 'ca12f3ca', 'f25dcd8c'),
+  plate('tent', '3306aa1d', '736f1757'), plate('crystal', '7645159e', '478b5a65'), plate('treehouse', '7dc94602', 'e047d2cd'),
+  plate('moonlake', '00bd6622', '3caa5afa'), plate('starlight', '2d455acb', 'b01ef5fb'),
+]);

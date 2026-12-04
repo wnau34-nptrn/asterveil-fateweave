@@ -475,8 +475,8 @@ export interface HomeRules {
   // The nest (the pet den) stands fixed; the door cells stay free and every free cell stays reachable from them.
   nest: HomeCell & { w: number; h: number }; door: readonly HomeCell[];
   starter: readonly Omit<HomePiece, 'uid'>[];
-  // v76: the room's backdrop (cosmetic, bought once with gold, then free to switch); the first one is the default and free. `tone` is a CSS filter on the plate.
-  backdrops: readonly { id: string; name: string; price: number; tone: string }[];
+  // v76: the room's backdrop (cosmetic, bought once with gold, then free to switch); the first one is the default and free. Each has its own painted plate (`HOME_BACKDROP_ART` in ui/pet-art.ts).
+  backdrops: readonly { id: string; name: string; price: number }[];
 }
 // `owned` counts every piece the company has (placed or stored); `placed` is the layout; `next` the next piece uid and
 // `bought` the purchases made (each purchase's ledger receipt). `hero` the hero walking in the home (OD-64) and

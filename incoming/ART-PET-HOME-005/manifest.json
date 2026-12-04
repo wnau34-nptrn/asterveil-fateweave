@@ -1,0 +1,54 @@
+{
+  "backdrops": [
+    {
+      "id": "tent",
+      "name": "กระโจมค่าย",
+      "file": "room_tent.png",
+      "size": [
+        780,
+        1688
+      ],
+      "sha256": "c0c101c3aaf48c79343e99e9b42698bba1670580ed8b2ba550f930d0c224a8ed"
+    },
+    {
+      "id": "crystal",
+      "name": "ถ้ำผลึก",
+      "file": "room_crystal.png",
+      "size": [
+        780,
+        1688
+      ],
+      "sha256": "c2b8cbfac4b66d52cee0894b22200163aecdc70a78ef37228c7810ee8a179409"
+    },
+    {
+      "id": "treehouse",
+      "name": "บ้านต้นไม้",
+      "file": "room_treehouse.png",
+      "size": [
+        780,
+        1688
+      ],
+      "sha256": "87a8836a44b314e1733550827c17d9413adf77b3ec2c84c83af00e06bedf2775"
+    },
+    {
+      "id": "moonlake",
+      "name": "ศาลาทะเลสาบจันทร์",
+      "file": "room_moonlake.png",
+      "size": [
+        780,
+        1688
+      ],
+      "sha256": "93d9a8623535c8e884966edc3afb140ad57d1398257ea3ccdf3a09089d05cef1"
+    },
+    {
+      "id": "starlight",
+      "name": "หอดูดาว",
+      "file": "room_starlight.png",
+      "size": [
+        780,
+        1688
+      ],
+      "sha256": "77451bf5b52b01829c3f191b0e998d0e6c0256d47b58226e16e61550af7ca317"
+    }
+  ]
+}

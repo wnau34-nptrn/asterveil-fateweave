@@ -1,0 +1,190 @@
+{
+  "sha256_excludes": [
+    "validation.json"
+  ],
+  "floor_bounds_xyxy_exclusive": [
+    55,
+    844,
+    725,
+    1334
+  ],
+  "grid_cols_rows": [
+    12,
+    6
+  ],
+  "playable_floor": {
+    "dusk": {
+      "median_luma": 95.0,
+      "luma_5th_to_95th_percentiles": [
+        83.0,
+        107.0
+      ],
+      "vertical_neighbor_delta_p95": 7.0
+    },
+    "mint": {
+      "median_luma": 145.0,
+      "luma_5th_to_95th_percentiles": [
+        133.0,
+        157.0
+      ],
+      "vertical_neighbor_delta_p95": 7.0
+    },
+    "rose": {
+      "median_luma": 132.0,
+      "luma_5th_to_95th_percentiles": [
+        120.0,
+        144.0
+      ],
+      "vertical_neighbor_delta_p95": 7.0
+    }
+  },
+  "files": {
+    "NOTES.md": {
+      "sha256": "9a79fc167be8e44f87214a30a70830acb21bc1f7d2c1ddce369d2caea336dcae",
+      "bytes": 6788
+    },
+    "build_assets.py": {
+      "sha256": "70566315e28397a5ebfdffa3abddba833e26804730cbc7e0433df3ad6b7d2a44",
+      "bytes": 9409
+    },
+    "floor-check.png": {
+      "sha256": "4b48cdebeb7cc0912ab757d441f35cc4eb5d8b3e426365abc1a457a328e9c4a3",
+      "bytes": 431191,
+      "mode": "RGB",
+      "size": [
+        2058,
+        540
+      ]
+    },
+    "manifest.json": {
+      "sha256": "4c188b1cc7e8b74bc6266c598d6b24bf4d649c332c28b2ab54e5310cedd88990",
+      "bytes": 840
+    },
+    "preview-390/contact-sheet.png": {
+      "sha256": "51b5f1825d70b189a621142847f15736efc711e72da7ac64ddcd0f7e3b13402d",
+      "bytes": 1610219,
+      "mode": "RGB",
+      "size": [
+        1620,
+        894
+      ]
+    },
+    "preview-390/dusk-alone.png": {
+      "sha256": "8a95866fe4138bb09be058a3fbe6bd755be0203504641a455d501e9094ebc0ad",
+      "bytes": 349126,
+      "mode": "RGB",
+      "size": [
+        390,
+        844
+      ]
+    },
+    "preview-390/dusk-furnished.png": {
+      "sha256": "3b36798330962dc92428ab101b81296f695cce1714e28f4019b8e81db9745d77",
+      "bytes": 399774,
+      "mode": "RGB",
+      "size": [
+        390,
+        844
+      ]
+    },
+    "preview-390/mint-alone.png": {
+      "sha256": "80cdd76a34c7e2f0a890d4fdaf78bf2f6dfbf71bc29f4b70866f285e5f6559fa",
+      "bytes": 393888,
+      "mode": "RGB",
+      "size": [
+        390,
+        844
+      ]
+    },
+    "preview-390/mint-furnished.png": {
+      "sha256": "a89fc3184cf43a06e45d105c09b6d03a16cff39b9b33c8aebffd1a23a18c3dfa",
+      "bytes": 442494,
+      "mode": "RGB",
+      "size": [
+        390,
+        844
+      ]
+    },
+    "preview-390/rose-alone.png": {
+      "sha256": "17e9282da253d6ce7f74fac06396baa6bfdb53e5b6d640a181c4c64e2c2bbea3",
+      "bytes": 430956,
+      "mode": "RGB",
+      "size": [
+        390,
+        844
+      ]
+    },
+    "preview-390/rose-furnished.png": {
+      "sha256": "73c2391c3b792bed0bcb1af6a36464901dce2a54e8326aad85272ea6b0218eb1",
+      "bytes": 475001,
+      "mode": "RGB",
+      "size": [
+        390,
+        844
+      ]
+    },
+    "room_dusk.png": {
+      "sha256": "60505c3c34d0168ea73af548e37b7b4f2dd2128a1a8c46e1cf64e295c42dc194",
+      "bytes": 1264554,
+      "mode": "RGB",
+      "size": [
+        780,
+        1688
+      ]
+    },
+    "room_mint.png": {
+      "sha256": "42e8286193dec9f0b993e04ea66cab9e3142e8ebdaac393535edcea456853f79",
+      "bytes": 1452884,
+      "mode": "RGB",
+      "size": [
+        780,
+        1688
+      ]
+    },
+    "room_rose.png": {
+      "sha256": "98f86991507a81f152771824edec5b2d48b1a6d1bf273ff3c371810c4f3146bd",
+      "bytes": 1590296,
+      "mode": "RGB",
+      "size": [
+        780,
+        1688
+      ]
+    },
+    "source/generated-dusk.png": {
+      "sha256": "09df6d0262d63292b9fa70a5a899585549bf7f44b9d547a550356682ef67b6d8",
+      "bytes": 2303108,
+      "mode": "RGB",
+      "size": [
+        1206,
+        1305
+      ]
+    },
+    "source/generated-mint.png": {
+      "sha256": "7a6be0494d156acbcde6d8ff7b21b1a70dc1d54407696c338b209c1e1cfd1822",
+      "bytes": 2741020,
+      "mode": "RGB",
+      "size": [
+        1206,
+        1305
+      ]
+    },
+    "source/generated-rose.png": {
+      "sha256": "c79d95e7a5190a1da2434fbd8bc8df8ce85028791d7bb742f2dff4334b05977d",
+      "bytes": 2897976,
+      "mode": "RGB",
+      "size": [
+        1206,
+        1305
+      ]
+    },
+    "source/rose-spines-edit.png": {
+      "sha256": "e9e1e792f0cdffd5fa23504b1b6c2f5cc55cd9ec911c721223c101e12ff10ffa",
+      "bytes": 2329937,
+      "mode": "RGB",
+      "size": [
+        1004,
+        1567
+      ]
+    }
+  }
+}

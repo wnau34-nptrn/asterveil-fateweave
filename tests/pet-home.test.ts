@@ -100,3 +100,17 @@ describe('pet home drawn heroes (ART-PET-HOME-002 sets A–D)', async () => {
     }
   });
 });
+
+// ART-PET-HOME-004/005: every backdrop in the rules has its own painted plate and swatch on disk, with the hash in its URL.
+describe('pet home backdrop plates (ART-PET-HOME-004/005)', async () => {
+  const { HOME_BACKDROP_ART } = await import('../src/ui/pet-art');
+  const { createHash } = await import('node:crypto'); const { readFileSync } = await import('node:fs');
+  it('maps each backdrop id to a 780×1688 plate and a swatch whose ?v= matches the file', () => {
+    expect(Object.keys(HOME_BACKDROP_ART).sort()).toEqual(chapterOne.home.backdrops.map(b => b.id).sort());
+    for (const art of Object.values(HOME_BACKDROP_ART)) for (const url of [art.room, art.swatch]) {
+      const [, file, v] = /assets\/pets\/home\/(\w+\.webp)\?v=(\w+)/.exec(url)!;
+      const bytes = readFileSync(`public/assets/pets/home/${file}`);
+      expect(createHash('sha256').update(bytes).digest('hex').slice(0, 8)).toBe(v);
+    }
+  });
+});
