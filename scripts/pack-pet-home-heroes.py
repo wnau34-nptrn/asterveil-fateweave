@@ -8,7 +8,7 @@ Each set has strips/<art>_walk.png (6 cels) and <art>_sit.png (2 cels) on 768×7
 (128, 256) (NOTES.md). The atlas keeps the crop box CROP of every cel at half size in a 4×2 grid (walk 0–5, sit 6–7).
 Writes public/assets/pets/home/hero_<art>.<hash>.webp and src/ui/pet-home-heroes.json. Deterministic; lossless.
 """
-import hashlib, io, json, os, sys
+import hashlib, io, json, os, re, sys
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -22,6 +22,17 @@ HERO = {'aegis': 'guardian', 'lyra': 'tracer', 'eira': 'weaver', 'seren': 'heale
 CROP = (40, 224, 728, 768)  # x0, y0, x1, y1 on the 768 canvas; the B–D briefs ask Codex to stay inside it
 SCALE = 2
 SEED_AT = (128, 256)
+ASSETS = os.path.join(ROOT, 'src/game/visuals/assets.ts')
+ART = os.path.join(ROOT, 'public/assets/art')
+
+
+def game_bbox(hero):
+    """The standing figure the room shows (`heroArt`: the 512 cell of units/units_<sheet>.webp), alpha bbox in cell space."""
+    m = re.search(r'\b' + re.escape(hero) + r": \{ sheet: '(\w+)', frame: (\d+) \}", open(ASSETS).read())
+    sheet, frame = m.group(1), int(m.group(2))
+    img = Image.open(os.path.join(ART, 'units.webp' if sheet == 'units' else f'units_{sheet}.webp')).convert('RGBA')
+    x, y = (frame % 2) * 512, (frame // 2) * 512
+    return bbox(img.crop((x, y, x + 512, y + 512)))
 
 
 def half(cel: Image.Image) -> Image.Image:
@@ -64,16 +75,28 @@ def main(sets):
                     os.remove(os.path.join(OUT, old))
             name = f'hero_{art}.{digest}.webp'
             open(os.path.join(OUT, name), 'wb').write(data)
+            # Seed space → the in-game standing cell (the avatar box): same height and the same sole/centre, so walk and
+            # sit stay the size of the standing figure even when the Codex seed was a different render (Eira's seed fills
+            # the 512 cell, her game cell figure is 457 px tall).
+            seed = Image.open(os.path.join(d, 'seeds', f'{art}.png')).convert('RGBA')
+            sb, gb = bbox(seed), game_bbox(hero)
+            k = (gb[3] - gb[1]) / (sb[3] - sb[1])
+            to_x = lambda x: (gb[0] + gb[2]) / 2 + (x - (sb[0] + sb[2]) / 2) * k
+            to_y = lambda y: gb[3] + (y - sb[3]) * k
+            x0, y0 = to_x(CROP[0] - SEED_AT[0]), to_y(CROP[1] - SEED_AT[1])
+            # Guard: in the avatar box the walk figure stays within 10 % of the standing figure's height.
+            for c in cels[:6]:
+                b = bbox(c); r = (b[3] - b[1]) * k / (gb[3] - gb[1])
+                assert 0.9 <= r <= 1.1, (art, 'walk height vs standing', round(r, 3))
             entry = {'art': art, 'image': name, 'cols': 4, 'rows': 2, 'walk': [0, 1, 2, 3, 4, 5], 'sit': [6, 7], 'walkMs': 100, 'sitMs': 170,
-                     # The crop box in seed space (the 512 standing cell is the avatar box).
-                     'box': {'x': CROP[0] - SEED_AT[0], 'y': CROP[1] - SEED_AT[1], 'w': CROP[2] - CROP[0], 'h': CROP[3] - CROP[1]},
+                     # The crop box in the standing cell's space (the 512 cell is the avatar box).
+                     'box': {'x': round(x0, 2), 'y': round(y0, 2), 'w': round((CROP[2] - CROP[0]) * k, 2), 'h': round((CROP[3] - CROP[1]) * k, 2)},
                      'bytes': len(data)}
             # Victory cheer: frame '1' is the seed at battle scale; map it onto the seed's own box (bottom centre).
             v = victory.get(art)
             if v:
                 atlas = json.load(open(os.path.join(UNITS, v['atlas'])))
-                seed = Image.open(os.path.join(d, 'seeds', f'{art}.png')).convert('RGBA')
-                sb = bbox(seed); one = atlas['frames']['1']['spriteSourceSize']
+                sb = gb; one = atlas['frames']['1']['spriteSourceSize']  # onto the standing figure the room shows
                 k = (sb[3] - sb[1]) / one['h']
                 vx, vy = one['x'] + one['w'] / 2, one['y'] + one['h']
                 sx, sy = (sb[0] + sb[2]) / 2, sb[3]
