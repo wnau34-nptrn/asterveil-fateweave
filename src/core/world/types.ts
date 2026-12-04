@@ -465,7 +465,10 @@ export interface RunPet { kind: PetKind; level: number }
 // PET-HOME H3 (OD-64: furniture is bought with gold and is cosmetic only). The walkable floor is a `cols` × `rows` grid;
 // a piece covers `w` × `h` cells from its top-left cell. `walkable` pieces (rugs) lie flat: actors walk over them and they
 // only must not overlap each other. `flip` mirrors the art (the room is drawn front-on, so this is its “rotate”).
-export const FURNITURE_IDS = ['table_fruit', 'bench', 'rug_a', 'rug_b'] as const;
+export const FURNITURE_IDS = [
+  'table_fruit', 'bench', 'rug_a', 'rug_b', // ART-PET-HOME-001
+  'bookshelf_low', 'lamp_floor', 'plant_pot', 'tree_big', 'chest', 'toy_box', 'climbing_post', 'fireplace', 'rug_moon', 'cushion_round', // 003
+] as const;
 export type FurnitureId = typeof FURNITURE_IDS[number];
 export interface FurnitureDefinition { id: FurnitureId; name: string; price: number; limit: number; w: number; h: number; walkable: boolean }
 export interface HomeCell { col: number; row: number }

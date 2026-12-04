@@ -37,6 +37,18 @@ export const HOME_ART = {
   room: home('room_bg', 'a503b846'), nestEmpty: home('nest_empty', 'f564962f'), nestEgg: home('nest_egg', '32f21edf'),
   table: home('table_fruit', 'd047ca78'), bench: home('bench', '37276b64'), rugA: home('rug_a', '3a612d7e'), rugB: home('rug_b', 'b9872e11'),
 } as const;
+// ART-PET-HOME-003 (owner 2026-12-04): ten more shop pieces (canvas w cells × 128 px, bottom-centre anchor) and the HUD icons
+// (128 × 128), lossless WebP.
+export const HOME_FURNITURE_003 = {
+  bookshelf_low: home('bookshelf_low', 'a4fb8e87'), lamp_floor: home('lamp_floor', '1f86f820'), plant_pot: home('plant_pot', 'ec34dd49'),
+  tree_big: home('tree_big', '355d026b'), chest: home('chest', '3ecec4e7'), toy_box: home('toy_box', 'c2d752d2'),
+  climbing_post: home('climbing_post', 'e3e62487'), fireplace: home('fireplace', 'ee9f4b61'), rug_moon: home('rug_moon', 'f4d0562a'),
+  cushion_round: home('cushion_round', '5198d10b'),
+} as const;
+export const HOME_ICONS = {
+  egg: home('hud_egg', '8b8b28ed'), bowl: home('hud_bowl', 'f379a23c'), status: home('hud_status', '127d268c'), play: home('hud_play', '97b1913b'),
+  chair: home('hud_chair', 'd0693537'), shop: home('icon_shop', '42a0f0dd'),
+} as const;
 // ART-PET-HOME-004 (dusk/mint/rose repaints of the wooden room) and 005 (five themed rooms), owner 2026-12-04 “นำเข้าเกมเลย”:
 // one 780×1688 lossless plate per backdrop, loaded only when that backdrop is shown, plus a 128 px swatch of its wall for the list.
 const plate = (id: string, room: string, swatch: string) => [id, { room: home(`room_${id}`, room), swatch: home(`swatch_${id}`, swatch) }] as const;

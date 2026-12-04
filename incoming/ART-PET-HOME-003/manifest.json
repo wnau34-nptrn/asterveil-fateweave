@@ -1,0 +1,422 @@
+{
+  "task": "ART-PET-HOME-003",
+  "reference_commit": "50b8366562c9938c0c23414b845d2a015acb44e9",
+  "preview_reference_sha256": {
+    "room_bg": "a503b846ac0b2c553b924580349423910376753f80c6d6b45a275760022e7522",
+    "room_crystal": "7645159e148667f4691cc097771db398ac59f03f01c4e5e658fd28b97f3fb8ba",
+    "room_moonlake": "00bd6622b61885bb20f1a388dcdb5a4162d054449ee1ed783d4061375ab06972",
+    "table_fruit": "d047ca78e31dcf61d5ef38899344d91634cb9da2e75a9bd0686c231e35b42b56",
+    "bench": "37276b64321f9872758a9a7e504bc29c0f14df789431d5a408ca3444691a5b29",
+    "nest_egg": "32f21edf903eb1312177808edee9640d6611dbb6857f911878eb463ec8347054"
+  },
+  "preview_floor_pct": [
+    7,
+    50,
+    93,
+    79
+  ],
+  "preview_grid_shape": [
+    12,
+    6
+  ],
+  "furniture": [
+    {
+      "id": "bookshelf_low",
+      "file": "furniture/bookshelf_low.png",
+      "cells": [
+        3,
+        1
+      ],
+      "walkable": false,
+      "canvas_size": [
+        384,
+        256
+      ],
+      "lowest_alpha_row": 255,
+      "alpha_bbox_exclusive": [
+        37,
+        5,
+        347,
+        256
+      ],
+      "sha256": "059f1a9a1a434ce98e6b5bb834a91777fc08fba20904700b8c770319c98d20bb",
+      "solid_base_centre_offset_px": 0.0,
+      "preview_grid": {
+        "col": 4,
+        "row": 2,
+        "left_pct": 46.417,
+        "bottom_pct": 64.5,
+        "width_pct": 21.5,
+        "z_index": 640
+      }
+    },
+    {
+      "id": "lamp_floor",
+      "file": "furniture/lamp_floor.png",
+      "cells": [
+        1,
+        1
+      ],
+      "walkable": false,
+      "canvas_size": [
+        128,
+        320
+      ],
+      "lowest_alpha_row": 319,
+      "alpha_bbox_exclusive": [
+        5,
+        13,
+        122,
+        320
+      ],
+      "sha256": "2e8081d1f2d3b5c78a3c3a8f7dc2f2e35c2f54bdac7597069896cbb77c8f85a2",
+      "solid_base_centre_offset_px": 0.0,
+      "preview_grid": {
+        "col": 4,
+        "row": 0,
+        "left_pct": 39.25,
+        "bottom_pct": 54.833,
+        "width_pct": 7.167,
+        "z_index": 543
+      }
+    },
+    {
+      "id": "plant_pot",
+      "file": "furniture/plant_pot.png",
+      "cells": [
+        1,
+        1
+      ],
+      "walkable": false,
+      "canvas_size": [
+        128,
+        192
+      ],
+      "lowest_alpha_row": 191,
+      "alpha_bbox_exclusive": [
+        5,
+        32,
+        122,
+        192
+      ],
+      "sha256": "0e80d333fa08f260585d659c265760f623b3142b569f9fb6703fe0bedebaf72a",
+      "solid_base_centre_offset_px": 0.25,
+      "preview_grid": {
+        "col": 8,
+        "row": 2,
+        "left_pct": 67.917,
+        "bottom_pct": 64.5,
+        "width_pct": 7.167,
+        "z_index": 640
+      }
+    },
+    {
+      "id": "tree_big",
+      "file": "furniture/tree_big.png",
+      "cells": [
+        2,
+        1
+      ],
+      "walkable": false,
+      "canvas_size": [
+        256,
+        384
+      ],
+      "lowest_alpha_row": 383,
+      "alpha_bbox_exclusive": [
+        8,
+        20,
+        251,
+        384
+      ],
+      "sha256": "d2c93c97b93a7425d356f141ff65b1052f6070aec2f89c68f6b794b406c2c710",
+      "solid_base_centre_offset_px": 0.0,
+      "preview_grid": {
+        "col": 10,
+        "row": 3,
+        "left_pct": 85.833,
+        "bottom_pct": 69.333,
+        "width_pct": 14.333,
+        "z_index": 688
+      }
+    },
+    {
+      "id": "chest",
+      "file": "furniture/chest.png",
+      "cells": [
+        2,
+        1
+      ],
+      "walkable": false,
+      "canvas_size": [
+        256,
+        160
+      ],
+      "lowest_alpha_row": 159,
+      "alpha_bbox_exclusive": [
+        15,
+        5,
+        241,
+        160
+      ],
+      "sha256": "3564fb692ff8461e49953782750024b8b1ff000973ae72a677f51eb6553cf774",
+      "solid_base_centre_offset_px": 0.5,
+      "preview_grid": {
+        "col": 0,
+        "row": 4,
+        "left_pct": 14.167,
+        "bottom_pct": 74.167,
+        "width_pct": 14.333,
+        "z_index": 737
+      }
+    },
+    {
+      "id": "toy_box",
+      "file": "furniture/toy_box.png",
+      "cells": [
+        2,
+        1
+      ],
+      "walkable": false,
+      "canvas_size": [
+        256,
+        160
+      ],
+      "lowest_alpha_row": 159,
+      "alpha_bbox_exclusive": [
+        15,
+        5,
+        241,
+        160
+      ],
+      "sha256": "6830db73b43b4e86bba413f84eb161768c57cdf8f7ddf5430c74943a4c34d8dd",
+      "solid_base_centre_offset_px": 0.5,
+      "preview_grid": {
+        "col": 0,
+        "row": 3,
+        "left_pct": 14.167,
+        "bottom_pct": 69.333,
+        "width_pct": 14.333,
+        "z_index": 688
+      }
+    },
+    {
+      "id": "climbing_post",
+      "file": "furniture/climbing_post.png",
+      "cells": [
+        1,
+        1
+      ],
+      "walkable": false,
+      "canvas_size": [
+        128,
+        320
+      ],
+      "lowest_alpha_row": 319,
+      "alpha_bbox_exclusive": [
+        5,
+        11,
+        119,
+        320
+      ],
+      "sha256": "ba465cdef4394885ee53aaf0def0b204f18fdb5d2aeb2f42d4bd561c00a5ab07",
+      "solid_base_centre_offset_px": 0.15,
+      "preview_grid": {
+        "col": 8,
+        "row": 0,
+        "left_pct": 67.917,
+        "bottom_pct": 54.833,
+        "width_pct": 7.167,
+        "z_index": 543
+      }
+    },
+    {
+      "id": "fireplace",
+      "file": "furniture/fireplace.png",
+      "cells": [
+        3,
+        1
+      ],
+      "walkable": false,
+      "canvas_size": [
+        384,
+        320
+      ],
+      "lowest_alpha_row": 319,
+      "alpha_bbox_exclusive": [
+        4,
+        35,
+        381,
+        320
+      ],
+      "sha256": "bd29be6dd4f7a2fcb67b81bb8c0ad2f0b3bb042fd73bee1ff1cb8480856ebb4f",
+      "solid_base_centre_offset_px": 0.5,
+      "preview_grid": {
+        "col": 0,
+        "row": 2,
+        "left_pct": 17.75,
+        "bottom_pct": 64.5,
+        "width_pct": 21.5,
+        "z_index": 640
+      }
+    },
+    {
+      "id": "rug_moon",
+      "file": "furniture/rug_moon.png",
+      "cells": [
+        4,
+        2
+      ],
+      "walkable": true,
+      "canvas_size": [
+        512,
+        320
+      ],
+      "lowest_alpha_row": 319,
+      "alpha_bbox_exclusive": [
+        7,
+        119,
+        507,
+        320
+      ],
+      "sha256": "92a30a42e84a3efe6697b53d5c048c386ae00517562d6812b65d7bafc3c1a176",
+      "solid_base_centre_offset_px": 0.5,
+      "preview_grid": {
+        "col": 4,
+        "row": 3,
+        "left_pct": 50.0,
+        "bottom_pct": 74.167,
+        "width_pct": 28.667,
+        "z_index": 1
+      }
+    },
+    {
+      "id": "cushion_round",
+      "file": "furniture/cushion_round.png",
+      "cells": [
+        2,
+        1
+      ],
+      "walkable": true,
+      "canvas_size": [
+        256,
+        128
+      ],
+      "lowest_alpha_row": 127,
+      "alpha_bbox_exclusive": [
+        14,
+        5,
+        242,
+        128
+      ],
+      "sha256": "348c99f05fe50eaae575c93c48fab112ac852476a25dfd95b333f060c7e16cd8",
+      "solid_base_centre_offset_px": 0.0,
+      "preview_grid": {
+        "col": 9,
+        "row": 4,
+        "left_pct": 78.667,
+        "bottom_pct": 74.167,
+        "width_pct": 14.333,
+        "z_index": 1
+      }
+    }
+  ],
+  "icons": [
+    {
+      "id": "icon_shop",
+      "file": "icons/icon_shop.png",
+      "canvas_size": [
+        128,
+        128
+      ],
+      "lowest_alpha_row": 118,
+      "alpha_bbox_exclusive": [
+        10,
+        9,
+        118,
+        119
+      ],
+      "sha256": "bc814dd6b918c23a0597d33eb12bf3052f3652b01f7dd584ad137949bc89fd04"
+    },
+    {
+      "id": "hud_egg",
+      "file": "icons/hud_egg.png",
+      "canvas_size": [
+        128,
+        128
+      ],
+      "lowest_alpha_row": 118,
+      "alpha_bbox_exclusive": [
+        12,
+        9,
+        116,
+        119
+      ],
+      "sha256": "9f1b6c0bb35d2ecb8abc2ca66b03fe8246afa111e5bc96ffff6c72d831ebb975"
+    },
+    {
+      "id": "hud_bowl",
+      "file": "icons/hud_bowl.png",
+      "canvas_size": [
+        128,
+        128
+      ],
+      "lowest_alpha_row": 102,
+      "alpha_bbox_exclusive": [
+        9,
+        24,
+        119,
+        103
+      ],
+      "sha256": "59fc70f3e6efccdee645f50c0aa63677cc154a4a053ce01220666bd14b18fca2"
+    },
+    {
+      "id": "hud_status",
+      "file": "icons/hud_status.png",
+      "canvas_size": [
+        128,
+        128
+      ],
+      "lowest_alpha_row": 118,
+      "alpha_bbox_exclusive": [
+        9,
+        9,
+        118,
+        119
+      ],
+      "sha256": "6400c983d24272223561310bdf3b1b3c71fee632228c79b5cf23b2084c80d8b9"
+    },
+    {
+      "id": "hud_play",
+      "file": "icons/hud_play.png",
+      "canvas_size": [
+        128,
+        128
+      ],
+      "lowest_alpha_row": 102,
+      "alpha_bbox_exclusive": [
+        9,
+        24,
+        119,
+        103
+      ],
+      "sha256": "0c6b484097a0b892347a166e011ee291db7b8dcab5e86246d0bd760f4dc4ddeb"
+    },
+    {
+      "id": "hud_chair",
+      "file": "icons/hud_chair.png",
+      "canvas_size": [
+        128,
+        128
+      ],
+      "lowest_alpha_row": 118,
+      "alpha_bbox_exclusive": [
+        19,
+        9,
+        109,
+        119
+      ],
+      "sha256": "7ec3760311a0da6fa1562bf0fd8edee11e36ad6fd0be317863bcef798bdc36a3"
+    }
+  ]
+}

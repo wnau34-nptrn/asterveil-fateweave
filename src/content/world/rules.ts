@@ -94,6 +94,17 @@ export const gameRules: GameRules = {
       { id: 'bench', name: 'ม้านั่งเบาะ', price: 140, limit: 3, w: 3, h: 2, walkable: false },
       { id: 'rug_a', name: 'พรมดาวใหญ่', price: 120, limit: 2, w: 6, h: 2, walkable: true },
       { id: 'rug_b', name: 'พรมดาวเล็ก', price: 60, limit: 3, w: 3, h: 1, walkable: true },
+      // ART-PET-HOME-003 (owner 2026-12-04 “นำเข้าเกมเลย”): ids, Thai names and footprints from the brief; prices/limits are drafts.
+      { id: 'bookshelf_low', name: 'ชั้นหนังสือเตี้ย', price: 160, limit: 2, w: 3, h: 1, walkable: false },
+      { id: 'lamp_floor', name: 'โคมไฟตั้งพื้น', price: 80, limit: 3, w: 1, h: 1, walkable: false },
+      { id: 'plant_pot', name: 'กระถางไม้ใบ', price: 60, limit: 4, w: 1, h: 1, walkable: false },
+      { id: 'tree_big', name: 'ต้นไม้ในร่ม', price: 180, limit: 2, w: 2, h: 1, walkable: false },
+      { id: 'chest', name: 'หีบเก็บของ', price: 120, limit: 2, w: 2, h: 1, walkable: false },
+      { id: 'toy_box', name: 'กล่องของเล่นสัตว์เลี้ยง', price: 120, limit: 2, w: 2, h: 1, walkable: false },
+      { id: 'climbing_post', name: 'เสาให้สัตว์ปีนเล่น', price: 100, limit: 3, w: 1, h: 1, walkable: false },
+      { id: 'fireplace', name: 'เตาผิงเล็ก', price: 240, limit: 1, w: 3, h: 1, walkable: false },
+      { id: 'rug_moon', name: 'พรมจันทร์เสี้ยว', price: 150, limit: 2, w: 4, h: 2, walkable: true },
+      { id: 'cushion_round', name: 'เบาะกลมนุ่ม', price: 70, limit: 3, w: 2, h: 1, walkable: true },
     ],
     backdrops: [
       { id: 'warm', name: 'ห้องอบอุ่น', price: 0 }, { id: 'dusk', name: 'ยามพลบค่ำ', price: 200 }, { id: 'mint', name: 'สวนมิ้นต์', price: 200 },

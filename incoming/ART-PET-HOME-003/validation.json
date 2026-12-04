@@ -1,0 +1,265 @@
+{
+  "task": "ART-PET-HOME-003",
+  "sha256_scope": "Every package file except this manifest.",
+  "files": {
+    "NOTES.md": {
+      "sha256": "c2758981e863598bd31ee4b269893998d63bbb3ec2252a568c0a12900e77b754",
+      "bytes": 11894
+    },
+    "build_assets.py": {
+      "sha256": "8aae1ab6bdd9615eab5dfbb87b4c8a115a649e40684c4466e810d7d2af3ae0fa",
+      "bytes": 15101
+    },
+    "furniture/bookshelf_low.png": {
+      "sha256": "059f1a9a1a434ce98e6b5bb834a91777fc08fba20904700b8c770319c98d20bb",
+      "bytes": 130855,
+      "size": [
+        384,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    "furniture/chest.png": {
+      "sha256": "3564fb692ff8461e49953782750024b8b1ff000973ae72a677f51eb6553cf774",
+      "bytes": 64837,
+      "size": [
+        256,
+        160
+      ],
+      "mode": "RGBA"
+    },
+    "furniture/climbing_post.png": {
+      "sha256": "ba465cdef4394885ee53aaf0def0b204f18fdb5d2aeb2f42d4bd561c00a5ab07",
+      "bytes": 37390,
+      "size": [
+        128,
+        320
+      ],
+      "mode": "RGBA"
+    },
+    "furniture/cushion_round.png": {
+      "sha256": "348c99f05fe50eaae575c93c48fab112ac852476a25dfd95b333f060c7e16cd8",
+      "bytes": 55557,
+      "size": [
+        256,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "furniture/fireplace.png": {
+      "sha256": "bd29be6dd4f7a2fcb67b81bb8c0ad2f0b3bb042fd73bee1ff1cb8480856ebb4f",
+      "bytes": 208769,
+      "size": [
+        384,
+        320
+      ],
+      "mode": "RGBA"
+    },
+    "furniture/lamp_floor.png": {
+      "sha256": "2e8081d1f2d3b5c78a3c3a8f7dc2f2e35c2f54bdac7597069896cbb77c8f85a2",
+      "bytes": 44314,
+      "size": [
+        128,
+        320
+      ],
+      "mode": "RGBA"
+    },
+    "furniture/plant_pot.png": {
+      "sha256": "0e80d333fa08f260585d659c265760f623b3142b569f9fb6703fe0bedebaf72a",
+      "bytes": 39546,
+      "size": [
+        128,
+        192
+      ],
+      "mode": "RGBA"
+    },
+    "furniture/rug_moon.png": {
+      "sha256": "92a30a42e84a3efe6697b53d5c048c386ae00517562d6812b65d7bafc3c1a176",
+      "bytes": 187663,
+      "size": [
+        512,
+        320
+      ],
+      "mode": "RGBA"
+    },
+    "furniture/toy_box.png": {
+      "sha256": "6830db73b43b4e86bba413f84eb161768c57cdf8f7ddf5430c74943a4c34d8dd",
+      "bytes": 61962,
+      "size": [
+        256,
+        160
+      ],
+      "mode": "RGBA"
+    },
+    "furniture/tree_big.png": {
+      "sha256": "d2c93c97b93a7425d356f141ff65b1052f6070aec2f89c68f6b794b406c2c710",
+      "bytes": 139281,
+      "size": [
+        256,
+        384
+      ],
+      "mode": "RGBA"
+    },
+    "icons/hud_bowl.png": {
+      "sha256": "59fc70f3e6efccdee645f50c0aa63677cc154a4a053ce01220666bd14b18fca2",
+      "bytes": 19416,
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "icons/hud_chair.png": {
+      "sha256": "7ec3760311a0da6fa1562bf0fd8edee11e36ad6fd0be317863bcef798bdc36a3",
+      "bytes": 15349,
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "icons/hud_egg.png": {
+      "sha256": "9f1b6c0bb35d2ecb8abc2ca66b03fe8246afa111e5bc96ffff6c72d831ebb975",
+      "bytes": 23129,
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "icons/hud_play.png": {
+      "sha256": "0c6b484097a0b892347a166e011ee291db7b8dcab5e86246d0bd760f4dc4ddeb",
+      "bytes": 16814,
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "icons/hud_status.png": {
+      "sha256": "6400c983d24272223561310bdf3b1b3c71fee632228c79b5cf23b2084c80d8b9",
+      "bytes": 20590,
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "icons/icon_shop.png": {
+      "sha256": "bc814dd6b918c23a0597d33eb12bf3052f3652b01f7dd584ad137949bc89fd04",
+      "bytes": 25648,
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "manifest.json": {
+      "sha256": "7841b44a64b8a4b8ee3184edc3a304755166271f293e496b1490ae8643864bee",
+      "bytes": 9104
+    },
+    "preview-390/edges-dark.png": {
+      "sha256": "7ddccd716b68cef930fd6cfc1aed7ed2d47ee1b73abb684c7912c889cbe1c775",
+      "bytes": 117209,
+      "size": [
+        390,
+        816
+      ],
+      "mode": "RGB"
+    },
+    "preview-390/edges-light.png": {
+      "sha256": "afaf472182aa28a8ed1dd811c34b72e3ad54bb109cae30b7527f681cde373025",
+      "bytes": 124748,
+      "size": [
+        390,
+        816
+      ],
+      "mode": "RGB"
+    },
+    "preview-390/icons-at-size.png": {
+      "sha256": "e31f4eb21da2344f23645894cd9cfbecd4b8a66384ac0a480d412575c40bdd85",
+      "bytes": 58734,
+      "size": [
+        390,
+        300
+      ],
+      "mode": "RGB"
+    },
+    "preview-390/room-crystal.png": {
+      "sha256": "323f35e89c3a087c4ae94fa390e60d272cc1ed41acd762121d72c6450687a884",
+      "bytes": 426529,
+      "size": [
+        390,
+        844
+      ],
+      "mode": "RGB"
+    },
+    "preview-390/room-moonlake.png": {
+      "sha256": "eedfba0ac69cb4416b7278ceb179656974f27e13ef591954b9ef341b9cb5de79",
+      "bytes": 443927,
+      "size": [
+        390,
+        844
+      ],
+      "mode": "RGB"
+    },
+    "preview-390/room-showcase.png": {
+      "sha256": "24dab62589b8bf5e5a1c99d135332fe415ce9620f5ce67993d356051682b4439",
+      "bytes": 463082,
+      "size": [
+        390,
+        844
+      ],
+      "mode": "RGB"
+    },
+    "source/casegoods.png": {
+      "sha256": "0bf37e14beeed4e57bea3f5adaa4d141a2b7c56a840ba376bd59b3c28cc11107",
+      "bytes": 1923887,
+      "size": [
+        1457,
+        1079
+      ],
+      "mode": "RGBA"
+    },
+    "source/icons.png": {
+      "sha256": "90690441628b6e1197976ec4ffda314bbe2ca8335232f84a14bd91db51371f9d",
+      "bytes": 1187557,
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA"
+    },
+    "source/post-narrow.png": {
+      "sha256": "8d9e48332d91b6eba3672fe4169b1e574ae729716f4540e2ba70f8c6f683023c",
+      "bytes": 698884,
+      "size": [
+        724,
+        2172
+      ],
+      "mode": "RGBA"
+    },
+    "source/soft.png": {
+      "sha256": "1a0f7fcb03b233aeeab8865ed8a024d78f016210f2d8fa7438338e85580526b6",
+      "bytes": 1172457,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGBA"
+    },
+    "source/tall.png": {
+      "sha256": "bffe5a9b4cffdb561ab80b2de4c1fa1a4a56e6fb1f67fc7ff1049197388d5386",
+      "bytes": 939996,
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGBA"
+    },
+    "sources.json": {
+      "sha256": "df781c154fb99546e754b7c867682a6cf1c233001b777e783840d56e3146e9e2",
+      "bytes": 2919
+    }
+  }
+}

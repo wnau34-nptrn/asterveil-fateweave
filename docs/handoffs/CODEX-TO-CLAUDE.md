@@ -1,3 +1,10 @@
+## 2026-12-04 — นำเข้าภาพ ART-PET-HOME-003 เฟอร์นิเจอร์ 10 ชิ้น + ไอคอน (Claude · `claude/focused-hopper-3aehsl`)
+
+- เจ้าของ: “Codex ส่งภาพ 003 มาแล้ว นำเข้าเกมเลย” แฮชครบ 31 ไฟล์ตรง validation.json ขนาด/RGBA ตาม brief แปลงเป็น WebP lossless
+- เพิ่ม id ใน `FURNITURE_IDS` + `rules.home.furniture` (ชื่อไทย/footprint ตาม brief ราคา 60–240 ทอง limit 1–4 เป็นร่าง) id ใหม่ต่อท้าย เซฟ v75/76 เดิมใช้ได้; ภาพที่ `HOME_FURNITURE_003`, ไอคอน `HOME_ICONS` แทน emoji/ไอคอนเดิมของปุ่ม HUD 5 ปุ่มและปุ่มนั่ง
+- ทดสอบ: typecheck, lint, vitest (+ เทสต์ครอบ id/แฮชภาพ), Playwright pet-home ([ห้องไม้](../validation/pets/pet-home/furniture-003-warm-390.png), [ถ้ำผลึก](../validation/pets/pet-home/furniture-003-crystal-390.png), [ร้าน](../validation/pets/pet-home/furniture-003-shop-390.png))
+- รอเจ้าของ: อนุมัติภาพ/ราคา; ถ้าอยากวางได้มากกว่า 16 ชิ้นต้องปรับ `maxPlaced`
+
 ## 2026-12-04 — นำเข้าภาพ ART-PET-HOME-004/005/006 (Claude · `claude/focused-hopper-3aehsl`)
 
 - เจ้าของ: “Codex ส่งภาพมาแล้ว นำเข้าเกมเลย” ตรวจ SHA-256 ครบ 55 ไฟล์ตรง validation.json, decode ผ่าน แปลงเป็น WebP lossless (ตรวจพิกเซลตรงต้นฉบับ)
