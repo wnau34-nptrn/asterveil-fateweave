@@ -74,6 +74,18 @@ export const TREE_BUILDS: readonly TreeBuild[] = [
   { id: 'lio', name: 'ผู้ปลอบ', talents: { b1: 2, b2o: 1, b3: 1, a1: 2, a2c: 1, a3: 1 }, loadout: ['mend', 'finale', 'dread'] },
   { id: 'lio', name: 'กลองศึก', talents: { a1: 2, a2r: 1, c1: 1, c1s: 1, c2d: 1, c3: 1 }, loadout: ['valor', 'solo', 'note'] },
   { id: 'lio', name: 'นักร้องนำ', talents: { a1: 2, a2c: 1, a3: 1, c1: 1, c1s: 1, c2s: 1, b1: 1, b2w: 1, b3: 1 }, loadout: ['dread', 'note', 'finale'] },
+  // OD-29 personal branches (docs/design/PERSONAL_BRANCHES_TH.md): each original character's first build, trimmed to fit
+  // p1–p3 in the same 11 points; the personal-branch ablation below measures what p1–p3 add.
+  { id: 'guardian', campaign: false, name: 'ประจำตัว', talents: { c1s: 1, a1: 2, a2i: 1, c1: 2, p1: 1, p2: 1, p3: 1 }, loadout: ['guard', 'bash', 'rally'] },
+  { id: 'tracer', campaign: false, name: 'ประจำตัว', talents: { a1: 2, a2d: 1, a3: 1, a3s: 1, b1: 1, b2: 1, p1: 1, p2: 1, p3: 1 }, loadout: ['mark', 'execute', 'lunge'] },
+  { id: 'weaver', campaign: false, name: 'ประจำตัว', talents: { c1: 2, c1s: 1, c2d: 1, c3: 1, a1: 1, p1: 1, p2: 1, p3: 1 }, loadout: ['sigil', 'dispel', 'bolt'] },
+  { id: 'healer', campaign: false, name: 'ประจำตัว', talents: { a1: 2, a2t: 1, a3: 1, c1: 1, c2l: 1, p1: 1, p2: 1, p3: 1 }, loadout: ['heal', 'prayer', 'revive'] },
+  { id: 'garran', campaign: false, name: 'ประจำตัว', talents: { a1: 2, a2k: 1, a3: 1, b1: 2, p1: 1, p2: 1, p3: 1 }, loadout: ['brace', 'spearwall', 'pierce'] },
+  { id: 'mira', campaign: false, name: 'ประจำตัว', talents: { a1: 2, a2h: 1, a3: 1, c1: 1, c1s: 1, c2q: 1, c3: 1, p1: 1, p2: 1, p3: 1 }, loadout: ['hinder', 'weakshot', 'track'] },
+  { id: 'toma', campaign: false, name: 'ประจำตัว', talents: { a1: 2, a2s: 1, a3: 1, c1: 1, c1s: 1, c2p: 1, c3: 1, p1: 1, p2: 1, p3: 1 }, loadout: ['acid', 'smoke', 'catalyst'] },
+  { id: 'sefa', campaign: false, name: 'ประจำตัว', talents: { a1: 1, a2b: 1, a3: 1, c1: 1, c1s: 1, c2t: 1, c3: 1, p1: 1, p2: 1, p3: 1 }, loadout: ['ambush', 'backstab', 'disarm'] },
+  { id: 'brann', campaign: false, name: 'ประจำตัว', talents: { b1: 2, b2: 1, b3q: 1, a1: 2, p1: 1, p2: 1, p3: 1 }, loadout: ['slam', 'quake', 'taunt'] },
+  { id: 'lio', campaign: false, name: 'ประจำตัว', talents: { a1: 2, a2r: 1, c1: 1, c1s: 1, c2d: 1, c3: 1, p1: 1, p2: 1, p3: 1 }, loadout: ['valor', 'solo', 'note'] },
   ...rosterBuilds(),
 ];
 const fights = ['thicket-ambush', 'shadow-stalker', 'crystal-stampede', 'rear-ambush', 'elite-tusk-chief', 'elite-briar-lord', 'beetle-wall', 'forest-swarm', 'channeler-wisps', 'crawler-pack'];

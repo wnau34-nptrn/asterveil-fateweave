@@ -46,7 +46,7 @@ describe('talent trees: content and stats', () => {
   it('every class has a big tree (owner 2026-10-23: the recruits moved up from release B)', () => {
     for (const id of [...ids, 'guardian', 'tracer', 'weaver', 'healer', 'garran', 'mira']) {
       const tree = map.talents[id]!; expect(isBigTree(tree), id).toBe(true);
-      expect(new Set(tree.map(n => n.branch))).toEqual(new Set(['a', 'b', 'c']));
+      expect(new Set(tree.map(n => n.branch))).toEqual(new Set(['a', 'b', 'c', 'p'])); // OD-29: every tree ends with a personal branch
       expect(tree.filter(n => 'unlock' in n.effect)).toHaveLength(id === 'guardian' ? 4 : 4);
     }
   });

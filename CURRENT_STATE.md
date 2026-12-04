@@ -1,4 +1,4 @@
-# Current state — updated 2026-12-04 (tower design OD-65; save v76)
+# Current state — updated 2026-12-04 (personal branches for the 10 originals; save v76)
 
 Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` and `docs/handoffs/archive/`.
 
@@ -8,7 +8,7 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 - Save **v76** (pet home backdrop; v75 pet home furniture/layout; v74 daily hiring board; v73 PET-7 pet assist tiers; v72 PET-4 pet assist in battle; v71 PET-1 pet book + run pet; v70–69 mine progress; v68 map 4 tide/notes/journal and camp cap). Phaser/TypeScript/Vite, 1–5 field units, camp Lv/EXP, reserve 3→4→5, carry≤10, fatigue, presets. 15 classes×1 active character; thiran/wila parked. P09 server authority + ledger (`?server=off` for local).
 - Hiring 40 gold. Board resets at 06:00. Daily rerolls 15/30 gold. Returns preserve the board.
 - Shared painted item art. Battle pets occupy a vacant allied slot.
-- SFX: PR #413 plays CC0 clips for every cue (intakes 001/002; synth only as fallback). Owner approved 2026-12-02 “ฟังแล้วโอเค merge ได้เลย”; merged 367c5049 and live on Pages.
+- SFX: CC0 clips for every cue (#413, owner approved 2026-12-02).
 - Maps: 1 ซากชายแดน, 2 เส้นทางป่าทึบ, 3 แนวรอยแยก, 4 ทะเลสาบเงาจันทร์, **5 เหมืองผลึกร้าง** (concepts for 4–10: [CHAPTER1_MAPS_TH](docs/design/CHAPTER1_MAPS_TH.md)).
 - **Map 4 (OD-60)**: in game (#336–#345), owner approved 2026-11-23. [390px review](docs/validation/map4-lake/README_TH.md).
 - Camp level cap = 10 + 3 per first clear past map 2 (≤30); tree points still stop at Lv10.
@@ -24,14 +24,12 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 
 - OD-60 (2026-11-22 “ตามแนะนำทั้ง 4 ข้อ ทำต่อได้”): recruits by story on maps 4–8 (Cerise/Kael/Wynne/Corin/Astrid; Lio/Brann/Toma/Sefa scenes, duplicate if owned), cap +3 per map, other planned systems are separate tasks, maps one at a time.
 
-## Owner decisions since P10
-
-- OD-61 (C12 gate re-baseline) and OD-58 shard units/D24: moved verbatim to [archive/2026-11-28](docs/handoffs/archive/2026-11-28/CURRENT_STATE-moved.md).
-
+- OD-61/OD-58 notes: [archive/2026-11-28](docs/handoffs/archive/2026-11-28/CURRENT_STATE-moved.md).
 
 ## Open items
 
 - Pets (OD-63/64), hero life, pet home/rest tent and forge batch UX: done; notes moved to [archive/2026-12-04](docs/handoffs/archive/2026-12-04/CURRENT_STATE-moved.md).
+- **Personal branches (OD-29, 2026-12-04 “อนุมัติทำตามที่คุณแนะนำ”)**: all 17 trees now have p1–p4; the ten originals got theirs ([spec](docs/design/PERSONAL_BRANCHES_TH.md), [validation](docs/validation/personal-branches/README_TH.md)); no save change; numbers draft; 390px tree pages and play feel not yet checked.
 - **Tower of Fate (OD-65, 2026-12-04 “ตามที่คุณแนะนำทั้งหมด”)**: design only, not in game. [Plan](docs/design/TOWER_PLAN_TH.md): 30 floors unlocked by maps 4/6/8, fixed foes, first-clear rewards, no reset/fatigue/potions/auto, ledger `tower:main:<floor>`; next TOWER-1.
 - Auto battle (OD-62): random battles + World Boss, device stop-HP/skill settings; numbers draft. [Validation](docs/validation/auto-battle/README_TH.md).
 

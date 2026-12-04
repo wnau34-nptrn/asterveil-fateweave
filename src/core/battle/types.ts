@@ -48,7 +48,12 @@ export type TalentCap = 'retribution' | 'guardcounter' | 'deepmark' | 'relentles
   | 'wynne1' | 'wynne2' | 'wynne3' | 'wynne4'
   // P03 Seer tree and Astrid's personal branch.
   | 'seerDeflectQuick' | 'seerDeflectHold' | 'seerCrossingHit' | 'seerTurnQuick' | 'seerTurnRefund' | 'seerMeteorBig'
-  | 'seerNeedleLone' | 'seerNeedleBlocked' | 'seerOrbitLocked' | 'astrid1' | 'astrid3' | 'astrid4';
+  | 'seerNeedleLone' | 'seerNeedleBlocked' | 'seerOrbitLocked' | 'astrid1' | 'astrid3' | 'astrid4'
+  // OD-29 personal branches for the ten original characters (docs/design/PERSONAL_BRANCHES_TH.md, draft numbers).
+  | 'aegis1' | 'aegis2' | 'aegis3' | 'aegis4' | 'lyra1' | 'lyra2' | 'lyra3' | 'lyra4' | 'eira1' | 'eira2' | 'eira3' | 'eira4'
+  | 'seren1' | 'seren2' | 'seren3' | 'seren4' | 'garran1' | 'garran2' | 'garran3' | 'garran4' | 'mira1' | 'mira2' | 'mira3' | 'mira4'
+  | 'toma1' | 'toma2' | 'toma3' | 'toma4' | 'sefa1' | 'sefa2' | 'sefa3' | 'sefa4' | 'brann1' | 'brann2' | 'brann3' | 'brann4'
+  | 'lio1' | 'lio2' | 'lio3' | 'lio4';
 // Talent numbers that add to a rule for this hero only (summed over ranks).
 export type TalentRule = 'guardReduction' | 'tauntReduction' | 'corrodeBonus' | 'ambushBonus' | 'executeHeal' | 'healBarrier' | 'hasteHeal' | 'dodgeHeal';
 // What a member's spent talent points do in battle (world `starred` builds it; stat nodes are already in maxHp/attack/skillBonus).
@@ -190,7 +195,7 @@ export interface HeroState { id: string; hp: number; barrier: number; cooldowns:
   quickened?: ActionId[]; quickenedBattle?: ActionId[];
   // Recruit trees: `exposed` = hits taken are raised by a percent until the end of `round` (alchemist fury tonic);
   // `solo` = this hero gets the bard's playing song three times over until the end of `round`.
-  exposed?: { percent: number; round: number }; solo?: { heroId: string; round: number };
+  exposed?: { percent: number; round: number }; solo?: { heroId: string; round: number; half?: boolean };
   // Skill audit (save v42): a priest's lasting blessing heals `amount` as each round up to `until` begins.
   evadeBy?: string;
   // P03 Martial chi (0–3, battle only): built by own hits that remove HP, spent by finishing skills. `chiLocked`
@@ -253,7 +258,8 @@ export interface BattleState {
   heroes: HeroState[]; enemies: EnemyState[]; intent: Intent | null; commands: Command[];
   // `uses` (Knight twoguard): the guard covers this many hits on the target from any enemy until the knight returns.
   // `all` (Knight stand beside): every hit on the target until the knight's next turn.
-  guard: { heroId: string; targetId: string; sourceId: string; uses?: number; all?: boolean; rouse?: boolean } | null;
+  // `alsoId`: Aegis's p4 rouse covers a second ally too.
+  guard: { heroId: string; targetId: string; sourceId: string; uses?: number; all?: boolean; rouse?: boolean; alsoId?: string } | null;
   // Spear brace (2C-2): the next physical enemy hit on a front-lane ally is countered.
   // Spear wall (★3): `wall` counters every physical hit on the front lane, not only the first; `stacks` counters landed so far
   // (each cuts later front-lane hits, save v50).
@@ -269,7 +275,8 @@ export interface BattleState {
   // `since`: the round it began (a sharp note grows with it).
   song: { heroId: string; action: SongId; since?: number } | null;
   // Knight rally (★3): each listed ally's first enemy hit is reduced until the knight's next turn (listed twice: two hits).
-  rally?: { heroId: string; ids: string[] } | null;
+  // `low`: Aegis's p3 cuts this ally's hit more.
+  rally?: { heroId: string; ids: string[]; low?: string } | null;
   // Priest sanctuary (★3): the ally cannot drop below 1 HP until the priest's next turn.
   sanctuary?: { heroId: string; targetId: string } | null;
   // Knight stand (★5) is used once per battle.
@@ -298,7 +305,8 @@ export interface BattleState {
   // Archer pinning volley: the front row screens nothing while the round is at most `round`.
   pinned?: number;
   // Archer tracking shots that fire again as `round` ends (if the target is still standing).
-  tracking?: { heroId: string; enemyId: string; round: number; power: number }[];
+  // `slowFirst`: Mira's p3 aims the repeat at a hindered foe first.
+  tracking?: { heroId: string; enemyId: string; round: number; power: number; slowFirst?: boolean }[];
   // Seer falling star (`doubledial`, save v51): strikes every standing foe for `power` as `round` ends, unless its caster
   // fell in the meantime.
   meteors?: { heroId: string; round: number; power: number }[];
