@@ -1,3 +1,9 @@
+## 2026-12-04 — ประตู “ทางเข้า” บังทีมรอบกองไฟ (Claude · `claude/sleepy-sagan-heuvad`)
+
+- เจ้าของส่งภาพ iPhone: ประตูเต็นท์บังหัวสมาชิกแถวกลาง (ทีม 5 คน, จอ standalone ที่พื้นค่ายสูงขึ้น)
+- สาเหตุ: `#pet-den` อยู่ในชั้น `.lobby-npcs` (z 1) เหนือชั้นฉากที่มีทีม (z 0) แก้: ย้ายประตูไปก่อน `.lobby-scene-host` ใน `.lobby-world` และให้ฉาก `pointer-events: none` ประตูจึงอยู่หลังทีมและยังแตะเปิดห้องได้
+- ตรวจ: typecheck, lint, Playwright pet-home/pets-camp-map/pet-home-visit/pet-feed/camp-poses/world/quest-board/camp-trip-panel/map-team-tabs ผ่าน; ภาพก่อน/หลัง 390/430 (ทีม 5 คน) ดูแล้ว; ยังไม่ได้ตรวจบน iPhone จริง
+
 ## 2026-12-04 — TOWER-2 หน้าจอหอคอยแห่งชะตา (Claude · `claude/tower-2-1204`)
 
 - งานตาม OD-65 ([แผน](../design/TOWER_PLAN_TH.md)): ไม่แก้กฎ/เซฟ (v77 เดิม) — UI ล้วน: ป้ายทางเข้า DOM `#tower-gate` ในฉากค่าย (เปิดหลังผ่านแผนที่ 4; ระหว่างรอภาพ ART-WORLD-TOWER-001), หน้ารายการชั้น `ui/tower-panel.ts` (ชั้น 1–10 ผ่านแล้ว/ชั้นถัดไป/ล็อก, รางวัลครั้งแรก, เลือดติดตัวรายคน, เริ่มชั้น/เริ่มช่วงใหม่/สู้ต่อ + เหตุผลเมื่อเริ่มไม่ได้)
