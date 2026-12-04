@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent
 TASK = 'ART-PET-HOME-003'
-REFERENCE = 'ebcb02e958db6d4b8e9d130d514f3dd9940e0aa1'
+REFERENCE = '50b8366562c9938c0c23414b845d2a015acb44e9'
 ORIGINAL = 'incoming/ART-PET-HOME-001'
 SHIPPED = 'public/assets/pets/home'
 LANCZOS = Image.Resampling.LANCZOS
@@ -41,7 +41,12 @@ FURNITURE = {
 ICONS = ('icon_shop', 'hud_egg', 'hud_bowl', 'hud_status', 'hud_play', 'hud_chair')
 STARTER = {'table_fruit': ((3, 1), (5, 0)), 'bench': ((3, 2), (9, 0))}
 NEST = ((4, 1), (0, 0))
-REFERENCE_NAMES = ('room_bg', 'table_fruit', 'bench', 'nest_egg')
+REFERENCE_PROPS = ('table_fruit', 'bench', 'nest_egg')
+ROOM_PREVIEWS = {
+    'room_bg': 'room-showcase.png',
+    'room_crystal': 'room-crystal.png',
+    'room_moonlake': 'room-moonlake.png',
+}
 
 
 def json_text(data):
@@ -181,24 +186,23 @@ def validate_layout():
 
 
 def plate_bytes(name, references_dir):
-    if references_dir:
-        # The original PNGs let the preview rebuild work from a standalone reference directory.
+    if references_dir and name in ('room_bg', *REFERENCE_PROPS):
+        # ART-PET-HOME-001 contains the warm room and the three starter props.
         return (references_dir / f'{name}.png').read_bytes()
     return subprocess.check_output(
         ['git', 'show', f'{REFERENCE}:{SHIPPED}/{name}.webp'], cwd=ROOT,
     )
 
 
-def preview_room(art, references_dir):
+def preview_rooms(art, references_dir, backdrops):
     validate_layout()
     reference = {}
     input_hashes = {}
-    for name in REFERENCE_NAMES:
+    for name in (*backdrops, *REFERENCE_PROPS):
         data = plate_bytes(name, references_dir)
         input_hashes[name] = sha(data)
         with Image.open(BytesIO(data)) as image:
             reference[name] = image.convert('RGBA')
-    frame = reference['room_bg'].resize(tuple(v*PREVIEW_SCALE for v in VIEW), LANCZOS)
     placements = []
     for name, (footprint, _, walkable, cells) in FURNITURE.items():
         placements.append((grid_placement(cells, footprint, walkable), art[name]))
@@ -206,13 +210,19 @@ def preview_room(art, references_dir):
         placements.append((grid_placement(cells, footprint, False), reference[name]))
     # Match .home-nest and its inherited sprite size.
     placements.append(((555, 21.5, 56, 29), reference['nest_egg']))
+    rooms = {name: render_room(reference[name], placements) for name in backdrops}
+    return rooms, input_hashes
+
+
+def render_room(backdrop, placements):
+    frame = backdrop.resize(tuple(v*PREVIEW_SCALE for v in VIEW), LANCZOS)
     for (_, left, bottom, width), sprite in sorted(placements, key=lambda item: item[0][0]):
         w = frame.width * width / 100
         h = w * sprite.height / sprite.width
         resized = sprite.resize((round(w), round(h)), LANCZOS)
         xy = (round(frame.width * left / 100 - w/2), round(frame.height * bottom / 100 - h))
         frame.alpha_composite(resized, xy)
-    return frame.convert('RGB').resize(VIEW, LANCZOS), input_hashes
+    return frame.convert('RGB').resize(VIEW, LANCZOS)
 
 
 def centred(canvas, art, target, box):
@@ -306,7 +316,7 @@ def audit():
             record.update(size=list(image.size), mode=image.mode)
         files[path.relative_to(ROOT).as_posix()] = record
     expected_previews = {
-        'room-showcase.png': VIEW, 'edges-dark.png': (390, 816),
+        **dict.fromkeys(ROOM_PREVIEWS.values(), VIEW), 'edges-dark.png': (390, 816),
         'edges-light.png': (390, 816), 'icons-at-size.png': (390, 300),
     }
     for name, size in expected_previews.items():
@@ -333,8 +343,9 @@ def build(references_dir):
             image = normalize_icon(asset)
         art[name] = image
         write_png(image, ROOT / ('furniture' if is_furniture else 'icons') / f'{name}.png')
-    room, refs = preview_room(art, references_dir)
-    write_png(room, ROOT / 'preview-390' / 'room-showcase.png')
+    rooms, refs = preview_rooms(art, references_dir, ROOM_PREVIEWS)
+    for name, room in rooms.items():
+        write_png(room, ROOT / 'preview-390' / ROOM_PREVIEWS[name])
     for name, shade in [('dark', '#1b2233'), ('light', '#f2efe6')]:
         write_png(edges_sheet(art, shade), ROOT / 'preview-390' / f'edges-{name}.png')
     write_png(icon_sizes_sheet(art), ROOT / 'preview-390' / 'icons-at-size.png')

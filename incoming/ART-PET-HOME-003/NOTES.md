@@ -2,11 +2,11 @@
 
 Ten cosmetic floor props, the shop icon, and five HUD icons for owner review. The furniture sprites use a bottom-centre anchor and 128 source pixels per grid cell of width. The icons use 128×128 canvases with an inset safe area.
 
-- [390×844 room showcase](preview-390/room-showcase.png)
+- 390×844 room showcases on [warm](preview-390/room-showcase.png), [crystal](preview-390/room-crystal.png), and [moonlake](preview-390/room-moonlake.png)
 - [Dark edge check](preview-390/edges-dark.png) and [light edge check](preview-390/edges-light.png)
 - [Icons at 24, 28, and 44 px](preview-390/icons-at-size.png)
 
-The room showcase uses the shipped WebP room plate, the starter grid slots for the table and bench, and the occupied nest at its existing CSS anchor. The ten new pieces use the H3 12×6 grid inside x 7–93%, y 50–79%. Their widths, front-edge anchors, and depth ordering follow `cellRect` and `drawFurniture`. The layout keeps both door cells clear and all free tiles reachable. The coordinates in `manifest.json` are for this preview.
+All three showcases use the same layout on the owner-approved WebP room plates from PR #439. The table and bench use their starter grid slots, and the occupied nest uses its CSS anchor. The ten new pieces use the H3 12×6 grid inside x 7–93%, y 50–79%. Their widths, front-edge anchors, and depth ordering follow `cellRect` and `drawFurniture`. The layout keeps both door cells clear and all free tiles reachable. `manifest.json` records the preview coordinates and SHA-256 of the input plates and props.
 
 The edge sheets show the furniture in brief order, left to right across two columns, followed by the six icons in three columns. The size sheet shows shop, egg, bowl, status, play, and chair from left to right. Within each background the rows are 24, 28, and 44 px.
 
@@ -14,14 +14,14 @@ The edge sheets show the furniture in brief order, left to right across two colu
 
 ImageGen used a temporary style board made from the shipped 001 table, bench, nest variants, and rugs. The final sprites are cut from the original transparent sheets in `source/`. The narrower climbing post replaced the first version, whose platforms forced the post to occupy only about half the height of its 128×320 canvas. The retry uses a 1.88× horizontal correction to keep the thin stem and small platforms readable at game scale. Low-alpha speckle cleanup and a soft plum contact shadow finish the furniture. Footprint and alpha measurements, file hashes, and source panel coordinates are recorded in `manifest.json` and `sources.json`.
 
-Build from the package directory with Python 3, Pillow 12.3.0, NumPy 2.3.5, and OpenCV headless 4.12.0.88. The default build reads the shipped WebP reference files from the game commit. A directory with the ART-PET-HOME-001 reference PNGs can be supplied using `--references-dir`.
+Build from the package directory with Python 3, Pillow 12.3.0, NumPy 2.3.5, and OpenCV headless 4.12.0.88. The default build reads the WebP room plates and starter props from `50b8366562c9938c0c23414b845d2a015acb44e9`. Fetch PR #439 if that commit is missing locally. `--references-dir` can supply the ART-PET-HOME-001 warm room and starter prop PNGs. The crystal and moonlake plates come from the pinned commit in either case.
 
 ```sh
 python3 -B build_assets.py
 python3 -B build_assets.py --verify
 ```
 
-Verification fully decodes all PNGs and checks the canvas dimensions, alpha corners, horizontal base offset, bottom row, icon safe area, and SHA-256. The sprites, edges, silhouettes, and small icon sizes were reviewed on the supplied preview backgrounds. Owner art selection and runtime integration are pending.
+Verification fully decodes all PNGs and checks the canvas dimensions, alpha corners, horizontal base offset, bottom row, icon safe area, and SHA-256. The furniture was reviewed at the 390 px room scale on all nine approved backdrops and at 60 px source-canvas width. Edges were checked on both supplied edge backgrounds, and icon silhouettes were reviewed at 28 px on navy and brown. Owner art selection is pending.
 
 ## Generation prompts
 

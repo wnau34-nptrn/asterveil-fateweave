@@ -3,12 +3,12 @@
   "sha256_scope": "Every package file except this manifest.",
   "files": {
     "NOTES.md": {
-      "sha256": "30f282c8477c71765754d736c2909d50772008c838c00217bdbcfc8c5e27feac",
-      "bytes": 11476
+      "sha256": "c2758981e863598bd31ee4b269893998d63bbb3ec2252a568c0a12900e77b754",
+      "bytes": 11894
     },
     "build_assets.py": {
-      "sha256": "baefde8206cdc61c42a67b5e8e876df0899696a368d0b9f023790caf42c67c67",
-      "bytes": 14715
+      "sha256": "8aae1ab6bdd9615eab5dfbb87b4c8a115a649e40684c4466e810d7d2af3ae0fa",
+      "bytes": 15101
     },
     "furniture/bookshelf_low.png": {
       "sha256": "059f1a9a1a434ce98e6b5bb834a91777fc08fba20904700b8c770319c98d20bb",
@@ -155,8 +155,8 @@
       "mode": "RGBA"
     },
     "manifest.json": {
-      "sha256": "04a5915d40b7b3078ec8246e767a623c07e266957b96b5d4f0259f4c1465e6b6",
-      "bytes": 8927
+      "sha256": "7841b44a64b8a4b8ee3184edc3a304755166271f293e496b1490ae8643864bee",
+      "bytes": 9104
     },
     "preview-390/edges-dark.png": {
       "sha256": "7ddccd716b68cef930fd6cfc1aed7ed2d47ee1b73abb684c7912c889cbe1c775",
@@ -182,6 +182,24 @@
       "size": [
         390,
         300
+      ],
+      "mode": "RGB"
+    },
+    "preview-390/room-crystal.png": {
+      "sha256": "323f35e89c3a087c4ae94fa390e60d272cc1ed41acd762121d72c6450687a884",
+      "bytes": 426529,
+      "size": [
+        390,
+        844
+      ],
+      "mode": "RGB"
+    },
+    "preview-390/room-moonlake.png": {
+      "sha256": "eedfba0ac69cb4416b7278ceb179656974f27e13ef591954b9ef341b9cb5de79",
+      "bytes": 443927,
+      "size": [
+        390,
+        844
       ],
       "mode": "RGB"
     },
