@@ -374,10 +374,12 @@ test('lobby market (4A): the broker sheet redraws the board for gold twice per d
 
 
 test('background music follows the view (title camp, lobby ruins, map meadow, battle and boss) and the mute choice is kept', async ({ page }) => {
+  // Title → lobby → map → boss battle with reloads; the first boot can take longer than the 5 s poll on a loaded CI shard.
+  test.slow();
   const issues: string[] = []; page.on('pageerror', e => issues.push(e.message));
   const music = () => page.evaluate(() => document.documentElement.dataset.music);
   await seed(page, null); await page.goto('./');
-  await expect.poll(music).toBe('camp');
+  await expect.poll(music, { timeout: 15_000 }).toBe('camp');
   for (const t of ['camp', 'archway', 'ruins', 'meadow', 'battle', 'boss']) expect((await page.request.get(`./assets/music/bgm_${t}.mp3`)).ok()).toBe(true);
   await page.locator('#continue').click(); await expect.poll(music).toBe('ruins');
   await page.locator('#lobby-depart').click(); await expect.poll(music).toBe('meadow');
@@ -857,6 +859,8 @@ test('losing every brought member fails the expedition: back to the lobby with h
 });
 
 test('the boss blocks the gate; after its defeat the goal completes the expedition', async ({ page }, info) => {
+  // A whole expedition end to end: about 21 s locally, past the 45 s default on a loaded CI shard (base Pages runs 2026-12-04).
+  test.slow();
   await page.addInitScript(() => performance.setResourceTimingBufferSize(2000));
   const [boss] = findTiles(map, 'boss');
   // The rift seal (3B) is broken: two of its objectives are done.
