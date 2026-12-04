@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { MAPS } from '../src/content/world/maps';
 import { chapterOne as map } from '../src/content/world/chapter1';
 import { newProfile, salvage } from '../src/core/world/profile';
-import { craftWeapon, enhanceTo, fuse, raiseItemLevel, smelt, transferAffix, weaponBlueprint } from '../src/core/world/forge';
+import { craftWeapon, enhanceTo, fuse, raiseItemLevel, smelt, smeltMax, transferAffix, weaponBlueprint } from '../src/core/world/forge';
 import { salvageValue } from '../src/core/world/equipment';
 import type { Item, Profile } from '../src/core/world/types';
 
@@ -32,10 +32,10 @@ it('every forge service ending in salvage returns at most what was paid', () => 
   expect(moved.items).toHaveLength(1); expect(value(moved)).toBeLessThan(before);
 });
 
-it('smelting is one-way and capped per return; nothing in the camp pays gold back', () => {
-  const p = rich(); const out = smelt(p, map, map.equipment.forge.smeltCap).profile;
-  expect(out.bank.ore).toBe(p.bank.ore - map.equipment.forge.smeltCap * map.equipment.forge.smeltOre);
-  expect(smelt(out, map, 1).event).toEqual({ type: 'blocked', reason: 'limit' });
+it('smelting is one-way at a fixed rate with no quota (owner 2026-12-04); nothing in the camp pays gold back', () => {
+  const p = rich(); const all = smeltMax(p, map); const out = smelt(p, map, all).profile;
+  expect(out.bank.ore).toBe(p.bank.ore - all * map.equipment.forge.smeltOre); expect(out.bank.ore).toBeLessThan(map.equipment.forge.smeltOre);
+  expect(smelt(out, map, 1).event).toEqual({ type: 'blocked', reason: 'ore' });
   for (const r of map.equipment.salvage) expect(Object.keys(r).sort()).toEqual(['dust', 'ore']);
   expect(map.company.dismissRefund).toBeLessThan(map.company.hireCost);
 });

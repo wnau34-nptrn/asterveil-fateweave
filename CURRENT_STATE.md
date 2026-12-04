@@ -1,4 +1,4 @@
-# Current state — updated 2026-12-03 (pet home H5 + backdrops; save v76)
+# Current state — updated 2026-12-04 (forge batch UX; save v76)
 
 Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` and `docs/handoffs/archive/`.
 
@@ -37,14 +37,15 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 - Hero life: every active hero has a drawn idle and a drawn victory cheer (LIFE-001/002). Details: [archive/2026-12-03](docs/handoffs/archive/2026-12-03/CURRENT_STATE-moved.md), [validation](docs/validation/hero-life-2026-11-27/README_TH.md).
 - **Pet home** ([plan](docs/design/PET_HOME_PLAN_TH.md), OD-64): H1–H5 done (room, hero art sets A–D for 11 heroes, furniture shop/grid v75, visits + guestbook, H5 live room `HomeRoom`, `PET_HOME=on` in dev); backdrops bought with gold (v76): 9 painted plates (004+005, owner 2026-12-04 “ฉากหลังผ่านหมด”). Details: [archive/2026-12-03](docs/handoffs/archive/2026-12-03/CURRENT_STATE-moved.md). 003: 10 more shop pieces + HUD icons imported 2026-12-04 (owner “ภาพผ่านหมด ราคาตามนั้น”).
 - **Rest tent** (owner 2026-12-03): pet home renamed “เต็นท์พัก” (UI text only); camp entrance = painted doorway 006 R1 (owner “ใช้ R1”) at the middle tent banner, painted sign “ทางเข้า”; inside may be any theme.
+- **Forge batch UX** (owner 2026-12-04 “ทำข้อ 1-3 ได้เลย”): enhance/level pick a goal (ทีละขั้น/5 ขั้น/สูงสุด) in one commit; recycle several pieces at once; smelt any amount in one tap and **no smelt quota** (rule change, `smeltCap` removed).
 - Auto battle (OD-62): random battles + World Boss, device stop-HP/skill settings; numbers draft. [Validation](docs/validation/auto-battle/README_TH.md).
 
 - Map 5 (OD-60): complete in game (save v70, giant tuned, art #357–#371, side events #366; owner approved). [Validation](docs/validation/map5-mine/README_TH.md).
 
-- Game Feel Draft PR #353 open; mobile performance needs on-device measurements.
+- Game Feel Draft #353 open; needs on-device measurements.
 - Lake sweep/contract pay map 3 values until P04.
 - Map 3 Briar Lord first-try gate; no real Safari/iPhone/Android or human usability validation. Pending intake #262, #169.
 
 ## Opening prompt for next chat
 
-Claude: ปิด PR #426–#428 ที่ซ้ำกับ #430 (ถ้ายังเปิด); เมื่อ Codex ส่ง ART-PET-HOME-003 ใน `incoming/ART-PET-HOME-003/` ให้นำเข้าตาม skill fateweave-art-intake (ของใหม่ใน `rules.home.furniture`, ไอคอน HUD); ห้องสด H5 ยังไม่ได้ลองบน Cloudflare จริงด้วยสองเครื่อง — ถ้าเจ้าของลองแล้วเจอปัญหา ให้แก้ก่อน
+Claude: ข้อเสนอ UX โรงตีเหล็กข้อ 4 (จำงานล่าสุด/เข้าตีบวกตรงจากหน้าตัวละคร) ยังไม่ได้ทำ รอเจ้าของสั่ง; เมื่อ Codex ส่ง ART-PET-HOME-003 ใน `incoming/ART-PET-HOME-003/` ให้นำเข้าตาม skill fateweave-art-intake; ห้องสด H5 ยังไม่ได้ลองบน Cloudflare จริงด้วยสองเครื่อง

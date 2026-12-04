@@ -295,8 +295,8 @@ export interface ForgeRules {
     // Completing a map (normal difficulty) raises the cap; other maps leave it alone (chapters, 2026-10-21).
     clears:readonly {map:string;cap:number}[]};
   plusCap: readonly number[]; plusPercent: number; ore: number; orePerPlus: number; dustPerPlus: number;
-  // Smelting (owner-approved 2026-10-16): `smeltOre` ore per veil dust, at most `smeltCap` dust per return home.
-  smeltOre: number; smeltCap: number;
+  // Smelting (owner-approved 2026-10-16): `smeltOre` ore per veil dust; no quota since 2026-12-04.
+  smeltOre: number;
   fuseCount: number; rerollShards: number; salvageDustPerPlus: number;
 }
 export type Gear = Partial<Record<GearSlot, Item>>;

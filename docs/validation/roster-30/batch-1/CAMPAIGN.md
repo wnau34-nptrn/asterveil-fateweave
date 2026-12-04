@@ -48,7 +48,7 @@ C12 selective deployed-duplicate policy, paired against the same policy on base 
 | แนวรอยแยก (ยาก) | mini:attack | 24 | 100% | – | – |
 | แนวรอยแยก (ยาก) | random | 207 | 100% | 97 | 99 |
 
-First boss attempt won: ซากชายแดน 100% (party Lv 3.0, boss Lv 3) · เส้นทางป่าทึบ 100% (party Lv 5.0, boss Lv 6) · แนวรอยแยก 92% (party Lv 9.0, boss Lv 11) · ทะเลสาบเงาจันทร์ – (party Lv 0.0, boss Lv 14).
+First boss attempt won: ซากชายแดน 100% (party Lv 3.0, boss Lv 3) · เส้นทางป่าทึบ 100% (party Lv 5.0, boss Lv 6) · แนวรอยแยก 92% (party Lv 9.0, boss Lv 11) · ทะเลสาบเงาจันทร์ – (party Lv 0.0, boss Lv 14) · เหมืองผลึกร้าง – (party Lv 0.0, boss Lv 16).
 
 Best equipped skill per member when departing veil-frontier run 2 / 3 / 4 (after 1 / 2 / 3 clears): 0.0 / 0.0 / 0.0. First skill at Lv5 departs on: แนวรอยแยก (ยาก) #2 ×12. Gold on skill levels: 33% of the gold gained.
 
@@ -94,7 +94,7 @@ Best equipped skill per member when departing veil-frontier run 2 / 3 / 4 (after
 | แนวรอยแยก | mini | 48 | 100% | 95 | 99 |
 | แนวรอยแยก | mini:attack | 48 | 83% | – | – |
 | แนวรอยแยก | random | 1414 | 100% | 98 | 100 |
-| แนวรอยแยก (ยาก) | boss | 24 | 100% | 82 | 90 |
+| แนวรอยแยก (ยาก) | boss | 24 | 100% | 81 | 89 |
 | แนวรอยแยก (ยาก) | boss:attack | 24 | 17% | – | – |
 | แนวรอยแยก (ยาก) | boss:under2 | 24 | 100% | – | – |
 | แนวรอยแยก (ยาก) | elite-forced | 24 | 100% | 96 | 100 |
@@ -107,7 +107,7 @@ Best equipped skill per member when departing veil-frontier run 2 / 3 / 4 (after
 | แนวรอยแยก (ยาก) | mini:attack | 24 | 100% | – | – |
 | แนวรอยแยก (ยาก) | random | 717 | 100% | 98 | 99 |
 
-First boss attempt won: ซากชายแดน 100% (party Lv 3.0, boss Lv 3) · เส้นทางป่าทึบ 100% (party Lv 6.2, boss Lv 6) · แนวรอยแยก 100% (party Lv 10.0, boss Lv 11) · ทะเลสาบเงาจันทร์ – (party Lv 0.0, boss Lv 14).
+First boss attempt won: ซากชายแดน 100% (party Lv 3.0, boss Lv 3) · เส้นทางป่าทึบ 100% (party Lv 6.2, boss Lv 6) · แนวรอยแยก 100% (party Lv 10.0, boss Lv 11) · ทะเลสาบเงาจันทร์ – (party Lv 0.0, boss Lv 14) · เหมืองผลึกร้าง – (party Lv 0.0, boss Lv 16).
 
 Best equipped skill per member when departing veil-frontier run 2 / 3 / 4 (after 1 / 2 / 3 clears): 0.0 / 0.0 / 0.0. First skill at Lv5 departs on: แนวรอยแยก (ยาก) #2 ×12. Gold on skill levels: 18% of the gold gained.
 
@@ -158,7 +158,7 @@ Best equipped skill per member when departing veil-frontier run 2 / 3 / 4 (after
 | แนวรอยแยก (ยาก) | mini:attack | 96 | 100% | – | – |
 | แนวรอยแยก (ยาก) | random | 796 | 100% | 95 | 99 |
 
-First boss attempt won: ซากชายแดน 100% (party Lv 3.0, boss Lv 3) · เส้นทางป่าทึบ 98% (party Lv 5.0, boss Lv 6) · แนวรอยแยก 96% (party Lv 9.1, boss Lv 11) · ทะเลสาบเงาจันทร์ – (party Lv 0.0, boss Lv 14).
+First boss attempt won: ซากชายแดน 100% (party Lv 3.0, boss Lv 3) · เส้นทางป่าทึบ 98% (party Lv 5.0, boss Lv 6) · แนวรอยแยก 96% (party Lv 9.1, boss Lv 11) · ทะเลสาบเงาจันทร์ – (party Lv 0.0, boss Lv 14) · เหมืองผลึกร้าง – (party Lv 0.0, boss Lv 16).
 
 Best equipped skill per member when departing veil-frontier run 2 / 3 / 4 (after 1 / 2 / 3 clears): 0.0 / 0.0 / 0.0. First skill at Lv5 departs on: แนวรอยแยก (ยาก) #2 ×48. Gold on skill levels: 34% of the gold gained.
 
@@ -173,7 +173,7 @@ Best equipped skill per member when departing veil-frontier run 2 / 3 / 4 (after
 | แนวรอยแยก #3 | 48 | 100% | 0% | 37.2 | 13.0/13.0 | 3.3 | 2.4 | 274 | 61 | 31 |
 | แนวรอยแยก #4 | 48 | 100% | 0% | 37.9 | 13.0/13.0 | 3.5 | 2.8 | 278 | 57 | 34 |
 | แนวรอยแยก (ยาก) #1 | 48 | 100% | 0% | 36.3 | 13.0/13.0 | 3.6 | 3.1 | 300 | 55 | 41 |
-| แนวรอยแยก (ยาก) #2 | 48 | 100% | 0% | 37.2 | 13.0/13.0 | 3.8 | 3.4 | 274 | 61 | 54 |
+| แนวรอยแยก (ยาก) #2 | 48 | 100% | 0% | 37.2 | 13.0/13.0 | 3.8 | 3.4 | 274 | 62 | 54 |
 | เส้นทางป่าทึบ #2 | 17 | 88% | 12% | 17.8 | 7.1/7.1 | 1.0 | 1.0 | 104 | 0 | 13 |
 | เส้นทางป่าทึบ #3 | 2 | 100% | 0% | 20.0 | 7.5/7.5 | 1.0 | 1.0 | 115 | 0 | 15 |
 | ซากชายแดน #2 | 3 | 100% | 0% | 6.3 | 3.0/3.0 | 1.0 | 1.0 | 46 | 0 | 0 |
@@ -206,8 +206,8 @@ Best equipped skill per member when departing veil-frontier run 2 / 3 / 4 (after
 | แนวรอยแยก | mini | 192 | 100% | 89 | 95 |
 | แนวรอยแยก | mini:attack | 192 | 84% | – | – |
 | แนวรอยแยก | random | 5820 | 100% | 96 | 99 |
-| แนวรอยแยก (ยาก) | boss | 96 | 100% | 73 | 81 |
-| แนวรอยแยก (ยาก) | boss:attack | 96 | 20% | – | – |
+| แนวรอยแยก (ยาก) | boss | 96 | 100% | 72 | 79 |
+| แนวรอยแยก (ยาก) | boss:attack | 96 | 17% | – | – |
 | แนวรอยแยก (ยาก) | boss:under2 | 96 | 100% | – | – |
 | แนวรอยแยก (ยาก) | elite-forced | 96 | 100% | 93 | 100 |
 | แนวรอยแยก (ยาก) | elite-forced:attack | 96 | 100% | – | – |
@@ -219,6 +219,6 @@ Best equipped skill per member when departing veil-frontier run 2 / 3 / 4 (after
 | แนวรอยแยก (ยาก) | mini:attack | 96 | 100% | – | – |
 | แนวรอยแยก (ยาก) | random | 2857 | 100% | 97 | 99 |
 
-First boss attempt won: ซากชายแดน 94% (party Lv 2.9, boss Lv 3) · เส้นทางป่าทึบ 96% (party Lv 6.4, boss Lv 6) · แนวรอยแยก 100% (party Lv 10.0, boss Lv 11) · ทะเลสาบเงาจันทร์ – (party Lv 0.0, boss Lv 14).
+First boss attempt won: ซากชายแดน 94% (party Lv 2.9, boss Lv 3) · เส้นทางป่าทึบ 96% (party Lv 6.4, boss Lv 6) · แนวรอยแยก 100% (party Lv 10.0, boss Lv 11) · ทะเลสาบเงาจันทร์ – (party Lv 0.0, boss Lv 14) · เหมืองผลึกร้าง – (party Lv 0.0, boss Lv 16).
 
-Best equipped skill per member when departing veil-frontier run 2 / 3 / 4 (after 1 / 2 / 3 clears): 0.0 / 0.0 / 0.0. First skill at Lv5 departs on: แนวรอยแยก (ยาก) #2 ×48. Gold on skill levels: 17% of the gold gained.
+Best equipped skill per member when departing veil-frontier run 2 / 3 / 4 (after 1 / 2 / 3 clears): 0.0 / 0.0 / 0.0. First skill at Lv5 departs on: แนวรอยแยก (ยาก) #2 ×48. Gold on skill levels: 18% of the gold gained.

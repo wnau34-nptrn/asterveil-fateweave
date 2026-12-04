@@ -901,9 +901,9 @@ Then `startPrologue` starts the `first-clash` battle (now "กองหน้า
 
 ## Smelting and the seal share (owner-approved 2026-10-16, draft numbers)
 
-**Smelting.** The smith (ลุงบอร์ก) smelts ore into veil dust at a deliberately poor rate: **8 ore per dust**, at most **30 dust per return home**.
-- **Where:** buttons +1 and +5 in the forge sheet.
-- **Rules:** `smelt`/`smeltReason`/`smeltLeft` in `core/world/forge.ts`; numbers in `map.equipment.forge` (`smeltOre`, `smeltCap`).
+**Smelting.** The smith (ลุงบอร์ก) smelts ore into veil dust at a deliberately poor rate: **8 ore per dust**. Owner 2026-12-04 (“โค้วค้าแลกแร่ คิดว่าไม่ต้องมี”): **no quota** any more (was 30 dust per return home); the rate is the only brake.
+- **Where:** presets 1 / 10 / everything the ore buys, or any typed amount; one tap commits (fixed rate, nothing destroyed).
+- **Rules:** `smelt`/`smeltReason`/`smeltMax` in `core/world/forge.ts`; number in `map.equipment.forge.smeltOre`. `profile.smelted` still counts dust made since the last return (no limit).
 - **Why:** salvaging stays the main dust source, and surplus ore now feeds enhancing.
 
 **Seal share.** Contract seals may stand in for up to **half (rounded up)** of the duplicates a star needs (`map.company.sealSharePercent` 50; `sealLimit`). It was a single seal before.
@@ -913,7 +913,7 @@ Then `startPrologue` starts the `first-clash` battle (now "กองหน้า
 | Duplicates needed | 1 | 2 | 3 | 4 |
 | Seals allowed | 1 | 1 | 2 | 2 |
 
-**Save v18.** The profile gains `smelted` (0..cap, reset on return). v17 data migrates with 0.
+**Save v18.** The profile gains `smelted` (reset on return; capped by the quota until 2026-12-04, any non-negative count since). v17 data migrates with 0.
 
 **Simulation after 6 expeditions** (advisor explorer):
 - **Bank:** ore about 740 (was 2,200) and seals about 49 (explorers still collect many from chests and elites).
@@ -921,7 +921,7 @@ Then `startPrologue` starts the `first-clash` battle (now "กองหน้า
 - **Rush route:** unchanged (ore about 200).
 
 **Tests:**
-- `tests/shop.test.ts`: smelt rate, cap, reset and save v18; seal limits per star.
+- `tests/shop.test.ts`: smelt rate, no quota, reset and save v18; seal limits per star.
 - A browser test smelts at the forge.
 
 ## Expedition summary (4F; 2026-10-16)

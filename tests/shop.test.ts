@@ -3,7 +3,7 @@ import { encounterById as lookup } from '../src/content/encounters/catalog';
 import { chapterOne as map } from '../src/content/world/chapter1';
 import { parseGame, SAVE_VERSION, saveGame } from '../src/core/save/expedition-save';
 import { advanceHireBoard, boardOffers, buy, buyReason, hire, newProfile, refreshBoard, refreshReason, settle, shopLeft, upgrade, upgradeReason } from '../src/core/world/profile';
-import { smelt, smeltLeft, smeltReason } from '../src/core/world/forge';
+import { smelt, smeltMax, smeltReason } from '../src/core/world/forge';
 import type { Profile } from '../src/core/world/types';
 import { newExpedition } from '../src/core/world/world';
 import { xpAt } from './fixtures/camp-level';
@@ -139,12 +139,12 @@ describe('save v17', () => {
 });
 
 describe('smelting and the seal share (owner-approved 2026-10-16)', () => {
-  it('the smith smelts ore into veil dust at a poor rate, up to the cap per return', () => {
+  it('the smith smelts ore into veil dust at a poor rate, with no quota (owner 2026-12-04)', () => {
     const f = map.equipment.forge; let p = { ...rich(), bank: { ore: 1000, gold: 0, shard: 0, dust: 0 } };
     const r = smelt(p, map, 5); expect(r.event).toEqual({ type: 'smelted', dust: 5 });
     p = r.profile; expect(p.bank).toMatchObject({ ore: 1000 - 5 * f.smeltOre, dust: 5 }); expect(p.smelted).toBe(5);
-    expect(smeltReason(p, map, f.smeltCap - 4)).toBe('limit'); p = smelt(p, map, f.smeltCap - 5).profile;
-    expect(smeltLeft(p, map)).toBe(0); expect(smeltReason(p, map, 1)).toBe('limit');
+    expect(smeltMax(p, map)).toBe(Math.floor(p.bank.ore / f.smeltOre)); p = smelt(p, map, smeltMax(p, map)).profile;
+    expect(p.smelted).toBe(5 + Math.floor((1000 - 5 * f.smeltOre) / f.smeltOre)); expect(smeltMax(p, map)).toBe(0); expect(smeltReason(p, map, 1)).toBe('ore');
     expect(smeltReason({ ...p, smelted: 0, bank: { ...p.bank, ore: f.smeltOre - 1 } }, map, 1)).toBe('ore');
     expect(smeltReason(p, map, 0)).toBe('unknown');
     expect(settle(p, newExpedition(map, lookup, 3), 'complete', map).smelted).toBe(0);
@@ -162,10 +162,10 @@ describe('smelting and the seal share (owner-approved 2026-10-16)', () => {
     const extra = upgrade(at(1, 15, 5), map, id).profile; expect(extra.members[id]).toMatchObject({ stars: 2, shards: 5 }); expect(extra.bank.shard).toBe(5);
   });
 
-  it('save v18 keeps the smelted count and rejects one above the cap; v17 migrates with 0', () => {
+  it('save v18 keeps the smelted count and rejects a negative one; v17 migrates with 0', () => {
     const raw = (profile: unknown, version = 18) => JSON.stringify({ version, profile, run: null });
     expect(parseGame(raw({ ...rich(), smelted: 12 }), map, lookup).profile.smelted).toBe(12);
-    expect(() => parseGame(raw({ ...rich(), smelted: map.equipment.forge.smeltCap + 1 }), map, lookup)).toThrow();
+    expect(parseGame(raw({ ...rich(), smelted: 500 }), map, lookup).profile.smelted).toBe(500); expect(() => parseGame(raw({ ...rich(), smelted: -1 }), map, lookup)).toThrow();
     const old = rich() as Partial<Profile>; delete old.smelted; expect(parseGame(raw(old, 17), map, lookup).profile.smelted).toBe(0);
   });
 });
