@@ -36,12 +36,14 @@ const morvaneHintsKey = 'asterveil.fateweave.morvane-hints.v1';
 export interface BattleSession {
   // `auto`: the AUTO button is unlocked for this company (owner 2026-11-28: opens with map 2); still only random battles and the World Boss.
   auto?: boolean;
-  kind: BattleKind | 'worldBoss'; roundLimit?: number; scene?: 'ruins' | 'forest' | 'riftline' | 'lake' | 'mine'; data: EncounterDefinition; entry: BattleEntry; commands: readonly Command[];
+  kind: BattleKind | 'worldBoss' | 'tower'; roundLimit?: number; scene?: 'ruins' | 'forest' | 'riftline' | 'lake' | 'mine'; data: EncounterDefinition; entry: BattleEntry; commands: readonly Command[];
   commit(state: BattleState): boolean;
   leaveLabel(outcome: Outcome): string;
   leave(): void;
+  // TOWER-2: a battle that may be given up (counts as a loss); the shell applies it and leaves.
+  giveUp?(): void;
 }
-const kindLabel: Record<BattleKind | 'worldBoss', string> = { tutorial: 'ศึกแรก', random: 'พบศัตรู', boss: 'บอส', elite: 'อีลิท', event: 'เหตุการณ์', worldBoss: 'บอสโลก' };
+const kindLabel: Record<BattleKind | 'worldBoss' | 'tower', string> = { tutorial: 'ศึกแรก', random: 'พบศัตรู', boss: 'บอส', elite: 'อีลิท', event: 'เหตุการณ์', worldBoss: 'บอสโลก', tower: 'หอคอยแห่งชะตา' };
 
 // Rounds a hero's skill still cools (0 = ready).
 const cooling = (s: BattleState, heroId: string, action: ActionId): number => Math.max(0, (s.heroes.find(h => h.id === heroId)?.cooldowns[action] ?? 0) - s.round);
@@ -98,7 +100,7 @@ export class BattleUI {
     root.innerHTML = `
       <header class="masthead">
         <div class="encounter-heading"><p class="eyebrow" id="encounter-kind">การต่อสู้</p><h1 id="encounter-title"></h1></div>
-        <div id="beat-status"></div><button id="battle-auto" data-ui="auto-toggle" class="quiet auto-toggle" aria-pressed="false" hidden>AUTO</button><button id="battle-info" aria-haspopup="dialog" aria-controls="game-info" data-ui="info" class="quiet" aria-label="สถานะยูนิต ข้อมูลการต่อสู้และตั้งค่าเสียง">ⓘ</button>
+        <div id="beat-status"></div><button id="battle-giveup" data-ui="give-up" class="quiet" hidden>ยอมแพ้</button><button id="battle-auto" data-ui="auto-toggle" class="quiet auto-toggle" aria-pressed="false" hidden>AUTO</button><button id="battle-info" aria-haspopup="dialog" aria-controls="game-info" data-ui="info" class="quiet" aria-label="สถานะยูนิต ข้อมูลการต่อสู้และตั้งค่าเสียง">ⓘ</button>
       </header>
       <main>
         <section id="turn-phase" class="turn-phase" role="status" aria-live="polite" aria-label="เทิร์นการต่อสู้"></section>
@@ -174,6 +176,7 @@ export class BattleUI {
         }
         case 'coach-toggle': this.setHints(!this.hintsEnabled); break;
         case 'auto-toggle': this.toggleAuto(); break;
+        case 'give-up': this.giveUp(); break;
         case 'auto-stop': if (value !== undefined) { this.auto.stopHp = Number(value); this.autoWatch = undefined; this.saveAuto(); this.root.querySelector<HTMLElement>(`#auto-stop-${value}`)?.focus({ preventScroll: true }); } break;
         case 'auto-skill': if (value) { const off = this.auto.off.includes(value as ActionId); this.auto.off = off ? this.auto.off.filter(a => a !== value) : [...this.auto.off, value as ActionId]; this.saveAuto(); this.root.querySelector<HTMLElement>(`#auto-skill-${value}`)?.focus({ preventScroll: true }); } break;
       }
@@ -552,6 +555,20 @@ export class BattleUI {
     this.heroId = command.heroId; this.action = command.action; this.targeting = true;
     this.present(resolveCommand(this.state, this.data, command, true));
   }
+  // TOWER-2: the give-up button asks twice (a second tap within a few seconds confirms); only on a live, idle battle.
+  private giveUpArmed = false;
+  private giveUp(): void {
+    if (!this.session?.giveUp || !this.live() || this.busy) return;
+    if (!this.giveUpArmed) { this.giveUpArmed = true; this.renderGiveUp(); setTimeout(() => { this.giveUpArmed = false; this.renderGiveUp(); }, 4000); return; }
+    this.giveUpArmed = false; this.session.giveUp();
+  }
+  private renderGiveUp(): void {
+    const button = this.root.querySelector<HTMLButtonElement>('#battle-giveup'); if (!button) return;
+    button.hidden = !(this.session?.giveUp && this.started && this.live());
+    button.textContent = this.giveUpArmed ? 'แตะอีกครั้งเพื่อยืนยัน' : 'ยอมแพ้';
+    button.dataset.armed = String(this.giveUpArmed);
+    button.setAttribute('aria-label', this.giveUpArmed ? 'ยืนยันยอมแพ้ · นับเป็นแพ้ กลับต้นช่วงเลือดเต็ม' : 'ยอมแพ้ · นับเป็นแพ้');
+  }
   private renderAuto(): void {
     const button = this.root.querySelector<HTMLButtonElement>('#battle-auto')!;
     button.hidden = !this.autoAllowed;
@@ -632,12 +649,12 @@ export class BattleUI {
       const heading = canceled ? 'การโจมตีนี้ถูกขัดจังหวะ' : dodge ? 'การโจมตีนี้พลาด' : response ? 'ศัตรูกำลังลงมือ' : `การโจมตีศัตรูถัดไป · รอบ ${intent.round}`;
       this.set('intent', `<div class="intent-icon" data-kind="${intent.kind}">${lineIcon(intent.kind === 'energy' ? 'bolt' : 'attack')}</div><div class="intent-copy"><p class="eyebrow">${heading}</p><h2>${actorName(intent.sourceId, d)} <span>→</span> ${intentTargetThai(intent, d, recipient)}</h2><p>${intentName(intent)}${damageKindOf(intent) ? ` ${kindPill(intent.kind)}` : ''}${intentDelayThai(intent) ? ` <b class="intent-delay">${escapeHtml(intentDelayThai(intent))}</b>` : ''} <span class="intent-rule">${intentRuleThai(intent)}</span></p>${lethal ? `<p class="lethal-warning">⚠ ${actorName(intent.targetId, d)} จะล้มหากรับการโจมตีนี้โดยไม่มีการป้องกัน</p>` : ''}</div><div class="intent-damage"><strong>${canceled || (!hit && !dodge && (intent.special === 'phase' || intent.special === 'stagger' || intent.summon || intent.charge)) ? '—' : dodge ? 0 : hit ? hit.amount : intent.damage}</strong><small>${dodge ? 'หลบได้' : hit ? 'เสียเลือด' : intent.special === 'phase' || intent.special === 'stagger' || intent.summon ? 'ไม่โจมตี' : intent.charge ? 'สะสมพลัง' : 'พลังโจมตี'}</small></div>`);
       this.root.querySelector('#intent')?.setAttribute('data-kind', damageKindOf(intent) ?? 'none');
-    } else this.set('intent', `<div class="intent-icon">✧</div><div class="intent-copy"><p class="eyebrow">การต่อสู้จบแล้ว</p><h2>${s.outcome === 'victory' ? 'ศัตรูถูกกำจัดแล้ว' : s.outcome === 'active' ? 'ครบจำนวนรอบ' : 'ทีมของคุณล้มทั้งหมด'}</h2><p>${this.session?.kind === 'worldBoss' ? 'ผลศึกนับดาเมจที่ลงกับบอส · ทีมไม่เสียเลือดหรืออะไรในค่าย' : s.outcome === 'victory' ? 'เลือดที่เหลือติดตัวไปศึกถัดไป' : 'ทีมจะถอยกลับไปฟื้นตัว'}</p></div>`);
+    } else this.set('intent', `<div class="intent-icon">✧</div><div class="intent-copy"><p class="eyebrow">การต่อสู้จบแล้ว</p><h2>${s.outcome === 'victory' ? 'ศัตรูถูกกำจัดแล้ว' : s.outcome === 'active' ? 'ครบจำนวนรอบ' : 'ทีมของคุณล้มทั้งหมด'}</h2><p>${this.session?.kind === 'worldBoss' ? 'ผลศึกนับดาเมจที่ลงกับบอส · ทีมไม่เสียเลือดหรืออะไรในค่าย' : this.session?.kind === 'tower' ? (s.outcome === 'victory' ? 'เลือดที่เหลือติดตัวไปชั้นถัดไปจนถึงจุดพัก' : 'กลับไปต้นช่วงด้วยเลือดเต็ม · ไม่เสียของหรือเงิน') : s.outcome === 'victory' ? 'เลือดที่เหลือติดตัวไปศึกถัดไป' : 'ทีมจะถอยกลับไปฟื้นตัว'}</p></div>`);
     this.root.querySelector<HTMLElement>('#forecast-details')!.hidden = !this.live(s);
     this.set('forecast', plannedIntents(s, d).map(next => `<div><b>รอบ ${next.round} · ${actorName(next.sourceId, d)} · ${intentName(next)}</b><small>${intentTargetThai(next, d)}${next.special || next.charge || next.summon ? '' : ` · พลังโจมตี ${next.damage} · ${next.kind === 'energy' ? 'เวท' : 'กายภาพ'}`}${next.special || next.charge || next.summon || next.court || next.aim || next.all || next.unstoppable || intentDelayThai(next) ? ` · ${intentRuleThai(next)}` : ''}</small></div>`).join('') + (petForecastThai(s, d) ? `<div class="pet-forecast"><b>${escapeHtml(petForecastThai(s, d))}</b></div>` : '') + (this.live(s) ? '<p>แผนนี้สมมติว่าตัวละครยังอยู่ เปลี่ยนได้เมื่อมีใครล้ม เป้าหมายจะถูกกำหนดจริงเมื่อถึงเทิร์นศัตรู</p>' : ''));
     this.set('formation-info', '<div><strong>แนวหน้า 2 · แนวหลัง 2</strong><p>กายภาพโจมตีแนวหน้าก่อน · พลังงานถึงแนวหลังได้ · สกิลเฉพาะมีคูลดาวน์</p></div><div><strong>ศัตรูแถวหน้าบังแถวหลัง</strong><p>ฮีโร่แนวหน้าตีแถวหลังได้เมื่อแถวหน้าล้ม หรือใช้สกิลตีทะลุ (แทงทะลวง ติดตรา แทงข้างหลัง ท้าดวล) · ฮีโร่แนวหลังตีได้ทุกช่อง</p></div>');
     const k = this.session?.kind ?? 'random'; const fallen = s.heroes.filter(h => h.hp <= 0).length;
-    this.set('start-screen', !this.started ? `<div class="start-card"><p class="eyebrow">${kindLabel[k]}</p><h2>${escapeHtml(d.name)}</h2><p>${k === 'tutorial' ? 'ศึกแรกของการเดินทาง · คำแนะนำจะพาใช้สกิลของทุกอาชีพ' : k === 'worldBoss' ? `ทีมเลือดเต็ม · สูงสุด ${this.session?.roundLimit} รอบ · นับเฉพาะเลือดที่บอสเสียจริง` : k === 'boss' ? 'บอสสลับโจมตีกายภาพและพลังงาน · อ่านแผนแล้วป้องกันให้ทัน' : 'ศัตรูขวางทาง · เลือดที่เหลือติดตัวเข้าศึกนี้'}${fallen ? `<br>${fallen} คนล้มอยู่และไม่ได้ลงมือในศึกนี้` : ''}</p><button data-ui="start" id="start" class="primary" ${!this.scene?.fieldReady ? 'disabled' : ''}>${this.scene?.fieldReady ? 'เริ่มต่อสู้ →' : 'กำลังเตรียมสนาม…'}</button></div>` : !this.presentation && !this.live(s) ? `<div class="result-card" role="status"><p class="eyebrow">${k === 'worldBoss' ? 'บอสโลก' : s.outcome === 'victory' ? 'ชนะศึก' : k === 'tutorial' ? 'ลองอีกครั้งได้' : 'ถอยกลับไปตั้งหลัก'}</p><h2>${s.outcome === 'victory' ? 'ชนะแล้ว' : s.outcome === 'active' ? `ครบ ${this.session?.roundLimit} รอบ` : 'แพ้แล้ว'}</h2>${k === 'worldBoss' ? `<p class="wb-damage">ดาเมจที่ลงกับบอส <b>${wbDamage(s, d)}</b></p>` : ''}<p>ยืนอยู่ ${s.heroes.filter(h => h.hp > 0).length} / ${s.heroes.length} คน · เลือดทีม ${s.heroes.reduce((hp, h) => hp + h.hp, 0)}<br>ใช้ ${s.commands.length} คำสั่ง</p>${s.outcome === 'victory' ? `<strong class="party-result">${s.heroes.every(h => h.hp > 0) ? 'รักษาทีมครบทุกคน' : 'ชนะ แต่สมาชิกที่ล้มต้องรอพักที่แคมป์'}</strong>` : ''}<button data-ui="leave" id="leave-battle" class="primary">${escapeHtml(this.session?.leaveLabel(s.outcome) ?? 'ไปต่อ')}</button></div>` : '');
+    this.set('start-screen', !this.started ? `<div class="start-card"><p class="eyebrow">${kindLabel[k]}</p><h2>${escapeHtml(d.name)}</h2><p>${k === 'tutorial' ? 'ศึกแรกของการเดินทาง · คำแนะนำจะพาใช้สกิลของทุกอาชีพ' : k === 'tower' ? 'ชั้นเดียว ศัตรูตายตัว · เลือดที่เหลือติดตัวไปชั้นถัดไปจนถึงจุดพัก · ไม่มียา ไม่มีออโต้ · แพ้หรือยอมแพ้กลับต้นช่วง เลือดเต็ม' : k === 'worldBoss' ? `ทีมเลือดเต็ม · สูงสุด ${this.session?.roundLimit} รอบ · นับเฉพาะเลือดที่บอสเสียจริง` : k === 'boss' ? 'บอสสลับโจมตีกายภาพและพลังงาน · อ่านแผนแล้วป้องกันให้ทัน' : 'ศัตรูขวางทาง · เลือดที่เหลือติดตัวเข้าศึกนี้'}${fallen ? `<br>${fallen} คนล้มอยู่และไม่ได้ลงมือในศึกนี้` : ''}</p><button data-ui="start" id="start" class="primary" ${!this.scene?.fieldReady ? 'disabled' : ''}>${this.scene?.fieldReady ? 'เริ่มต่อสู้ →' : 'กำลังเตรียมสนาม…'}</button></div>` : !this.presentation && !this.live(s) ? `<div class="result-card" role="status"><p class="eyebrow">${k === 'worldBoss' ? 'บอสโลก' : k === 'tower' ? 'หอคอยแห่งชะตา' : s.outcome === 'victory' ? 'ชนะศึก' : k === 'tutorial' ? 'ลองอีกครั้งได้' : 'ถอยกลับไปตั้งหลัก'}</p><h2>${s.outcome === 'victory' ? 'ชนะแล้ว' : s.outcome === 'active' ? `ครบ ${this.session?.roundLimit} รอบ` : 'แพ้แล้ว'}</h2>${k === 'worldBoss' ? `<p class="wb-damage">ดาเมจที่ลงกับบอส <b>${wbDamage(s, d)}</b></p>` : ''}<p>ยืนอยู่ ${s.heroes.filter(h => h.hp > 0).length} / ${s.heroes.length} คน · เลือดทีม ${s.heroes.reduce((hp, h) => hp + h.hp, 0)}<br>ใช้ ${s.commands.length} คำสั่ง</p>${s.outcome === 'victory' ? `<strong class="party-result">${s.heroes.every(h => h.hp > 0) ? 'รักษาทีมครบทุกคน' : 'ชนะ แต่สมาชิกที่ล้มต้องรอพักที่แคมป์'}</strong>` : ''}<button data-ui="leave" id="leave-battle" class="primary">${escapeHtml(this.session?.leaveLabel(s.outcome) ?? 'ไปต่อ')}</button></div>` : '');
   }
 
   private renderParty(disabled: boolean): void {
@@ -807,7 +824,7 @@ export class BattleUI {
     this.set('info-skill', `<h3>${d.skills[this.action].name} · ${heroText[this.heroId]!.name}</h3><p>${skillDescription(this.action, this.heroId, d)}</p>`);
     this.root.querySelector<HTMLElement>('#tutorial-settings')!.hidden = !this.canCoach;
     this.set('tutorial-settings', `<strong>${this.coachingMorvane ? 'คำแนะนำ Morvane' : 'คำแนะนำศึกแรก'}</strong><p>${this.coachingMorvane ? morvaneAdvice : 'อ่านแผนศัตรู · ตั้งรับ · ติดตราแล้วตีเป้าเดิม · ขัดจังหวะ · รักษา'}</p><button id="coach-toggle" data-ui="coach-toggle" class="quiet" aria-pressed="${this.hintsEnabled}">${this.hintsEnabled ? 'ปิดคำแนะนำ' : 'เปิดคำแนะนำ'}</button>`);
-    this.renderCombatSettings(); this.renderAuto(); this.renderStatuses();
+    this.renderCombatSettings(); this.renderAuto(); this.renderGiveUp(); this.renderStatuses();
     this.renderPhase(); this.renderSituation(); this.renderSelectedHero(); this.renderParty(disabled); this.renderCommands(disabled);
     this.set('rules', `<h3>ลงสนาม ${d.heroes.length} คน · ศัตรูเล็งตามหมายเลขช่อง</h3><p>รวมฮีโร่และศัตรูเรียง SPD มากไปน้อยเมื่อเริ่มรอบ คนละ 1 ครั้งต่อรอบ ข้ามตัวที่ล้ม SPD เท่ากันใช้ลำดับรายชื่อฮีโร่ก่อน ตามด้วยศัตรู</p><p>แนวหน้าที่ยังยืนอยู่รับการโจมตีกายภาพก่อน พลังงานโจมตีแนวหลังได้ เมื่อแนวหน้าล้มหมด กายภาพจะถึงแนวหลัง ท่าของศัตรูเล็งหมายเลขช่องในทีม ใครยืนช่องนั้นคือเป้า แผนโจมตีเป็นการคาดการณ์ตามคนที่ยังยืนอยู่ เมื่อถึงเทิร์นศัตรูจึงกำหนดเป้าหมายจริง</p>${d.heroes.map(hero => `<h3>${heroText[hero.id]!.name} · ${heroText[hero.id]!.role} · SPD ${hero.speed} · ${hero.lane === 'front' ? 'แนวหน้า' : 'แนวหลัง'}</h3><dl>${hero.actions.map(action => `<dt>${d.skills[action].name} (${d.skills[action].english})</dt><dd>${skillDescription(action, hero.id, d)}</dd>`).join('')}</dl>`).join('')}<p>แต่ละตัวลงมือ 1 ครั้งต่อรอบ สกิลคูลดาวน์ 2 รอบที่ใช้ในรอบ 1 จะพร้อมในรอบ 3 พรฟื้นฟูคูลดาวน์ 3 รอบ ${d.enemies.map(e => `${actorName(e.id, d)} SPD ${e.speed}`).join(' · ')} การรักษาไม่ชุบชีวิต โล่เวทไม่ซ้อนกัน เป้าหมายเสริมคือชนะโดยรักษาทีมครบ ${d.heroes.length} คน</p>`);
     const p = this.presentation;
