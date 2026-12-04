@@ -11,6 +11,10 @@ import { legacyEnvelope } from '../fixtures/legacy-save';
 const key='asterveil.fateweave.expedition.v1';
 for(const [width,height,touch] of [[320,568,true],[390,650,true],[390,844,true],[1366,768,false]] as const){
   test(`fixed weapon crafting and readonly skill comparison at ${width}x${height}`,async({browser},info)=>{
+    // One long scenario (two reloads, a full 60-piece bag, review/cancel/confirm). Since the camp's painted tent art
+    // (2026-12-03) it runs near the 45 s limit on CI runners and timed out on base Pages runs at 320/390 px with no
+    // stuck action; locally it takes 7–13 s. Triple the budget for this scenario only; every assertion still runs.
+    test.slow();
     const context=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'}),page=await context.newPage(),errors:string[]=[];
     page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
     const p=newProfile(map,17);p.commander={name:'อารี',crest:'star',color:'gold', camp: 'ค่ายอารี'};p.tutorialDone=true;p.forgeLevel=6;p.bank={ore:120,dust:30,gold:50,shard:2};p.hunt={target:'guardian',pity:{guardian:11}};

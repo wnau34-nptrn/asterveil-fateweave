@@ -1,7 +1,7 @@
 import type { GearStat, Item, MapDefinition, Profile, ProfileResult } from './types';
 import { affixPool, enhancementInvestment, GEAR_SPECIALS, RARITIES, rollQuality } from './equipment';
 import { storageCap } from './storage';
-import { bankFits } from './caps';
+import { BANK_CAP, bankFits } from './caps';
 import { rollPercent } from './world';
 
 // Forge (2D-4): enhance, fuse and reroll in the lobby. Pure rules on the profile. Fuse and reroll draw from
@@ -97,11 +97,12 @@ export function reroll(initial: Profile, map: MapDefinition, uid: number, index:
   return { profile, event: { type: 'forged', uid, action: 'reroll' } };
 }
 
-// ---- Smelt: ore into veil dust at a poor rate, capped per return home (owner-approved 2026-10-16). ----
-export const smeltLeft = (profile: Profile, map: MapDefinition): number => Math.max(0, map.equipment.forge.smeltCap - profile.smelted);
+// ---- Smelt: ore into veil dust at a poor rate (owner-approved 2026-10-16). Owner 2026-12-04: no quota per return home
+// any more (“โค้วค้าแลกแร่ คิดว่าไม่ต้องมี”); the 8 : 1 rate is the only brake. `smelted` still counts the dust made. ----
+// The most dust the bank's ore buys right now (also bounded by the bank cap).
+export const smeltMax = (profile: Profile, map: MapDefinition): number => Math.max(0, Math.min(Math.floor(profile.bank.ore / map.equipment.forge.smeltOre), BANK_CAP.dust - profile.bank.dust));
 export function smeltReason(profile: Profile, map: MapDefinition, dust: number): string {
   if (!Number.isInteger(dust) || dust < 1) return 'unknown';
-  if (dust > smeltLeft(profile, map)) return 'limit';
   if (profile.bank.ore < dust * map.equipment.forge.smeltOre) return 'ore';
   return bankFits(profile.bank, { dust }) ? '' : 'full';
 }

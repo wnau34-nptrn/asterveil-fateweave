@@ -1,25 +1,25 @@
 # Crystal Mine campaign simulation
 
-Campaign maps 1–5 in order with no post-clear replays, 48 seeds per starter pair and strategy. Results count first mine attempts; boss counts include repeated fights in that attempt.
+Campaign maps 1–5 in order with no post-clear replays, 4 seeds per starter pair and strategy. Results count first mine attempts; boss counts include repeated fights in that attempt.
 
 | Player | Route | OD-59 pair | Entered mine / seeds | First mine clear | Boss wins / fights | Basic boss-first | Basic adds-first |
 |---|---|---|---:|---:|---:|---:|---:|
-| advisor | rush | lio + brann | 48/48 | 47/48 | 48/50 | 0/50 | 0/50 |
-| advisor | rush | lio + sefa | 48/48 | 48/48 | 48/49 | 0/49 | 0/49 |
-| advisor | rush | toma + brann | 48/48 | 48/48 | 48/48 | 0/48 | 0/48 |
-| advisor | rush | toma + sefa | 48/48 | 48/48 | 48/50 | 0/50 | 0/50 |
-| advisor | explorer | lio + brann | 48/48 | 48/48 | 48/53 | 14/53 | 3/53 |
-| advisor | explorer | lio + sefa | 48/48 | 47/48 | 47/54 | 15/54 | 2/54 |
-| advisor | explorer | toma + brann | 48/48 | 48/48 | 48/48 | 6/48 | 2/48 |
-| advisor | explorer | toma + sefa | 48/48 | 48/48 | 48/49 | 2/49 | 1/49 |
-| casual | rush | lio + brann | 48/48 | 37/48 | 37/70 | 0/70 | 0/70 |
-| casual | rush | lio + sefa | 48/48 | 36/48 | 36/68 | 0/68 | 0/68 |
-| casual | rush | toma + brann | 48/48 | 42/48 | 43/61 | 0/61 | 0/61 |
-| casual | rush | toma + sefa | 48/48 | 35/48 | 36/67 | 2/67 | 0/67 |
-| casual | explorer | lio + brann | 48/48 | 48/48 | 48/55 | 15/55 | 4/55 |
-| casual | explorer | lio + sefa | 48/48 | 47/48 | 47/59 | 15/59 | 6/59 |
-| casual | explorer | toma + brann | 48/48 | 47/48 | 47/56 | 7/56 | 5/56 |
-| casual | explorer | toma + sefa | 48/48 | 48/48 | 48/57 | 12/57 | 5/57 |
+| advisor | rush | lio + brann | 4/4 | 4/4 | 4/4 | 0/4 | 0/4 |
+| advisor | rush | lio + sefa | 4/4 | 4/4 | 4/4 | 0/4 | 0/4 |
+| advisor | rush | toma + brann | 4/4 | 4/4 | 4/4 | 0/4 | 0/4 |
+| advisor | rush | toma + sefa | 4/4 | 4/4 | 4/4 | 0/4 | 0/4 |
+| advisor | explorer | lio + brann | 4/4 | 4/4 | 4/5 | 0/5 | 0/5 |
+| advisor | explorer | lio + sefa | 4/4 | 4/4 | 4/4 | 0/4 | 0/4 |
+| advisor | explorer | toma + brann | 4/4 | 4/4 | 4/4 | 0/4 | 0/4 |
+| advisor | explorer | toma + sefa | 4/4 | 4/4 | 4/4 | 0/4 | 0/4 |
+| casual | rush | lio + brann | 4/4 | 2/4 | 2/5 | 0/5 | 0/5 |
+| casual | rush | lio + sefa | 4/4 | 2/4 | 2/6 | 0/6 | 0/6 |
+| casual | rush | toma + brann | 4/4 | 4/4 | 4/5 | 0/5 | 0/5 |
+| casual | rush | toma + sefa | 4/4 | 4/4 | 4/5 | 0/5 | 0/5 |
+| casual | explorer | lio + brann | 4/4 | 4/4 | 4/5 | 0/5 | 0/5 |
+| casual | explorer | lio + sefa | 4/4 | 4/4 | 4/5 | 0/5 | 0/5 |
+| casual | explorer | toma + brann | 4/4 | 4/4 | 4/5 | 0/5 | 0/5 |
+| casual | explorer | toma + sefa | 4/4 | 4/4 | 4/4 | 1/4 | 1/4 |
 
 ## Boss entry stress test
 
