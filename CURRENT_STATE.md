@@ -36,7 +36,7 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 - PET-7 merged (#404): pet Lv5/Lv10 steps; [simulation](docs/validation/pets/PET7_SIM.md).
 - Hero life: every active hero has a drawn idle and a drawn victory cheer (LIFE-001/002). Details: [archive/2026-12-03](docs/handoffs/archive/2026-12-03/CURRENT_STATE-moved.md), [validation](docs/validation/hero-life-2026-11-27/README_TH.md).
 - **Pet home** ([plan](docs/design/PET_HOME_PLAN_TH.md), OD-64): H1–H5 done (room, hero art sets A–D for 11 heroes, furniture shop/grid v75, visits + guestbook, H5 live room `HomeRoom`, `PET_HOME=on` in dev); backdrops bought with gold (v76, CSS tones until art). Details: [archive/2026-12-03](docs/handoffs/archive/2026-12-03/CURRENT_STATE-moved.md). Briefs to copy to Codex: 003 furniture/icons ([§36](docs/handoffs/CODEX-ART-QUEUE-TH.md)), 004 three moods ([§37](docs/handoffs/CODEX-ART-QUEUE-TH.md)), [005](docs/handoffs/CODEX-TENT-ROOM-TH.md) five new themes.
-- **Rest tent** (owner 2026-12-03): pet home renamed “เต็นท์พัก” (UI text only); camp entrance = SVG doorway at the middle tent banner, sign “ทางเข้า”; inside may be any theme.
+- **Rest tent** (owner 2026-12-03): pet home renamed “เต็นท์พัก” (UI text only); camp entrance = SVG doorway at the middle tent banner, sign “ทางเข้า”; inside may be any theme. Door art brief [006](docs/handoffs/CODEX-TENT-DOOR-TH.md) (not sent).
 - Auto battle (OD-62): random battles + World Boss, device stop-HP/skill settings; numbers draft. [Validation](docs/validation/auto-battle/README_TH.md).
 
 - Map 5 (OD-60): complete in game (save v70, giant tuned, art #357–#371, side events #366; owner approved). [Validation](docs/validation/map5-mine/README_TH.md).
