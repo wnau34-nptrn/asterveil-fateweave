@@ -91,3 +91,7 @@
 .auto-choices button small { font-size: 10px; color: var(--muted); }
 .auto-choices button[aria-pressed="true"] { border-color: var(--gold-light); color: var(--gold-light); }
 .auto-choices button[aria-pressed="false"] small { color: #ff9a8a; }
+/* TOWER-2: give-up button in the masthead (tower battles only); the first tap arms it, the second confirms. */
+#battle-giveup { flex: 0 0 auto; min-width: 64px; max-width: 120px; height: 44px; padding: 0 10px; border-radius: 999px; background: var(--control-glass); border: 1px solid var(--hud-edge); color: var(--text); font: 600 12px/1.1 var(--font-heading); }
+#battle-giveup[hidden] { display: none; }
+#battle-giveup[data-armed="true"] { border-color: #e8836a; color: #ffd9cf; background: #4a1f1acc; }

@@ -297,3 +297,38 @@
   color: #f2e6c8; font-size: 12px; line-height: 18px; white-space: nowrap; box-shadow: inset 0 0 0 1px #d9bf8666; pointer-events: none; }
 .home-avatar .home-name.owner { background: #3a2a0ee0; color: #ffe7a8; }
 .home-avatar.remote.away { opacity: .45; filter: grayscale(.6); }
+
+/* TOWER-2 (OD-65): the tower's gate in the camp, a DOM sign until ART-WORLD-TOWER-001 is painted (T10). It stands in the
+   panning world beside the NPC row; the floor list is a sheet like the other camp pages. */
+#lobby-view .tower-gate { position: absolute; z-index: 0; pointer-events: auto; left: var(--tgx, 58%); bottom: calc(var(--ground, 0px) + 36cqh); transform: translateX(-50%);
+  display: grid; justify-items: center; gap: 2px; min-width: 96px; min-height: 64px; padding: 8px 12px; border-radius: 14px; cursor: pointer;
+  background: linear-gradient(180deg, #1d2a4bf0, #121a33f0); border: 1px solid var(--gold-light, #f2d596); color: #ffe4a5; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 6px 14px #08121f99, 0 0 12px #f2d59644; }
+#lobby-view .tower-gate[hidden] { display: none; }
+#lobby-view .tower-gate b { font-size: 13px; line-height: 1.15; }
+#lobby-view .tower-gate small { font-size: 11px; color: #edf0f4; line-height: 1.1; }
+#lobby-view .tower-gate[data-battle="true"] { border-color: #e8836a; box-shadow: 0 6px 14px #08121f99, 0 0 14px #e8836a88; }
+#lobby-view .tower-gate:focus-visible { outline: 2px solid var(--gold-light, #f2d596); outline-offset: 2px; }
+.tower-page { display: grid; gap: 10px; }
+.tower-summary { display: flex; gap: 8px; flex-wrap: wrap; }
+.tower-resume { display: grid; gap: 8px; padding: 10px; border-radius: 12px; border: 1px solid #e8836a; background: #3a1c1a66; }
+.tower-resume p { margin: 0; }
+.tower-resume button, .tower-page > button, .tower-body button { min-height: 44px; }
+.tower-team { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tower-hero { display: grid; grid-template-columns: minmax(64px, 28%) 1fr auto; gap: 8px; align-items: center; font-size: 13px; }
+.tower-hero[data-down="true"] { opacity: .6; }
+.tower-hp { height: 8px; border-radius: 4px; background: #0b1224; border: 1px solid var(--hud-edge, #44507a); overflow: hidden; }
+.tower-hp i { display: block; height: 100%; background: linear-gradient(90deg, #4fbf7a, #9be08a); }
+.tower-hero small { color: #cfd6e4; min-width: 56px; text-align: right; }
+.tower-floors { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tower-floor { display: grid; grid-template-columns: 40px 1fr; gap: 10px; padding: 10px; border-radius: 12px; border: 1px solid var(--hud-edge, #44507a); background: #121a33cc; }
+.tower-floor[data-state="next"] { border-color: var(--gold-light, #f2d596); box-shadow: 0 0 12px #f2d59644; }
+.tower-floor[data-state="locked"] { opacity: .62; }
+.tower-floor[data-kind="boss"] .tower-num { background: #7a2a2a; }
+.tower-floor[data-kind="elite"] .tower-num { background: #5a3a7a; }
+.tower-num { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #2a3a66; font: 700 16px/1 var(--font-heading); }
+.tower-body { display: grid; gap: 3px; min-width: 0; }
+.tower-body b em { margin-left: 6px; padding: 1px 6px; border-radius: 8px; background: #ffe4a526; color: #ffe4a5; font-style: normal; font-size: 11px; }
+.tower-body small { color: #cfd6e4; font-size: 12px; line-height: 1.35; }
+.tower-why { color: #ffd0a0; font-size: 12px; }
+.tower-rest { list-style: none; text-align: center; font-size: 12px; color: #9be08a; }

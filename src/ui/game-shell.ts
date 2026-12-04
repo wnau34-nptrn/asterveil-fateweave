@@ -10,6 +10,8 @@ import { clientView, type HireSlot } from '../core/command/client-view';
 import type { ReportPlace, ServerClient, ServerFailure, ServerOutcome, ServerState, WbBoard, WorldBossStatus } from '../platform/server-client';
 import { wbBook, wbEncounter, wbWeekOf } from '../core/world/world-boss';
 import type { WbBossId } from '../core/world/types';
+import { towerBook, towerEncounter, towerEntry } from '../core/world/tower';
+import { towerReasonText } from './tower-panel';
 import { attemptReasonText, claimText, worldBossStartReason, type WbRank } from './world-boss-panel';
 import { AccountPanel } from './account-panel';
 import { FeedbackPanel } from './feedback-panel';
@@ -52,6 +54,11 @@ const SAVED_BATTLE_PREFETCH_DELAY_MS = 2500;
 
 // Owns the authoritative game (lobby profile + current run) and switches between the
 // title, lobby, world and battle views. Every commit is saved before anything animates.
+// The painting each floor fights in: the map its encounter came from (docs/validation/tower/README_TH.md).
+const towerScene: Readonly<Record<string, BattleBackdrop>> = {
+  'beetle-wall': 'forest', 'crawler-pack': 'riftline', 'lake-mist': 'lake', 'rift-legion': 'riftline', 'elite-shadow-serpent': 'lake',
+  'mine-yard-patrol': 'mine', 'thorn-host': 'forest', 'isle-host': 'lake', 'mine-tunnel-patrol': 'mine', 'rift-warden': 'riftline',
+};
 export class GameShell {
   private pendingRewards: BattleRewards | undefined;
   private game: Game | undefined;
@@ -164,7 +171,7 @@ export class GameShell {
       salvage: uids => camp({ kind: 'salvage', uids: [...uids] }),
       enhance: (uid,target) => camp({ kind: 'enhance', uid, target }), lock: uid=>camp({ kind: 'lockEquipment', uid }), fuse: (uid,donors) => camp({ kind: 'fuse', uid, ...has('donors', donors ? [...donors] : undefined) }), level:(uid,target)=>camp({ kind: 'raiseItemLevel', uid, target }),
       reroll: (uid, i) => camp({ kind: 'reroll', uid, index: i }), brew: potion => camp({ kind: 'brew', potion }), claim: id => camp({ kind: 'claimQuest', questId: id }), claimBoard: (tab, id, period) => camp({ kind: 'claimBoard', tab, id, period, day: this.today() }),
-      depart: (id, hard) => this.depart(id, hard), startWorldBoss: boss => this.startWorldBoss(boss), craftBossItem: (boss, affixes, set) => camp({ kind: 'craftBossItem', boss, affixes, ...(set ? { set } : {}) }), claimWorldBoss: (id, week) => this.claimWorldBoss(id, week), worldBossStatus: () => this.refreshWorldBoss(), worldBossBoard: rank => this.refreshWorldBossBoard(rank),
+      depart: (id, hard) => this.depart(id, hard), startWorldBoss: boss => this.startWorldBoss(boss), craftBossItem: (boss, affixes, set) => camp({ kind: 'craftBossItem', boss, affixes, ...(set ? { set } : {}) }), claimWorldBoss: (id, week) => this.claimWorldBoss(id, week), worldBossStatus: () => this.refreshWorldBoss(), towerStart: floor => this.startTower(floor), towerRestart: () => this.restartTower(), towerResume: () => this.openTowerBattle(), worldBossBoard: rank => this.refreshWorldBossBoard(rank),
       hatchEgg: pet => camp({ kind: 'hatchEgg', pet }), choosePet: pet => camp({ kind: 'choosePet', ...(pet ? { pet } : {}) }),
       feedPet: (pet, bags, food) => camp({ kind: 'feedPet', pet, bags, food }), petHome: cmd => camp(cmd),
       gachaPull: count => this.gachaCommand({ kind: 'gachaPull', count, config: this.home.gacha.version }), gachaExchange: heroId => this.gachaCommand({ kind: 'gachaExchange', heroId, config: this.home.gacha.version }),
@@ -729,6 +736,74 @@ export class GameShell {
       this.profileChange({ profile: r.game.profile, event: r.events[0] as ProfileEvent }); this.refreshWorldBoss();
     });
   }
+  // ---- TOWER-2 Tower of Fate (OD-65): a floor's battle is fought in the battle view and recorded turn by turn ----
+  // The rules (`core/world/tower.ts`) own everything: each committed turn list goes to `towerBattle` (replayed, never
+  // trusted), a finished battle comes back as `towerCleared` / `towerLost`, and giving up is `towerRestart` (a loss).
+  private towerRun: { message: string } | undefined;
+  private startTower(floor: number): void {
+    const g = this.game; if (!g || g.run || this.towerRun || this.waiting) return;
+    this.exec({ kind: 'towerStart', floor }, out => {
+      if (isRejected(out)) { this.lobbyMessage = `เริ่มชั้น ${floor} ไม่ได้ · ${towerReasonText[out.rejected] ?? out.rejected}`; this.showLobby(); this.lobby.openTower(); return; }
+      if (out.events[0]?.type === 'blocked') { this.lobbyMessage = `เริ่มชั้น ${floor} ไม่ได้ · ${towerReasonText[(out.events[0] as { reason: string }).reason] ?? ''}`; this.showLobby(); this.lobby.openTower(); return; }
+      this.game = out.game; this.persist(); this.openTowerBattle();
+    });
+  }
+  private openTowerBattle(): void {
+    const g = this.game; if (!g || g.run || this.waiting) return;
+    const book = towerBook(g.profile); const map = this.maps[0]!;
+    const data = book.battle && towerEncounter(g.profile, map, this.lookup, book.floor); if (!data) return;
+    const entry = towerEntry(g.profile, data); const commands = book.battle!.commands;
+    this.towerRun ??= { message: '' }; this.music.play('ruins');
+    this.afterImages(this.battleMain(towerScene[map.tower.floors[book.floor - 1]!.encounterId] ?? 'ruins'), () => {
+      if (!this.towerRun) return;
+      this.show('battle');
+      this.battle.open({
+        kind: 'tower', auto: false, scene: towerScene[map.tower.floors[book.floor - 1]!.encounterId] ?? 'ruins', data, entry, commands,
+        commit: state => this.commitTower(state),
+        leaveLabel: outcome => outcome === 'victory' ? 'กลับหอคอย →' : 'กลับหอคอย · ตั้งหลัก →', leave: () => this.leaveTower(),
+        giveUp: () => this.giveUpTower(),
+      });
+    });
+  }
+  private commitTower(state: BattleState): boolean {
+    const run = this.towerRun; if (!run) return false;
+    this.exec({ kind: 'towerBattle', commands: state.commands }, out => {
+      if (isRejected(out)) { run.message = `ผลศึกไม่ถูกบันทึก · ${out.rejected}`; if (this.server) this.connect('current'); return; }
+      this.game = out.game; this.persist();
+      const e = out.events[0]; if (!e) return;
+      const line = partyLine(this.home, out.game.profile.party.deployed);
+      if (e.type === 'towerCleared') run.message = `ผ่านชั้น ${e.floor} · ${e.first && e.reward ? `รางวัลครั้งแรก ${sweepText(e.reward, line)}` : 'ผ่านซ้ำ ไม่มีรางวัลเพิ่ม'}${e.rest ? ' · ถึงจุดพัก เลือดทีมเต็ม' : ''}`;
+      else if (e.type === 'towerLost') run.message = `แพ้ที่ชั้น ${e.floor} · กลับไปต้นช่วงที่ชั้น ${e.back} เลือดเต็ม ไม่เสียของ`;
+    }, true, true);
+    return true;
+  }
+  private giveUpTower(): void {
+    if (this.waiting) { this.afterWait = () => this.giveUpTower(); return; }
+    this.exec({ kind: 'towerRestart' }, out => {
+      const run = this.towerRun;
+      if (!isRejected(out) && out.events[0]?.type === 'towerLost') {
+        this.game = out.game; this.persist();
+        if (run) run.message = `ยอมแพ้ที่ชั้น ${out.events[0].floor} · กลับไปต้นช่วงที่ชั้น ${out.events[0].back} เลือดเต็ม ไม่เสียของ`;
+      }
+      this.leaveTower();
+    });
+  }
+  // From the sheet: start the segment over (no battle open), or give an open battle up (a loss).
+  private restartTower(): void {
+    const g = this.game; if (!g || g.run || this.towerRun || this.waiting) return;
+    this.exec({ kind: 'towerRestart' }, out => {
+      const e = isRejected(out) ? undefined : out.events[0];
+      if (!isRejected(out) && (e?.type === 'towerRestarted' || e?.type === 'towerLost')) { this.game = out.game; this.persist(); this.lobbyMessage = e.type === 'towerLost' ? `ยอมแพ้ที่ชั้น ${e.floor} · กลับไปต้นช่วงที่ชั้น ${e.back} เลือดเต็ม` : `เริ่มช่วงใหม่ที่ชั้น ${e.floor} · เลือดเต็ม`; }
+      else this.lobbyMessage = 'เริ่มช่วงใหม่ไม่ได้ตอนนี้';
+      this.showLobby(); this.lobby.openTower();
+    });
+  }
+  private leaveTower(): void {
+    if (this.waiting) { this.afterWait = () => this.leaveTower(); return; }
+    const run = this.towerRun; this.towerRun = undefined;
+    this.lobbyMessage = run?.message ?? ''; this.lobbyCheer = ''; this.locked = false;
+    this.music.play('camp'); this.showLobby(); this.lobby.openTower();
+  }
   // PET-HOME H4: a friend's pet home, opened from the friend list (mutual friends only; the server checks). It opens over
   // the camp; anywhere else the camp shows why it did not.
   private async visitHome(ref: string, handle: string): Promise<void> {
@@ -750,6 +825,7 @@ export class GameShell {
     this.drawLobby();
     this.syncHireBoard();
     // Arriving in the camp opens on the fire; later redraws keep where the player panned to.
+    if (this.game?.profile.tower?.battle && !this.towerRun && !this.waiting) { setTimeout(() => this.openTowerBattle(), 0); }
     if (entering) { revealHud(this.views.lobby); this.lobby.centreScene(); const w = worldImages(this.game!.profile.party.deployed, this.map.id); prefetchImagesIdle([...w.main, ...w.extra]); }
   }
   private drawLobby(): void {

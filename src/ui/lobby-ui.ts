@@ -37,6 +37,7 @@ import { weekOf } from '../core/world/board';
 import { trioLive } from '../core/world/world-boss';
 import { worldBossBanner, worldBossPage, type WbCraft, type WbRank, type WbTab } from './world-boss-panel';
 import { petPage, petBlessingText } from './pet-panel';
+import { towerPage, towerGateLabel } from './tower-panel';
 import { petSprite, PET_EGG_URL } from './pet-art';
 import { PetHome, type GuestbookPort, type HomeCommand, type HomeVisit } from './pet-home';
 import { gachaBannerUrl, gachaPage, gachaTicketUrl, type GachaState, type GachaView } from './gacha-panel';
@@ -52,6 +53,8 @@ export interface LobbyHost { archive(id: string, archived: boolean): void; autoT
   equip(id: string, uid: number): void; unequip(id: string, slot: GearSlot): void; salvage(uids: number[]): void; guide(id: string, skip: boolean): void;
   // World Boss leaderboard (owner 2026-11-28): asks the server for the rank tab's board; the answer comes back in `LobbyView.wbBoard`.
   worldBossBoard?(rank: WbRank): void;
+  // TOWER-2 (OD-65): begin the climb's next floor; back to the segment's first floor; open the battle in progress.
+  towerStart(floor: number): void; towerRestart(): void; towerResume(): void;
   // PET-3: hatch a choice egg into a kind; choose the pet for the next expedition (no kind = none).
   hatchEgg(kind: PetKind): void; choosePet(kind?: PetKind): void; feedPet(kind: PetKind, bags: number, food: PetFood): void;
   // PET-HOME H3 (save v75): furniture shop/layout, the home hero and resting pets.
@@ -61,7 +64,7 @@ export interface LobbyHost { archive(id: string, archived: boolean): void; autoT
 // `board`: the hiring board from the seed-free client view (`core/command/client-view.ts`), never worked out here.
 // `day` (P05-05): the device's calendar day, for the sweep supplies and the day's sweeps.
 export interface LobbyView { profile: Profile; board: readonly HireSlot[]; message: string; saved: boolean; day: number; cheer?: string; npcCheer?: NpcId; worldBoss?: WorldBossStatus | null; wbBoard?: { rank: WbRank; board: WbBoard | null }; online?: boolean }
-type Sheet = 'team' | 'hire' | 'tree' | 'gear' | 'forge' | 'brew' | 'hunt' | 'maps' | 'board' | 'wboss' | 'gacha' | 'pets';
+type Sheet = 'team' | 'hire' | 'tree' | 'gear' | 'forge' | 'brew' | 'hunt' | 'maps' | 'board' | 'wboss' | 'gacha' | 'pets' | 'tower';
 // Each camp NPC stands at a fixed spot along the back of the camp (x %, left half faces right) and runs one service.
 // `px`: the spot on portrait phones, where the camp is wider than the screen (3×) and pans sideways: the staff
 // stand in the side areas and the team stays around the fire in the middle.
@@ -283,6 +286,10 @@ export class LobbyUI {
           this.root.querySelector('#wb-fight-guide')?.scrollIntoView({ block: 'nearest' });
           break;
         }
+        case 'tower': this.forgeStorageReturn = false; this.huntUI.cancel(); this.preview = undefined; this.confirmDismiss = false; this.sheet = 'tower'; this.draw(); this.focus('#lobby-sheet-title'); break;
+        case 'tower-start': this.host.towerStart(Number(b.dataset.floor)); break;
+        case 'tower-restart': this.host.towerRestart(); break;
+        case 'tower-resume': this.host.towerResume(); break;
         case 'wb-start': this.host.startWorldBoss(this.trioWeek() ? this.wbPick : undefined); break;
         case 'wb-claim': this.host.claimWorldBoss(b.dataset.id!, Number(b.dataset.week)); this.focus('#wb-tab-rewards'); break;
         case 'wb-craft': this.wbCraft = this.wbCraft?.boss === b.dataset.boss ? undefined : { boss: b.dataset.boss as WbBossId, affixes: [] }; this.draw(); this.focus(this.wbCraft ? '#wb-craft-sheet' : `#wb-craft-${b.dataset.boss}`); break;
@@ -407,7 +414,7 @@ export class LobbyUI {
   // The scene and the NPC tap targets pan together (portrait phones); the HUD stays put above them.
   private build(): void {
     this.root.innerHTML = `<div class="lobby-shell"><div class="lobby-backdrop" aria-hidden="true" style="background-image:url(${lobbyArt('lobby_bg')})"></div><div class="lobby-pan"><div class="lobby-world"><button id="pet-den" data-lobby="pets" class="pet-door no-pet" aria-label="ทางเข้าห้องในเต็นท์">${PET_DOOR_FRAME}<span class="door-sign" aria-hidden="true" style="background-image:url(${PET_DOOR_SIGN_URL})"><b>ทางเข้า</b></span><span class="door-pet" aria-hidden="true"></span></button><div class="lobby-scene-host"></div>
-      <div class="lobby-npcs">${NPC_IDS.map(id => `<button id="npc-${id}" data-lobby="npc" data-npc="${id}" class="npc-hit" style="--nx:${npcSpots[id].x}%;--npx:${npcSpots[id].px}%" aria-label="${npcText[id].name} ${npcText[id].role}"></button>`).join('')}</div></div></div><div class="lobby-hud"></div></div>`;
+      <div class="lobby-npcs">${NPC_IDS.map(id => `<button id="npc-${id}" data-lobby="npc" data-npc="${id}" class="npc-hit" style="--nx:${npcSpots[id].x}%;--npx:${npcSpots[id].px}%" aria-label="${npcText[id].name} ${npcText[id].role}"></button>`).join('')}<button id="tower-gate" data-lobby="tower" class="tower-gate" hidden aria-label="หอคอยแห่งชะตา"><span class="tower-gate-art" aria-hidden="true"></span><b>หอคอยแห่งชะตา</b><small></small></button></div></div></div><div class="lobby-hud"></div></div>`;
     const pan = this.root.querySelector<HTMLElement>('.lobby-pan')!; const shell = this.root.querySelector<HTMLElement>('.lobby-shell')!;
     const edges = () => { const max = pan.scrollWidth - pan.clientWidth; shell.classList.toggle('pan-start', pan.scrollLeft <= 4); shell.classList.toggle('pan-end', pan.scrollLeft >= max - 4); };
     // The camp painting is drawn on a screen-sized backdrop that follows the pan, not on the 3-screen-wide world:
@@ -459,7 +466,7 @@ export class LobbyUI {
     this.forgeOrigin=undefined;const resume=was==='forge'&&this.forgeReturn;this.forgeReturn=undefined;const leaving=this.sheet?undefined:this.leavingSheet();this.draw();leaving?.();
     if(resume&&this.characters.resumeFromForge())return;
     if(origin){const content=this.root.querySelector('.lobby-content');if(content)content.scrollTop=origin.scroll;(this.root.querySelector<HTMLElement>(`#${origin.focus}`)??this.root.querySelector<HTMLElement>('#lobby-sheet-title'))?.focus({preventScroll:true});}
-    else if(was)this.focus(was==='board'?'#lobby-board':was==='maps'?'#lobby-maps':was==='gacha'?'#lobby-gacha':was==='wboss'?'#lobby-wboss':`#lobby-tab-${was}`);
+    else if(was)this.focus(was==='board'?'#lobby-board':was==='maps'?'#lobby-maps':was==='gacha'?'#lobby-gacha':was==='wboss'?'#lobby-wboss':was==='tower'?'#tower-gate':`#lobby-tab-${was}`);
   }
   render(view: LobbyView): void {
     const cheer = view.npcCheer && view !== this.view ? view.npcCheer : undefined;
@@ -548,7 +555,7 @@ export class LobbyUI {
     const scene = this.scene(p);
     // A ready side quest puts a "!" over its NPC.
     for (const q of this.map.sideQuests) this.root.querySelector(`#npc-${q.npc}`)?.classList.toggle('quest-ready', !claimReason(p, this.map, q.id));
-    this.drawDen(p); if (this.home.open) this.home.update(p);
+    this.drawDen(p); this.drawTower(p); if (this.home.open) this.home.update(p);
     if (scene !== this.sceneDrawn) { this.root.querySelector('.lobby-scene-host')!.innerHTML = scene; this.sceneDrawn = scene; }
     const menu = (id: Exclude<Sheet,'tree'>, glyph: Parameters<typeof icon>[0], label: string, shown: string, badge = this.locked(id) ? '🔒' : shown) =>
       `<button id="lobby-tab-${id}" data-lobby="tab" data-tab="${id}" class="lobby-menu-button${this.sheet === id || id === 'team' && this.sheet === 'tree' ? ' active' : ''}" aria-expanded="${this.sheet === id || id === 'team' && this.sheet === 'tree'}" aria-controls="lobby-sheet">${icon(glyph)}<span>${label}</span>${badge ? `<small>${badge}</small>` : ''}</button>`;
@@ -564,9 +571,9 @@ export class LobbyUI {
       ${last ? `<p class="lobby-result glass-capsule ${toast}" data-outcome="${last.outcome}" role="status">${icon(last.outcome === 'wiped' ? 'danger' : last.outcome === 'complete' ? 'star' : 'camp')}<span><b>${outcomeText[last.outcome]}</b> · เดิน ${last.steps} ก้าว ชนะ ${last.wins} ศึก · ได้แร่ดาว ${last.ore}${last.gold ? ` เหรียญทอง ${last.gold}` : ''}${last.shard ? ` เศษกลาง ${last.shard}` : ''}${last.outcome === 'wiped' ? ' (เก็บได้ครึ่งเดียว)' : ''}${last.items ? ` · อุปกรณ์ ${last.items} ชิ้น` : ''}${last.salvaged ? ` (คลังเต็ม แยกชิ้นอัตโนมัติ ${last.salvaged})` : ''}${this.campLines(p)}</span></p>`
         : this.view!.message ? `<p class="lobby-result glass-capsule ${toast}" role="status"><span>${this.view!.message}</span></p>` : ''}
       ${this.sheet ? `<section id="lobby-sheet" class="lobby-sheet" role="dialog" aria-modal="false" aria-labelledby="lobby-sheet-title">
-        <div class="lobby-sheet-head">${this.sheet==='forge'&&forgeBody&&this.forgeUI.taskNavigation?`<button id="forge-open-tasks" data-forge="tasks" class="round-glass" aria-label="เลือกงานโรงตีเหล็ก">${icon('left')}</button>`:''}${this.sheet === 'tree' || this.sheet === 'gear' ? `<button id="lobby-sub-back" data-lobby="sub-back" class="round-glass" aria-label="${this.forgeStorageReturn?'กลับไปสร้างอาวุธ':'กลับไปจัดทีม'}">${icon('left')}</button>` : ''}<h2 id="lobby-sheet-title" tabindex="-1">${this.sheet === 'team' ? `${icon('flag')} จัดทีม <small>ถือครอง ${p.company.length}/${this.catalogSize(p)}</small>` : this.sheet === 'tree' ? `${icon('starFilled')} ผังสกิล` : this.sheet === 'gear' ? `${icon('gearBody')} อุปกรณ์ <small>คลัง ${p.items.length}/${storageCap(p,this.map)}</small>` : this.sheet === 'forge' ? `${icon('forge')} ${this.forgeUI.heading}` : this.sheet === 'hunt'?`${icon('goal')} แผนฟาร์ม`:this.sheet === 'brew' ? `${icon('brew')} นักปรุงยา` : this.sheet === 'maps' ? `${icon('map')} เลือกแผนที่` : this.sheet === 'board' ? `${icon('flag')} กระดานเควสต์ <small>รับได้ ${this.readyAll(p)}</small>` : this.sheet === 'wboss' ? `${icon('flag')} บอสโลก` : this.sheet === 'gacha' ? `${icon('reroll')} ทอชะตา` : this.sheet === 'pets' ? `${icon('star')} เต็นท์พัก` : `${icon('gold')} ป้ายจ้างทหารรับจ้าง`}</h2>
+        <div class="lobby-sheet-head">${this.sheet==='forge'&&forgeBody&&this.forgeUI.taskNavigation?`<button id="forge-open-tasks" data-forge="tasks" class="round-glass" aria-label="เลือกงานโรงตีเหล็ก">${icon('left')}</button>`:''}${this.sheet === 'tree' || this.sheet === 'gear' ? `<button id="lobby-sub-back" data-lobby="sub-back" class="round-glass" aria-label="${this.forgeStorageReturn?'กลับไปสร้างอาวุธ':'กลับไปจัดทีม'}">${icon('left')}</button>` : ''}<h2 id="lobby-sheet-title" tabindex="-1">${this.sheet === 'team' ? `${icon('flag')} จัดทีม <small>ถือครอง ${p.company.length}/${this.catalogSize(p)}</small>` : this.sheet === 'tree' ? `${icon('starFilled')} ผังสกิล` : this.sheet === 'gear' ? `${icon('gearBody')} อุปกรณ์ <small>คลัง ${p.items.length}/${storageCap(p,this.map)}</small>` : this.sheet === 'forge' ? `${icon('forge')} ${this.forgeUI.heading}` : this.sheet === 'hunt'?`${icon('goal')} แผนฟาร์ม`:this.sheet === 'brew' ? `${icon('brew')} นักปรุงยา` : this.sheet === 'maps' ? `${icon('map')} เลือกแผนที่` : this.sheet === 'board' ? `${icon('flag')} กระดานเควสต์ <small>รับได้ ${this.readyAll(p)}</small>` : this.sheet === 'wboss' ? `${icon('flag')} บอสโลก` : this.sheet === 'gacha' ? `${icon('reroll')} ทอชะตา` : this.sheet === 'pets' ? `${icon('star')} เต็นท์พัก` : this.sheet === 'tower' ? `${icon('flag')} หอคอยแห่งชะตา` : `${icon('gold')} ป้ายจ้างทหารรับจ้าง`}</h2>
           <button data-lobby="close" class="round-glass" aria-label="ปิด">${icon('close')}</button></div>
-        <div class="lobby-content">${this.sheet==='forge'||this.sheet==='board'||this.sheet==='wboss'||this.sheet==='gacha'||this.sheet==='team'?'':this.sheet==='hire'&&!this.market&&this.preview===undefined?this.npcFold(p, 'hire'):this.sheet==='gear'?`<details class="storage-keeper"><summary>มิมี่ · งานผู้ดูแลคลัง</summary>${this.npcLine(this.sheet)}</details>`:this.npcFold(p, this.sheet as Sheet | null)}${this.locked(this.sheet) ? this.lockedPanel(this.locked(this.sheet)!) : this.sheet==='hunt'?this.huntUI.render(p,this.map,this.open('bossCharm')):this.sheet === 'team' ? this.team(p) : this.sheet === 'gear' && this.picked ? this.gear(p, this.picked) : this.sheet === 'forge' ? forgeBody : this.sheet === 'brew' ? this.brewing(p) : this.sheet === 'maps' ? this.mapList(p) : this.sheet === 'board' ? this.questBoard(p) : this.sheet === 'gacha' ? gachaPage(p, this.maps, this.map, this.gachaState) : this.sheet === 'pets' ? petPage(p, this.maps, this.map) : this.sheet === 'wboss' ? worldBossPage(p, this.maps, this.view!.day, this.view!.worldBoss, !!this.view!.online, { tab: this.wbTab, pick: this.wbPick, rank: this.wbRank, ...(this.rankBoard() !== undefined ? { board: this.rankBoard() } : {}), ...(this.wbCraft ? { craft: this.wbCraft } : {}) }) : this.board(p)}</div>${this.sheet==='team'&&!this.locked('team')?this.presetSaveBar(p):''}</section>` : ''}
+        <div class="lobby-content">${this.sheet==='forge'||this.sheet==='board'||this.sheet==='wboss'||this.sheet==='gacha'||this.sheet==='tower'||this.sheet==='team'?'':this.sheet==='hire'&&!this.market&&this.preview===undefined?this.npcFold(p, 'hire'):this.sheet==='gear'?`<details class="storage-keeper"><summary>มิมี่ · งานผู้ดูแลคลัง</summary>${this.npcLine(this.sheet)}</details>`:this.npcFold(p, this.sheet as Sheet | null)}${this.locked(this.sheet) ? this.lockedPanel(this.locked(this.sheet)!) : this.sheet==='hunt'?this.huntUI.render(p,this.map,this.open('bossCharm')):this.sheet === 'team' ? this.team(p) : this.sheet === 'gear' && this.picked ? this.gear(p, this.picked) : this.sheet === 'forge' ? forgeBody : this.sheet === 'brew' ? this.brewing(p) : this.sheet === 'maps' ? this.mapList(p) : this.sheet === 'board' ? this.questBoard(p) : this.sheet === 'gacha' ? gachaPage(p, this.maps, this.map, this.gachaState) : this.sheet === 'pets' ? petPage(p, this.maps, this.map) : this.sheet === 'tower' ? towerPage(p, this.maps, this.lookup) : this.sheet === 'wboss' ? worldBossPage(p, this.maps, this.view!.day, this.view!.worldBoss, !!this.view!.online, { tab: this.wbTab, pick: this.wbPick, rank: this.wbRank, ...(this.rankBoard() !== undefined ? { board: this.rankBoard() } : {}), ...(this.wbCraft ? { craft: this.wbCraft } : {}) }) : this.board(p)}</div>${this.sheet==='team'&&!this.locked('team')?this.presetSaveBar(p):''}</section>` : ''}
       ${this.hatchOverlay()}
       <footer class="lobby-bottom">
         ${this.guideCard(p)}
@@ -792,6 +799,17 @@ export class LobbyUI {
   }
   // The pet room doorway: the chosen pet waits at the threshold; a badge on the sign counts the eggs waiting to hatch
   // (the nest itself is inside the room). Unlocked after map 4.
+  // TOWER-2: the game shell opens the tower sheet after a floor's battle (and for a climb in progress).
+  openTower(): void { if (!this.open('tower')) return; this.sheet = 'tower'; this.draw(); this.focus('#lobby-sheet-title'); }
+  // TOWER-2: the tower's gate in the camp (a DOM sign until ART-WORLD-TOWER-001 is painted); open after map 4's first clear.
+  private drawTower(p: Profile): void {
+    const gate = this.root.querySelector<HTMLElement>('#tower-gate'); if (!gate) return;
+    const open = this.open('tower'); gate.hidden = !open; if (!open) return;
+    const label = towerGateLabel(p, this.maps); const small = gate.querySelector('small')!;
+    if (small.textContent !== label) small.textContent = label;
+    gate.dataset.battle = String(!!p.tower?.battle);
+    gate.setAttribute('aria-label', `หอคอยแห่งชะตา · ${label}`);
+  }
   private drawDen(p: Profile): void {
     const den = this.root.querySelector<HTMLElement>('#pet-den'); if (!den) return;
     const open = this.open('pets'); den.hidden = !open; if (!open) return;
@@ -808,7 +826,7 @@ export class LobbyUI {
   // Lobby systems by chapter (A3). A locked sheet still opens, showing which map opens it.
   private open(feature: LobbyFeature): boolean { const p = this.view?.profile; return !p || featureOpen(p, this.maps, feature); }
   private locked(sheet: Sheet | null): LobbyFeature | undefined {
-    const feature: Partial<Record<Sheet, LobbyFeature>> = { team: 'team', hire: 'hire', gear: 'gear', forge: 'forge', brew: 'brew', hunt: 'hunt', tree: 'tree', board: 'quests', wboss: 'worldBoss', gacha: 'gacha', pets: 'pets' };
+    const feature: Partial<Record<Sheet, LobbyFeature>> = { team: 'team', hire: 'hire', gear: 'gear', forge: 'forge', brew: 'brew', hunt: 'hunt', tree: 'tree', board: 'quests', wboss: 'worldBoss', gacha: 'gacha', pets: 'pets', tower: 'tower' };
     const f = sheet ? feature[sheet] : undefined; return f && !this.open(f) ? f : undefined;
   }
   private lockedPanel(feature: LobbyFeature): string {
