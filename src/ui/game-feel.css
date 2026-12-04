@@ -491,7 +491,8 @@ html, body { background: #0a1422; }
 #lobby-view .lobby-pan { position: absolute; inset: 0; overflow: hidden; scrollbar-width: none; }
 #lobby-view .lobby-pan::-webkit-scrollbar { display: none; }
 #lobby-view .lobby-world { position: relative; height: 100%; width: calc(100% * var(--pan, 1)); }
-#lobby-view .lobby-scene-host { z-index: 0; }
+/* The scene is decoration only: taps go through it to the tent door behind the team. */
+#lobby-view .lobby-scene-host { z-index: 0; pointer-events: none; }
 #lobby-view .lobby-npcs { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 /* The team stays inside the middle screen-width of the camp whatever the pan width. */
 #lobby-view .lobby-unit { left: calc(50% + (var(--ux) - 50%) / var(--pan, 1)); }
