@@ -1,11 +1,11 @@
-# Current state — updated 2026-12-04 (tower design OD-65; save v76)
+# Current state — updated 2026-12-04 (TOWER-1 rules; save v77)
 
 Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` and `docs/handoffs/archive/`.
 
 ## Game
 
 - Working branch `feature/fateweave-initial-prototype` (not `main`); Pages https://wnau34-nptrn.github.io/asterveil-fateweave/ via `pages.yml` (runs the Chromium suite before deploy).
-- Save **v76** (pet home backdrop; v75 pet home furniture/layout; v74 daily hiring board; v73 PET-7 pet assist tiers; v72 PET-4 pet assist in battle; v71 PET-1 pet book + run pet; v70–69 mine progress; v68 map 4 tide/notes/journal and camp cap). Phaser/TypeScript/Vite, 1–5 field units, camp Lv/EXP, reserve 3→4→5, carry≤10, fatigue, presets. 15 classes×1 active character; thiran/wila parked. P09 server authority + ledger (`?server=off` for local).
+- Save **v77** (TOWER-1 tower book `tower`; v76 pet home backdrop; v75 pet home furniture/layout; v74 daily hiring board; v73 PET-7 pet assist tiers; v72 PET-4 pet assist in battle; v71 PET-1 pet book + run pet; v70–69 mine progress; v68 map 4 tide/notes/journal and camp cap). Phaser/TypeScript/Vite, 1–5 field units, camp Lv/EXP, reserve 3→4→5, carry≤10, fatigue, presets. 15 classes×1 active character; thiran/wila parked. P09 server authority + ledger (`?server=off` for local).
 - Hiring 40 gold. Board resets at 06:00. Daily rerolls 15/30 gold. Returns preserve the board.
 - Shared painted item art. Battle pets occupy a vacant allied slot.
 - SFX: PR #413 plays CC0 clips for every cue (intakes 001/002; synth only as fallback). Owner approved 2026-12-02 “ฟังแล้วโอเค merge ได้เลย”; merged 367c5049 and live on Pages.
@@ -32,7 +32,7 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 ## Open items
 
 - Pets (OD-63/64), hero life, pet home/rest tent and forge batch UX: done; notes moved to [archive/2026-12-04](docs/handoffs/archive/2026-12-04/CURRENT_STATE-moved.md).
-- **Tower of Fate (OD-65, 2026-12-04 “ตามที่คุณแนะนำทั้งหมด”)**: design only, not in game. [Plan](docs/design/TOWER_PLAN_TH.md): 30 floors unlocked by maps 4/6/8, fixed foes, first-clear rewards, no reset/fatigue/potions/auto, ledger `tower:main:<floor>`; next TOWER-1.
+- **Tower of Fate (OD-65, 2026-12-04 “ตามที่คุณแนะนำทั้งหมด”)**: TOWER-1 done — rules `core/world/tower.ts`, floors 1–10 `content/world/tower.ts` (draft numbers), save v77, commands `towerStart`/`towerBattle`/`towerRestart`, ledger `tower:main:<floor>`; no screen yet. [Plan](docs/design/TOWER_PLAN_TH.md) · [validation + sim](docs/validation/tower/README_TH.md). Next TOWER-2 (screens).
 - Auto battle (OD-62): random battles + World Boss, device stop-HP/skill settings; numbers draft. [Validation](docs/validation/auto-battle/README_TH.md).
 
 - Map 5 (OD-60): complete in game (save v70, giant tuned, art #357–#371, side events #366; owner approved). [Validation](docs/validation/map5-mine/README_TH.md).
@@ -43,4 +43,4 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 
 ## Opening prompt for next chat
 
-Claude (Opus): ทำ TOWER-1 ของหอคอยแห่งชะตาตาม OD-65 และ `docs/design/TOWER_PLAN_TH.md` — อ่าน CLAUDE.md, CURRENT_STATE.md, แผนหอคอย และ skill fateweave-rules-and-sim ก่อน; สร้างกฎหอใน `src/core/world` + เนื้อหาชั้น 1–10 ใน `src/content/world` (ปลดล็อกเมื่อผ่านแผนที่ 4, ชั้นละ 1 การต่อสู้ ศัตรูตายตัวจากแผนที่ 1–5, ชั้น 5 อีลิท ชั้น 10 บอสกลไกเตือน, เลือดติดตัวทีละช่วง 5 ชั้น เปลี่ยนตัวระหว่างชั้นได้, ไม่มีความเหนื่อย/ยา/ออโต้, แพ้กลับต้นช่วง, รางวัลครั้งแรกผ่าน ledger `tower:main:<ชั้น>`), เซฟเวอร์ชันใหม่, เทสต์ replay/รับซ้ำไม่ได้, และ `npm run sim` ว่ามีทางชนะด้วยตัวจากเนื้อเรื่อง; หน้าจอยังไม่ต้องทำ (TOWER-2) เปิด PR เข้า `feature/fateweave-initial-prototype` แล้ว merge เมื่อผ่าน
+Claude (Sonnet, the strong model lays structure if a new UI architecture is needed): ทำ TOWER-2 หน้าจอหอคอยแห่งชะตาตาม OD-65 และ `docs/design/TOWER_PLAN_TH.md` — อ่าน CLAUDE.md, CURRENT_STATE.md, `docs/context/UI_INPUT_RULES.md`, หัวข้อ Tower of Fate ใน `docs/design/SYSTEMS_REFERENCE.md` และ `docs/validation/tower/README_TH.md` ก่อน; กฎ/เซฟเสร็จแล้ว (TOWER-1, เซฟ v77) ห้ามแก้กฎ — ทำจุดกดเข้าในฉากค่าย (ระหว่างรอภาพใช้ปุ่ม/ป้าย DOM), หน้ารายการชั้น 1–10 (ชั้นที่ผ่าน/ชั้นถัดไป/ล็อก, รางวัลครั้งแรก, เลือดติดตัวรายคน, ปุ่มเริ่มชั้น/เริ่มช่วงใหม่), การต่อสู้ในหอใช้ฉากรบเดิมผ่านคำสั่ง `towerStart`/`towerBattle`/`towerRestart` (ไม่มีปุ่ม AUTO, ปุ่มยอมแพ้ = แพ้), ผลชนะ/แพ้; ที่ 390px, เทสต์ Playwright + ภาพ 390px ให้เจ้าของ; เปิด PR เข้า `feature/fateweave-initial-prototype` แล้ว merge เมื่อผ่าน

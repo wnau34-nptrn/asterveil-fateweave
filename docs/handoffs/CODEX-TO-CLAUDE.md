@@ -4,6 +4,14 @@
 - สาเหตุ: `#pet-den` อยู่ในชั้น `.lobby-npcs` (z 1) เหนือชั้นฉากที่มีทีม (z 0) แก้: ย้ายประตูไปก่อน `.lobby-scene-host` ใน `.lobby-world` และให้ฉาก `pointer-events: none` ประตูจึงอยู่หลังทีมและยังแตะเปิดห้องได้
 - ตรวจ: typecheck, lint, Playwright pet-home/pets-camp-map/pet-home-visit/pet-feed/camp-poses/world/quest-board/camp-trip-panel/map-team-tabs ผ่าน; ภาพก่อน/หลัง 390/430 (ทีม 5 คน) ดูแล้ว; ยังไม่ได้ตรวจบน iPhone จริง
 
+## 2026-12-04 — TOWER-1 หอคอยแห่งชะตา: กฎ + ชั้น 1–10 + sim (Claude · `claude/tower-1-1204`)
+
+- งานตาม OD-65 ([แผน](../design/TOWER_PLAN_TH.md)): กฎ `core/world/tower.ts`, เนื้อหา `content/world/tower.ts` (ศัตรูแผนที่ 1–5 ตายตัว ชั้น 5 อีลิท ชั้น 10 บอสผู้คุมรอยแยก), เปิดเมื่อผ่านแผนที่ 4 (`unlocks.tower`)
+- เลือดติดตัวทีละ 5 ชั้น เปลี่ยนตัวระหว่างชั้น ไม่มีความเหนื่อย/ยา/ออโต้, ระหว่างสู้ค่ายล็อก (`inTower`), แพ้/ยอมแพ้กลับต้นช่วง, รางวัลครั้งแรกเท่านั้น ledger `tower:main:<ชั้น>` (kind `tower`)
+- เซฟ v77 (`Profile.tower`, replay การต่อสู้ค้างตอนโหลด); คำสั่ง `towerStart`/`towerBattle`/`towerRestart`; ปรับเทสต์ที่ตรึง v76 เป็น v77
+- เทสต์: typecheck, lint, vitest ทั้งชุด, `tests/tower.test.ts` ใหม่ 10 ข้อ, `tests/tower-sim.test.ts` (เพิ่มใน `npm run sim`) — ผล: โค้ชผ่านชั้น 10 7/8 ที่ Lv13, 8/8 ที่ Lv16 ([validation](../validation/tower/README_TH.md))
+- ตัวเลขทั้งหมดเป็นร่าง; ไม่มีหน้าจอ (TOWER-2 ถัดไป)
+
 ## 2026-12-04 — ออกแบบหอคอยแห่งชะตา OD-65 (Claude · `claude/tower-design-1204`)
 
 - เจ้าของ: “ขึ้น Session ใหม่ ระบบหอคอย ยังไม่ต้องแก้เกมคุยกันก่อน” แล้วตอบข้อเสนอ T1–T10 ว่า “ตามที่คุณแนะนำทั้งหมด”
