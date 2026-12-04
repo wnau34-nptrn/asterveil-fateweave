@@ -5,6 +5,14 @@
 - เทสต์: typecheck, lint, vitest ทั้งชุด (+ `tests/personal-branches.test.ts` 39 เทสต์, อัปเดต tree-points/talents), tree sim — บิลด์ประจำตัวชนะ 10/10 ทุกตัว ผลของ p1–p3 อยู่ที่ −1.1 ถึง +2.3 จุด HP ([validation](../validation/personal-branches/README_TH.md))
 - ค้าง: ภาพหน้าผังสกิล 390px และการลองเล่นจริงยังไม่ได้ทำ; ตัวเลขทั้งหมดเป็นร่าง
 
+## 2026-12-04 — TOWER-1 หอคอยแห่งชะตา: กฎ + ชั้น 1–10 + sim (Claude · `claude/tower-1-1204`)
+
+- งานตาม OD-65 ([แผน](../design/TOWER_PLAN_TH.md)): กฎ `core/world/tower.ts`, เนื้อหา `content/world/tower.ts` (ศัตรูแผนที่ 1–5 ตายตัว ชั้น 5 อีลิท ชั้น 10 บอสผู้คุมรอยแยก), เปิดเมื่อผ่านแผนที่ 4 (`unlocks.tower`)
+- เลือดติดตัวทีละ 5 ชั้น เปลี่ยนตัวระหว่างชั้น ไม่มีความเหนื่อย/ยา/ออโต้, ระหว่างสู้ค่ายล็อก (`inTower`), แพ้/ยอมแพ้กลับต้นช่วง, รางวัลครั้งแรกเท่านั้น ledger `tower:main:<ชั้น>` (kind `tower`)
+- เซฟ v77 (`Profile.tower`, replay การต่อสู้ค้างตอนโหลด); คำสั่ง `towerStart`/`towerBattle`/`towerRestart`; ปรับเทสต์ที่ตรึง v76 เป็น v77
+- เทสต์: typecheck, lint, vitest ทั้งชุด, `tests/tower.test.ts` ใหม่ 10 ข้อ, `tests/tower-sim.test.ts` (เพิ่มใน `npm run sim`) — ผล: โค้ชผ่านชั้น 10 7/8 ที่ Lv13, 8/8 ที่ Lv16 ([validation](../validation/tower/README_TH.md))
+- ตัวเลขทั้งหมดเป็นร่าง; ไม่มีหน้าจอ (TOWER-2 ถัดไป)
+
 ## 2026-12-04 — ออกแบบหอคอยแห่งชะตา OD-65 (Claude · `claude/tower-design-1204`)
 
 - เจ้าของ: “ขึ้น Session ใหม่ ระบบหอคอย ยังไม่ต้องแก้เกมคุยกันก่อน” แล้วตอบข้อเสนอ T1–T10 ว่า “ตามที่คุณแนะนำทั้งหมด”

@@ -21,6 +21,8 @@ import { TOME_LINES, TOME_SIZES, type BoardBook, type BoardSet, type SweepBook, 
 import type { EventChoice, GearSlot, GearStat, Item, MapEventDefinition, MemberProgress, Potions, Talents } from '../world/types';
 import { GEAR_SLOTS, POTION_IDS, SHOP_ITEMS, type ShopItemId, type FurnitureId, type HomePiece, type HomeState } from '../world/types';
 import { placeReason } from '../world/home';
+import { MAX_TOWER_COMMANDS, segmentStart, towerEncounter, towerEntry, towerState } from '../world/tower';
+import type { TowerBook } from '../world/types';
 
 export interface StoragePort { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem?(key: string): void }
 export const expeditionKey = 'asterveil.fateweave.expedition.v1';
@@ -190,7 +192,9 @@ const REWORKED_V55: readonly ActionId[] = ['disengage', 'track', 'aegis', 'dispe
 // count, the hero walking in it and the pets resting in the nest). Optional: a v74 save loads with the starter room.
 // v76: the pet home may carry `backdrops` (bought room backdrops, receipt `home:buy:<serial>`) and `backdrop` (the one in use,
 // bought); optional, so a v75 save loads with the default.
-export const SAVE_VERSION = 76;
+// v77 (TOWER-1, OD-65): the profile may carry the Tower of Fate book `tower` (best floor cleared, next floor, carried HP
+// in the segment, the floor battle in progress, replayed on load). Optional, so a v76 save loads as never entered.
+export const SAVE_VERSION = 77;
 // Trees refunded by older migrations were legal under star points (at most ★5 = 4 extra).
 const LEGACY_STAR_POINTS = 4;
 const REWORKED_V58: readonly ActionId[] = ['evade'];
@@ -466,6 +470,43 @@ function petsOf(v: unknown, map: MapDefinition, cleared: readonly string[]): Pet
   if (g.chosen !== undefined && !owned.some(p => p.kind === g.chosen)) bad();
   const from = idList(g.from, r.firstClearEggs.filter(id => cleared.includes(id)));
   return { eggs: g.eggs as number, shards: g.shards as number, owned, ...(g.chosen !== undefined ? { chosen: g.chosen as PetKind } : {}), from };
+}
+// TOWER-1 (v77): `best` within the floors that exist; `floor` inside the segment after `best` (back at its first floor
+// after a loss, or the floor after `best`); carried HP only away from a segment's first floor, for company members (a
+// member dismissed since is dropped); a battle only on a floor that exists, with at most MAX_TOWER_COMMANDS turns.
+function towerOf(v: unknown, map: MapDefinition, company: readonly string[]): TowerBook {
+  const t = obj(v); const bad = (): never => { throw new Error('Invalid tower'); };
+  if (Object.keys(t).some(k => !['best', 'floor', 'hp', 'battle'].includes(k))) bad();
+  if (!isInt(t.best, 0, map.tower.floors.length)) bad();
+  const best = t.best as number;
+  if (!isInt(t.floor, segmentStart(map, best + 1), best + 1)) bad();
+  const floor = t.floor as number;
+  let hp: Record<string, number> | undefined;
+  if (t.hp !== undefined) {
+    if (floor === segmentStart(map, floor)) bad();
+    const raw = obj(t.hp); hp = {};
+    for (const [id, n] of Object.entries(raw)) { if (!isInt(n, 0, 99999)) bad(); if (company.includes(id)) hp[id] = n as number; }
+  }
+  let battle: TowerBook['battle'];
+  if (t.battle !== undefined) {
+    const b = obj(t.battle);
+    if (floor > map.tower.floors.length || Object.keys(b).length !== 2 || !isInt(b.version, 1) || !Array.isArray(b.commands) || b.commands.length > MAX_TOWER_COMMANDS) bad();
+    battle = { version: b.version as number, commands: (b.commands as unknown[]).map(command) };
+  }
+  return { best, floor, ...(hp ? { hp } : {}), ...(battle ? { battle } : {}) };
+}
+// The tower battle in progress replays from the carried HP with the camp's team as it stands (the camp is locked while it
+// lasts). A battle saved under other floors (another content version) restarts on the same floor with the same HP; one
+// whose turns the resolver refuses, or that has already ended, is invalid. A run and a tower battle never coexist.
+function checkTower(profile: Profile, run: unknown, map: MapDefinition, lookup: EncounterLookup): void {
+  const book = profile.tower; if (!book?.battle) return;
+  if (run !== null && run !== undefined) throw new Error('Invalid tower');
+  const data = towerEncounter(profile, map, lookup, book.floor); if (!data) throw new Error('Invalid tower');
+  if (book.battle.version !== data.version) book.battle = { version: data.version, commands: [] };
+  if (entryReason(data, towerEntry(profile, data))) throw new Error('Invalid tower');
+  let outcome: string;
+  try { outcome = towerState(profile, map, lookup)!.outcome; } catch (e) { throw new Error('Invalid tower', { cause: e }); }
+  if (outcome !== 'active') throw new Error('Invalid tower');
 }
 // PET-HOME H3 (v75): owned pieces within each limit, a layout the rules accept piece by piece (a subset of a valid
 // layout is valid, so the order does not matter), unique uids below `next`, and resting pets the company hatched.
@@ -934,6 +975,8 @@ function parseProfile(v: unknown, version: number, map: MapDefinition, lookup: E
   const pets = p.pets === undefined ? (version < 71 ? migratedPets(cleared, map) : undefined) : petsOf(p.pets, map, cleared);
   // v75 (PET-HOME H3): the pet home; missing = the starter room.
   const home = p.home === undefined ? undefined : homeStateOf(p.home, map, pets);
+  // v77 (TOWER-1): the tower book's shape; its battle is replayed once the whole profile is known (`checkTower`).
+  const tower = p.tower === undefined ? undefined : towerOf(p.tower, map, company as string[]);
   // v44 → v45 (P02): the fifth field slot is filled from the reserve, and a reserve above the chapter's slots steps into
   // the field first (there is always room: four deployed at most before v45). Nobody leaves the team.
   const slots = reserveSlots({ cleared, ...(veteran ? { veteran: true as const } : {}) }, map);
@@ -941,7 +984,7 @@ function parseProfile(v: unknown, version: number, map: MapDefinition, lookup: E
   if (party.reserve.length > slots) throw new Error('Invalid party');
   return {...(presets ? { presets } : {}),...(archived ? { archived } : {}),campXp,...(hireBoardCycle ? { hireBoardCycle } : {}),...(boardPool ? { boardPool: [...boardPool as string[]] } : {}),...(boardFeatured ? { boardFeatured: [...boardFeatured as string[]] } : {}),...(tomes ? { tomes } : {}),...(riftCore !== undefined ? { riftCore } : {}),...(clearedHard ? { clearedHard } : {}),...(guides ? { guides } : {}),...(veteran ? { veteran: true as const } : {}),bossLoot,hunt,overflow,storageTier:p.storageTier as number, forgeLevel:p.forgeLevel as number, seed: p.seed, returns: p.returns, tutorialDone: p.tutorialDone, commander, company: [...company as string[]], members, party, cleared,
     ...(storyShards ? { storyShards } : {}), ...(treeReset?.length ? { treeReset } : {}),
-    ...(choices && Object.keys(choices).length ? { choices } : {}), ...(storyQuests?.length ? { storyQuests } : {}), ...(notes?.length ? { notes } : {}), ...(sweep ? { sweep } : {}), ...(board ? { board } : {}), ...(worldBoss ? { worldBoss } : {}), ...(bossShards ? { bossShards } : {}), ...(gacha ? { gacha } : {}), ...(pets ? { pets } : {}), ...(home ? { home } : {}),
+    ...(choices && Object.keys(choices).length ? { choices } : {}), ...(storyQuests?.length ? { storyQuests } : {}), ...(notes?.length ? { notes } : {}), ...(sweep ? { sweep } : {}), ...(board ? { board } : {}), ...(worldBoss ? { worldBoss } : {}), ...(bossShards ? { bossShards } : {}), ...(gacha ? { gacha } : {}), ...(pets ? { pets } : {}), ...(home ? { home } : {}), ...(tower ? { tower } : {}),
     bank: { ore: bank.ore as number, gold: bank.gold as number, shard: bank.shard as number, dust: bank.dust as number }, items, nextItem: p.nextItem as number, forge: p.forge as number, potions: potionsOf(p.potions, POTION_CAP), quests, shop, refreshes: p.refreshes as number, smelted: p.smelted as number, taken: [...p.taken as number[]], expeditions: p.expeditions, completes: p.completes, last };
 }
 // Optional elite returns (4C): known optional elites only, 1..99 each.
@@ -1159,7 +1202,7 @@ export function parseGame(raw: string, map: MapDefinition, lookup: EncounterLook
   if (version < 42) refundAuditTrees(envelope, maps.length ? maps : [map]);
   const legacy = version < 44 ? migrateCampLevels(envelope, map) : undefined;
   if (version < 60 && version >= 5) { const p = obj(envelope.profile ?? {}); migrateTreePoints(envelope, map, maps.length ? maps : [map], version < 28 ? legacyCleared(p.tutorialDone === true, (p.completes as number) > 0, map, maps).length : undefined); }
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, SAVE_VERSION].includes(version)) throw new Error('Unsupported save version');
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, SAVE_VERSION].includes(version)) throw new Error('Unsupported save version');
   const summary = (game: Game): Game => legacy ? { ...game, migrated: { from: version, level: campLevel(map, game.profile.campXp), campXp: game.profile.campXp, ...(legacy.best ? { best: legacy.best } : {}), ...(legacy.battle ? { battle: true } : {}) } } : game;
   const runMap = (v: unknown): MapDefinition => maps.find(m => m.id === obj(v).mapId) ?? map;
   if (version < 5) {
@@ -1170,6 +1213,7 @@ export function parseGame(raw: string, map: MapDefinition, lookup: EncounterLook
     return summary(settleFinished({ profile, run }, home));
   }
   const profile = parseProfile(envelope.profile, version, map, lookup, maps);
+  checkTower(profile, envelope.run, map, lookup);
   const home = envelope.run === null ? map : runMap(envelope.run);
   let run: ExpeditionState | null;
   try { run = envelope.run === null ? null : parseRun(envelope.run, version, home, lookup); } catch (e) {

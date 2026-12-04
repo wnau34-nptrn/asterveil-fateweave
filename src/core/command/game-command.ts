@@ -19,6 +19,7 @@ import { claimBoard, MAX_BOARD_DAY, weekOf } from '../world/board';
 import { gachaExchange, gachaPull, pullReason } from '../world/gacha';
 import { claimWorldBoss, craftBossItem, worldBossAttempt, type WorldBossShared } from '../world/world-boss';
 import { raiseSkill, tradeTomes } from '../world/tomes';
+import { towerBattle, towerRestart, towerStart } from '../world/tower';
 import { choosePet, feedPet, hatchEgg } from '../world/pets';
 import { buyBackdrop, buyFurniture, moveFurniture, placeFurniture, setHomeBackdrop, setHomeHero, setPetOut, storeFurniture } from '../world/home';
 import {
@@ -110,6 +111,11 @@ export type CampCommand =
   | { kind: 'homeBackdrop'; id: string }
   | { kind: 'buyBackdrop'; id: string }
   | { kind: 'homePet'; pet: PetKind; out: boolean }
+  // TOWER-1 (OD-65): begin the climb's next `floor` (a repeat is refused), record the floor battle's committed turns (the
+  // whole list, replayed; its end applies the result) and go back to the segment's first floor (giving up a battle).
+  | { kind: 'towerStart'; floor: number }
+  | { kind: 'towerBattle'; commands: Command[] }
+  | { kind: 'towerRestart' }
   // `day` (P05-06): the device's calendar day, for the run's quest-board progress (missing = the run counts nowhere;
   // online the server's day is used and a device day is refused).
   | { kind: 'depart'; mapId?: string; hard: boolean; day?: number };
@@ -152,6 +158,7 @@ export type CommandEvent = ProfileEvent | WorldEvent
 // `worldBoss` (P11-04, server only): the shared HP of the week a `claimWorldBoss` names, as the server's World Boss object
 // reported it before the command ran (offline there is none and shared claims are refused).
 export interface CommandContext { home: MapDefinition; maps: readonly MapDefinition[]; lookup: EncounterLookup; seeds: SeedSource; battles?: BattleReplay; clock?: { day: number }; worldBoss?: WorldBossShared }
+const TOWER_KINDS: ReadonlySet<CommandKind> = new Set(['towerStart', 'towerBattle', 'towerRestart']);
 const DATED: ReadonlySet<CommandKind> = new Set(['sweep', 'claimBoard', 'worldBoss', 'claimWorldBoss', 'depart']);
 export type CommandResult = { game: Game; events: CommandEvent[] } | { rejected: string };
 export const isRejected = (r: CommandResult): r is { rejected: string } => 'rejected' in r;
@@ -180,6 +187,7 @@ const SPECS: Record<CommandKind, Spec> = {
   hatchEgg: { pet: PET_IDS }, choosePet: { pet: opt(PET_IDS) }, feedPet: { pet: PET_IDS, bags: 'int', food: ['gold', 'shards'] },
   buyFurniture: { item: FURNITURE_IDS }, placeFurniture: { item: FURNITURE_IDS, col: 'int', row: 'int', flip: 'bool' },
   moveFurniture: { uid: 'int', col: 'int', row: 'int', flip: 'bool' }, storeFurniture: { uid: 'int' }, homeHero: { heroId: 'str' }, homeBackdrop: { id: 'str' }, buyBackdrop: { id: 'str' }, homePet: { pet: PET_IDS, out: 'bool' },
+  towerStart: { floor: 'int' }, towerBattle: { commands: 'commands' }, towerRestart: {},
   depart: { mapId: opt('str'), hard: 'bool', day: opt('int') },
   move: { dir: DIRECTIONS }, mine: { action: MINE_ACTIONS }, travel: { to: 'point' }, rest: {}, waitTide: {}, revive: { heroId: 'str' }, swapMembers: { a: 'str', b: 'str' },
   setLane: { heroId: 'str', lane: LANES, other: opt('str') }, moveMember: { heroId: 'str' }, runPreset: { slot: 'int' }, withdraw: {}, openChest: {},
@@ -271,6 +279,8 @@ function applyCampCommand(game: Game | null, cmd: CampCommand, ctx: CommandConte
   }
   if (game.run) return reject('inRun');
   const p = game.profile;
+  // TOWER-1: while a floor's battle is in progress the camp is locked (its team, gear and pet are what the battle replays).
+  if (p.tower?.battle && !TOWER_KINDS.has(cmd.kind)) return reject('inTower');
   // P09 ledger: the calendar day a dated command runs on (the server's when it gives one, else the device's).
   let day: number | undefined;
   if (DATED.has(cmd.kind)) {
@@ -337,6 +347,13 @@ function applyCampCommand(game: Game | null, cmd: CampCommand, ctx: CommandConte
     case 'buyBackdrop': return camp(buyBackdrop(p, maps, map, cmd.id), 'backdropBought');
     case 'homeBackdrop': return camp(setHomeBackdrop(p, maps, map, cmd.id), 'homeChanged');
     case 'homePet': return camp(setPetOut(p, maps, map, cmd.pet, cmd.out), 'homeChanged');
+    case 'towerStart': return camp(towerStart(p, maps, lookup, cmd.floor), 'towerStarted');
+    case 'towerBattle': {
+      const r = towerBattle(p, maps, lookup, cmd.commands, ctx.battles);
+      if (r.event.type === 'towerTurns') return { game: { profile: { ...r.profile, last: null }, run: null }, events: [] };
+      return camp(r as ProfileResult);
+    }
+    case 'towerRestart': return camp(towerRestart(p, maps));
     case 'depart': {
       if (departureBlocked(p)) return reject('storage');
       // The prologue always starts on the first map; otherwise the named open map (default: the furthest open one).

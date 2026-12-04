@@ -65,6 +65,8 @@ const FEATURE_TARGET: Record<LobbyFeature, string> = {
   hire: '#lobby-tab-hire', market: '#lobby-tab-hire', hunt: '#lobby-tab-hunt', quests: '#lobby-board', hard: '#lobby-maps', gacha: '#lobby-gacha', auto: '#lobby-depart', worldBoss: '#lobby-wboss',
   // PET-1: no camp page yet (PET-3 adds the pet nest hotspot).
   pets: '#lobby-pets',
+  // TOWER-1: rules only; TOWER-2 adds the camp entrance (no lesson opens it before then).
+  tower: '#lobby-tower',
 };
 const CARD_TEXT: Record<GuideKind, string> = {
   wear: 'เปิดอุปกรณ์ แล้วสวมของ 1 ชิ้นให้สมาชิก', talent: 'เปิดทีม → ตัวละคร → สกิลกิ่ง แล้วลงแต้ม 1 แต้ม', calm: 'กดรับยาฟื้นความเหนื่อยในการ์ดนี้',

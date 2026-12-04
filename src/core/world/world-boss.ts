@@ -234,3 +234,6 @@ export const sharedHpFor = (rules: WorldBossRules, lastWeekAccounts: number): nu
 // P11-05 (OD-51 §9 item 5): a trio boss's shared HP is `perAttempt` × the finished attempts on it last week, within bounds.
 export const trioSharedHp = (rules: WorldBossRules, lastWeekAttempts: number): number =>
   Math.max(rules.trio.hp.min, Math.min(rules.trio.hp.max, Math.max(0, Math.floor(lastWeekAttempts)) * rules.trio.hp.perAttempt));
+
+// TOWER-1: the tower's first-clear rewards fit and pay like a World Boss reward (no boss shards).
+export { fits as rewardFits, pay as payReward };
