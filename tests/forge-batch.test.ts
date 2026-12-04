@@ -67,3 +67,17 @@ describe('recycling several pieces at once', () => {
     ui.click(button('review'), p); const next = structuredClone(p); next.items = next.items.filter(i => i.uid !== 2); ui.render(next); ui.click(button('confirm'), next); expect(host.salvage).not.toHaveBeenCalled();
   });
 });
+
+describe('the forge remembers the last task (proposal item 4)', () => {
+  it('first visit shows the task list; later visits return to the last task and item; a missing item falls back to the picker', () => {
+    const { p, ui } = fixture(); ui.open(); ui.render(p); expect(ui.heading).toBe('เลือกงานโรงตีเหล็ก');
+    ui.resume(); expect(ui.heading).toBe('เลือกงานโรงตีเหล็ก');
+    ui.click(button('task', { task: 'level' }), p); ui.click(button('pick', { uid: '2' }), p); ui.render(p); expect(ui.heading).toBe('เพิ่มเลเวลอุปกรณ์');
+    ui.click(button('tasks'), p); ui.resume(); expect(ui.heading).toBe('เพิ่มเลเวลอุปกรณ์'); expect(ui.selected).toBe(2); expect(ui.render(p)).toContain('id="forge-change-item"');
+    const gone = structuredClone(p); gone.items = gone.items.filter(i => i.uid !== 2); ui.resume(); ui.render(gone); expect(ui.heading).toBe('เลือกอุปกรณ์ · เพิ่มเลเวล');
+    ui.click(button('task', { task: 'smelt' }), p); ui.resume(); ui.render(p); expect(ui.heading).toBe('หลอมแร่เป็นฝุ่น');
+  });
+  it('an item opened from the character page skips the task list', () => {
+    const { p, ui } = fixture(); ui.open(1); ui.render(p); expect(ui.heading).toBe('ตีบวกอุปกรณ์'); ui.resume(); expect(ui.heading).toBe('ตีบวกอุปกรณ์');
+  });
+});

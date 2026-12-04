@@ -56,7 +56,11 @@ export class ForgeWorkbench {
   private serviceSuccess:(ServiceOrder&{after:Profile;resultUid?:number;persisted:boolean})|undefined;
   constructor(private readonly map:MapDefinition,private readonly heroes:readonly HeroDefinition[],private readonly data:EncounterDefinition,private readonly host:ForgeHost){}
   remember(root:HTMLElement):void {const impact=root.querySelector<HTMLDetailsElement>('details.forge-impact'),filters=root.querySelector<HTMLDetailsElement>('.gear-extra-filters');if(impact)this.impactOpen=impact.open;if(filters)this.filtersOpen=filters.open;const details=root.querySelector<HTMLDetailsElement>('.forge-secondary-details');if(details)this.detailsOpen=details.open;const body=root.querySelector('.forge-enhancement-content');if(body&&!this.review)this.readyScroll=body.scrollTop;}
-  open(uid?:number):void {this.donors=undefined;this.donorUid=0;this.uid=uid;this.picker=uid===undefined;this.tab='develop';this.mode='enhance';this.target=0;this.review=false;this.success=undefined;this.serviceSuccess=undefined;this.serviceReview=undefined;this.servicePending=undefined;this.staleReview=false;this.detailsOpen=false;this.readyScroll=0;this.choosingTask=uid===undefined;this.taskReturn=undefined;}
+  open(uid?:number):void {this.visited=uid!==undefined||this.visited;this.donors=undefined;this.donorUid=0;this.uid=uid;this.picker=uid===undefined;this.tab='develop';this.mode='enhance';this.target=0;this.review=false;this.success=undefined;this.serviceSuccess=undefined;this.serviceReview=undefined;this.servicePending=undefined;this.staleReview=false;this.detailsOpen=false;this.readyScroll=0;this.choosingTask=uid===undefined;this.taskReturn=undefined;}
+  // Owner 2026-12-04 (proposal item 4): reopening the forge from the camp returns to the last task (and its item, if it
+  // still exists) instead of the task list; the first visit of a session still starts at the task list.
+  private visited=false;
+  resume():void{if(!this.visited){this.openTasks();return;}this.serviceSuccess=undefined;this.serviceReview=undefined;this.servicePending=undefined;this.review=false;this.success=undefined;this.staleReview=false;this.choosingTask=false;this.taskReturn=undefined;this.picker=this.tab==='develop'||this.tab==='recycle'?this.uid===undefined&&!this.recycleUids.length:this.picker;}
   openTasks():void{this.serviceSuccess=undefined;this.serviceReview=undefined;this.servicePending=undefined;this.choosingTask=true;this.taskReturn=undefined;this.review=false;this.success=undefined;}
   cancelReview():boolean{const was=this.review;this.review=false;this.serviceReview=undefined;return was;}
   get enhancementView():boolean{return this.developmentView&&this.mode==='enhance';}
@@ -137,7 +141,7 @@ export class ForgeWorkbench {
     if(action==='tasks'){this.taskReturn={tab:this.tab,mode:this.mode,picker:this.picker};this.choosingTask=true;return 'lobby-sheet-title';}
     if(action==='task'){
       const task=forgeTasks.find(t=>t.id===b.dataset.task);if(!task)return;
-      this.tab=task.tab;if(task.mode)this.mode=task.mode;this.choosingTask=false;this.taskReturn=undefined;this.picker=this.uid===undefined;this.target=0;this.detailsOpen=false;this.readyScroll=0;this.donors=undefined;this.donorUid=0;
+      this.visited=true;this.tab=task.tab;if(task.mode)this.mode=task.mode;this.choosingTask=false;this.taskReturn=undefined;this.picker=this.uid===undefined;this.target=0;this.detailsOpen=false;this.readyScroll=0;this.donors=undefined;this.donorUid=0;
       return task.tab==='craft'?'forge-craft-hero':task.tab==='smelt'?'forge-target':this.picker?'lobby-sheet-title':'forge-change-item';
     }
     if(action==='tab'&&Object.hasOwn(tabs,b.dataset.tab!)){this.target=0;this.tab=b.dataset.tab as Tab;this.picker=this.picker||this.uid===undefined;return 'forge-tab-'+this.tab;}
