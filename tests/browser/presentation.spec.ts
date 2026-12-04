@@ -79,7 +79,10 @@ for(const [width,height,touch]of [[320,568,true],[390,844,true],[1366,768,false]
    await expect(page.locator('#action-bolt')).toBeEnabled();await expect(page.locator('#hero-tracer')).toContainText('44 / 56');expect(await saved(page)).toBe(committed);
    await page.locator('#action-bolt').click();await page.locator('#target-f1').click();const second=await saved(page);
    await page.setViewportSize({width:width+1,height});await page.clock.runFor(1500);expect(await saved(page)).toBe(second);
-   await expect(page.locator('#action-bash')).toBeEnabled();await page.reload();await page.locator('#continue').click();await expect(page.locator('#action-bash')).toBeEnabled();expect(await saved(page)).toBe(second);
+   await expect(page.locator('#action-bash')).toBeEnabled();await page.reload();await page.locator('#continue').click();
+   // After a reload the encounter's atlases load again (lazy assets) and the field waits for Phaser's loader, which only
+   // advances while the paused fake clock ticks: let time pass in small steps, as it would for a player.
+   await expect.poll(async()=>{await page.clock.runFor(100);return page.locator('#action-bash').isEnabled();},{timeout:15_000}).toBe(true);expect(await saved(page)).toBe(second);
    await page.locator('#action-bash').click();await page.locator('#target-f1').click();const third=await saved(page);
    const lastSound=await page.locator('html').getAttribute('data-sfx');
    await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
