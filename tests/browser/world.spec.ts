@@ -572,13 +572,13 @@ test('camp travel (4B) and optional elite returns (4C): rest brings the meadow e
   expect(issues).toEqual([]);
 });
 
-test('the smith smelts ore into veil dust, capped per return; saved v18', async ({ page }) => {
+test('the smith smelts ore into veil dust in one tap, no quota (owner 2026-12-04); saved v18', async ({ page }) => {
   const f = map.equipment.forge;
   await seed(page, null, { ...newProfile(map, 5), tutorialDone: true, commander, bank: { ore: 500, gold: 0, shard: 0, dust: 0 } } as Profile);
   await page.goto('./'); await page.locator('#continue').click(); await page.locator('#lobby-tab-forge').click();
-  await openForgeTools(page);await page.locator('#forge-tab-smelt').click();await page.locator('#forge-target').selectOption('5');await reachable(page,'#forge-smelt');await page.locator('#forge-smelt').click();await page.locator('#forge-confirm').click();
-  await expect(page.locator('.lobby-result')).toContainText('หลอมแร่ดาวเป็นฝุ่นดาว 5');
-  const p = await savedProfile(page); expect(p.bank.dust).toBe(5); expect(p.bank.ore).toBe(500 - 5 * f.smeltOre); expect(p.smelted).toBe(5);
+  await openForgeTools(page);await page.locator('#forge-tab-smelt').click();await page.locator('#forge-target').fill('40');await page.locator('#forge-target').press('Tab');await reachable(page,'#forge-smelt');await page.locator('#forge-smelt').click();
+  await expect(page.locator('.lobby-result')).toContainText('หลอมแร่ดาวเป็นฝุ่นดาว 40');
+  const p = await savedProfile(page); expect(p.bank.dust).toBe(40); expect(p.bank.ore).toBe(500 - 40 * f.smeltOre); expect(p.smelted).toBe(40);
   expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).version, key)).toBe(76);
 });
 

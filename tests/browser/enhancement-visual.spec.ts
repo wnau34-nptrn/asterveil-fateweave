@@ -42,6 +42,8 @@ for(const [width,height,touch] of [[320,568,true],[390,650,true],[390,844,true],
 test('enhancement keyboard, bag item identity and decorative URLs use the actual surface',async({page,baseURL})=>{
   await page.setViewportSize({width:390,height:650});await open(page);const initial=await page.evaluate(k=>localStorage.getItem(k),key);
   await page.locator('#forge-change-item').focus();await page.keyboard.press('Tab');await expect(page.locator('#forge-lock')).toBeFocused();await page.keyboard.press('Tab');
+  // Owner 2026-12-04: the goal buttons (one step / five / as far as the bank pays) come next in the tab order.
+  await expect(page.locator('#forge-goal-one')).toBeFocused();for(let i=0;i<3;i++)await page.keyboard.press('Tab');
   expect(await page.evaluate(()=>document.activeElement?.tagName)).toBe('SUMMARY');await page.keyboard.press('Space');await expect(page.locator('.forge-secondary-details')).toHaveAttribute('open','');
   for(const file of ['frame-corner.svg','frame-edge-horizontal.svg','frame-edge-vertical.svg','divider-wing.svg']){
     const response=await page.request.get(new URL(`assets/ui/forge-enhancement/${file}`,baseURL!).href);expect(response.ok()).toBe(true);expect(await response.text()).toContain('<svg');

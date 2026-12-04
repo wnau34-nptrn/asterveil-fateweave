@@ -7,7 +7,7 @@ import { salvageReason } from '../core/world/profile';
 import type { EncounterDefinition, HeroDefinition } from '../core/battle/types';
 import { enhancementInvestment, itemStats, salvageValue, affixPool, GEAR_SPECIALS, RARITIES } from '../core/world/equipment';
 import { bankFits } from '../core/world/caps';
-import { crystalRecipe, transferCandidate, transferReason, weaponBlueprint, weaponCraftCost, weaponCraftReason, enhancementCostTo, findItem, fuseMaterials, fuseReason, fusionRefund, itemLevelCap, itemLevelCost, raiseItemLevel, rerollReason, smeltLeft, smeltReason } from '../core/world/forge';
+import { crystalRecipe, transferCandidate, transferReason, weaponBlueprint, weaponCraftCost, weaponCraftReason, enhancementCostTo, findItem, fuseMaterials, fuseReason, fusionRefund, itemLevelCap, itemLevelCost, raiseItemLevel, rerollReason, smeltMax, smeltReason } from '../core/world/forge';
 import type { LobbyFeature, Gear, Item, MapDefinition, Profile } from '../core/world/types';
 import { levelOf, starred } from '../core/world/world';
 import { filteredEquipment, gearFilters, newGearFilters, changeGearFilter } from './gear-inventory';
@@ -23,7 +23,7 @@ type Tab='develop'|'craft'|'recycle'|'smelt';
 type Mode='enhance'|'level'|'fuse'|'reroll'|'transfer';
 type DevelopmentMode=Mode;
 type Service='craft'|'recycle'|'smelt';
-interface ServiceOrder { tab:Service; before:Profile; fingerprint:string; uid:number; hero:string; level:number; amount:number; crystal?:boolean; }
+interface ServiceOrder { tab:Service; before:Profile; fingerprint:string; uid:number; uids:number[]; hero:string; level:number; amount:number; crystal?:boolean; }
 const tabs:Record<Tab,string>={develop:'พัฒนา',craft:'สร้างอาวุธ',recycle:'รีไซเคิล',smelt:'หลอมแร่'};
 const modes:Record<Mode,string>={enhance:'ตีบวก',level:'เพิ่ม Lv',fuse:'หลอมสี',reroll:'ปรับค่า',transfer:'ถ่ายโอน'};
 const forgeTasks:readonly {id:Mode|'craft'|'recycle'|'smelt';tab:Tab;mode?:Mode;label:string;description:string;glyph:Parameters<typeof icon>[0];feature?:LobbyFeature}[]=[
@@ -41,6 +41,10 @@ const forgeTasks:readonly {id:Mode|'craft'|'recycle'|'smelt';tab:Tab;mode?:Mode;
 export class ForgeWorkbench {
   private tab:Tab='develop'; private mode:Mode='enhance'; private uid:number|undefined;
   private donors:number[]|undefined; private craftHero='';private craftLevel=1;private craftCrystal=false;private donorUid=0;private sourceIndex=0;
+  // Owner 2026-12-04: enhance / level reach a goal in one commit (+1, +5 or as far as the bank pays); remembered per visit.
+  private goal:'one'|'five'|'max'='one';
+  // Recycling several pieces at once (owner 2026-12-04): the picked batch, in tap order.
+  private recycleUids:number[]=[];
   private picker=true; private target=0; private index=0; private owner='all'; private hero='';
   private impactOpen=false; private filtersOpen=false;
   private filters=newGearFilters(); private source:Profile|undefined; private review=false;
@@ -52,11 +56,21 @@ export class ForgeWorkbench {
   private serviceSuccess:(ServiceOrder&{after:Profile;resultUid?:number;persisted:boolean})|undefined;
   constructor(private readonly map:MapDefinition,private readonly heroes:readonly HeroDefinition[],private readonly data:EncounterDefinition,private readonly host:ForgeHost){}
   remember(root:HTMLElement):void {const impact=root.querySelector<HTMLDetailsElement>('details.forge-impact'),filters=root.querySelector<HTMLDetailsElement>('.gear-extra-filters');if(impact)this.impactOpen=impact.open;if(filters)this.filtersOpen=filters.open;const details=root.querySelector<HTMLDetailsElement>('.forge-secondary-details');if(details)this.detailsOpen=details.open;const body=root.querySelector('.forge-enhancement-content');if(body&&!this.review)this.readyScroll=body.scrollTop;}
-  open(uid?:number):void {this.donors=undefined;this.donorUid=0;this.uid=uid;this.picker=uid===undefined;this.tab='develop';this.mode='enhance';this.target=0;this.review=false;this.success=undefined;this.serviceSuccess=undefined;this.serviceReview=undefined;this.servicePending=undefined;this.staleReview=false;this.detailsOpen=false;this.readyScroll=0;this.choosingTask=uid===undefined;this.taskReturn=undefined;}
+  open(uid?:number):void {this.visited=uid!==undefined||this.visited;this.donors=undefined;this.donorUid=0;this.uid=uid;this.picker=uid===undefined;this.tab='develop';this.mode='enhance';this.target=0;this.review=false;this.success=undefined;this.serviceSuccess=undefined;this.serviceReview=undefined;this.servicePending=undefined;this.staleReview=false;this.detailsOpen=false;this.readyScroll=0;this.choosingTask=uid===undefined;this.taskReturn=undefined;}
+  // Owner 2026-12-04 (proposal item 4): reopening the forge from the camp returns to the last task (and its item, if it
+  // still exists) instead of the task list; the first visit of a session still starts at the task list.
+  private visited=false;
+  resume():void{if(!this.visited){this.openTasks();return;}this.serviceSuccess=undefined;this.serviceReview=undefined;this.servicePending=undefined;this.review=false;this.success=undefined;this.staleReview=false;this.choosingTask=false;this.taskReturn=undefined;this.picker=this.tab==='develop'||this.tab==='recycle'?this.uid===undefined&&!this.recycleUids.length:this.picker;}
   openTasks():void{this.serviceSuccess=undefined;this.serviceReview=undefined;this.servicePending=undefined;this.choosingTask=true;this.taskReturn=undefined;this.review=false;this.success=undefined;}
   cancelReview():boolean{const was=this.review;this.review=false;this.serviceReview=undefined;return was;}
   get enhancementView():boolean{return this.developmentView&&this.mode==='enhance';}
-  private get itemPicker():boolean{return (this.tab==='develop'||this.tab==='recycle')&&(this.picker||!this.uid);}
+  private get itemPicker():boolean{return this.tab==='develop'?this.picker||!this.uid:this.tab==='recycle'&&(this.picker||!this.uid&&!this.recycleUids.length);}
+  // What a recycle order destroys: the ticked batch, or the one piece opened from the list.
+  private get recycleList():number[]{return this.recycleUids.length&&!this.uid?[...this.recycleUids]:this.uid?[this.uid]:[];}
+  private get smeltAmount():number{return Math.max(1,Math.floor(this.target)||1);}
+  private tick(p:Profile,item:Item):string{const on=this.recycleUids.includes(item.uid),why=salvageReason(p,this.map,[item.uid]);return `<button id="forge-select-${item.uid}" data-forge="toggle" data-uid="${item.uid}" class="forge-tick" aria-pressed="${on}" aria-label="เลือก #${item.uid} ${itemName(item)} เพื่อรีไซเคิลพร้อมกัน${why?' · รีไซเคิลไม่ได้ (ล็อกหรือสวมอยู่)':''}"${why?' disabled':''}>${on?'✓':''}</button>`;}
+  private batchBar(p:Profile):string{const n=this.recycleUids.length,all=this.recyclable(p).length;return `<div class="forge-batch-bar"><button id="forge-select-all" data-forge="${n?'select-none':'select-all'}" class="secondary"${!n&&!all?' disabled':''}>${n?'ล้างที่เลือก':`เลือกทั้งหมดที่รีไซเคิลได้ (${all})`}</button><button id="forge-recycle-many" data-forge="recycle-many" class="primary"${n?'':' disabled'}>${icon('act-reset')}รีไซเคิล ${n} ชิ้น</button></div><p class="camp-note">แตะช่องสี่เหลี่ยมเพื่อเลือกหลายชิ้น · แตะชื่อเพื่อดูทีละชิ้น · ของล็อก/สวมอยู่เลือกไม่ได้</p>`;}
+  private recyclable(p:Profile):Item[]{return p.items.filter(i=>!salvageReason(p,this.map,[i.uid]));}
   private get developmentView():boolean{return !this.choosingTask&&this.tab==='develop'&&!this.itemPicker&&this.uid!==undefined;}
   private get reviewFocus():string{if(this.tab!=='develop')return 'forge-'+this.tab;return this.mode==='reroll'?'forge-reroll-'+this.index:'forge-'+this.mode;}
   get taskNavigation():boolean{return !this.choosingTask;}
@@ -96,12 +110,11 @@ export class ForgeWorkbench {
     const resultUid=tab==='craft'?eventValue:undefined;
     if(tab==='craft'&&(!resultUid||!p.items.some(i=>i.uid===resultUid)))return;
     if(tab==='smelt'&&(eventValue!==order.amount||p.smelted-order.before.smelted!==eventValue))return;
-    if(tab==='recycle'&&eventValue!==1)return;
-    if(tab==='recycle'&&findItem(p,order.uid))return;
+    if(tab==='recycle'&&(eventValue!==order.uids.length||order.uids.some(uid=>findItem(p,uid))))return;
     this.serviceSuccess={...order,after:p,resultUid,persisted};this.servicePending=undefined;this.readyScroll=0;this.staleReview=false;
   }
   private serviceOrder(p:Profile):ServiceOrder {
-    return {tab:this.tab as Service,before:p,fingerprint:JSON.stringify(p),uid:this.uid??0,hero:this.craftHero,level:this.craftLevel,amount:this.target===5?5:1,...(this.craftCrystal?{crystal:true}:{})};
+    return {tab:this.tab as Service,before:p,fingerprint:JSON.stringify(p),uid:this.uid??0,uids:this.recycleList,hero:this.craftHero,level:this.craftLevel,amount:this.smeltAmount,...(this.craftCrystal?{crystal:true}:{})};
   }
   get selected():number|undefined{return this.uid;}
   click(b:HTMLButtonElement,p:Profile):string|undefined {
@@ -111,20 +124,28 @@ export class ForgeWorkbench {
       // button cannot spend again, even if the shell synchronously renders the next step.
       if(!this.enhancementView||this.review||this.source!==p||Number(b.dataset.uid)!==this.uid)return;
       const item=findItem(p,this.uid!)?.item,target=Number(b.dataset.target),cost=item&&enhancementCostTo(this.map,item,target);
-      if(!item||target!==(item.plus??0)+1||target!==this.target||!cost||p.bank.ore<cost.ore||p.bank.dust<cost.dust)return;
+      if(!item||target<=(item.plus??0)||target!==this.target||!cost||p.bank.ore<cost.ore||p.bank.dust<cost.dust)return;
       b.disabled=true;this.host.enhance(this.uid!,target);return 'forge-success';
     }
+    if(action==='goal'&&(b.dataset.goal==='one'||b.dataset.goal==='five'||b.dataset.goal==='max')){this.goal=b.dataset.goal;this.review=false;this.staleReview=false;if(this.mode==='level')this.success=undefined;return 'forge-goal-'+this.goal;}
+    if(action==='smelt-amount'){this.target=Math.max(1,b.dataset.amount==='max'?smeltMax(p,this.map):Number(b.dataset.amount)||1);return 'forge-smelt-'+b.dataset.amount;}
+    if(action==='toggle'){const id=Number(b.dataset.uid);this.recycleUids=this.recycleUids.includes(id)?this.recycleUids.filter(i=>i!==id):[...this.recycleUids,id];return 'forge-select-'+id;}
+    if(action==='select-all'){this.recycleUids=this.recyclable(p).map(i=>i.uid);return 'forge-select-all';}
+    if(action==='select-none'){this.recycleUids=[];return 'forge-select-all';}
+    if(action==='recycle-many'&&this.recycleUids.length){this.uid=undefined;this.picker=false;return 'forge-recycle';}
+    // A one-tap smelt already sent (or done) cannot be sent again by a repeat tap before the shell redraws.
+    if(action==='review'&&this.tab==='smelt'&&(this.servicePending||this.serviceSuccess))return;
     if(action==='confirm'&&!this.review&&(this.success||this.serviceSuccess))return;
-    if(action==='next-preview'){if(this.serviceSuccess?.tab==='recycle'){this.uid=undefined;this.picker=true;}this.serviceSuccess=undefined;this.success=undefined;this.review=false;this.readyScroll=0;return 'lobby-sheet-title';}
+    if(action==='next-preview'){if(this.serviceSuccess?.tab==='recycle'){this.uid=undefined;this.picker=true;this.recycleUids=[];}this.serviceSuccess=undefined;this.success=undefined;this.review=false;this.readyScroll=0;return 'lobby-sheet-title';}
     if(action!=='confirm'){this.servicePending=undefined;this.serviceReview=undefined;this.serviceSuccess=undefined;this.review=false;this.staleReview=false;this.success=undefined;}
     if(action==='tasks'){this.taskReturn={tab:this.tab,mode:this.mode,picker:this.picker};this.choosingTask=true;return 'lobby-sheet-title';}
     if(action==='task'){
       const task=forgeTasks.find(t=>t.id===b.dataset.task);if(!task)return;
-      this.tab=task.tab;if(task.mode)this.mode=task.mode;this.choosingTask=false;this.taskReturn=undefined;this.picker=this.uid===undefined;this.target=0;this.detailsOpen=false;this.readyScroll=0;this.donors=undefined;this.donorUid=0;
+      this.visited=true;this.tab=task.tab;if(task.mode)this.mode=task.mode;this.choosingTask=false;this.taskReturn=undefined;this.picker=this.uid===undefined;this.target=0;this.detailsOpen=false;this.readyScroll=0;this.donors=undefined;this.donorUid=0;
       return task.tab==='craft'?'forge-craft-hero':task.tab==='smelt'?'forge-target':this.picker?'lobby-sheet-title':'forge-change-item';
     }
     if(action==='tab'&&Object.hasOwn(tabs,b.dataset.tab!)){this.target=0;this.tab=b.dataset.tab as Tab;this.picker=this.picker||this.uid===undefined;return 'forge-tab-'+this.tab;}
-    if(action==='pick'){this.donors=undefined;this.donorUid=0;this.sourceIndex=0;this.uid=Number(b.dataset.uid);this.impactOpen=false;this.detailsOpen=false;this.readyScroll=0;this.picker=false;this.target=0;this.index=0;this.hero=findItem(p,this.uid)?.owner??'';return 'forge-change-item';}
+    if(action==='pick'){if(this.tab==='recycle')this.recycleUids=[];this.donors=undefined;this.donorUid=0;this.sourceIndex=0;this.uid=Number(b.dataset.uid);this.impactOpen=false;this.detailsOpen=false;this.readyScroll=0;this.picker=false;this.target=0;this.index=0;this.hero=findItem(p,this.uid)?.owner??'';return 'forge-change-item';}
     if(action==='picker'){this.picker=true;return this.tab==='develop'?'lobby-sheet-title':'forge-owner-filter';}
     if(action==='resume'&&this.uid&&findItem(p,this.uid)){this.picker=false;return 'forge-change-item';}
     if(action==='mode'&&Object.hasOwn(modes,b.dataset.mode!)){this.mode=b.dataset.mode as Mode;this.target=0;return 'forge-mode-'+this.mode;}
@@ -133,30 +154,32 @@ export class ForgeWorkbench {
     if(action==='lock'&&this.uid){this.host.lock(this.uid);return 'forge-lock';}
     if(action==='reset'){this.filters=newGearFilters();this.owner='all';return 'forge-gear-filter-set';}
     if(action==='cancel')return this.reviewFocus;
-    if(action==='review'){this.review=true;if(this.tab!=='develop')this.serviceReview=this.serviceOrder(p);return 'forge-confirm';}
-    if(action==='confirm'&&(!this.review||this.source!==p)){this.review=false;this.staleReview=true;return this.reviewFocus;}
-    if(action==='confirm'&&this.review&&this.source===p){
+    // Smelting is fixed-rate and destroys nothing: its button confirms at once (owner 2026-12-04); the others review first.
+    const smeltNow=action==='review'&&this.tab==='smelt';
+    if(action==='review'){this.review=true;if(this.tab!=='develop')this.serviceReview=this.serviceOrder(p);if(!smeltNow)return 'forge-confirm';}
+    if((action==='confirm'||smeltNow)&&(!this.review||this.source!==p)){this.review=false;this.staleReview=true;return this.reviewFocus;}
+    if((action==='confirm'||smeltNow)&&this.review&&this.source===p){
       this.review=false;
       if(this.tab!=='develop'){
         const order=this.serviceReview;this.serviceReview=undefined;
-        if(!order||order.fingerprint!==JSON.stringify(p)||order.tab!==this.tab||order.uid!==(this.uid??0)||order.hero!==this.craftHero||order.level!==this.craftLevel||!!order.crystal!==this.craftCrystal||order.amount!==(this.target===5?5:1)){this.staleReview=true;return this.reviewFocus;}
-        const reason=order.tab==='craft'?weaponCraftReason(p,this.map,order.hero,order.level):order.tab==='recycle'?salvageReason(p,this.map,[order.uid]):this.smeltCapacityReason(p,order.amount)||smeltReason(p,this.map,order.amount);
+        if(!order||order.fingerprint!==JSON.stringify(p)||order.tab!==this.tab||order.uid!==(this.uid??0)||order.hero!==this.craftHero||order.level!==this.craftLevel||!!order.crystal!==this.craftCrystal||order.amount!==this.smeltAmount||order.uids.join()!==this.recycleList.join()){this.staleReview=true;return this.reviewFocus;}
+        const reason=order.tab==='craft'?weaponCraftReason(p,this.map,order.hero,order.level):order.tab==='recycle'?salvageReason(p,this.map,order.uids):this.smeltCapacityReason(p,order.amount)||smeltReason(p,this.map,order.amount);
         if(reason){this.staleReview=true;return this.reviewFocus;}
         this.servicePending=order;
         if(order.tab==='craft'){if(order.crystal)this.host.craft(order.hero,order.level,true);else this.host.craft(order.hero,order.level);}
-        else if(order.tab==='recycle')this.host.salvage([order.uid]);
+        else if(order.tab==='recycle')this.host.salvage([...order.uids]);
         else this.host.smelt(order.amount);
         return 'forge-success';
       }
       if(this.uid&&findItem(p,this.uid)){
         if(this.mode==='enhance'){
           const item=findItem(p,this.uid)!.item,cost=enhancementCostTo(this.map,item,this.target);
-          if(!cost||this.target!==(item.plus??0)+1||p.bank.ore<cost.ore||p.bank.dust<cost.dust)return 'forge-enhance';
+          if(!cost||this.target<=(item.plus??0)||p.bank.ore<cost.ore||p.bank.dust<cost.dust)return 'forge-enhance';
           this.host.enhance(this.uid,this.target);return 'forge-success';
         }
         else if(this.mode==='level'){
           const item=findItem(p,this.uid)!.item,cost=itemLevelCost(this.map,item,this.target);
-          if(!cost||this.target!==item.level+1||this.target>itemLevelCap(p,this.map)||p.bank.ore<cost.ore||p.bank.dust<cost.dust)return 'forge-level';
+          if(!cost||this.target<=item.level||this.target>itemLevelCap(p,this.map)||p.bank.ore<cost.ore||p.bank.dust<cost.dust)return 'forge-level';
           this.host.level(this.uid,this.target);return 'forge-success';
         }
         else if(this.mode==='fuse'){
@@ -202,6 +225,7 @@ export class ForgeWorkbench {
     if(this.source!==p){if(this.review)this.staleReview=true;this.review=false;this.serviceReview=undefined;this.donors=undefined;this.donorUid=0;this.source=p;}
     if(this.serviceSuccess)return this.servicePage(p);
     if(this.uid&&!findItem(p,this.uid)){this.uid=undefined;this.picker=true;}
+    if(this.recycleUids.length&&!this.serviceSuccess)this.recycleUids=this.recycleUids.filter(uid=>p.items.some(i=>i.uid===uid));
     const bank=`<div class="forge-bank" aria-label="ทรัพยากร แร่ดาว ${p.bank.ore} ฝุ่นดาว ${p.bank.dust} เศษกลาง ${p.bank.shard}"><span class="ui-pill">${itemArt('ore')}แร่ ${p.bank.ore}</span><span class="ui-pill">${itemArt('dust')}ฝุ่น ${p.bank.dust}</span><span class="ui-pill">${itemArt('shard')}เศษกลาง ${p.bank.shard}</span></div>`;
     if(this.choosingTask)return this.launcher(p,open,bank);
     if(this.itemPicker)return `<section class="forge-workbench forge-launcher forge-picker" data-tab="${this.tab}" data-mode="${this.mode}"><div id="forge-body" role="region" aria-label="เลือกอุปกรณ์">${bank}${this.items(p)}</div>${this.frameTrim()}</section>`;
@@ -225,13 +249,13 @@ export class ForgeWorkbench {
   private items(p:Profile):string {
     const all=[...p.items.map(item=>({key:'owned:'+item.uid,item,label:'ในคลัง',owner:''})),...Object.entries(p.members).flatMap(([owner,m])=>Object.values(m.gear??{}).map(item=>({key:'owned:'+item!.uid,item:item!,label:'สวมอยู่: '+heroText[owner]!.name,owner})))];
     const entries=filteredEquipment(all,this.filters).filter(e=>{const owner=all.find(v=>v.key===e.key)!.owner;return (this.owner==='all'||(this.owner==='bag'?!owner:owner===this.owner))&&(this.tab!=='recycle'||!owner);});
-    return `${this.uid&&findItem(p,this.uid)?'<button id="forge-resume" data-forge="resume" class="secondary">← กลับชิ้นที่เลือก</button>':''}${this.tab==='develop'&&this.host.quest?`<details class="forge-quests"><summary>งานของช่างตีเหล็ก</summary>${this.host.quest()}</details>`:''}<h3>${this.tab==='recycle'?'เลือกชิ้นที่จะรีไซเคิล':this.mode==='level'?'เลือกอุปกรณ์เพื่อเพิ่มเลเวล':'เลือกอุปกรณ์ที่จะพัฒนา'}</h3><p class="camp-note">${this.tab==='recycle'?'ชิ้นที่เลือกจะหายไป รวมพลังบอสถ้ามี · ตรวจยอดคืนก่อนยืนยัน · ของสวมอยู่ต้องถอดก่อน':'แตะชิ้นที่ต้องการสำหรับงานนี้ · ยังไม่ใช้ทรัพยากร · เปลี่ยนงานได้โดยคงชิ้นที่เลือก'}</p><label class="forge-label">ตำแหน่งอุปกรณ์<select id="forge-owner-filter"><option value="all"${this.owner==='all'?' selected':''}>ทั้งหมด</option><option value="bag"${this.owner==='bag'?' selected':''}>ในคลัง</option>${p.company.map(id=>`<option value="${id}"${this.owner===id?' selected':''}>สวมอยู่: ${heroText[id]!.name}</option>`).join('')}</select></label>${gearFilters(this.filters,'forge-').replace('<details class="gear-extra-filters">',`<details class="gear-extra-filters"${this.filtersOpen?' open':''}>`)}<p class="camp-note">${entries.length}/${all.length} ชิ้น · รูปกุญแจระบุของที่ล็อก</p><ul class="forge-list">${entries.map(e=>`<li data-rarity="${e.item.rarity}"><button id="forge-item-${e.item.uid}" data-forge="pick" data-uid="${e.item.uid}" class="forge-pick" aria-pressed="${this.uid===e.item.uid}">${gearArt(e.item)}<b>${itemName(e.item)} Lv${e.item.level} +${e.item.plus??0}${e.item.locked?' · 🔒':''}</b><small>${e.label} · ${itemLines(this.map.equipment,e.item).join(' · ')}</small></button></li>`).join('')}</ul>${entries.length?'':'<p class="camp-note">ไม่พบของตามตัวกรอง</p>'}`;
+    return `${this.uid&&findItem(p,this.uid)?'<button id="forge-resume" data-forge="resume" class="secondary">← กลับชิ้นที่เลือก</button>':''}${this.tab==='develop'&&this.host.quest?`<details class="forge-quests"><summary>งานของช่างตีเหล็ก</summary>${this.host.quest()}</details>`:''}<h3>${this.tab==='recycle'?'เลือกชิ้นที่จะรีไซเคิล':this.mode==='level'?'เลือกอุปกรณ์เพื่อเพิ่มเลเวล':'เลือกอุปกรณ์ที่จะพัฒนา'}</h3><p class="camp-note">${this.tab==='recycle'?'ชิ้นที่เลือกจะหายไป รวมพลังบอสถ้ามี · ตรวจยอดคืนก่อนยืนยัน · ของสวมอยู่ต้องถอดก่อน':'แตะชิ้นที่ต้องการสำหรับงานนี้ · ยังไม่ใช้ทรัพยากร · เปลี่ยนงานได้โดยคงชิ้นที่เลือก'}</p><label class="forge-label">ตำแหน่งอุปกรณ์<select id="forge-owner-filter"><option value="all"${this.owner==='all'?' selected':''}>ทั้งหมด</option><option value="bag"${this.owner==='bag'?' selected':''}>ในคลัง</option>${p.company.map(id=>`<option value="${id}"${this.owner===id?' selected':''}>สวมอยู่: ${heroText[id]!.name}</option>`).join('')}</select></label>${gearFilters(this.filters,'forge-').replace('<details class="gear-extra-filters">',`<details class="gear-extra-filters"${this.filtersOpen?' open':''}>`)}<p class="camp-note">${entries.length}/${all.length} ชิ้น · รูปกุญแจระบุของที่ล็อก</p>${this.tab==='recycle'?this.batchBar(p):''}<ul class="forge-list${this.tab==='recycle'?' forge-list-batch':''}">${entries.map(e=>`<li data-rarity="${e.item.rarity}">${this.tab==='recycle'?this.tick(p,e.item):''}<button id="forge-item-${e.item.uid}" data-forge="pick" data-uid="${e.item.uid}" class="forge-pick" aria-pressed="${this.uid===e.item.uid}">${gearArt(e.item)}<b>${itemName(e.item)} Lv${e.item.level} +${e.item.plus??0}${e.item.locked?' · 🔒':''}</b><small>${e.label} · ${itemLines(this.map.equipment,e.item).join(' · ')}</small></button></li>`).join('')}</ul>${entries.length?'':'<p class="camp-note">ไม่พบของตามตัวกรอง</p>'}`;
   }
   private enhancementPage(p:Profile,item:Item,owner:string|undefined):string {
     const leveling=this.mode==='level',operation=leveling?'เพิ่มเลเวล':'ตีบวก';
     const step=(value:number)=>leveling?`Lv${value}`:`+${value}`;
     const current=leveling?item.level:item.plus??0,cap=leveling?itemLevelCap(p,this.map):this.map.equipment.forge.plusCap[item.rarity]!;
-    this.target=Math.min(cap,current+1);
+    this.target=this.goalTarget(p,item,leveling,current,cap);
     const lastStrike=!leveling&&this.success?.uid===item.uid&&this.success.mode==='enhance'?this.success:undefined;
     const receipt=leveling&&this.success?.uid===item.uid&&this.success.mode===this.mode?this.success:undefined;
     const before=receipt?findItem(receipt.before,item.uid)!.item:item;
@@ -254,9 +278,9 @@ export class ForgeWorkbench {
     const heroDetails=trial?`${owner?'':`<label class="forge-label">ทดลองผลกับ<select id="forge-preview-hero">${eligible.map(id=>`<option value="${id}"${id===trial?' selected':''}>${heroText[id]!.name}</option>`).join('')}</select></label>`}${this.heroImpact(previewProfile,trial,{...previewProfile.members[trial]!.gear,[item.slot]:before},{...previewProfile.members[trial]!.gear,[item.slot]:next},owner?'เทียบเมื่อใช้ชิ้นนี้ก่อน–หลังพัฒนา':'ทดลองผลเมื่อสวมชิ้นนี้ · ยังไม่ได้สวมใส่',false,true)}`:'';
     const summary=owner?this.heroSummary(previewProfile,owner,before,next):this.comparisonSummary('ผลต่ออุปกรณ์',Object.entries(itemStats(this.map.equipment,before)).map(([id,value])=>({name:statName[id as keyof ReturnType<typeof itemStats>],value,unit:''})),Object.entries(itemStats(this.map.equipment,next)).map(([id,value])=>({name:statName[id as keyof ReturnType<typeof itemStats>],value,unit:''})));
     const unlocks=this.map.equipment.forge.itemLevel.unlocks;
-    const levelRules=leveling?`<section class="forge-level-rules"><h4>เพดานและสิ่งที่คงเดิม</h4><p>เพดานถาวร Lv${cap} · ชนะหัวหน้าทุ่ง → Lv${unlocks[0]!.cap} · หัวหน้าพงหนาม → Lv${unlocks[1]!.cap} · โกเลมหรือจบแนวรอยแยก → Lv${unlocks[2]!.cap} · บันทึกเมื่อกลับค่าย</p><p>เพิ่มทีละ 1 Lv · เซ็ต สี คุณภาพ คุณสมบัติ และ + คงเดิม · คืนทุนเพิ่มเลเวล 100% เมื่อรีไซเคิลหรือใช้เป็นวัตถุดิบหลอม</p></section>`:'';
+    const levelRules=leveling?`<section class="forge-level-rules"><h4>เพดานและสิ่งที่คงเดิม</h4><p>เพดานถาวร Lv${cap} · ชนะหัวหน้าทุ่ง → Lv${unlocks[0]!.cap} · หัวหน้าพงหนาม → Lv${unlocks[1]!.cap} · โกเลมหรือจบแนวรอยแยก → Lv${unlocks[2]!.cap} · บันทึกเมื่อกลับค่าย</p><p>เพิ่มได้หลาย Lv ในครั้งเดียว · เซ็ต สี คุณภาพ คุณสมบัติ และ + คงเดิม · คืนทุนเพิ่มเลเวล 100% เมื่อรีไซเคิลหรือใช้เป็นวัตถุดิบหลอม</p></section>`:'';
 
-    return `<section class="forge-workbench forge-enhancement${leveling?' forge-level':''}" data-review="${this.review}" data-receipt="${!!receipt}" data-tab="develop" data-mode="${this.mode}"><div id="forge-body" role="region" aria-label="${operation}อุปกรณ์"><div class="forge-enhancement-content">${result}${this.staleReview?'<p class="forge-reason forge-stale" role="status">ข้อมูลเปลี่ยนแล้ว · ตรวจรายการใหม่ก่อนยืนยัน</p>':''}<div class="forge-item-head" data-rarity="${item.rarity}"><div class="forge-art-tile">${gearArt(item)}<span>${step(current)}</span></div><div><b>${itemName(item)}</b><small>${slotText[item.slot]} · Lv${item.level} · ${rarityText[item.rarity]} · +${item.plus??0}</small><small>${owner?`สวมอยู่: ${heroText[owner]!.name}`:'ในคลัง · ไม่มีผู้สวม'}</small>${tools}</div></div><section class="forge-step"><h3>${receipt?`${step(receipt.from)} → ${step(receipt.to)}`:current>=cap?`${step(current)} · ${leveling?'ถึงเพดาน':'ขั้นสูงสุด'}`:`${step(current)} → ${step(this.target)}`}</h3>${leveling?`<small class="forge-level-cap">เพดานที่ปลดล็อก Lv${cap}</small>`:''}<p><span class="forge-step-caption">${receipt?'สำเร็จแล้ว · ตรวจผลก่อนทำขั้นต่อไป':cost?`สำเร็จแน่นอน · ครั้งละ 1 ${leveling?'Lv':'ขั้น'}`:leveling?'ถึงหรือสูงกว่าเพดานที่ปลดล็อกแล้ว':'ถึงเพดานของอุปกรณ์ชิ้นนี้'}</span></p></section>${!cost&&!receipt?`<section class="forge-hero-preview"><h4>${leveling?'ถึงเพดานที่ปลดล็อกแล้ว':'ขั้นสูงสุดแล้ว'}</h4><p>เลือกอุปกรณ์ชิ้นอื่นเพื่อพัฒนาต่อ</p></section>`:summary}<details class="forge-secondary-details"${this.detailsOpen?' open':''}><summary>รายละเอียดและการคืนทุน</summary>${levelRules}${itemDetails}${heroDetails}<section class="forge-investment"><h4>การคืนทุน</h4><p>คุณสมบัติรองคงเดิม · ทุนตีบวกที่คืนได้ตอนรีไซเคิล: แร่ ${paid.ore} · ฝุ่น ${paid.dust}</p><p>ทุนเพิ่มเลเวลที่คืนได้: แร่ ${levelPaid.ore} · ฝุ่น ${levelPaid.dust}</p></section></details></div>${footer}</div>${this.frameTrim()}</section>`;
+    return `<section class="forge-workbench forge-enhancement${leveling?' forge-level':''}" data-review="${this.review}" data-receipt="${!!receipt}" data-tab="develop" data-mode="${this.mode}"><div id="forge-body" role="region" aria-label="${operation}อุปกรณ์"><div class="forge-enhancement-content">${result}${this.staleReview?'<p class="forge-reason forge-stale" role="status">ข้อมูลเปลี่ยนแล้ว · ตรวจรายการใหม่ก่อนยืนยัน</p>':''}<div class="forge-item-head" data-rarity="${item.rarity}"><div class="forge-art-tile">${gearArt(item)}<span>${step(current)}</span></div><div><b>${itemName(item)}</b><small>${slotText[item.slot]} · Lv${item.level} · ${rarityText[item.rarity]} · +${item.plus??0}</small><small>${owner?`สวมอยู่: ${heroText[owner]!.name}`:'ในคลัง · ไม่มีผู้สวม'}</small>${tools}</div></div><section class="forge-step"><h3>${receipt?`${step(receipt.from)} → ${step(receipt.to)}`:current>=cap?`${step(current)} · ${leveling?'ถึงเพดาน':'ขั้นสูงสุด'}`:`${step(current)} → ${step(this.target)}`}</h3>${leveling?`<small class="forge-level-cap">เพดานที่ปลดล็อก Lv${cap}</small>`:''}<p><span class="forge-step-caption">${receipt?'สำเร็จแล้ว · ตรวจผลก่อนทำขั้นต่อไป':cost?`สำเร็จแน่นอน · ${this.target-current} ${leveling?'Lv':'ขั้น'}ในครั้งเดียว`:leveling?'ถึงหรือสูงกว่าเพดานที่ปลดล็อกแล้ว':'ถึงเพดานของอุปกรณ์ชิ้นนี้'}</span></p></section>${this.review||receipt?'':this.goalPicker(p,item,leveling,current,cap)}${!cost&&!receipt?`<section class="forge-hero-preview"><h4>${leveling?'ถึงเพดานที่ปลดล็อกแล้ว':'ขั้นสูงสุดแล้ว'}</h4><p>เลือกอุปกรณ์ชิ้นอื่นเพื่อพัฒนาต่อ</p></section>`:summary}<details class="forge-secondary-details"${this.detailsOpen?' open':''}><summary>รายละเอียดและการคืนทุน</summary>${levelRules}${itemDetails}${heroDetails}<section class="forge-investment"><h4>การคืนทุน</h4><p>คุณสมบัติรองคงเดิม · ทุนตีบวกที่คืนได้ตอนรีไซเคิล: แร่ ${paid.ore} · ฝุ่น ${paid.dust}</p><p>ทุนเพิ่มเลเวลที่คืนได้: แร่ ${levelPaid.ore} · ฝุ่น ${levelPaid.dust}</p></section></details></div>${footer}</div>${this.frameTrim()}</section>`;
   }
   private comparisonSummary(title:string,before:readonly {name:string;value:number;unit:string}[],after:readonly {name:string;value:number;unit:string}[]):string {
     const changed=before.flatMap(v=>{const n=after.find(a=>a.name===v.name);return n&&n.value!==v.value?[{v,n}]:[];});
@@ -386,8 +410,17 @@ export class ForgeWorkbench {
       const selectors=this.review||receipt?`<p class="forge-order">สูตรที่เลือก · ${crystal?'อาวุธผลึก · ':''}${heroText[hero]!.role} · ${heroText[hero]!.name} · Lv${level} · 1 ชิ้น</p>`:`<div class="forge-craft-selectors">${crystalRecipe(p,this.map)?`<label class="forge-label">สูตร<select id="forge-craft-recipe"><option value="plain"${crystal?'':' selected'}>อาวุธพื้นฐาน</option><option value="crystal"${crystal?' selected':''}>อาวุธผลึก</option></select></label>`:''}<label class="forge-label">อาชีพที่มีในค่าย<select id="forge-craft-hero">${p.company.map(id=>`<option value="${id}"${id===hero?' selected':''}>${heroText[id]!.role} · ${heroText[id]!.name}</option>`).join('')}</select></label><label class="forge-label">Lv อาวุธ · เพดาน ${cap}<select id="forge-craft-level">${Array.from({length:cap},(_,n)=>n+1).map(n=>`<option value="${n}"${n===level?' selected':''}>Lv${n}</option>`).join('')}</select></label></div>`;
       const member=source.members[hero]!;
       content=`${selectors}<div class="forge-item-head" data-rarity="${item.rarity}"><div class="forge-art-tile">${gearArt(item)}</div><div><small>${receipt?(receipt.persisted?'อาวุธที่บันทึกจริง':'อาวุธในรอบนี้ · ยังไม่บันทึก'):'ผลที่รับประกัน · ไม่สุ่ม'}</small><b>${receipt?'#'+item.uid+' ':''}${itemName(item)}</b><small>Lv${item.level} · ${rarityText[item.rarity]} · คุณภาพ ${item.q?.main??100}%</small><small>ไม่มีเซ็ต · ได้รับ 1 ชิ้นเข้าคลัง · ไม่สวมให้อัตโนมัติ</small></div></div><p class="forge-order">คลัง ${p.items.length}/${storageCap(p,this.map)} ชิ้น · ของรอรับ ${p.overflow?.length??0} ชิ้น</p>${!receipt&&(reason==='pending'||reason==='bag')?'<button id="forge-manage-storage" data-lobby="forge-storage" class="secondary">จัดการคลัง / ของรอรับ</button>':''}<details class="forge-secondary-details"${this.detailsOpen?' open':''}><summary>ค่าสถานะ ผลต่อผู้สวม และการคืนทุน</summary><ul>${itemLines(this.map.equipment,item).map(line=>`<li>${line}</li>`).join('')}</ul>${this.heroImpact(source,hero,member.gear??{},{...member.gear,weapon:item},'เทียบกับอาวุธที่สวมอยู่ตอนนี้ · ยังไม่ได้สวม')}<p>ค่าผลิตไม่ใช่ทุนพัฒนา: รีไซเคิลคืนเฉพาะมูลค่าพื้นฐาน แร่ ${this.map.equipment.salvage[item.rarity]!.ore} · ฝุ่น ${this.map.equipment.salvage[item.rarity]!.dust} และทุนตีบวก/เพิ่ม Lv ที่จ่ายภายหลังจริง</p><p>การสร้างไม่นับความคืบหน้ารับประกันฟาร์ม</p></details>`;
+    }else if(tab==='recycle'&&(receipt?.uids??this.recycleList).length>1){
+      const uids=receipt?.uids??this.recycleList,items=uids.map(uid=>findItem(source,uid)!.item);
+      for(const item of items){const v=salvageValue(this.map,item);received.ore+=v.ore;received.dust+=v.dust;}
+      if(receipt)received={ore:p.bank.ore-source.bank.ore,dust:p.bank.dust-source.bank.dust};
+      const reason=salvageReason(p,this.map,uids);
+      if(!receipt&&reason)blockers.push(reason==='full'?'ใช้ทรัพยากรในคลังก่อน ยอดคืนเกินเพดานที่เก็บได้':'บางชิ้นรีไซเคิลไม่ได้แล้ว · เลือกใหม่');
+      const lost=items.filter(i=>i.boss||i.set||i.special).length;
+      const back=this.review||receipt?'':'<button id="forge-change-item" data-forge="picker" class="secondary">แก้รายการที่เลือก</button>';
+      content=`<p class="forge-loss">${receipt?'ทำลายแล้ว':'จะทำลาย'} ${items.length} ชิ้นทั้งชิ้น${lost?` · มี ${lost} ชิ้นที่มีเซ็ต/พลังพิเศษ/ของบอส`:''}</p>${back}<ul class="forge-batch">${items.map(item=>{const v=salvageValue(this.map,item);return `<li data-rarity="${item.rarity}">${gearArt(item)}<span><b>#${item.uid} ${itemName(item)}</b><small>Lv${item.level} · +${item.plus??0} · ${rarityText[item.rarity]} · คืน แร่ ${v.ore} · ฝุ่น ${v.dust}</small></span></li>`;}).join('')}</ul><section class="forge-service-panel"><h4>วัสดุที่ได้รับรวม · ผลแน่นอน</h4><p>แร่ ${received.ore} · ฝุ่น ${received.dust} (มูลค่าพื้นฐาน + คืนทุนตีบวกและเพิ่ม Lv 100%)</p></section>`;
     }else if(tab==='recycle'){
-      const found=findItem(source,receipt?.uid??this.uid!)!,item=found.item;
+      const found=findItem(source,receipt?.uids[0]??this.recycleList[0]!)!,item=found.item;
       const base=this.map.equipment.salvage[item.rarity]!,paid=enhancementInvestment(this.map,item),level=item.levelInvestment??{ore:0,dust:0};
       received=receipt?{ore:p.bank.ore-source.bank.ore,dust:p.bank.dust-source.bank.dust}:salvageValue(this.map,item);
       const reason=salvageReason(p,this.map,[item.uid]);
@@ -395,18 +428,35 @@ export class ForgeWorkbench {
       const tools=this.review||receipt?'':`<div class="forge-item-tools"><button id="forge-change-item" data-forge="picker" class="secondary">เปลี่ยนอุปกรณ์</button><button id="forge-lock" data-forge="lock" class="secondary" aria-label="${item.locked?'ปลดล็อก':'ล็อก'}อุปกรณ์" aria-pressed="${!!item.locked}">${icon(item.locked?'act-unlock':'act-lock')}</button></div>`;
       content=`<div class="forge-item-head forge-destroy-item" data-rarity="${item.rarity}"><div class="forge-art-tile">${gearArt(item)}</div><div><small class="forge-loss">${receipt?'ทำลายแล้ว · หายจากคลังทั้งชิ้น':'ชิ้นนี้จะถูกทำลายทั้งชิ้น'}</small><b>#${item.uid} ${itemName(item)}</b><small>${slotText[item.slot]} · Lv${item.level} · +${item.plus??0} · ${rarityText[item.rarity]}</small><small>${found.owner?'สวมอยู่: '+heroText[found.owner]!.name:'ในคลัง'} · ${item.locked?'ล็อกแล้ว':'ไม่ล็อก'}</small>${tools}</div></div><section class="forge-service-panel"><h4>วัสดุที่ได้รับ · ผลแน่นอน</h4><dl class="forge-refund"><dt>มูลค่าพื้นฐาน</dt><dd>แร่ ${base.ore} · ฝุ่น ${base.dust}</dd><dt>คืนทุนตีบวก 100%</dt><dd>แร่ ${paid.ore} · ฝุ่น ${paid.dust}</dd><dt>คืนทุนเพิ่ม Lv 100%</dt><dd>แร่ ${level.ore} · ฝุ่น ${level.dust}</dd><dt>รวมที่จะได้รับ</dt><dd>แร่ ${received.ore} · ฝุ่น ${received.dust}</dd></dl></section><p class="forge-loss">${item.boss?'อุปกรณ์บอสและพลังบอสจะหายไป · ':''}${item.set?'เซ็ต '+setText[item.set]+' จะหายไป · ':''}${item.special?'พลัง '+specialText[item.special]+' จะหายไป · ':''}คุณสมบัติและช่องถ่ายโอนของชิ้นนี้หายทั้งหมด</p><details class="forge-secondary-details"${this.detailsOpen?' open':''}><summary>คุณสมบัติที่เสียและข้อจำกัดคืนทุน</summary><ul>${itemLines(this.map.equipment,item).map(line=>`<li>${line}</li>`).join('')}</ul><p>${!item.investment&&(item.plus??0)>0?'ของเดิม: เครดิตจากระดับ + ที่ยังอยู่ · ':''}ไม่คืนของที่เคยใช้หลอม ค่าผลิต ค่าสุ่มคุณสมบัติ และค่าบริการถ่ายโอน · ไม่ปลดล็อกหรือถอดของให้อัตโนมัติ</p></details>`;
     }else{
-      const amount=receipt?.amount??(this.target===5?5:1),rate=this.map.equipment.forge.smeltOre,left=smeltLeft(source,this.map);
+      const max=smeltMax(source,this.map),rate=this.map.equipment.forge.smeltOre;
+      const amount=receipt?.amount??this.smeltAmount;
       used.ore=amount*rate;received.dust=amount;
-      if(!receipt){blockers.push(...this.shortages(p,used));const capacity=this.smeltCapacityReason(p,amount);if(capacity)blockers.push(capacity);if(smeltReason(p,this.map,amount)==='limit')blockers.push(`โควตารอบนี้เหลือ ${left} · จำนวนที่เลือก ${amount}`);}
-      content=`<section class="forge-service-panel forge-exchange"><div>${itemArt('ore')}<b>แร่ ${rate}</b><span aria-hidden="true">→</span>${itemArt('dust')}<b>ฝุ่น 1</b></div><p>ผลแน่นอน · แร่เป็นฝุ่นเท่านั้น</p></section>${this.review||receipt?`<p class="forge-order">จำนวนที่${receipt?'หลอมแล้ว':'ยืนยัน'} · ฝุ่น ${amount} หน่วย · ใช้แร่ ${used.ore}</p>`:`<label class="forge-label">จำนวนฝุ่นที่จะได้รับ<select id="forge-target"><option value="1"${amount===1?' selected':''}${left<1||this.smeltCapacityReason(p,1)?' disabled':''}>1 หน่วย${left<1?' · โควตาหมด':this.smeltCapacityReason(p,1)?' · ฝุ่นเต็มคลัง':''}</option><option value="5"${amount===5?' selected':''}${left<5||this.smeltCapacityReason(p,5)?' disabled':''}>5 หน่วย${left<5?' · โควตาไม่ถึง 5':this.smeltCapacityReason(p,5)?' · ฝุ่นเกินเพดานคลัง':''}</option></select></label>`}<section class="forge-service-panel"><h4>โควตารอบนี้</h4><p>หลอมแล้ว ${source.smelted}/${this.map.equipment.forge.smeltCap} · ${receipt?'หลังทำ':'หากยืนยัน'}ใช้ไป ${receipt?p.smelted:source.smelted+amount}</p><p>เหลือ ${receipt?smeltLeft(p,this.map):left} หน่วย${receipt?'':` · หลังทำเหลือ ${Math.max(0,left-amount)}`}</p><small>เริ่มโควตาใหม่เมื่อกลับค่ายจากการเดินทาง · ไม่มีแลกย้อนกลับ</small></section>`;
+      if(!receipt){blockers.push(...this.shortages(p,used));const capacity=this.smeltCapacityReason(p,amount);if(capacity)blockers.push(capacity);}
+      const preset=(id:string,label:string,value:number)=>`<button id="forge-smelt-${id}" data-forge="smelt-amount" data-amount="${id}" class="forge-goal" aria-pressed="${!receipt&&amount===value}"${value<1?' disabled':''}><b>${label}</b><small>ฝุ่น ${Math.max(1,value)} · แร่ ${Math.max(1,value)*rate}</small></button>`;
+      content=`<section class="forge-service-panel forge-exchange"><div>${itemArt('ore')}<b>แร่ ${rate}</b><span aria-hidden="true">→</span>${itemArt('dust')}<b>ฝุ่น 1</b></div><p>ผลแน่นอน · แร่เป็นฝุ่นเท่านั้น · ไม่มีโควตา</p></section>${receipt?`<p class="forge-order">จำนวนที่หลอมแล้ว · ฝุ่น ${amount} หน่วย · ใช้แร่ ${used.ore}</p>`:`<div class="forge-goals" role="group" aria-label="จำนวนฝุ่นที่จะได้รับ">${preset('1','1',1)}${preset('10','10',Math.min(10,max)>=10?10:0)}${preset('max','ทั้งหมด',max)}</div><label class="forge-label">จำนวนฝุ่นที่จะได้รับ · แลกได้สูงสุด ${max}<input id="forge-target" type="number" inputmode="numeric" min="1" max="${Math.max(1,max)}" step="1" value="${amount}"></label>`}<small class="camp-note">ไม่มีแลกย้อนกลับ · แร่ใช้อัปดาวและงานช่างด้วย</small>`;
     }
     if(receipt){used={ore:Math.max(0,source.bank.ore-p.bank.ore),dust:Math.max(0,source.bank.dust-p.bank.dust)};received={ore:Math.max(0,p.bank.ore-source.bank.ore),dust:Math.max(0,p.bank.dust-source.bank.dust)};}
     const rows=(['ore','dust'] as const).map((key,i)=>`<tr><th>${i?'ฝุ่น':'แร่'}</th><td data-label="มี">${source.bank[key]}</td><td data-label="ใช้">${used[key]}</td><td data-label="ได้รับ">${received[key]}</td><td data-label="หลังทำ">${receipt?p.bank[key]:p.bank[key]-used[key]+received[key]}</td></tr>`).join('');
-    const cost=`<div class="forge-cost-summary"><table id="forge-cost" class="forge-service-ledger"><caption>${receipt?(receipt.persisted?'ยอดที่บันทึกจริง':'ยอดในรอบนี้ · ยังไม่บันทึก'):'ทรัพยากร · มี / ใช้ / ได้รับ / หลังทำ'}</caption><thead><tr><th>หน่วย</th><th>มี</th><th>ใช้</th><th>ได้รับ</th><th>หลังทำ</th></tr></thead><tbody>${rows}</tbody></table><p class="forge-cost-status${blockers.length?' forge-reason':''}" role="status">${receipt?`${receipt.persisted?'ยอดบันทึกจริง':'ยังบันทึกไม่ได้ · ยอดในรอบนี้'} · แร่ ${p.bank.ore} · ฝุ่น ${p.bank.dust}`:blockers.join(' · ')||(this.review?'ยังไม่ใช้วัสดุ · ตรวจรายการก่อนยืนยัน':tab==='recycle'?'ทำลายเฉพาะชิ้นที่เลือก · ไม่มีสุ่มผล':tab==='craft'?'ได้รับ 1 ชิ้นเข้าคลัง · ไม่สวมให้อัตโนมัติ':'เลือกจำนวนก่อนตรวจรายการ')}</p></div>`;
-    const label=tab==='craft'?'สร้างอาวุธ 1 ชิ้น':tab==='recycle'?'ทำลายอุปกรณ์ #'+this.uid:'หลอมฝุ่น '+(this.target===5?5:1)+' หน่วย';
-    const actions=receipt?`<button id="forge-next-preview" data-forge="next-preview" class="primary">${tab==='recycle'?'เลือกชิ้นถัดไป':'ดูขั้นถัดไป'}</button>`:this.review?`<button id="forge-cancel" data-forge="cancel" class="secondary">กลับไปแก้ไข</button><button id="forge-confirm" data-forge="confirm" class="primary"${blockers.length?' disabled':''}>ยืนยัน${label}</button>`:`<button id="forge-${tab}" data-forge="review" class="primary"${blockers.length?' disabled':''}>${icon(tab==='craft'?'attack':tab==='recycle'?'act-reset':'dust')}ตรวจรายการ${operation}</button>`;
-    const result=receipt?`<p id="forge-success" class="forge-success" role="status" tabindex="-1">${icon(receipt.persisted?'check':'danger')}${receipt.persisted?operation+'สำเร็จ':'ทำรายการแล้ว แต่บันทึกบนเครื่องไม่สำเร็จ'}<small>${receipt.persisted?'บันทึกผลแล้ว':'ผลอยู่ในรอบนี้เท่านั้น · ไม่ต้องยืนยันซ้ำ'} · ${tab==='craft'?'อาวุธ #'+receipt.resultUid+' อยู่ในคลัง':tab==='recycle'?'ทำลาย #'+receipt.uid+' แล้ว':'ได้รับฝุ่น '+receipt.amount+' หน่วย'}</small></p>`:'';
+    const cost=`<div class="forge-cost-summary"><table id="forge-cost" class="forge-service-ledger"><caption>${receipt?(receipt.persisted?'ยอดที่บันทึกจริง':'ยอดในรอบนี้ · ยังไม่บันทึก'):'ทรัพยากร · มี / ใช้ / ได้รับ / หลังทำ'}</caption><thead><tr><th>หน่วย</th><th>มี</th><th>ใช้</th><th>ได้รับ</th><th>หลังทำ</th></tr></thead><tbody>${rows}</tbody></table><p class="forge-cost-status${blockers.length?' forge-reason':''}" role="status">${receipt?`${receipt.persisted?'ยอดบันทึกจริง':'ยังบันทึกไม่ได้ · ยอดในรอบนี้'} · แร่ ${p.bank.ore} · ฝุ่น ${p.bank.dust}`:blockers.join(' · ')||(this.review?'ยังไม่ใช้วัสดุ · ตรวจรายการก่อนยืนยัน':tab==='recycle'?'ทำลายเฉพาะชิ้นที่เลือก · ไม่มีสุ่มผล':tab==='craft'?'ได้รับ 1 ชิ้นเข้าคลัง · ไม่สวมให้อัตโนมัติ':'กดปุ่มเพื่อหลอมทันที')}</p></div>`;
+    const many=this.recycleList.length,label=tab==='craft'?'สร้างอาวุธ 1 ชิ้น':tab==='recycle'?(many>1?`ทำลาย ${many} ชิ้น`:'ทำลายอุปกรณ์ #'+this.recycleList[0]):'หลอมฝุ่น '+this.smeltAmount+' หน่วย';
+    const actions=receipt?`<button id="forge-next-preview" data-forge="next-preview" class="primary">${tab==='recycle'?'เลือกชิ้นถัดไป':'ดูขั้นถัดไป'}</button>`:this.review?`<button id="forge-cancel" data-forge="cancel" class="secondary">กลับไปแก้ไข</button><button id="forge-confirm" data-forge="confirm" class="primary"${blockers.length?' disabled':''}>ยืนยัน${label}</button>`:`<button id="forge-${tab}" data-forge="review" class="primary"${blockers.length?' disabled':''}>${icon(tab==='craft'?'attack':tab==='recycle'?'act-reset':'dust')}${tab==='smelt'?label:'ตรวจรายการ'+operation}</button>`;
+    const result=receipt?`<p id="forge-success" class="forge-success" role="status" tabindex="-1">${icon(receipt.persisted?'check':'danger')}${receipt.persisted?operation+'สำเร็จ':'ทำรายการแล้ว แต่บันทึกบนเครื่องไม่สำเร็จ'}<small>${receipt.persisted?'บันทึกผลแล้ว':'ผลอยู่ในรอบนี้เท่านั้น · ไม่ต้องยืนยันซ้ำ'} · ${tab==='craft'?'อาวุธ #'+receipt.resultUid+' อยู่ในคลัง':tab==='recycle'?(receipt.uids.length>1?`ทำลาย ${receipt.uids.length} ชิ้นแล้ว`:'ทำลาย #'+receipt.uids[0]+' แล้ว'):'ได้รับฝุ่น '+receipt.amount+' หน่วย'}</small></p>`:'';
     return `<section class="forge-workbench forge-enhancement forge-service-page forge-${tab}" data-tab="${tab}" data-review="${this.review}" data-receipt="${!!receipt}" data-persisted="${receipt?.persisted??false}"><div id="forge-body" role="region" aria-label="${operation}"><div class="forge-enhancement-content">${result}${this.staleReview?'<p class="forge-reason forge-stale" role="status">ข้อมูลเปลี่ยนแล้ว · ตรวจรายการใหม่ก่อนยืนยัน</p>':''}${content}</div><div class="forge-footer forge-enhancement-dock">${cost}<div class="forge-footer-buttons">${actions}</div></div></div>${this.frameTrim()}</section>`;
+  }
+  // The goal's target: one step, five steps, or the furthest step the bank pays for (at least one step, so a shortage
+  // still shows what the next step needs). Costs come from the same rule helpers the commit uses.
+  private goalTarget(p:Profile,item:Item,leveling:boolean,current:number,cap:number):number {
+    const one=Math.min(cap,current+1);if(this.goal==='one'||current>=cap)return one;
+    if(this.goal==='five')return Math.min(cap,current+5);
+    const pays=(t:number)=>{const c=leveling?itemLevelCost(this.map,item,t):enhancementCostTo(this.map,item,t);return !!c&&p.bank.ore>=c.ore&&p.bank.dust>=c.dust;};
+    let best=one;for(let t=one+1;t<=cap&&pays(t);t++)best=t;return best;
+  }
+  private goalPicker(p:Profile,item:Item,leveling:boolean,current:number,cap:number):string {
+    if(current>=cap)return '';
+    const step=(v:number)=>leveling?`Lv${v}`:`+${v}`,keep=this.goal;
+    const options=(['one','five','max'] as const).map(g=>{this.goal=g;const t=this.goalTarget(p,item,leveling,current,cap);this.goal=keep;
+      return `<button id="forge-goal-${g}" data-forge="goal" data-goal="${g}" class="forge-goal" aria-pressed="${g===keep}"><b>${g==='one'?'ทีละขั้น':g==='five'?'5 ขั้น':'สูงสุด'}</b><small>ถึง ${step(t)}</small></button>`;}).join('');
+    return `<div class="forge-goals" role="group" aria-label="เป้าหมาย${leveling?'เพิ่มเลเวล':'ตีบวก'} · สูงสุด = ไกลที่สุดที่แร่และฝุ่นพอ">${options}</div>`;
   }
   private smeltCapacityReason(p:Profile,amount:number):string {
     // The same ceiling smeltReason refuses as 'full' (core/world/caps.ts); shown even while the quota or ore also block.

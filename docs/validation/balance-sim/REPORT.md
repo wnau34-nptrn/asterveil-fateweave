@@ -35,6 +35,7 @@ Bank after the last expedition (average): ore 382, gold 120, seal 18, dust 12; b
 | herbalist | herbs 6 | 0% | – |
 | scout | puzzles 6 | 0% | – |
 | scout | puzzles 3 | 0% | – |
+| smith | elites 3 | 0% | – |
 
 ### Explorer (every chest, herb, puzzle, secret and optional elite), advisor battles · 24 companies × 6 expeditions
 
@@ -51,7 +52,7 @@ Bank after the last expedition (average): ore 382, gold 120, seal 18, dust 12; b
 |---|---|---|---|---|
 | boss | 139 | 100% | 88 | 96 |
 | elite-forced | 143 | 100% | 89 | 100 |
-| elite-optional | 144 | 100% | 94 | 100 |
+| elite-optional | 144 | 100% | 95 | 100 |
 | event-bandits | 280 | 100% | 95 | 99 |
 | event-rift | 143 | 100% | 96 | 100 |
 | mini | 139 | 100% | 94 | 98 |
@@ -60,7 +61,7 @@ Bank after the last expedition (average): ore 382, gold 120, seal 18, dust 12; b
 
 First completed expedition: 2, 1, 1, 1, 1, 2, 1, 1, 1, 1, 2, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1 (median 1).
 
-Bank after the last expedition (average): ore 699, gold 331, seal 44, dust 33; bag 59/60.
+Bank after the last expedition (average): ore 621, gold 331, seal 44, dust 78; bag 59/60.
 
 | Side quest | Need | Done by the end | Claimed before expedition (avg) |
 |---|---|---|---|
@@ -71,6 +72,7 @@ Bank after the last expedition (average): ore 699, gold 331, seal 44, dust 33; b
 | herbalist | herbs 6 | 100% | 3.2 |
 | scout | puzzles 6 | 100% | 3.1 |
 | scout | puzzles 3 | 0% | – |
+| smith | elites 3 | 0% | – |
 
 ### Rush (rift seal only), casual battles (advice on ~70% of turns) · 24 companies × 6 expeditions
 
@@ -105,6 +107,7 @@ Bank after the last expedition (average): ore 283, gold 139, seal 17, dust 13; b
 | herbalist | herbs 6 | 0% | – |
 | scout | puzzles 6 | 0% | – |
 | scout | puzzles 3 | 0% | – |
+| smith | elites 3 | 0% | – |
 
 ### Explorer (every chest, herb, puzzle, secret and optional elite), casual battles (advice on ~70% of turns) · 24 companies × 6 expeditions
 
@@ -113,7 +116,7 @@ Bank after the last expedition (average): ore 283, gold 139, seal 17, dust 13; b
 | 1 | 0% | 4% | 96% | 114 | 18.4 | 1.0 | 1 | 102 | 62 | 6.5 | 1 | 0.1/0.0/0.0/0.5/0.5 | 6.2 | 7.2 | 1.0 | 4.0 |
 | 2 | 8% | 0% | 92% | 146 | 24.5 | 0.9 | 2 | 163 | 95 | 10.9 | 4 | 0.5/0.4/0.3/0.7/0.7 | 7.9 | 9.3 | 1.8 | 4.0 |
 | 3 | 50% | 0% | 50% | 173 | 31.5 | 0.5 | 24 | 320 | 181 | 23.7 | 8 | 4.3/2.0/1.6/1.9/1.5 | 10.0 | 9.9 | 2.3 | 4.0 |
-| 4 | 96% | 0% | 4% | 200 | 36.3 | 0.0 | 70 | 471 | 263 | 35.0 | 12 | 7.7/3.0/3.1/3.3/2.4 | 11.8 | 10.0 | 3.4 | 4.0 |
+| 4 | 96% | 0% | 4% | 200 | 36.3 | 0.0 | 70 | 471 | 263 | 35.1 | 12 | 7.7/3.0/3.1/3.3/2.4 | 11.8 | 10.0 | 3.4 | 4.0 |
 | 5 | 100% | 0% | 0% | 198 | 37.1 | 0.0 | 89 | 491 | 274 | 33.0 | 12 | 9.3/5.6/3.3/3.5/2.1 | 12.0 | 10.0 | 4.3 | 4.0 |
 | 6 | 100% | 0% | 0% | 197 | 36.8 | 0.0 | 93 | 488 | 270 | 33.0 | 12 | 9.3/4.5/3.5/3.4/2.5 | 12.0 | 10.0 | 4.9 | 4.0 |
 
@@ -130,7 +133,7 @@ Bank after the last expedition (average): ore 283, gold 139, seal 17, dust 13; b
 
 First completed expedition: 3, 4, 4, 3, 4, 4, 3, 3, 4, 3, 4, 4, 4, 5, 3, 4, 3, 3, 4, 2, 3, 3, 4, 2 (median 4).
 
-Bank after the last expedition (average): ore 707, gold 325, seal 42, dust 20; bag 52/60.
+Bank after the last expedition (average): ore 654, gold 325, seal 41, dust 20; bag 52/60.
 
 | Side quest | Need | Done by the end | Claimed before expedition (avg) |
 |---|---|---|---|
@@ -141,6 +144,7 @@ Bank after the last expedition (average): ore 707, gold 325, seal 42, dust 20; b
 | herbalist | herbs 6 | 100% | 5.4 |
 | scout | puzzles 6 | 100% | 4.0 |
 | scout | puzzles 3 | 0% | – |
+| smith | elites 3 | 0% | – |
 
 ### Explorer (every chest, herb, puzzle, secret and optional elite), blind basic attacks · 24 companies × 6 expeditions
 
@@ -172,3 +176,4 @@ Bank after the last expedition (average): ore 103, gold 28, seal 2, dust 0; bag 
 | herbalist | herbs 6 | 0% | – |
 | scout | puzzles 6 | 0% | – |
 | scout | puzzles 3 | 0% | – |
+| smith | elites 3 | 0% | – |

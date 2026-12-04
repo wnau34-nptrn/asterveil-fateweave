@@ -24,12 +24,13 @@ describe('forgeTaskStatus', () => {
     p.items = [piece(3, { plus: map.equipment.forge.plusCap[0]! })];
     expect(forgeTaskStatus(p, map, 'enhance')).toEqual({ state: 'blocked', text: 'ขั้น + เต็มทุกชิ้น' });
   });
-  it('follows the smelt rule (ore, quota)', () => {
+  it('follows the smelt rule (ore only, no quota)', () => {
     const p = newProfile(map, 1); p.bank.ore = 0;
     expect(smeltReason(p, map, 1)).toBe('ore'); expect(forgeTaskStatus(p, map, 'smelt')).toEqual({ state: 'blocked', text: 'แร่ไม่พอ' });
     p.bank.ore = 1000; p.bank.dust = 0; p.smelted = 0;
     expect(forgeTaskStatus(p, map, 'smelt')!.state).toBe('ready');
-    p.smelted = map.equipment.forge.smeltCap; expect(forgeTaskStatus(p, map, 'smelt')).toEqual({ state: 'blocked', text: 'ครบโควตารอบนี้' });
+    expect(forgeTaskStatus(p, map, 'smelt')!.text).toBe('แลกได้ 125 ฝุ่น');
+    p.smelted = 999; expect(forgeTaskStatus(p, map, 'smelt')!.state).toBe('ready');
   });
   it('never changes the profile', () => {
     const p = newProfile(map, 1); p.items = [piece(1), piece(2)]; p.bank.ore = 500; p.bank.dust = 100; const before = JSON.stringify(p);

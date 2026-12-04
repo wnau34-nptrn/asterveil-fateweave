@@ -1,6 +1,6 @@
 // UX audit P1-5 (docs/UX_GAMEFEEL_AUDIT.md): each forge task card says whether it can be done now, read from the
 // same rule checks the forge uses (no separate arithmetic). Presentation only: nothing here changes a profile.
-import { enhanceReason, fuseReason, itemLevelCap, itemLevelCost, rerollReason, smeltLeft, smeltReason } from '../core/world/forge';
+import { enhanceReason, fuseReason, itemLevelCap, itemLevelCost, rerollReason, smeltMax, smeltReason } from '../core/world/forge';
 import type { Item, MapDefinition, Profile } from '../core/world/types';
 
 export type ForgeTaskId = 'enhance' | 'level' | 'fuse' | 'reroll' | 'transfer' | 'craft' | 'recycle' | 'smelt';
@@ -29,7 +29,7 @@ export function forgeTaskStatus(p: Profile, map: MapDefinition, task: ForgeTaskI
     case 'recycle': return p.items.length ? { state: 'info', text: `ในคลัง ${count(p.items.length)}` } : { state: 'empty', text: 'ไม่มีชิ้นในคลัง' };
     case 'smelt': {
       const why = smeltReason(p, map, 1);
-      return !why ? { state: 'ready', text: `โควตาเหลือ ${smeltLeft(p, map)} ฝุ่น` } : why === 'limit' ? { state: 'blocked', text: 'ครบโควตารอบนี้' } : why === 'ore' ? { state: 'blocked', text: 'แร่ไม่พอ' } : { state: 'blocked', text: 'ฝุ่นเต็มคลัง' };
+      return !why ? { state: 'ready', text: `แลกได้ ${smeltMax(p, map)} ฝุ่น` } : why === 'ore' ? { state: 'blocked', text: 'แร่ไม่พอ' } : { state: 'blocked', text: 'ฝุ่นเต็มคลัง' };
     }
     default: return undefined;   // craft: the recipe page explains its own costs per class and level
   }

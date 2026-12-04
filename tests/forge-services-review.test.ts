@@ -17,19 +17,19 @@ function fixture(tab:Service){
  return {p,ui,host};
 }
 describe('craft, recycle and smelt reviews',()=>{
- it.each(['craft','recycle','smelt'] as const)('%s preview/review/cancel/Escape are readonly and return to the same operation',tab=>{
+ it.each(['craft','recycle'] as const)('%s preview/review/cancel/Escape are readonly and return to the same operation',tab=>{
   const {p,ui,host}=fixture(tab),before=structuredClone(p);ui.click(button('review'),p);const html=ui.render(p);
   expect(html).toContain('data-review="true"');expect(html).not.toMatch(/id="forge-(craft-hero|craft-level|target|lock)"/);
   expect(ui.backFromEnhancement()).toBe('forge-'+tab);ui.render(p);ui.click(button('review'),p);expect(ui.click(button('cancel'),p)).toBe('forge-'+tab);expect(p).toEqual(before);expect(host.craft).not.toHaveBeenCalled();expect(host.salvage).not.toHaveBeenCalled();expect(host.smelt).not.toHaveBeenCalled();
  });
- it.each(['craft','recycle','smelt'] as const)('%s rejects a replaced or mutated Profile',tab=>{
+ it.each(['craft','recycle'] as const)('%s rejects a replaced or mutated Profile',tab=>{
   const {p,ui,host}=fixture(tab);ui.click(button('review'),p);ui.click(button('confirm'),structuredClone(p));expect(ui.render(p)).toContain('ข้อมูลเปลี่ยนแล้ว');
   ui.click(button('review'),p);p.bank.ore--;ui.click(button('confirm'),p);expect(ui.render(p)).toContain('ข้อมูลเปลี่ยนแล้ว');expect(host.craft).not.toHaveBeenCalled();expect(host.salvage).not.toHaveBeenCalled();expect(host.smelt).not.toHaveBeenCalled();
  });
- it.each(['craft','recycle','smelt'] as const)('%s dispatches exactly once and waits for a matching persisted event',tab=>{
+ it.each(['craft','recycle'] as const)('%s dispatches exactly once and waits for a matching persisted event',tab=>{
   const {p,ui,host}=fixture(tab),before=structuredClone(p);ui.click(button('review'),p);ui.render(p);ui.click(button('confirm'),p);ui.click(button('confirm'),p);
   const method=tab==='recycle'?'salvage':tab;expect(host[method]).toHaveBeenCalledTimes(1);expect(p).toEqual(before);expect(ui.render(p)).not.toContain('id="forge-success"');
-  const result=tab==='craft'?craftWeapon(p,map,p.company[0]!,1):tab==='recycle'?salvage(p,map,[1]):smelt(p,map,1),after={...result.profile,last:null};
+  const result=tab==='craft'?craftWeapon(p,map,p.company[0]!,1):salvage(p,map,[1]),after={...result.profile,last:null};
   ui.serviced(after,tab,tab==='craft'?p.nextItem:1);const html=ui.render(after);expect(html).toContain('data-receipt="true"');expect(html).toContain('ยอดบันทึกจริง');expect(html).not.toContain('id="forge-confirm"');
   ui.click(button('confirm'),after);ui.click(button('next-preview'),after);ui.render(after);expect(host[method]).toHaveBeenCalledTimes(1);expect(after.forge).toBe(p.forge);if(tab==='recycle')expect(ui.selected).toBeUndefined();else expect(ui.selected).toBe(1);
  });
@@ -52,25 +52,28 @@ describe('craft, recycle and smelt reviews',()=>{
   const {p,ui,host}=fixture('recycle');if(reason==='locked')p.items[0]!.locked=true;else if(reason==='full')p.bank.ore=9999999;else {p.members[p.company[0]!]!.gear={body:p.items[0]!};p.items=[];}
   expect(ui.render(p)).toMatch(/id="forge-recycle"[^>]*disabled/);ui.click(button('review'),p);ui.click(button('confirm'),p);expect(host.salvage).not.toHaveBeenCalled();expect(host.lock).not.toHaveBeenCalled();
  });
- it.each([0,1,4,5])('smelt quota %i exposes only eligible quantities and checks exactly the reviewed amount',left=>{
-  const {p,ui,host}=fixture('smelt');p.smelted=map.equipment.forge.smeltCap-left;ui.change(select('forge-target','5'));const html=ui.render(p);expect(html).toContain(`แร่ ${map.equipment.forge.smeltOre}`);expect(html).not.toContain('รายวัน');if(left<5)expect(html).toMatch(/option value="5"[^>]*disabled/);
-  ui.click(button('review'),p);ui.click(button('confirm'),p);if(left<5)expect(host.smelt).not.toHaveBeenCalled();else expect(host.smelt).toHaveBeenCalledExactlyOnceWith(5);
+ // Owner 2026-12-04: no quota, any amount, and the smelt button commits at once (fixed rate, nothing destroyed).
+ it('smelt has no quota, offers 1 / 10 / everything the ore buys, and one tap sends exactly that amount once',()=>{
+  const {p,ui,host}=fixture('smelt');p.smelted=5000;let html=ui.render(p);expect(html).not.toContain('โควตารอบนี้');expect(html).toContain('แลกได้สูงสุด 15');
+  ui.click(button('smelt-amount',{amount:'max'}),p);html=ui.render(p);expect(html).toContain('หลอมฝุ่น 15 หน่วย');
+  ui.click(button('review'),p);ui.click(button('review'),p);ui.click(button('confirm'),p);expect(host.smelt).toHaveBeenCalledExactlyOnceWith(15);
+  const result=smelt(p,map,15);ui.serviced(result.profile,'smelt',14);expect(ui.render(result.profile)).not.toContain('data-receipt="true"');ui.serviced(result.profile,'smelt',15);html=ui.render(result.profile);expect(html).toContain('ได้รับฝุ่น 15 หน่วย');
+  ui.click(button('review'),result.profile);expect(host.smelt).toHaveBeenCalledTimes(1);
  });
- it('smelt quantity changes invalidate review and never turn a next preview into a command',()=>{
-  const {p,ui,host}=fixture('smelt');ui.click(button('review'),p);ui.change(select('forge-target','5'));ui.render(p);ui.click(button('confirm'),p);expect(host.smelt).not.toHaveBeenCalled();ui.click(button('review'),p);ui.click(button('confirm'),p);const result=smelt(p,map,5);ui.serviced(result.profile,'smelt',5);expect(ui.render(result.profile)).toContain('ได้รับฝุ่น 5 หน่วย');ui.click(button('next-preview'),result.profile);expect(ui.render(result.profile)).toContain('value="5" selected');expect(host.smelt).toHaveBeenCalledExactlyOnceWith(5);
+ it('smelt typed amounts above the ore are blocked, and a changed Profile is never smelted',()=>{
+  const {p,ui,host}=fixture('smelt');ui.change(select('forge-target','16'));expect(ui.render(p)).toMatch(/id="forge-smelt"[^>]*disabled/);ui.click(button('review'),p);expect(host.smelt).not.toHaveBeenCalled();
+  ui.change(select('forge-target','2'));ui.render(p);ui.click(button('review'),structuredClone(p));expect(host.smelt).not.toHaveBeenCalled();expect(ui.render(p)).toContain('ข้อมูลเปลี่ยนแล้ว');
+  ui.click(button('review'),p);expect(host.smelt).toHaveBeenCalledExactlyOnceWith(2);
  });
- it('ignores unrelated or mismatched events and accepts only the reviewed smelt count',()=>{
-  const {p,ui}=fixture('smelt');ui.serviced(p,'smelt',5);expect(ui.render(p)).not.toContain('data-receipt="true"');ui.change(select('forge-target','5'));ui.render(p);ui.click(button('review'),p);ui.click(button('confirm'),p);const result=smelt(p,map,5);ui.serviced(result.profile,'smelt',1);expect(ui.render(p)).not.toContain('data-receipt="true"');ui.serviced(result.profile,'smelt',5);expect(ui.render(result.profile)).toContain('data-receipt="true"');
- });
- it.each(['craft','recycle','smelt'] as const)('%s changing tasks discards review without dispatching an old order',tab=>{
+ it.each(['craft','recycle'] as const)('%s changing tasks discards review without dispatching an old order',tab=>{
   const {p,ui,host}=fixture(tab);ui.click(button('review'),p);ui.click(button('tasks'),p);ui.click(button('task',{task:'level'}),p);ui.render(p);ui.click(button('confirm'),p);expect(host.craft).not.toHaveBeenCalled();expect(host.salvage).not.toHaveBeenCalled();expect(host.smelt).not.toHaveBeenCalled();expect(host.level).not.toHaveBeenCalled();
  });
 
  it.each([1,5])('blocks smelting %i above the existing persisted bank ceiling',amount=>{
-  const {p,ui,host}=fixture('smelt');p.bank.dust=9999999;ui.change(select('forge-target',String(amount)));const html=ui.render(p);expect(html).toContain('ฝุ่นดาวหลังหลอมเกินเพดานคลัง');expect(html).toMatch(/id="forge-smelt"[^>]*disabled/);ui.click(button('review'),p);ui.click(button('confirm'),p);expect(host.smelt).not.toHaveBeenCalled();
+  const {p,ui,host}=fixture('smelt');p.bank.dust=9999999;ui.change(select('forge-target',String(amount)));const html=ui.render(p);expect(html).toContain('ฝุ่นดาวหลังหลอมเกินเพดานคลัง');expect(html).toMatch(/id="forge-smelt"[^>]*disabled/);ui.click(button('review'),p);expect(host.smelt).not.toHaveBeenCalled();
  });
  it('allows exactly the remaining dust capacity and round-trips the resulting Profile',()=>{
-  const {p,ui,host}=fixture('smelt');p.bank.dust=9999998;const html=ui.render(p);expect(html).not.toMatch(/id="forge-smelt"[^>]*disabled/);expect(html).toMatch(/option value="5"[^>]*disabled/);ui.click(button('review'),p);ui.click(button('confirm'),p);expect(host.smelt).toHaveBeenCalledExactlyOnceWith(1);const result=smelt(p,map,1);let raw='';expect(saveGame({getItem:()=>raw,setItem:(_k:string,v:string)=>{raw=v;}},{profile:result.profile,run:null})).toBe(true);expect(parseGame(raw,map,encounterById).profile.bank.dust).toBe(9999999);
+  const {p,ui,host}=fixture('smelt');p.bank.dust=9999998;const html=ui.render(p);expect(html).not.toMatch(/id="forge-smelt"[^>]*disabled/);expect(html).toMatch(/id="forge-smelt-10"[^>]*disabled/);expect(html).toContain('แลกได้สูงสุด 1');ui.click(button('review'),p);expect(host.smelt).toHaveBeenCalledExactlyOnceWith(1);const result=smelt(p,map,1);let raw='';expect(saveGame({getItem:()=>raw,setItem:(_k:string,v:string)=>{raw=v;}},{profile:result.profile,run:null})).toBe(true);expect(parseGame(raw,map,encounterById).profile.bank.dust).toBe(9999999);
  });
 
 });

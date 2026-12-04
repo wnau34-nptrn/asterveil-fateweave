@@ -872,7 +872,7 @@ function parseProfile(v: unknown, version: number, map: MapDefinition, lookup: E
   if (version < 16) p.quests = {};
   if (version < 17) Object.assign(p, { shop: {}, refreshes: 0 });
   if (version < 18) p.smelted = 0;
-  if (!isInt(p.smelted, 0, map.equipment.forge.smeltCap)) throw new Error('Invalid forge');
+  if (!isInt(p.smelted, 0, Number.MAX_SAFE_INTEGER)) throw new Error('Invalid forge');
   const shop = shopOf(p.shop, map);
   if (!isInt(p.refreshes, 0, map.shop.refreshCosts.length)) throw new Error('Invalid board');
   const quests = questsOf(p.quests, map);
