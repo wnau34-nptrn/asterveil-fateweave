@@ -1,4 +1,4 @@
-# Current state — updated 2026-12-04 (forge batch UX; save v76)
+# Current state — updated 2026-12-04 (tower design OD-65; save v76)
 
 Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` and `docs/handoffs/archive/`.
 
@@ -31,13 +31,8 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 
 ## Open items
 
-- Pets OD-63 (2026-11-28 “ตามคำแนะนำ”): plan [PET_SYSTEM_ANALYSIS_TH](docs/design/PET_SYSTEM_ANALYSIS_TH.md). PET-1..3c done; owner “อนุมัติ” the PET-3c visuals.
-- PET-4/5 (save v72, round-end assist) and PET-6 (#403, feeding) done; details moved to [archive/2026-12-03](docs/handoffs/archive/2026-12-03/CURRENT_STATE-moved.md).
-- PET-7 merged (#404): pet Lv5/Lv10 steps; [simulation](docs/validation/pets/PET7_SIM.md).
-- Hero life: every active hero has a drawn idle and a drawn victory cheer (LIFE-001/002). Details: [archive/2026-12-03](docs/handoffs/archive/2026-12-03/CURRENT_STATE-moved.md), [validation](docs/validation/hero-life-2026-11-27/README_TH.md).
-- **Pet home** ([plan](docs/design/PET_HOME_PLAN_TH.md), OD-64): H1–H5 done (room, hero art sets A–D for 11 heroes, furniture shop/grid v75, visits + guestbook, H5 live room `HomeRoom`, `PET_HOME=on` in dev); backdrops bought with gold (v76): 9 painted plates (004+005, owner 2026-12-04 “ฉากหลังผ่านหมด”). Details: [archive/2026-12-03](docs/handoffs/archive/2026-12-03/CURRENT_STATE-moved.md). 003: 10 more shop pieces + HUD icons imported 2026-12-04 (owner “ภาพผ่านหมด ราคาตามนั้น”).
-- **Rest tent** (owner 2026-12-03): pet home renamed “เต็นท์พัก” (UI text only); camp entrance = painted doorway 006 R1 (owner “ใช้ R1”) at the middle tent banner, painted sign “ทางเข้า”; inside may be any theme.
-- **Forge batch UX** (owner 2026-12-04 “ทำข้อ 1-3 ได้เลย”): enhance/level pick a goal (ทีละขั้น/5 ขั้น/สูงสุด) in one commit; recycle several pieces at once; smelt any amount in one tap and **no smelt quota** (rule change); reopening returns to the last task.
+- Pets (OD-63/64), hero life, pet home/rest tent and forge batch UX: done; notes moved to [archive/2026-12-04](docs/handoffs/archive/2026-12-04/CURRENT_STATE-moved.md).
+- **Tower of Fate (OD-65, 2026-12-04 “ตามที่คุณแนะนำทั้งหมด”)**: design only, not in game. [Plan](docs/design/TOWER_PLAN_TH.md): 30 floors unlocked by maps 4/6/8, fixed foes, first-clear rewards, no reset/fatigue/potions/auto, ledger `tower:main:<floor>`; next TOWER-1.
 - Auto battle (OD-62): random battles + World Boss, device stop-HP/skill settings; numbers draft. [Validation](docs/validation/auto-battle/README_TH.md).
 
 - Map 5 (OD-60): complete in game (save v70, giant tuned, art #357–#371, side events #366; owner approved). [Validation](docs/validation/map5-mine/README_TH.md).
@@ -48,4 +43,4 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 
 ## Opening prompt for next chat
 
-Claude: เมื่อ Codex ส่ง ART-PET-HOME-003 ใน `incoming/ART-PET-HOME-003/` ให้นำเข้าตาม skill fateweave-art-intake (ของใหม่ใน `rules.home.furniture`, ไอคอน HUD); ห้องสด H5 ยังไม่ได้ลองบน Cloudflare จริงด้วยสองเครื่อง — ถ้าเจ้าของลองแล้วเจอปัญหา ให้แก้ก่อน
+Claude (Opus): ทำ TOWER-1 ของหอคอยแห่งชะตาตาม OD-65 และ `docs/design/TOWER_PLAN_TH.md` — อ่าน CLAUDE.md, CURRENT_STATE.md, แผนหอคอย และ skill fateweave-rules-and-sim ก่อน; สร้างกฎหอใน `src/core/world` + เนื้อหาชั้น 1–10 ใน `src/content/world` (ปลดล็อกเมื่อผ่านแผนที่ 4, ชั้นละ 1 การต่อสู้ ศัตรูตายตัวจากแผนที่ 1–5, ชั้น 5 อีลิท ชั้น 10 บอสกลไกเตือน, เลือดติดตัวทีละช่วง 5 ชั้น เปลี่ยนตัวระหว่างชั้นได้, ไม่มีความเหนื่อย/ยา/ออโต้, แพ้กลับต้นช่วง, รางวัลครั้งแรกผ่าน ledger `tower:main:<ชั้น>`), เซฟเวอร์ชันใหม่, เทสต์ replay/รับซ้ำไม่ได้, และ `npm run sim` ว่ามีทางชนะด้วยตัวจากเนื้อเรื่อง; หน้าจอยังไม่ต้องทำ (TOWER-2) เปิด PR เข้า `feature/fateweave-initial-prototype` แล้ว merge เมื่อผ่าน
