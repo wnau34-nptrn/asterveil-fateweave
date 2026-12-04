@@ -4,7 +4,7 @@
 - 004+005: ฉากหลังเต็นท์พักเป็นภาพวาดจริง 9 ฉาก (`room_<id>.webp` ~1 MB โหลดเฉพาะฉากที่ใช้ + swatch 128px ในรายการ) แทน CSS filter; เพิ่ม 5 ธีม tent/crystal/treehouse/moonlake/starlight ราคา 200 ทอง (ร่าง) id ใหม่เพิ่มต่อท้าย เซฟ v76 เดิมใช้ได้ ไม่ต้อง bump; `tone` ถูกลบจาก type, ภาพอยู่ที่ `HOME_BACKDROP_ART`
 - 006: ประตูค่ายเป็นภาพ R1 (`public/assets/lobby/tent_door.webp`) + แผ่นป้ายเปล่ากับข้อความ DOM “ทางเข้า” แทน SVG; R2 อยู่ใน `incoming/ART-PET-HOME-006/R2` ถ้าเจ้าของเลือก R2 แค่แปลงไฟล์นั้นแทน
 - ทดสอบ: typecheck, lint, vitest ทั้งชุดผ่าน (+ เทสต์ hash ภาพฉากหลัง), Playwright pet-home/pets-camp-map/pet-home-visit 10/10 ([ภาพรวม](../validation/pets/pet-home/backdrops-004-005-sheet.png), [ประตู](../validation/pets/pet-door/camp-door-390.png))
-- รอเจ้าของ: เลือกประตู R1/R2 และยืนยันฉากหลังทั้ง 9 (การนำเข้าไม่ใช่การอนุมัติภาพ)
+- เจ้าของ 2026-12-04: “ใช้ R1 ฉากหลังผ่านหมด” — ประตู R1, ฉากหลังทั้งหมดอนุมัติ
 
 ## 2026-12-03 — เต็นท์พัก: เอร่าเดิน/นั่งแล้วตัวโตขึ้น (Claude · `claude/focused-hopper-3aehsl`)
 
