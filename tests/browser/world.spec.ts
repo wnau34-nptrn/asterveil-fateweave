@@ -1280,7 +1280,7 @@ test('lobby talent tree: its own sheet; spend points level by level, gates show,
   await expect(page.locator('#camp-character-tab-talents')).toHaveAttribute('aria-selected','true');
   await expect(page.locator('#camp-character-member-guardian')).toHaveAttribute('aria-pressed','true');
   // The Knight's big tree (A6): 3 branches × 4 tiers; tier 2 opens at Lv5.
-  await expect(page.locator('.talent-node')).toHaveCount(17);
+  await expect(page.locator('.talent-node')).toHaveCount(21);
   await expect(page.locator('#camp-character-talent-a2i')).toHaveAttribute('data-state', 'locked'); await expect(page.locator('#camp-character-talent-a2i')).toHaveAttribute('aria-label', /เปิดที่ Lv5/);
   const learn = page.locator('#camp-character-talent-learn');
   await closeTalentDetails(page);await page.locator('#camp-character-talent-c1s').click(); await learn.click(); await expect(page.locator('#camp-character-talent-c1s')).toHaveAttribute('data-state', 'full');
