@@ -88,7 +88,7 @@ test('OD-66: communion and shared wound commit on an ally in one tap and replay 
   game.run.hp.guardian = Math.floor(game.run.hp.guardian! * 0.35); game.run.hp.weaver = Math.floor(game.run.hp.weaver! * 0.6);
   game.run.battle = { kind: 'random', encounterId: 'veil-siege', entry: Object.fromEntries(game.run.roster.deployed.map(id => [id, game.run.hp[id]!])), commands: [] };
   const errors = await open(page, serialize(game));
-  if (await page.locator('#start').isVisible()) await page.locator('#start').click();
+  await page.locator('#start').click({ timeout: 8000 });
   await untilCorin(page);
   await page.locator('#action-communion').click();
   await expect(page.locator('#target-guardian')).toHaveAttribute('aria-label', /ตี/);
