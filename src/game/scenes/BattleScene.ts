@@ -21,6 +21,7 @@ import { PET_FX_ATLAS, petAssistPlay, petCues, petFxAtlasUrls } from '../visuals
 import { executeCast, executeImpact, wardCast, wardSettle } from '../visuals/exec-ward-fx';
 import { bladeCast, bladeImpact, bladeStance, bladeCues, bladePalettes, isBladeSkill } from '../visuals/blade-fx';
 import { DEFENSE_ATLAS, defenseCast, defenseContact, defenseCues, isDefenseSkill } from '../visuals/defense-fx';
+import { shieldBreakContact, shieldBreakCues } from '../visuals/shield-break-fx';
 import { HEALING_ATLAS, healingPrepare, healingContact, healingCues, isHealingSkill, type HealingContext } from '../visuals/healing-fx';
 import { PROJECTILE_ATLAS, projectileCues, projectilePrepare, projectileContact, isProjectileSkill } from '../visuals/projectile-fx';
 import { SEAL_ATLAS, sealCues, sealEvents, sealPrepare, sealContact, isSealFx, type SealSpot } from '../visuals/arcane-seal-fx';
@@ -260,6 +261,8 @@ export class BattleScene extends Phaser.Scene {
   }
   // The actor whose shown stage has passed contact (its `after` state is on screen).
   private resolvedActor: string | undefined;
+  /** QA: heroes whose shield broke on screen, in order (shieldBreakQA). */
+  readonly shieldBreaks: string[] = [];
   // AV07: persistent charge telegraphs, one per boss holding a charged release. Derived from the state shown, so a
   // repaint, reload or resize restores it; release, interruption, down, phase replacement or leaving the field clear it.
   private holds = new Map<string, Phaser.GameObjects.GameObject>();
@@ -1151,6 +1154,8 @@ export class BattleScene extends Phaser.Scene {
     }
     for (const cue of paintedHealing) healingContact(this.healingFx(cue.targetId), cue, id => this.healingAnchor(id), life);
     for (const cue of paintedDefense) defenseContact(this.fx(cue.targetId),cue,this.defensePoint,life);
+    // Shield break at the point of impact (owner 2026-12-05 battle art direction): only a real absorb or guard interception.
+    for (const cue of shieldBreakCues(turn)) { this.shieldBreaks.push(cue.targetId); shieldBreakContact(this.fx(cue.targetId), cue, this.anchor(cue.targetId), this.anchor(cue.sourceId), life); }
     for (const event of events) {
       // A charge names a nominal hero but happens on the boss: caption and cue stay on the gathering foe.
       const id = event.type === 'charge' ? event.sourceId : event.targetId ?? event.sourceId, p = this.anchor(id);
