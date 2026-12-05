@@ -3,6 +3,7 @@ import type { ClientGame } from '../core/command/client-view';
 import type { CommandReply, CommandRequest } from '../core/command/command-envelope';
 import type { GameCommand } from '../core/command/game-command';
 import type { StoragePort } from '../core/save/expedition-save';
+import type { AdminOverview } from '../server/admin';
 
 // P09-02c: the game's connection to the development API (docs/design/p09/SERVER_P09_02B_TH.md §3). It keeps the guest
 // token, this page's session id (D12: one session plays an account at a time) and the account's last sequence number,
@@ -100,6 +101,7 @@ export interface GuestbookEntry { id: number; handle: string; body: string; at: 
 export interface GuestbookView { entries: GuestbookEntry[]; owner: boolean }
 export interface ChatAdmin { rows: ChatAdminRow[]; mutes: { account: string; until: number }[] }
 export interface TelemetryRow { day: string; kind: string; key: string; count: number }
+export type { AdminOverview };
 const SERVER_KEY = 'fateweave-server';
 
 // The switch: `?server=<https url>` turns server play on and remembers the address; `?server=off` turns it off again
@@ -331,6 +333,12 @@ export class ServerClient {
     const headers = this.bearer(false);
     if (!headers) return { kind: 'failed', reason: 'unauthorized' };
     return this.accountCall(`/v1/admin/telemetry?days=${days}`, { method: 'GET', headers }, 200, b => (b as { rows: TelemetryRow[] }).rows);
+  }
+  // GM dashboard (owner 2026-12-05): players, server switches, feedback totals, latest admin actions (`src/server/admin.ts`).
+  async adminOverview(): Promise<AccountOutcome<AdminOverview>> {
+    const headers = this.bearer(false);
+    if (!headers) return { kind: 'failed', reason: 'unauthorized' };
+    return this.accountCall('/v1/admin/overview', { method: 'GET', headers }, 200, b => b as AdminOverview);
   }
   // ---- P11 chat ----
   // Reads once without retries (the panel polls again anyway).

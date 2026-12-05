@@ -32,5 +32,6 @@ export default defineConfig({
   // P09-02c: the content version the device sends in X-Fateweave-Content (the server refuses any other).
   define: { __CONTENT_VERSION__: JSON.stringify(contentVersion()), __BUILD_ID__: JSON.stringify(build) },
   test: { include: ['tests/**/*.test.ts'], environment: 'node' },
-  build: { rollupOptions: { output: { manualChunks: (id: string) => id.includes('node_modules/phaser') ? 'phaser' : undefined } } },
+  // GM dashboard (owner 2026-12-05): `gm.html` is a second page next to the game.
+  build: { rollupOptions: { input: { main: resolve('index.html'), gm: resolve('gm.html') }, output: { manualChunks: (id: string) => id.includes('node_modules/phaser') ? 'phaser' : undefined } } },
 });
