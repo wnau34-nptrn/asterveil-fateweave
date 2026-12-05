@@ -1,0 +1,228 @@
+{
+  "algorithm": "SHA-256",
+  "self": "validation.json is excluded from its own hashes",
+  "files": {
+    "NOTES.md": {
+      "sha256": "ba04f86c95d5dc752b856ca13ddc262acd697d15eac1ebaf5fd1e151a4547731",
+      "bytes": 3828,
+      "size": null,
+      "mode": null,
+      "alpha": null
+    },
+    "R2/tower_gate.png": {
+      "sha256": "c8bb67f1ae8f0797ccb4a0be282cb0555ddc131ed57a4f26a9198d1969af534e",
+      "bytes": 702656,
+      "size": [
+        702,
+        984
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "bg_tower.webp": {
+      "sha256": "90075cf0670069e252da4d64866a2e88ccb488038630c77310d9b8b31c616703",
+      "bytes": 230006,
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "alpha": null
+    },
+    "bg_tower_top.webp": {
+      "sha256": "c3caa905d68ed96e6e60c6a63c7f5224eecf29203bbbea110deed5ccced5f783",
+      "bytes": 303042,
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "alpha": null
+    },
+    "build_assets.py": {
+      "sha256": "9ebe8cc5fef99cc656204ea018ff847597097057ee07b719255a0e79b8d5f49c",
+      "bytes": 14517,
+      "size": null,
+      "mode": null,
+      "alpha": null
+    },
+    "floor_boss.png": {
+      "sha256": "263806d71ff4c8f404bdbcf42a0d04690a406ba8e49c7a3f51bb924b0d7fb6b8",
+      "bytes": 16165,
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "floor_elite.png": {
+      "sha256": "d2d2f7f7ccceb9c4e75ce001df5e77eb181c1cc37920d30668f9fbfb5afadaba",
+      "bytes": 16963,
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "floor_locked.png": {
+      "sha256": "87df94f7577cca90e4a333fe5efd508fc1bceb5574c4144c94e8f6a39fd131cc",
+      "bytes": 12500,
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "floor_normal.png": {
+      "sha256": "37e0975ad160fd645ac109cbe9f4d380e53b452f8978efb649db0831748e0e91",
+      "bytes": 13383,
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "floor_rest.png": {
+      "sha256": "de5c67942fe7efd06e1a1f4e474b79d50c6fa2ac8f41236e5ec1a802fb6039ce",
+      "bytes": 15342,
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "preview-390/battle_tower.png": {
+      "sha256": "22d19c166e699cbd2f01bffa61a77171d80358a87ace48814d397f521d6f6c90",
+      "bytes": 283134,
+      "size": [
+        390,
+        844
+      ],
+      "mode": "RGB",
+      "alpha": null
+    },
+    "preview-390/battle_tower_top.png": {
+      "sha256": "b0a64f1a6f84c2ec621f374226760e0d8b1b81baa573d3be5954e96f0d132c02",
+      "bytes": 318446,
+      "size": [
+        390,
+        844
+      ],
+      "mode": "RGB",
+      "alpha": null
+    },
+    "preview-390/camp_R1.png": {
+      "sha256": "8a09d30488f5d86d48ef01df39a36e68e40234abe0c86fa43c8b75cd8a6c8c52",
+      "bytes": 958530,
+      "size": [
+        390,
+        1688
+      ],
+      "mode": "RGB",
+      "alpha": null
+    },
+    "preview-390/camp_R2.png": {
+      "sha256": "f0dd612e9fe0a533b06d3c715d750cc98c469bdb192d455f977c19250b145066",
+      "bytes": 960408,
+      "size": [
+        390,
+        1688
+      ],
+      "mode": "RGB",
+      "alpha": null
+    },
+    "preview-390/floor_list.png": {
+      "sha256": "f83fc5df29f8604f3fca16b2c348761bb4608c9e6b917c10f05168fc97872bce",
+      "bytes": 27937,
+      "size": [
+        390,
+        420
+      ],
+      "mode": "RGB",
+      "alpha": null
+    },
+    "prompts.json": {
+      "sha256": "748f2228ed8bce60c1722235984757c0687dff23a3c1633153aadf1d9b7bcd9c",
+      "bytes": 5628,
+      "size": null,
+      "mode": null,
+      "alpha": null
+    },
+    "seeds.json": {
+      "sha256": "06da051a42bcec877db84ca5f3d15c81008905aa62bcd4cce6ea853f39e7251b",
+      "bytes": 886,
+      "size": null,
+      "mode": null,
+      "alpha": null
+    },
+    "stamp_cleared.png": {
+      "sha256": "f7ecc0ad55192e845b0b7fefcdca77ff7e5232e296f2afd0f9c0ceb208159bd8",
+      "bytes": 17092,
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "strips.json": {
+      "sha256": "eea9d371119ba227855a75cb3e3ef76b6fefae82270f216cbf73e49c967aa96d",
+      "bytes": 14805,
+      "size": null,
+      "mode": null,
+      "alpha": null
+    },
+    "tower_gate.png": {
+      "sha256": "93e2c164f476197d1abee53dfc21876c33d96693240f3e2f1087c8eda9e8d226",
+      "bytes": 555796,
+      "size": [
+        540,
+        1080
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    "tower_sign.png": {
+      "sha256": "3ff9b47cbc960d17a4d1e54f215b0128b81d62f7d8cec18154fc3f525a348214",
+      "bytes": 2121,
+      "size": [
+        540,
+        180
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ]
+    }
+  }
+}
