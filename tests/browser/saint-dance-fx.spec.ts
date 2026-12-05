@@ -34,6 +34,9 @@ for(const skill of skills)test(`saint/dance ${skill}: prepare on the caster, pai
   const want=skill==='rounddance'?{rounddance_settle:new Set(turn.events.filter(e=>e.type==='barrier'&&e.sourceId===turn.actorId).map(e=>e.targetId)).size}
     :skill==='closingstep'?{closingstep_peak:foes,closingstep_settle:foes}:expected[skill];
   expect(tally(at)).toEqual(want);
+  // Saint heal light (owner 2026-12-05): one per ally the Saint really healed, from the foe it really struck.
+  const struck=turn.events.find(e=>e.type==='damage'&&e.sourceId===turn.actorId)?.targetId??turn.actorId;
+  expect(await page.evaluate(()=>window.sdQA.saintBeams())).toEqual(turn.events.filter(e=>e.type==='heal'&&e.sourceId===turn.actorId&&e.amount!>0&&['metta','thiran'].includes(turn.actorId)).map(e=>`${struck}>${e.targetId}`));
   // The generic ring/slash must not be drawn on events the painted layers cover.
   // (Dancer rework, save v48: every dance's real events are painted, so no generic cue is left over.)
   expect(await page.evaluate(()=>window.sdQA.rings())).toBe(0);

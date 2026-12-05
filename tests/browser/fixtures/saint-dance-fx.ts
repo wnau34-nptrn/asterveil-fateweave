@@ -40,7 +40,7 @@ function painted(atlas = SAINT_DANCE_ATLAS) {
     if (item instanceof Phaser.GameObjects.Image && item.texture.key === atlas && !item.getData('songRim') && !item.getData('sdSegment')) items.push({ frame: item.frame.name, x: item.x, y: item.y, width: item.displayWidth, height: item.displayHeight, alpha: item.alpha, rim: !!item.getData('healingRim') });
   } }; visit(scene.children.getChildren()); return items;
 }
-const qa={ atlasReady: () => scene.textures.exists(SAINT_DANCE_ATLAS),impacts,painted,rings:()=>{
+const qa={ atlasReady: () => scene.textures.exists(SAINT_DANCE_ATLAS),impacts,painted,saintBeams:()=>[...scene.saintBeams],rings:()=>{
  const effects=(scene as unknown as {effects?:Phaser.GameObjects.Container}).effects;
  return effects?.list.filter(c=>c instanceof Phaser.GameObjects.Arc).length??0;
 },sequence:()=>fixture.turns,prelude:()=>fixture.prelude,state:()=>ui.state,
