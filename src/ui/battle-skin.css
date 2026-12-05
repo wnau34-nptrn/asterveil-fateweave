@@ -99,8 +99,8 @@
    is aimed at (every standing hero for a team-wide move), and an orange frame on that enemy's slot in the turn queue. Shape
    (crosshair + words) carries the meaning, not colour alone; still in reduced motion. */
 #field-statuses .next-target-mark { position: absolute; z-index: 3; transform: translate(-50%, calc(-100% - 3px)); display: inline-flex; align-items: center; gap: 2px;
-  padding: 0 4px 0 3px; height: 14px; border-radius: 7px; background: #1a0f08b3; border: 1px solid #ff9a4dbb; color: #ffc9a0; white-space: nowrap; pointer-events: none; }
-#field-statuses .next-target-mark svg { display: block; color: #ff9a4d; }
+  padding: 0 4px 0 3px; height: 13px; border-radius: 7px; background: #1a0f08b3; border: 1px solid #ff9a4dbb; color: #ffc9a0; white-space: nowrap; pointer-events: none; }
+#field-statuses .next-target-mark svg { display: block; width: 7px; height: 7px; flex: 0 0 7px; color: #ff9a4d; }
 #field-statuses .next-target-mark b { font: 600 9px/1 var(--font-body); letter-spacing: 0; }
 #field-statuses .next-target-mark.all { border-color: #ff7a5cbb; }
 .turn-slot.next-attacker { position: relative; outline: 1.5px solid #ff9a4dcc; outline-offset: 1px; border-radius: 50%; }
