@@ -95,16 +95,12 @@
 #battle-giveup { flex: 0 0 auto; min-width: 64px; max-width: 120px; height: 44px; padding: 0 10px; border-radius: 999px; background: var(--control-glass); border: 1px solid var(--hud-edge); color: var(--text); font: 600 12px/1.1 var(--font-heading); }
 #battle-giveup[hidden] { display: none; }
 #battle-giveup[data-armed="true"] { border-color: #e8836a; color: #ffd9cf; background: #4a1f1acc; }
-/* Next enemy target (owner 2026-12-05, docs/validation/battle-art-direction): an orange tag above the hero the next enemy move
+/* Next enemy target (owner 2026-12-05, docs/validation/battle-art-direction; “ขอเล็กๆ”): a small crosshair above the hero the next enemy move
    is aimed at (every standing hero for a team-wide move), and an orange frame on that enemy's slot in the turn queue. Shape
    (crosshair + words) carries the meaning, not colour alone; still in reduced motion. */
-#field-statuses .next-target-mark { position: absolute; z-index: 3; transform: translate(-50%, calc(-100% - 4px)); display: inline-flex; align-items: center; gap: 3px;
-  padding: 2px 7px 2px 5px; border-radius: 999px; background: #2a1408e6; border: 1px solid #ff9a4d; color: #ffd2a8; font: 700 11px/1.2 var(--font-body);
-  white-space: nowrap; pointer-events: none; box-shadow: 0 0 8px #ff8a3a66; }
-#field-statuses .next-target-mark i { display: inline-grid; color: #ff9a4d; }
-#field-statuses .next-target-mark::after { content: ''; position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%); border: 4px solid transparent; border-top-color: #ff9a4d; border-bottom: 0; }
-#field-statuses .next-target-mark.all { background: #3a0f0fe6; border-color: #ff6a4d; }
-@media (prefers-reduced-motion: no-preference) { #field-statuses .next-target-mark { animation: next-target-in .25s ease-out; } }
-@keyframes next-target-in { from { opacity: 0; transform: translate(-50%, calc(-100% + 2px)); } }
-.turn-slot.next-attacker { position: relative; outline: 2px solid #ff9a4d; outline-offset: 1px; border-radius: 50%; }
-.turn-slot.next-attacker::before { content: ''; position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); border: 5px solid transparent; border-bottom-color: #ff9a4d; border-top: 0; }
+#field-statuses .next-target-mark { position: absolute; z-index: 3; transform: translate(-50%, calc(-100% - 3px)); display: grid; place-items: center;
+  width: 17px; height: 17px; border-radius: 50%; background: #1a0f08b3; border: 1px solid #ff9a4dcc; color: #ffb27a; pointer-events: none; opacity: .9; }
+#field-statuses .next-target-mark svg { display: block; }
+#field-statuses .next-target-mark.all { border-color: #ff7a5ccc; color: #ff9a80; }
+.turn-slot.next-attacker { position: relative; outline: 1.5px solid #ff9a4dcc; outline-offset: 1px; border-radius: 50%; }
+.turn-slot.next-attacker::before { content: ''; position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%); border: 3px solid transparent; border-bottom-color: #ff9a4dcc; border-top: 0; }

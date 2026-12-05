@@ -765,7 +765,7 @@ export class BattleUI {
   }
 
   // Owner 2026-12-05 (“เห็นด้วย ทำตามที่แนะนำเลย”, docs/validation/battle-art-direction): while the player chooses, the hero
-  // the next enemy move is aimed at wears a “เป้าถัดไป” tag (a team-wide move tags every standing hero). It reads the same
+  // the next enemy move is aimed at wears a small crosshair (owner: “ขอเล็กๆ”; a team-wide move marks every standing hero). It reads the same
   // announced intent as the #intent panel (`state.intent`), so the two never disagree, and it is gone during presentation.
   private nextTargetIds(): { ids: string[]; all: boolean; sourceId: string; round: number } | undefined {
     const s = this.displayState, i = s.intent;
@@ -777,7 +777,7 @@ export class BattleUI {
   }
   private nextTargetMark(id: string, slot: { x: number; body: { y: number } }): string {
     const next = this.nextTargetIds(); if (!next?.ids.includes(id)) return '';
-    return `<span class="next-target-mark${next.all ? ' all' : ''}" data-next-target="${id}" aria-hidden="true" style="left:${slot.x}px;top:${slot.body.y}px"><i>${CROSSHAIR}</i>${next.all ? 'ทั้งทีม' : 'เป้าถัดไป'}</span>`;
+    return `<span class="next-target-mark${next.all ? ' all' : ''}" data-next-target="${id}" aria-hidden="true" style="left:${slot.x}px;top:${slot.body.y}px" title="${next.all ? 'ศัตรูถัดไปโจมตีทั้งทีม' : 'เป้าของศัตรูถัดไป'}">${CROSSHAIR}</span>`;
   }
   private renderStatuses(): void {
     const s = this.displayState, d = this.data;
