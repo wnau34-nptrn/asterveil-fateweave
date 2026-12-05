@@ -4,6 +4,12 @@
 - เทสต์: typecheck, lint, vitest, `tests/browser/next-target.spec.ts` + battle-hud/tower; [ภาพ 390px](../validation/next-target/README_TH.md)
 - ต่อไป: เอฟเฟกต์ฝ่ายเรา (วงเทิร์น โล่แตก แบ่งแรงใจ) และจังหวะชั้น 10 ตาม [handoff](../validation/battle-art-direction/README_TH.md)
 
+## 2026-12-05 — สเปกปรับสกิลนักบุญ (คอริน) OD-66 (Claude · `claude/saint-rework-spec-1205`)
+
+- เจ้าของ: สกิลคอรินซ้ำกันหมด → เลือกข้อเสนอแรก (“ไม่เอาละ ขอเอาตามข้อเสนอแรกของคุณแบบไม่แหวกละกัน”) บันทึก OD-66 + [SAINT_REWORK_TH](../design/SAINT_REWORK_TH.md)
+- เอกสารอย่างเดียว ยังไม่แก้โค้ด; ลงเกม 2 ขั้น (แบ่งแรงใจ/กวาด/แบ่งบาดแผล ก่อน แล้วหมัดสัตย์/แสงสุดท้าย) ด้วยโมเดล Opus + sim
+- เจ้าของ “อนุมัติ” แสงสุดท้ายแบบกันตายสั้นถึงเทิร์นคอริน (ทางล้างดีบัฟตัดทิ้ง: ศัตรูไม่มีดีบัฟติดฮีโร่); ต่อไปลงเกม 2 ขั้นใน session ใหม่
+
 ## 2026-12-05 — ส่งต่อภาพหอคอยและเอฟเฟกต์ฝั่งเรา (Codex · `docs/battle-art-direction-handoff`)
 
 - ส่งแพ็ก ART-WORLD-TOWER-001 ใน [PR #448](https://github.com/wnau34-nptrn/asterveil-fateweave/pull/448) (เจ้าของเลือก R1 แล้ว นำเข้าเกมใน #450)
