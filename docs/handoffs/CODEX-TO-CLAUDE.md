@@ -1,3 +1,9 @@
+## 2026-12-05 — ป้าย “เป้าถัดไป” ในศึก (Claude · `claude/next-target-1205`)
+
+- เจ้าของ “เห็นด้วย ทำตามที่แนะนำเลย” (ข้อเสนอ Codex #451): ป้ายส้มเหนือฮีโร่ที่ท่าศัตรูถัดไปเล็ง (ท่าหมู่ = “ทั้งทีม” ทุกคน) + กรอบส้มที่ช่องศัตรูในแถบเทิร์น จาก `state.intent` เดียวกับแผง `#intent`; ซ่อนระหว่างแสดงผล/ชาร์จ/ขัดจังหวะ ไม่แก้กฎ/เซฟ
+- เทสต์: typecheck, lint, vitest, `tests/browser/next-target.spec.ts` + battle-hud/tower; [ภาพ 390px](../validation/next-target/README_TH.md)
+- ต่อไป: เอฟเฟกต์ฝ่ายเรา (วงเทิร์น โล่แตก แบ่งแรงใจ) และจังหวะชั้น 10 ตาม [handoff](../validation/battle-art-direction/README_TH.md)
+
 ## 2026-12-05 — TOWER-3 ภาพหอคอยแห่งชะตา ART-WORLD-TOWER-001 R1 (Claude · `claude/tower-3-art-1205`)
 
 - เจ้าของเลือก R1 (2026-12-05 “ตามที่แนะนำ อนุมัติ”) จาก PR #448 ของ Codex; package ผ่าน SHA-256 21/21 + Pillow decode
