@@ -471,7 +471,7 @@ export class LobbyUI {
     this.forgeOrigin=undefined;const resume=was==='forge'&&this.forgeReturn;this.forgeReturn=undefined;const leaving=this.sheet?undefined:this.leavingSheet();this.draw();leaving?.();
     if(resume&&this.characters.resumeFromForge())return;
     if(origin){const content=this.root.querySelector('.lobby-content');if(content)content.scrollTop=origin.scroll;(this.root.querySelector<HTMLElement>(`#${origin.focus}`)??this.root.querySelector<HTMLElement>('#lobby-sheet-title'))?.focus({preventScroll:true});}
-    else if(was)this.focus(was==='board'?'#lobby-board':was==='maps'?'#lobby-maps':was==='gacha'?'#lobby-gacha':was==='wboss'?'#lobby-wboss':was==='tower'?'#tower-gate':`#lobby-tab-${was}`);
+    else if(was)this.focus(was==='board'?'#lobby-board':was==='maps'?'#lobby-maps':was==='gacha'?'#lobby-gacha':was==='wboss'?'#lobby-wboss':was==='tower'?'#lobby-tower':`#lobby-tab-${was}`);
   }
   render(view: LobbyView): void {
     const cheer = view.npcCheer && view !== this.view ? view.npcCheer : undefined;
@@ -522,6 +522,13 @@ export class LobbyUI {
     const online = !!this.view?.online;
     return `<button id="lobby-chat" type="button" class="lobby-chat round-glass" data-chat-open aria-haspopup="dialog"${online ? ' aria-label="เปิดแชทโลก"' : ' disabled aria-describedby="lobby-chat-why"'}>${icon('talk')}<span>แชท</span>${online ? '' : '<small id="lobby-chat-why">เฉพาะเล่นออนไลน์</small>'}</button>${online ? '<button id="chat-feed-camp" type="button" class="lobby-chat-feed round-glass" data-chat-feed-toggle aria-pressed="false" aria-label="เปิดหรือปิดแถบแชทบนหน้าค่าย">แถบแชท<small data-feed-state>ปิด</small></button>' : ''}`;
   }
+  // TOWER-3 (owner 2026-12-05 “ตามที่แนะนำ ทำเลย”): a translucent HUD shortcut to the tower under the chat button, so the
+  // tower is found without panning the camp; the landmark in the scene opens the same sheet. Open after map 4, like the tower.
+  private towerEntry(p: Profile): string {
+    if (!this.open('tower')) return '';
+    const battle = !!p.tower?.battle;
+    return `<button id="lobby-tower" type="button" data-lobby="tower" class="lobby-tower round-glass" aria-controls="lobby-sheet" aria-expanded="${this.sheet === 'tower'}" aria-label="หอคอยแห่งชะตา · ${towerGateLabel(p, this.maps)}" data-battle="${battle}"><img src="${import.meta.env.BASE_URL}assets/tower/tower_hud.webp?v=8750abb8" alt="" width="30" height="30"><span>หอคอย</span><small>${battle ? 'ศึกค้าง' : towerGateLabel(p, this.maps)}</small></button>`;
+  }
   private musicButton(): string {
     const muted = document.documentElement.dataset.musicMuted === 'true';
     return `<button id="lobby-music" data-music-toggle class="round-glass" aria-pressed="${!muted}" aria-label="${muted ? 'เปิดเพลง' : 'ปิดเพลง'}">${icon(muted ? 'musicOff' : 'music')}</button>`;
@@ -571,7 +578,7 @@ export class LobbyUI {
       <header class="lobby-top"><button data-lobby="home" class="round-glass" aria-label="กลับหน้าแรก">${icon('left')}</button>${this.musicButton()}
         <div class="lobby-who"><p class="eyebrow">${p.commander ? 'ผู้บัญชาการ' : 'ค่ายทหารรับจ้าง'} · ${savePlace() === 'server' ? 'บันทึกบนเซิร์ฟเวอร์' : this.view!.saved ? 'บันทึกอัตโนมัติ' : 'บันทึกบนเครื่องนี้ไม่ได้'}</p><h1 id="lobby-commander">${p.commander ? this.escape(p.commander.name) : 'ค่ายทหารรับจ้าง'} <small>· ค่าย Lv${levelOf(this.map,p)}</small></h1></div><button id="lobby-tab-hunt" data-lobby="tab" data-tab="hunt" class="lobby-farm round-glass" aria-controls="lobby-sheet" aria-expanded="${this.sheet==='hunt'}">${icon('goal')}<span>แผนฟาร์ม${this.locked('hunt')?' 🔒':''}</span></button>
         <button id="lobby-bank" class="lobby-bank" data-lobby="bank" aria-expanded="${this.bankInfo}" aria-controls="lobby-bank-legend" aria-label="คลัง เหรียญทอง ${p.bank.gold} แร่ดาว ${p.bank.ore} เศษกลาง ${p.bank.shard} ฝุ่นดาว ${p.bank.dust} · แตะเพื่อดูชื่อและการใช้งาน"><span class="glass-capsule" data-bank="gold">${itemArt('gold')}<b>${p.bank.gold}</b></span><span class="glass-capsule" data-bank="ore">${itemArt('ore')}<b>${p.bank.ore}</b></span><span class="glass-capsule">${itemArt('shard')}<b>${p.bank.shard}</b></span><span class="glass-capsule">${itemArt('dust')}<b>${p.bank.dust}</b></span></button></header>${this.bankInfo ? this.bankLegend(p) : ''}
-      ${this.topBoards(p)}${this.chatEntry()}
+      ${this.topBoards(p)}${this.chatEntry()}${this.towerEntry(p)}
       ${p.overflow?.length?`<button id="lobby-overflow" data-lobby="overflow" class="secondary storage-notice">ของรอจัด ${p.overflow.length} ชิ้น · เปิดถาดก่อนออกเดินทาง</button>`:""}
       ${last ? `<p class="lobby-result glass-capsule ${toast}" data-outcome="${last.outcome}" role="status">${icon(last.outcome === 'wiped' ? 'danger' : last.outcome === 'complete' ? 'star' : 'camp')}<span><b>${outcomeText[last.outcome]}</b> · เดิน ${last.steps} ก้าว ชนะ ${last.wins} ศึก · ได้แร่ดาว ${last.ore}${last.gold ? ` เหรียญทอง ${last.gold}` : ''}${last.shard ? ` เศษกลาง ${last.shard}` : ''}${last.outcome === 'wiped' ? ' (เก็บได้ครึ่งเดียว)' : ''}${last.items ? ` · อุปกรณ์ ${last.items} ชิ้น` : ''}${last.salvaged ? ` (คลังเต็ม แยกชิ้นอัตโนมัติ ${last.salvaged})` : ''}${this.campLines(p)}</span></p>`
         : this.view!.message ? `<p class="lobby-result glass-capsule ${toast}" role="status"><span>${this.view!.message}</span></p>` : ''}

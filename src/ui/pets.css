@@ -299,9 +299,9 @@
 .home-avatar.remote.away { opacity: .45; filter: grayscale(.6); }
 
 /* TOWER-3 (ART-WORLD-TOWER-001 R1, owner 2026-12-05): the tower landmark stands in the panning world like the tent door;
-   the lobby sets `left`/`top` (its bottom-centre anchor on the camp painting) and `--bs` (one painting pixel). 180 × 360 painting
-   px; the blank plank under its foot carries the DOM label (title + next floor). */
-#lobby-view .tower-gate { --bs: 1px; position: absolute; z-index: 0; pointer-events: auto; width: calc(180 * var(--bs)); min-width: 64px; aspect-ratio: 180 / 360;
+   the lobby sets `left`/`top` (its bottom-centre anchor on the camp painting) and `--bs` (one painting pixel). Drawn 180 × 360
+   painting px, shown at 140 × 280 (owner 2026-12-05 “ย่อหอด้วย”: the spire clears the top banners); the blank plank under its foot carries the DOM label (title + next floor). */
+#lobby-view .tower-gate { --bs: 1px; position: absolute; z-index: 0; pointer-events: auto; width: calc(140 * var(--bs)); min-width: 64px; aspect-ratio: 180 / 360;
   transform: translate(-50%, -100%); padding: 0; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 40% 40% 8px 8px / 20% 20% 8px 8px; }
 #lobby-view .tower-gate[hidden] { display: none; }
 .tower-gate .tower-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; filter: drop-shadow(0 4px 6px #08121f80); }

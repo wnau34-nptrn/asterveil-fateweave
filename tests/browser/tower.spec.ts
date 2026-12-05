@@ -101,7 +101,11 @@ test('a battle in progress resumes after a reload; the last turn wins floor 1 an
 test('the boss floor fights on the tower crown backdrop; the floor list shows the floor icons', async ({ page }, info) => {
   const errors = await open(page, seed('top'));
   const gate = page.locator('#tower-gate'); await expect(gate).toBeVisible({ timeout: 15_000 }); await expect(gate.locator('.tower-sign small')).toHaveText('ชั้น 10');
-  await gate.scrollIntoViewIfNeeded(); await gate.click();
+  // The HUD shortcut (owner 2026-12-05) opens the same sheet without panning the camp.
+  const hud = page.locator('#lobby-tower'); await expect(hud).toBeVisible(); await expect(hud.locator('small')).toHaveText('ชั้น 10');
+  const hb = (await hud.boundingBox())!; expect(hb.width).toBeGreaterThanOrEqual(44); expect(hb.height).toBeGreaterThanOrEqual(44);
+  await page.screenshot({ path: info.outputPath('tower-hud-390.png') });
+  await hud.click();
   await expect(page.locator('#tower-floor-1 .tower-num img')).toHaveAttribute('src', /stamp_cleared\.webp/);
   await expect(page.locator('#tower-floor-10 .tower-num img')).toHaveAttribute('src', /floor_boss\.webp/);
   await expect(page.locator('.tower-rest img').first()).toHaveAttribute('src', /floor_rest\.webp/);

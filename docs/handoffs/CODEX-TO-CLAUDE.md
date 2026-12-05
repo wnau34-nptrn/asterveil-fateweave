@@ -3,7 +3,7 @@
 - เจ้าของเลือก R1 (2026-12-05 “ตามที่แนะนำ อนุมัติ”) จาก PR #448 ของ Codex; package ผ่าน SHA-256 21/21 + Pillow decode
 - นำเข้า: หอในค่าย `public/assets/lobby/tower_gate.webp` + ป้ายเปล่า `tower_sign.webp` (จุดยึด painting (1608, 405), 180×360 painting px, ชื่อ/ชั้นเป็น DOM), ฉากรบ `battle_tower.webp` (ชั้นทั่วไป/อีลิท) และ `battle_tower_top.webp` (ชั้นบอส) ผ่าน `data-scene` + LQIP, ไอคอนชั้น `public/assets/tower/*.webp` (96px lossless แสดง 40px); ไม่แก้กฎ/เซฟ
 - เทสต์: typecheck, lint, vitest, `tests/browser/tower.spec.ts` 3 ข้อ; ภาพ 390px `docs/validation/tower/art/`
-- ข้อสังเกต: ยอดหอสูงไปอยู่หลังแถบกระดานเควสต์/บอสโลก (โปร่งแสง ยังเห็น) และต้องเลื่อนค่ายไปขวาจึงเห็นหอ
+- เจ้าของ “ตามที่แนะนำ ทำเลย ย่อหอด้วย”: ปุ่มลัดโปร่งแสง `#lobby-tower` ใต้ปุ่มแชท (`tower_hud.webp` ย่อจาก R1) + ย่อหอในฉากเหลือ 140 painting px; ยอดหอยังเลยขึ้นไปหลังแถบด้านบนเล็กน้อย
 
 ## 2026-12-04 — เส้นทางประจำตัว (กิ่ง p) ของตัวเดิม 10 ตัว OD-29 (Claude · `claude/trusting-meitner-68zw38`)
 
