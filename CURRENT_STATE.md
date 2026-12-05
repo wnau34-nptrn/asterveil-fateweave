@@ -44,4 +44,4 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 
 ## Opening prompt for next chat
 
-The owner picks the next task (TOWER-4 floors 11–30 waits for maps 6/8; TOWER-5 class towers after it). If the owner asks to tune tower floors 1–10 after playing: Claude (Opus): ปรับตัวเลขชั้น 1–10 ของหอคอยแห่งชะตาตามที่เจ้าของเล่นแล้วบอก — อ่าน CLAUDE.md, CURRENT_STATE.md, skill `fateweave-rules-and-sim`, `docs/validation/tower/README_TH.md` ก่อน; แก้เฉพาะ `src/content/world/tower.ts` + เพิ่ม `tower.version`, รัน `npm run sim` (tower-sim) ยืนยันว่ายังชนะได้ด้วยตัวจากเนื้อเรื่อง แล้วเปิด PR
+Claude (Opus lays structure, Sonnet may finish): ทำเอฟเฟกต์ฝ่ายเราในศึกตาม [handoff ภาพฉากต่อสู้](docs/validation/battle-art-direction/README_TH.md) — วงเทิร์น โล่แตกที่จุดรับแรง และเส้นแสงแบ่งแรงใจของคอริน แล้วจังหวะ Rift Gathering → Cataclysm ชั้น 10 ของหอ (ป้าย “เป้าถัดไป” เสร็จแล้ว [next-target](docs/validation/next-target/README_TH.md)); อ่าน CLAUDE.md, CURRENT_STATE.md, `docs/design/SYSTEMS_REFERENCE.md` (VFX) และ skill `fateweave-art-intake` ก่อน; ผูกกับ event จริง ไม่แก้กฎ/เซฟ/เวลา; คลิป 390px ให้เจ้าของดูก่อน merge
