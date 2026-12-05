@@ -42,9 +42,11 @@ export const pixelRatio = (): number => Math.min(3, Math.max(1, window.devicePix
 // A held charge sits this share of the figure width forward (toward the other side) of the body centre: on the body.
 export const HOLD_FORWARD = .12;
 const CROWN_HEIGHT = 12;
+// Turn ring (owner 2026-12-05 battle art direction): mint, separate from the orange “เป้าถัดไป” tag and the cyan barrier glow.
+const TURN_RING = 0x5fe8c0, TURN_RING_EDGE = 0xa8ffe4;
 
 export interface ActorTarget { x: number; y: number; width: number; height: number }
-// readyId: the hero whose command the player (or AUTO) is choosing, no playback running: a still light at its feet.
+// readyId: the hero whose command the player (or AUTO) is choosing, no playback running: a still mint ring at its feet (sparkle on entry).
 export interface SceneView { state: BattleState; heroId: string; targetId: string | null; phase?: 'hero' | 'enemy'; activeActorId?: string; activeTargetId?: string; readyId?: string }
 export type Finale = 'victory' | 'defeat';
 export class BattleScene extends Phaser.Scene {
@@ -459,7 +461,7 @@ export class BattleScene extends Phaser.Scene {
     this.optionalDirty = false; this.paintedKey = this.paintKey(this.view);
     this.stopEffects(); this.unitAnimation.clear(); this.heroLife.clear(); this.bodies.clear();
     for (const child of this.finaleLayer?.list ?? []) this.tweens.killTweensOf(child);
-    this.barrierGlow.clear(); this.readyRing.clear(); this.finaleLayer = undefined;
+    this.dropFlashes(); this.barrierGlow.clear(); this.readyRing.clear(); this.finaleLayer = undefined;
     if (this.view.state.outcome === 'active') { this.finale = undefined; this.unitAnimation.setLoops(!(this.reducedMotion || this.quiet)); }
     for (const t of this.idle) t.remove(); this.idle = [];
     // The camera only carries the pixel-ratio zoom; clear any effect so art and DOM targets share one origin.
@@ -573,10 +575,12 @@ export class BattleScene extends Phaser.Scene {
       glow.lineStyle(1.5, 0xa8ecff, .55).strokeEllipse(0, -size * .44, size * .62, size * .92);
       glow.lineStyle(2, 0xa8ecff, .45).strokeEllipse(0, 0, size * .66, size * .14);
       body.addAt(glow, 1); this.barrierGlow.set(id, glow);
-      // The turn owner's light: a still gold ring at the feet (no body motion).
+      // The turn owner's light (owner 2026-12-05, docs/validation/battle-art-direction): a small still mint ring at the feet
+      // while the player chooses; a short sparkle when the turn starts (turnFlash). No body motion.
       const ring = this.add.graphics().setBlendMode(Phaser.BlendModes.ADD).setVisible(false);
-      ring.fillStyle(0xffd36b, .16).fillEllipse(0, 0, size * .7, size * .16);
-      ring.lineStyle(2, 0xffe29a, .8).strokeEllipse(0, 0, size * .7, size * .16);
+      ring.fillStyle(TURN_RING, .12).fillEllipse(0, 0, size * .62, size * .14);
+      ring.lineStyle(1.5, TURN_RING_EDGE, .8).strokeEllipse(0, 0, size * .62, size * .14);
+      ring.setData('ringSize', size);
       body.addAt(ring, 1); this.readyRing.set(id, ring);
       const definition = unitDefinition(key), loopKey = definition?.drawnIdle && idleKey(definition.sheet as UnitSheet);
       this.heroLife.bind(id, sprite, definition?.idleLoop ? false : loopKey ? () => !this.textures.exists(loopKey) : true);
@@ -681,20 +685,46 @@ export class BattleScene extends Phaser.Scene {
       const alive = hero.hp > 0;
       this.heroLife.set(def.id, { alive, low: alive && hero.hp < def.maxHp * LOW_HP });
       this.barrierGlow.get(def.id)?.setVisible(on && alive && hero.barrier > 0);
-      this.readyRing.get(def.id)?.setVisible(on && alive && def.id === view.readyId);
+      // The ring is a still shape, so reduced motion and low intensity keep it; only the entry sparkle needs motion.
+      this.readyRing.get(def.id)?.setVisible(alive && def.id === view.readyId);
+    }
+    const ready = view.readyId;
+    if (ready !== this.lastReady) {
+      this.lastReady = ready;
+      if (ready && on && s.heroes.some(h => h.id === ready && h.hp > 0)) this.turnFlash(ready);
+    }
+  }
+  private lastReady: string | undefined;
+  private flashes = new Set<Phaser.GameObjects.GameObject>();
+  private readonly flashLog: string[] = [];
+  private dropFlashes(): void { for (const item of this.flashes) { this.tweens.killTweensOf(item); item.destroy(); } this.flashes.clear(); }
+  // Turn entry: the ring swells once from the feet and three small sparks rise and fade (~0.4 s), then only the still ring stays.
+  private turnFlash(id: string): void {
+    const ring = this.readyRing.get(id), body = this.bodies.get(id); if (!ring || !body) return;
+    const size = ring.getData('ringSize') as number;
+    this.dropFlashes(); this.flashLog.push(id);
+    const wave = this.add.graphics().setBlendMode(Phaser.BlendModes.ADD);
+    wave.lineStyle(2, TURN_RING_EDGE, .9).strokeEllipse(0, 0, size * .62, size * .14);
+    wave.setScale(.55); body.addAt(wave, body.getIndex(ring) + 1); this.flashes.add(wave);
+    this.tweens.add({ targets: wave, scale: 1.18, alpha: 0, duration: 380, ease: 'Cubic.Out', onComplete: () => { this.flashes.delete(wave); wave.destroy(); } });
+    for (const [i, dx] of [-.24, .05, .27].entries()) {
+      const spark = this.add.star(size * dx, -size * (.02 + i * .03), 4, 1.2, 3.6, TURN_RING_EDGE, 1).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0);
+      body.add(spark); this.flashes.add(spark);
+      this.tweens.add({ targets: spark, y: spark.y - size * .14, alpha: { from: 1, to: 0 }, angle: 45, delay: 40 + i * 50, duration: 360, ease: 'Sine.Out',
+        onComplete: () => { this.flashes.delete(spark); spark.destroy(); } });
     }
   }
   /** QA: hero life as the scene applies it (enabled, weights, glow, ready ring, sprite transform, finale sparkles). */
-  lifeProbe(): { enabled: boolean; finale?: Finale; cheers: string[]; sparkles: { alpha: number; x: number; y: number; visible: boolean }[]; heroes: Record<string, { low: number; on: number; glow: boolean; ring: boolean; rotation: number; x: number; y: number; sx: number; sy: number; bodyY: number; texture: string; frame: string }> } {
+  lifeProbe(): { enabled: boolean; finale?: Finale; turnFlashes: string[]; cheers: string[]; sparkles: { alpha: number; x: number; y: number; visible: boolean }[]; heroes: Record<string, { low: number; on: number; glow: boolean; ring: boolean; flash: boolean; rotation: number; x: number; y: number; sx: number; sy: number; bodyY: number; texture: string; frame: string }> } {
     const heroes: ReturnType<BattleScene['lifeProbe']>['heroes'] = {};
     for (const def of this.encounter.heroes) {
       const w = this.heroLife.weights(def.id), body = this.bodies.get(def.id), sprite = bodySprite(body); if (!w || !sprite || !body) continue;
-      heroes[def.id] = { ...w, glow: !!this.barrierGlow.get(def.id)?.visible, ring: !!this.readyRing.get(def.id)?.visible,
+      heroes[def.id] = { ...w, glow: !!this.barrierGlow.get(def.id)?.visible, ring: !!this.readyRing.get(def.id)?.visible, flash: [...this.flashes].some(f => f.parentContainer === body),
         rotation: sprite.rotation, x: sprite.x, y: sprite.y, sx: sprite.scaleX, sy: sprite.scaleY, bodyY: body.y - (this.positions.get(def.id)?.y ?? body.y),
         texture: sprite.texture.key, frame: String(sprite.frame.name) };
     }
     const sparkles = (this.finaleLayer?.list ?? []).map(g => { const o = g as Phaser.GameObjects.Star; return { alpha: o.alpha, x: o.x, y: o.y, visible: o.visible }; });
-    return { enabled: this.heroLife.active && this.lifeOn, finale: this.finale, cheers: victorySheets().filter(v => this.textures.exists(victoryKey(v))), sparkles, heroes };
+    return { enabled: this.heroLife.active && this.lifeOn, finale: this.finale, turnFlashes: [...this.flashLog], cheers: victorySheets().filter(v => this.textures.exists(victoryKey(v))), sparkles, heroes };
   }
   /** Item 6: the end-of-battle cheer (code-drawn sparkles over each standing hero, one by one; no hop, owner 2026-11-27) or
    *  collapse (heroes sink). Drawn `victory` frames, when a unit has them, play as its cheer. */

@@ -3,6 +3,8 @@ import { test, expect, type Page } from '@playwright/test';
 // Owner 2026-11-27 (“เก็บข้อ 3 ไว้ เอาเข้าเกมได้”): a gentle breath (slower at low HP), a barrier glow, a still light at
 // the turn owner's feet, sparkles on victory and a slump on defeat. No sway, float, tilt, step, lean or hop. All of it
 // follows the shown state and the real outcome, and is off under reduced motion and the quiet effect setting.
+// Turn ring (owner 2026-12-05, docs/validation/battle-art-direction): the light is a small mint ring with a short sparkle
+// on turn entry; the still ring is a shape, so reduced motion and quiet effects keep it (only the sparkle needs motion).
 test.skip(process.env.PLAYWRIGHT_PAGES === 'true', 'source-only fixture');
 const life = (page: Page) => page.evaluate(() => window.heroLifeQA.life());
 const open = async (page: Page, query = '') => {
@@ -17,6 +19,9 @@ test('breath, low HP, barrier glow and the turn owner light follow the shown sta
     await open(page);
     await expect.poll(async () => (await life(page)).heroes.guardian?.ring).toBe(true);
     const ready = await life(page);
+    expect(ready.turnFlashes).toEqual(['guardian']);           // one turn-entry sparkle (~0.4 s)
+    await expect.poll(async () => (await life(page)).heroes.guardian!.flash).toBe(false);
+    expect((await life(page)).heroes.guardian!.ring).toBe(true);   // then only the still ring
     expect(ready.enabled).toBe(true);
     for (const id of ['weaver', 'lalin', 'mira', 'lio']) expect(ready.heroes[id]!.ring, id).toBe(false);
     await expect.poll(async () => (await life(page)).heroes.weaver!.low).toBeGreaterThan(.9);   // 25 / 100 HP
@@ -38,11 +43,14 @@ test('breath, low HP, barrier glow and the turn owner light follow the shown sta
     await page.locator('#target-f1').click();
     await expect.poll(async () => (await life(page)).heroes.weaver!.ring, { timeout: 8000 }).toBe(true);
     expect((await life(page)).heroes.guardian!.ring).toBe(false);
+    expect((await life(page)).turnFlashes).toEqual(['guardian', 'weaver']);
     // Quiet effects (the device setting, read when the battle opens) turn it all off.
     await page.evaluate(() => localStorage.setItem('asterveil.fateweave.presentation.v1', JSON.stringify({ speed: 'normal', intensity: 'reduced' })));
     await open(page);
     await expect.poll(async () => (await life(page)).enabled).toBe(false);
-    for (const [id, hero] of Object.entries((await life(page)).heroes)) expect([hero.glow, hero.ring], id).toEqual([false, false]);
+    await expect.poll(async () => (await life(page)).heroes.guardian!.ring).toBe(true);
+    for (const [id, hero] of Object.entries((await life(page)).heroes)) expect([hero.glow, hero.ring, hero.flash], id).toEqual([false, id === 'guardian', false]);
+    expect((await life(page)).turnFlashes).toEqual([]);
   } finally { await ctx.close(); }
 });
 
@@ -53,7 +61,8 @@ test('reduced motion keeps every hero still and plays no finale motion', async (
     await open(page, '?end=victory');
     const still = await life(page);
     expect(still.enabled).toBe(false);
-    for (const [id, hero] of Object.entries(still.heroes)) expect([hero.glow, hero.ring], id).toEqual([false, false]);
+    for (const [id, hero] of Object.entries(still.heroes)) expect([hero.glow, hero.ring, hero.flash], id).toEqual([false, id === 'guardian', false]);
+    expect((await life(page)).turnFlashes).toEqual([]);
     const first = Object.values(still.heroes).map(h => h.sy);
     await page.waitForTimeout(500);
     expect(Object.values((await life(page)).heroes).map(h => h.sy)).toEqual(first);
