@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 // FX_CLIPS=1 npx playwright test tests/browser/saint-beam-clips.spec.ts --output=test-results/ally-fx-clips
 // then python3 tests/browser/fixtures/encode-ally-fx-clips.py
 test.skip(!process.env.FX_CLIPS, 'owner clip capture only');
-for (const skill of ['communion', 'saintarc'] as const)
+for (const skill of ['communion', 'saintarc', 'sharewound'] as const)
   test(`ally fx clip saint-${skill}`, async ({ browser }, info) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'no-preference' });
     const page = await ctx.newPage();
