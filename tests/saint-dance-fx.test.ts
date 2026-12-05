@@ -26,20 +26,22 @@ describe('Saint / Dancer VFX follows authoritative events without changing state
  for(const skill of saintSkills.filter(s=>s!=='sharewound')){
   it(`${skill}: contact only on struck foes, threads only to allies the resolver really healed`,()=>{
    const f=sdFixture(skill),plan=sdPlan(f.turn)!,copy=JSON.stringify(f.turn),hits=f.turn.events.filter(e=>e.type==='damage'),heals=f.turn.events.filter(e=>e.type==='heal'&&e.text===SAINT_HEAL);
+   // OD-66: last light also threads to each warded ally that no heal thread reaches.
+   const wards=f.turn.events.filter(e=>e.type==='buff'&&e.sourceId===f.actor.id),extra=wards.filter(w=>!heals.some(h=>h.targetId===w.targetId));
    expect(hits.length).toBeGreaterThan(0);expect(heals.length).toBeGreaterThan(0);
    expect(ids(plan.peaks)).toEqual(hits.map(e=>e.targetId));expect(plan.peaks.every(p=>p.mode==='stand'&&p.at.spot==='waist')).toBe(true);
-   const links=plan.settles.filter(s=>s.mode==='link');expect(ids(links)).toEqual(heals.map(e=>e.targetId));
+   const links=plan.settles.filter(s=>s.mode==='link');expect(ids(links)).toEqual([...heals,...extra].map(e=>e.targetId));
    expect(links.every(l=>l.from!.map(x=>x.id).join()===hits.map(e=>e.targetId).join())).toBe(true);
-   expect(plan.events).toEqual([...hits,...heals]);expect(JSON.stringify(f.turn)).toBe(copy);
+   expect(plan.events).toEqual([...hits,...heals,...wards]);expect(JSON.stringify(f.turn)).toBe(copy);
    // the casting hero is never an endpoint of a conversion thread
    expect(ids(links)).not.toContain(f.actor.id);
   });
   it(`${skill}: no heal event means no thread; a dodge gets no body contact and no thread; a cancel paints nothing`,()=>{
    const f=sdFixture(skill);
-   const noHeal=sdPlan(without(f.turn,e=>e.type==='heal'))!;expect(noHeal.settles.filter(s=>s.mode==='link')).toHaveLength(0);expect(noHeal.peaks.length).toBeGreaterThan(0);
-   const miss=sdPlan(dodged(without(f.turn,e=>e.type==='heal')))!;expect(miss.peaks).toHaveLength(0);expect(miss.settles).toHaveLength(0);expect(miss.events).toHaveLength(0);expect(miss.prepare.spot).toBe('hand');
+   const noHeal=sdPlan(without(f.turn,e=>e.type==='heal'||e.type==='buff'))!;expect(noHeal.settles.filter(s=>s.mode==='link')).toHaveLength(0);expect(noHeal.peaks.length).toBeGreaterThan(0);
+   const miss=sdPlan(dodged(without(f.turn,e=>e.type==='heal'||e.type==='buff')))!;expect(miss.peaks).toHaveLength(0);expect(miss.settles).toHaveLength(0);expect(miss.events).toHaveLength(0);expect(miss.prepare.spot).toBe('hand');
    // heal events with no struck foe (dodge) are not painted either
-   const orphan=sdPlan(dodged(f.turn))!;expect(orphan.settles).toHaveLength(0);expect(orphan.events).toHaveLength(0);
+   const orphan=sdPlan(dodged(without(f.turn,e=>e.type==='buff')))!;expect(orphan.settles).toHaveLength(0);expect(orphan.events).toHaveLength(0);
    expect(sdPlan({...f.turn,events:[...f.turn.events,{type:'cancel' as const,text:'cancelled'}]})).toBeUndefined();
    expect(sdPlan({...f.turn,events:[]})).toBeUndefined();
   });
@@ -62,7 +64,9 @@ describe('Saint / Dancer VFX follows authoritative events without changing state
  });
  it('lastlight: one brief burst on one foe, one thread per real heal (never the three-branch fan)',()=>{
   const f=sdFixture('lastlight'),plan=sdPlan(f.turn)!;
-  expect(plan.peaks).toHaveLength(1);expect(plan.peaks[0]!.frame).toBe('lastlight_peak');expect(plan.settles.map(s=>s.frame)).toEqual(['saintstrike_settle']);
+  expect(plan.peaks).toHaveLength(1);expect(plan.peaks[0]!.frame).toBe('lastlight_peak');expect(plan.settles.every(s=>s.frame==='saintstrike_settle')).toBe(true);
+  const wards=f.turn.events.filter(e=>e.type==='buff'&&e.sourceId===f.actor.id);expect(wards.length).toBeGreaterThan(0);
+  for(const w of wards)expect(ids(plan.settles)).toContain(w.targetId);
  });
  // Dancer rework (save v48): each dance paints only where its own real events land.
  const kinds:Record<string,readonly string[]>={cadence:['cooldown','barrier'],duet:['buff'],rounddance:['barrier'],deepbeat:['buff'],closingstep:['damage']};

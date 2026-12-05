@@ -1,5 +1,5 @@
 import {bossNames,bossDescription} from './boss-equipment';
-import { VENOM_TICK, VENOM_BURST, SLAM_GRUDGE, SLAM_GRUDGE_MAX, slamGrudge, ARCANE_MAX, DISPEL_PER_CHARGE, CHALLENGE_GRUDGE_MAX, ROUSE_CUT, SANCTUARY_HEAL, CHARGE_EXPOSED, CHI_MAX, HEX_MAX, foeRow, hexTickPower, capAmount, corrodeBonus, bigMove, cycleIndex, enemyIntent, guardReductionOf, hasCap, nextIntentOf, phaseMoves, skillPower, rallyReductionOf, songPower, tauntReductionOf } from '../core/battle/engine';
+import { lastLightOf, LAST_LIGHT_P4, VENOM_TICK, VENOM_BURST, SLAM_GRUDGE, SLAM_GRUDGE_MAX, slamGrudge, ARCANE_MAX, DISPEL_PER_CHARGE, CHALLENGE_GRUDGE_MAX, ROUSE_CUT, SANCTUARY_HEAL, CHARGE_EXPOSED, CHI_MAX, HEX_MAX, foeRow, hexTickPower, capAmount, corrodeBonus, bigMove, cycleIndex, enemyIntent, guardReductionOf, hasCap, nextIntentOf, phaseMoves, skillPower, rallyReductionOf, songPower, tauntReductionOf } from '../core/battle/engine';
 import type { ActionId, BattleState, EncounterDefinition } from '../core/battle/types';
 import { actorName, aimNoteThai, intentName, phaseThai } from './th';
 
@@ -49,6 +49,8 @@ export function unitStatuses(s: BattleState, d: EncounterDefinition, id: string)
       add('song', song.action, d.skills[song.action].name, `${song.action === 'valor' ? `การโจมตีแต่ละครั้งแรงขึ้น ${power}${chorus}` : song.action === 'dread' ? `ทุกการโจมตีของศัตรูเบาลง ${power}%` : `ฟื้น HP ${power} เมื่อเริ่มรอบใหม่`} · จาก${name(song.heroId)} · มีผลกับเพื่อนที่ยังยืนอยู่ทุกคน`, 'จนกวีเปลี่ยนเพลง ใช้บทส่งท้าย ล้ม หรือจบศึก');
     }
     if (s.rally?.ids.includes(id) && alive(s.rally.heroId)) add('rally', 'rally', d.skills.rally.name, `ลดความเสียหายจากการโจมตีศัตรูครั้งแรก ${Math.round(rallyReductionOf(d, s.rally.heroId) * 100)}% · จาก${name(s.rally.heroId)}`, `รับการโจมตีอีก ${s.rally.ids.filter(x => x === id).length} ครั้ง หรือ${untilTurn(s.rally.heroId)}`);
+    const light = hero.hp > 0 ? lastLightOf(s, hero) : undefined;
+    if (light) add('lastlight', 'lastlight', 'แสงคุ้ม', `ครั้งแรกที่จะล้ม เหลือเลือด${hasCap(d, light.heroId, 'metta4') ? ` ${LAST_LIGHT_P4}% ของเลือดสูงสุด` : ' 1'} · จาก${name(light.heroId)}`, untilTurn(light.heroId));
     if (hero.sanctum && hero.hp > 0) add('sanctuary', 'sanctuary', d.skills.sanctuary.name, `ครั้งแรกที่จะล้ม เหลือเลือด 1 แล้วรักษา ${SANCTUARY_HEAL} · จาก${name(hero.sanctum.heroId)}`, 'อยู่ทั้งศึก จนกว่าจะช่วยไว้ 1 ครั้ง');
     // Recruit trees: fury tonic, solo, guardian stone and decoy.
     if ((hero.exposed?.round ?? 0) >= s.round) add('fury', 'fury', d.skills.fury.name, `โจมตีแรงขึ้น ${hero.empowered?.percent ?? 0}% แต่รับความเสียหายเพิ่ม ${hero.exposed!.percent}%`, `ถึงจบรอบ ${hero.exposed!.round}`);

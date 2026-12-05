@@ -101,7 +101,7 @@ test('pet home decorating (H3, save v75): buy with gold, place, refuse a bad spo
   await page.screenshot({ path: `${shots}/home-decor-shop-390.png` });
   await expect(page.locator('#home-buy-bench')).toBeEnabled(); await page.locator('#home-buy-rug_b').click();
   await expect(page.locator('#home-place-rug_b')).toBeVisible();
-  let s = await saved(page); expect(s.version).toBe(78); expect(s.profile.bank.gold).toBe(140); expect(s.profile.home!.owned.rug_b).toBe(2);
+  let s = await saved(page); expect(s.version).toBe(79); expect(s.profile.bank.gold).toBe(140); expect(s.profile.home!.owned.rug_b).toBe(2);
   await expect(page.locator('#home-buy-bench')).toBeEnabled(); await page.locator('#home-buy-bench').click(); await expect(page.locator('#home-buy-bench')).toBeDisabled(); // 0 gold left
   expect((await saved(page)).profile.bank.gold).toBe(0);
   // Place the small rug: a tap on the nest is refused with the reason, a tap on open floor places it.

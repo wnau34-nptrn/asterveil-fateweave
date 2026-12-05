@@ -184,7 +184,9 @@ export function battleLesson(state:BattleState,data:EncounterDefinition):Lesson|
     const steady=action==='deepbeat'?plannedIntents(state,data,state.order.length).filter(i=>i.round===state.round).reduce((n,i)=>n+i.damage*(i.all?2:1),0)*skillPower(data,heroId,'deepbeat')/100*.8:0;
     const beats=turn.events.filter(e=>e.type==='beat'&&e.sourceId===heroId&&(e.amount??0)>0).reduce((n,e)=>n+(e.amount??0),0);
     const paid=turn.events.filter(e=>e.type==='damage'&&e.sourceId===heroId&&e.targetId===heroId).reduce((n,e)=>n+(e.amount??0),0);
-    candidates.push({command,score:damage+healed*1.5-paid+saved*12+echo+steady+cover+beats*3+recovered*5+readied*6+kills*8,damage,healed,recovered});
+    // A last light on an ally the announced hits would drop this round keeps them standing.
+    const warded=turn.events.filter(e=>e.type==='buff'&&e.sourceId===heroId&&command.action==='lastlight').filter(e=>{const a=turn.state.heroes.find(h=>h.id===e.targetId)!;return incoming(a.id)>=a.hp+a.barrier;}).length;
+    candidates.push({command,score:damage+healed*1.5-paid+(saved+warded)*12+echo+steady+cover+beats*3+recovered*5+readied*6+kills*8,damage,healed,recovered});
    }
   }
   const best=candidates.sort((a,b)=>b.score-a.score)[0];

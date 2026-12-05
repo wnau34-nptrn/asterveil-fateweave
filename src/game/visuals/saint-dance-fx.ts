@@ -60,7 +60,10 @@ export function sdPlan(turn:TurnStage):SdPlan|undefined{
     const peaks:SdPiece[]=struck.map(e=>({frame:CONTACT[kind],mode:'stand',at:waist(e.targetId!),outcome:outcomeOf(e),event:e}));
     const settles:SdPiece[]=struck.length&&kind==='vowstrike'?struck.map(e=>({frame:'vowstrike_settle',mode:'stand' as const,at:waist(e.targetId!),outcome:outcomeOf(e)})):[];
     if(struck.length)for(const h of heals)settles.push({frame:LINK[kind],mode:'link',from:sources,at:waist(h.targetId!),outcome:'hit',event:h});
-    return {skill,casterId:id,prepare,peaks,settles,events:[...struck,...(struck.length?heals:[])]};
+    // OD-66: last light's ward lands on the allies the resolver really warded (one thread each, unless a heal thread is there).
+    const wards=skill==='lastlight'?own.filter(e=>e.type==='buff'&&!!e.targetId):[];
+    for(const w of wards)if(!heals.some(h=>h.targetId===w.targetId))settles.push({frame:LINK.lastlight,mode:'link',from:struck.length?sources:[waist(id)],at:waist(w.targetId!),outcome:'hit',event:w});
+    return {skill,casterId:id,prepare,peaks,settles,events:[...struck,...(struck.length?heals:[]),...wards]};
   }
   // Dancer rework (save v48): each dance paints where its own real events land: cadence on the ally it shielded or
   // quickened, duet/deep beat on the ally given the buff, round dance on each shielded ally, closing step on each foe hit.

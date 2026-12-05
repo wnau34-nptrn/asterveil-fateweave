@@ -115,3 +115,34 @@ test('OD-66: communion and shared wound commit on an ally in one tap and replay 
   }
   expect(errors).toEqual([]);
 });
+
+test('OD-66 step 2: last light wards the lowest ally and vow strike commits on a foe', async ({ page }, info) => {
+  test.setTimeout(90000);
+  const p = profile(); p.members.metta = { stars: 1, shards: 0, talents: { b1: 1, b2x: 1, b3: 1, c1: 1, c1s: 1, c2x: 1, c3: 1 }, loadout: ['vowstrike', 'lastlight', 'communion'] };
+  const game = depart(p, map, lookup, 227);
+  game.run.hp.guardian = Math.floor(game.run.hp.guardian! * 0.25); game.run.hp.weaver = Math.floor(game.run.hp.weaver! * 0.3);
+  game.run.battle = { kind: 'random', encounterId: 'veil-siege', entry: Object.fromEntries(game.run.roster.deployed.map(id => [id, game.run.hp[id]!])), commands: [] };
+  const errors = await open(page, serialize(game));
+  await page.locator('#start').click({ timeout: 8000 });
+  await untilCorin(page);
+  await page.locator('#action-lastlight').click();
+  await film(page, info.outputPath('lastlight-frames'), async () => {
+    await page.locator('.field-target.valid-target').first().click();
+    await expect.poll(async () => (await commands(page)).at(-1)).toMatchObject({ heroId: 'metta', action: 'lastlight' });
+    await expect(page.locator('#skip-turn')).toBeHidden({ timeout: 12000 });
+  });
+  if (shots) await page.screenshot({ path: info.outputPath('saint-lastlight-390.png') });
+  await untilCorin(page);
+  await page.locator('#action-vowstrike').click();
+  await film(page, info.outputPath('vowstrike-frames'), async () => {
+    await page.locator('.field-target.valid-target').first().click();
+    await expect.poll(async () => (await commands(page)).at(-1)).toMatchObject({ heroId: 'metta', action: 'vowstrike' });
+    await expect(page.locator('#skip-turn')).toBeHidden({ timeout: 12000 });
+  });
+  const raw = await saved(page), parsed = parseGame(raw, map, lookup);
+  const battle = parsed.run!.battle!, data = battleData(parsed.run!, map, lookup)!;
+  const i = battle.commands.findIndex(c => c.action === 'lastlight');
+  const turn = resolveCommand(replay(data, battle.commands.slice(0, i), { hp: battle.entry }), data, battle.commands[i]!).turns[0]!;
+  expect(turn.events.some(e => e.type === 'buff' && e.sourceId === 'metta')).toBe(true);
+  expect(errors).toEqual([]);
+});

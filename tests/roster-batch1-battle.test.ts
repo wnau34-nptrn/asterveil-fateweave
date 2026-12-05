@@ -95,17 +95,17 @@ describe('C12 Saint: actual damage becomes allied healing', () => {
     const finish = fixture('metta', 'saintstrike', { saintFinish: 45 });
     const fs = beginBattle(finish, entry(finish)).state; fs.enemies[0]!.hp = 20;
     expect(heals(cast(finish, fs, 'metta', 'saintstrike'))).toMatchObject([{ amount: 9 }]);
-    const last = fixture('metta', 'lastlight', { lastlightRatio: 45 });
+    const last = fixture('metta', 'lastlight', { lastlightTwo: 0 });
     expect(skillCooldown(last, 'metta', 'lastlight')).toBe(5);
-    expect(saintRatioOf(last, 'metta', 'lastlight')).toBe(45);
+    expect(saintRatioOf(last, 'metta', 'lastlight')).toBe(30);
   });
 
-  it('respects Metta personal damage and lastlight conversion tradeoff', () => {
+  it('respects Metta personal damage; p4 no longer trades last light power', () => {
     const strike = fixture('metta', 'saintstrike', { metta2: 3 });
     expect(damage(cast(strike, beginBattle(strike, entry(strike)).state, 'metta', 'saintstrike'))).toBe(23);
-    const last = fixture('metta', 'lastlight', { metta4: 50 });
+    const last = fixture('metta', 'lastlight', { metta4: 0 });
     const frame = cast(last, beginBattle(last, entry(last)).state, 'metta', 'lastlight');
-    expect(damage(frame)).toBe(20); expect(heals(frame)).toMatchObject([{ amount: 10 }]);
+    expect(damage(frame)).toBe(24); expect(heals(frame)).toMatchObject([{ amount: 7 }]);
   });
 
   it('counts a wounded Thiran toward the two-front bonus while never converting damage into self-healing', () => {

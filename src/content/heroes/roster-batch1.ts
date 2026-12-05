@@ -45,7 +45,7 @@ const saintTree: TalentTree = [
   node('c2x', 'เจ็บน้อยลง', { cap: 'shareLight' }, { branch: 'c', tier: 2, choice: 'saint-c2', needs: 'c1s' }),
   node('c2y', 'ให้มากขึ้น', { cap: 'shareDeep' }, { branch: 'c', tier: 2, choice: 'saint-c2', needs: 'c1s' }),
   node('c3', 'แสงสุดท้าย', { unlock: 'lastlight' }, { branch: 'c', tier: 3 }),
-  node('c4', 'แสงอุทิศ', { cap: 'lastlightRatio', amount: 45 }, { branch: 'c', tier: 4 }),
+  node('c4', 'แสงอุทิศ', { cap: 'lastlightTwo' }, { branch: 'c', tier: 4 }),
 ];
 const dancerTree: TalentTree = [
   node('a1', 'ลมหายใจนิ่ง', { stat: 'hp', percent: 5 }, { branch: 'a', tier: 1 }, 2),
@@ -73,7 +73,7 @@ export const rosterBatch1Trees: Readonly<Record<string, TalentTree>> = {
     node('p1', 'ใจเมตตา', { cap: 'metta1', amount: 5 }, { branch: 'p', tier: 1 }),
     node('p2', 'หมัดช่วยเพื่อน', { cap: 'metta2', amount: 3 }, { branch: 'p', tier: 2, needs: 'p1' }),
     node('p3', 'จ่ายเท่าที่ใช้', { cap: 'metta3' }, { branch: 'p', tier: 3, needs: 'p2' }),
-    node('p4', 'แสงเพื่อผู้อื่น', { cap: 'metta4', amount: 50 }, { branch: 'p', tier: 4, needs: 'p3' }),
+    node('p4', 'แสงเพื่อผู้อื่น', { cap: 'metta4' }, { branch: 'p', tier: 4, needs: 'p3' }),
   ],
   thiran: [...saintTree,
     node('p1', 'หมัดคนสร้างประตู', { power: 'saintarc', amount: 2 }, { branch: 'p', tier: 1 }),

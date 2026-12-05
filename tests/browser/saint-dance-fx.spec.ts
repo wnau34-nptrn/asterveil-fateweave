@@ -32,7 +32,8 @@ for(const skill of skills)test(`saint/dance ${skill}: prepare on the caster, pai
   // Rounddance: one ring per ally the resolver really shielded; closing step a peak and settle per foe it really hit.
   const foes=new Set(turn.events.filter(e=>e.type==='damage'&&e.sourceId===turn.actorId).map(e=>e.targetId)).size;
   // OD-66: saint arc threads to every ally it really healed.
-  const want=skill==='saintarc'?{saintarc_peak:foes,saintstrike_settle:turn.events.filter(e=>e.type==='heal'&&e.sourceId===turn.actorId).length}:skill==='rounddance'?{rounddance_settle:new Set(turn.events.filter(e=>e.type==='barrier'&&e.sourceId===turn.actorId).map(e=>e.targetId)).size}
+  const wards=turn.events.filter(e=>e.type==='buff'&&e.sourceId===turn.actorId&&!turn.events.some(h=>h.type==='heal'&&h.targetId===e.targetId)).length;
+  const want=skill==='lastlight'?{lastlight_peak:1,saintstrike_settle:1+wards}:skill==='saintarc'?{saintarc_peak:foes,saintstrike_settle:turn.events.filter(e=>e.type==='heal'&&e.sourceId===turn.actorId).length}:skill==='rounddance'?{rounddance_settle:new Set(turn.events.filter(e=>e.type==='barrier'&&e.sourceId===turn.actorId).map(e=>e.targetId)).size}
     :skill==='closingstep'?{closingstep_peak:foes,closingstep_settle:foes}:expected[skill];
   expect(tally(at)).toEqual(want);
   // The generic ring/slash must not be drawn on events the painted layers cover.
