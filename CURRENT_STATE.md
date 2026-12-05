@@ -5,7 +5,7 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 ## Game
 
 - Working branch `feature/fateweave-initial-prototype` (not `main`); Pages https://wnau34-nptrn.github.io/asterveil-fateweave/ via `pages.yml` (runs the Chromium suite before deploy).
-- Save **v79** (v79/v78 Saint rework OD-66: saint trees reset free once, battles with saint commands restart; v77 TOWER-1 tower book `tower`; v76 pet home backdrop; v75 pet home furniture/layout; v74 daily hiring board; v73 PET-7 pet assist tiers; v72 PET-4 pet assist in battle; v71 PET-1 pet book + run pet; v70–69 mine progress; v68 map 4 tide/notes/journal and camp cap). Phaser/TypeScript/Vite, 1–5 field units, camp Lv/EXP, reserve 3→4→5, carry≤10, fatigue, presets. 15 classes×1 active character; thiran/wila parked. P09 server authority + ledger (`?server=off` for local).
+- Save **v79** (v79/v78 Saint rework OD-66; v77 TOWER-1 tower book `tower`; v76 pet home backdrop; v75 pet home furniture/layout; v74 daily hiring board; v73 PET-7 pet assist tiers; v72 PET-4 pet assist in battle; v71 PET-1 pet book + run pet; v70–69 mine progress; v68 map 4 tide/notes/journal and camp cap). Phaser/TypeScript/Vite, 1–5 field units, camp Lv/EXP, reserve 3→4→5, carry≤10, fatigue, presets. 15 classes×1 active character; thiran/wila parked. P09 server authority + ledger (`?server=off` for local).
 - Hiring 40 gold. Board resets at 06:00. Daily rerolls 15/30 gold. Returns preserve the board.
 - Shared painted item art. Battle pets occupy a vacant allied slot.
 - SFX: CC0 clips for every cue (#413, owner approved 2026-12-02).
@@ -33,7 +33,7 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 - Pets (OD-63/64), hero life, pet home/rest tent and forge batch UX: done; notes moved to [archive/2026-12-04](docs/handoffs/archive/2026-12-04/CURRENT_STATE-moved.md).
 - **Personal branches (OD-29, 2026-12-04 “อนุมัติทำตามที่คุณแนะนำ”)**: all 17 trees now have p1–p4; the ten originals got theirs ([spec](docs/design/PERSONAL_BRANCHES_TH.md), [validation](docs/validation/personal-branches/README_TH.md)); no save change; numbers draft; 390px tree pages and play feel not yet checked.
 - **Tower of Fate (OD-65, 2026-12-04 “ตามที่คุณแนะนำทั้งหมด”)**: TOWER-1 done — rules `core/world/tower.ts`, floors 1–10 `content/world/tower.ts` (draft numbers), save v77, commands `towerStart`/`towerBattle`/`towerRestart`, ledger `tower:main:<floor>`; screens done in TOWER-2 (gate `#tower-gate` in the camp, `ui/tower-panel.ts`, battle `kind: 'tower'`, no AUTO, give-up = loss). [Plan](docs/design/TOWER_PLAN_TH.md) · [validation + sim](docs/validation/tower/README_TH.md). TOWER-3 art in game (ART-WORLD-TOWER-001 R1, owner 2026-12-05 “ตามที่แนะนำ อนุมัติ”). Next TOWER-4 (floors 11–30) waits for maps 6/8.
-- **Saint rework (OD-66)**: in game (#454 step 1, step 2 PR), owner approved 2026-12-05 “อนุมัติทั้งหมด”. Communion/Shared Wound target an ally, Saint Arc heals everyone, Vow Strike overflow shield, Last Light ward until Corin's next turn; numbers draft. [Spec](docs/design/SAINT_REWORK_TH.md) · [validation + sim](docs/validation/saint-rework/README_TH.md).
+- **Saint rework (OD-66)**: in game (#454, #459), owner approved 2026-12-05 “อนุมัติทั้งหมด”; numbers draft. [Spec](docs/design/SAINT_REWORK_TH.md) · [validation + sim](docs/validation/saint-rework/README_TH.md).
 - Auto battle (OD-62): random battles + World Boss, device stop-HP/skill settings; numbers draft. [Validation](docs/validation/auto-battle/README_TH.md).
 
 
