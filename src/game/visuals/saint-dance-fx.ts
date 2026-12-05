@@ -35,6 +35,7 @@ export type SdLookup=(id:string,spot:SdSpot)=>SdPoint|undefined;
 export interface SdContexts {front:FxContext;back:FxContext}
 
 export const SAINT_HEAL='Damage becomes an ally’s life.';
+export const SHARE_HEAL='The wound is shared.';
 const outcomeOf=(e:BattleEvent):Outcome=>e.type==='dodge'?'dodged':e.type==='damage'&&!e.amount?'blocked':'hit';
 const CONTACT:Record<typeof saintSkills[number],string>={saintstrike:'saintstrike_peak',communion:'saintstrike_peak',sharewound:'saintstrike_peak',saintarc:'saintarc_peak',vowstrike:'vowstrike_peak',lastlight:'lastlight_peak'};
 const LINK:Record<typeof saintSkills[number],string>={saintstrike:'saintstrike_settle',communion:'communion_settle',sharewound:'communion_settle',saintarc:'saintstrike_settle',vowstrike:'saintstrike_settle',lastlight:'saintstrike_settle'};
@@ -44,6 +45,12 @@ export function sdPlan(turn:TurnStage):SdPlan|undefined{
   const skill=turn.action,id=turn.actorId,own=turn.events.filter(e=>e.sourceId===id);
   const waist=(who:string):SdTarget=>({id:who,spot:'waist'}),feet=(who:string):SdTarget=>({id:who,spot:'feet'}),prepare:SdTarget={id,spot:'hand'};
   const hits=own.filter(e=>!!e.targetId&&(e.type==='damage'||e.type==='dodge'));
+  // Saint rework (OD-66): shared wound is no hit. Corin's own HP loss keeps its generic cue; one thread runs from her to
+  // the ally the resolver really healed.
+  if(skill==='sharewound'){
+    const gift=own.find(e=>e.type==='heal'&&e.text===SHARE_HEAL&&!!e.targetId);if(!gift)return;
+    return {skill,casterId:id,prepare,peaks:[],settles:[{frame:LINK.sharewound,mode:'link',from:[waist(id)],at:waist(gift.targetId!),outcome:'hit',event:gift}],events:[gift]};
+  }
   const kind=strikeKind(skill);
   if(kind){
     if(!hits.length)return;

@@ -1,6 +1,6 @@
 import { savePlace } from './save-place';
 import { setHtml } from './dom-cheap';
-import { BEAT_MAX, PET_SOURCE, nextPetRound, deflectReason, chiOf, releasePower, skillCooldown, actionReason, beginBattle, createBattle, currentHeroId, enemyIntent, plannedIntents, replay, resolveCommand, targetOptions, targetKind, upcomingTurns, skillPower, guardReductionOf } from '../core/battle/engine';
+import { communionFoe, BEAT_MAX, PET_SOURCE, nextPetRound, deflectReason, chiOf, releasePower, skillCooldown, actionReason, beginBattle, createBattle, currentHeroId, enemyIntent, plannedIntents, replay, resolveCommand, targetOptions, targetKind, upcomingTurns, skillPower, guardReductionOf } from '../core/battle/engine';
 import type { ActionId, BattleEntry, BattleState, Command, EncounterDefinition, Outcome, Resolution, TargetOption, TurnStage } from '../core/battle/types';
 import { gameBounds, shortcutBlocked } from '../platform/keyboard';
 import { sfx } from '../platform/sfx';
@@ -657,6 +657,12 @@ export class BattleUI {
     this.set('start-screen', !this.started ? `<div class="start-card"><p class="eyebrow">${kindLabel[k]}</p><h2>${escapeHtml(d.name)}</h2><p>${k === 'tutorial' ? 'ศึกแรกของการเดินทาง · คำแนะนำจะพาใช้สกิลของทุกอาชีพ' : k === 'tower' ? 'ชั้นเดียว ศัตรูตายตัว · เลือดที่เหลือติดตัวไปชั้นถัดไปจนถึงจุดพัก · ไม่มียา ไม่มีออโต้ · แพ้หรือยอมแพ้กลับต้นช่วง เลือดเต็ม' : k === 'worldBoss' ? `ทีมเลือดเต็ม · สูงสุด ${this.session?.roundLimit} รอบ · นับเฉพาะเลือดที่บอสเสียจริง` : k === 'boss' ? 'บอสสลับโจมตีกายภาพและพลังงาน · อ่านแผนแล้วป้องกันให้ทัน' : 'ศัตรูขวางทาง · เลือดที่เหลือติดตัวเข้าศึกนี้'}${fallen ? `<br>${fallen} คนล้มอยู่และไม่ได้ลงมือในศึกนี้` : ''}</p><button data-ui="start" id="start" class="primary" ${!this.scene?.fieldReady ? 'disabled' : ''}>${this.scene?.fieldReady ? 'เริ่มต่อสู้ →' : 'กำลังเตรียมสนาม…'}</button></div>` : !this.presentation && !this.live(s) ? `<div class="result-card" role="status"><p class="eyebrow">${k === 'worldBoss' ? 'บอสโลก' : k === 'tower' ? 'หอคอยแห่งชะตา' : s.outcome === 'victory' ? 'ชนะศึก' : k === 'tutorial' ? 'ลองอีกครั้งได้' : 'ถอยกลับไปตั้งหลัก'}</p><h2>${s.outcome === 'victory' ? 'ชนะแล้ว' : s.outcome === 'active' ? `ครบ ${this.session?.roundLimit} รอบ` : 'แพ้แล้ว'}</h2>${k === 'worldBoss' ? `<p class="wb-damage">ดาเมจที่ลงกับบอส <b>${wbDamage(s, d)}</b></p>` : ''}<p>ยืนอยู่ ${s.heroes.filter(h => h.hp > 0).length} / ${s.heroes.length} คน · เลือดทีม ${s.heroes.reduce((hp, h) => hp + h.hp, 0)}<br>ใช้ ${s.commands.length} คำสั่ง</p>${s.outcome === 'victory' ? `<strong class="party-result">${s.heroes.every(h => h.hp > 0) ? 'รักษาทีมครบทุกคน' : 'ชนะ แต่สมาชิกที่ล้มต้องรอพักที่แคมป์'}</strong>` : ''}<button data-ui="leave" id="leave-battle" class="primary">${escapeHtml(this.session?.leaveLabel(s.outcome) ?? 'ไปต่อ')}</button></div>` : '');
   }
 
+  // OD-66: communion names an ally but strikes the foe aiming at them; say which one.
+  private saintNote(id: string, valid: boolean): string {
+    if (this.action !== 'communion' || !valid || !this.heroId) return '';
+    const foe = communionFoe(this.displayState, this.data, this.heroId, id);
+    return foe ? ` · ตี${actorName(foe, this.data)}` : '';
+  }
   private renderParty(disabled: boolean): void {
     const s = this.displayState; const d = this.data;
     // Owner 2026-10-31: a move for our side (an ally, oneself or the whole team) can also be cast by tapping the hero's
@@ -667,7 +673,7 @@ export class BattleUI {
       const hero = s.heroes[i]!; const text = heroText[h.id]!; const selected = h.id === this.heroId; const waiting = this.live(s) && !selected;
       // As a target the card keeps its content; only its role (and the disabled rule) changes.
       const hud = hudTargets.get(h.id);
-      const hudLabel = hud ? ` aria-label="${escapeHtml(`ใช้${d.skills[this.action].name}กับ${targetKind(this.action) === 'party' ? 'ทั้งทีม โดยแตะ' : ''}${text.name} · เลือด ${hero.hp}/${h.maxHp}${!hud.valid ? ` · ${reasonThai(hud.reason)}` : ''}`)}"` : '';
+      const hudLabel = hud ? ` aria-label="${escapeHtml(`ใช้${d.skills[this.action].name}กับ${targetKind(this.action) === 'party' ? 'ทั้งทีม โดยแตะ' : ''}${text.name} · เลือด ${hero.hp}/${h.maxHp}${this.saintNote(h.id, hud.valid)}${!hud.valid ? ` · ${reasonThai(hud.reason)}` : ''}`)}"` : '';
       const skills = h.actions.filter(a => a !== 'attack');
       return `<button id="hero-${h.id}" data-ui="${hud ? 'target' : 'hero'}" data-value="${h.id}" data-lane="${h.lane}" class="hero-card ${h.id} ${hud ? `hud-target${hud.valid ? ' valid-target' : ''}` : ''} ${hero.hp <= 0 ? 'fallen' : ''} ${selected ? 'selected' : 'waiting-turn'} ${this.actingActor === h.id ? 'active-actor' : ''}" aria-pressed="${selected}"${hudLabel} ${hud ? (hud.valid ? '' : 'disabled') : disabled || hero.hp <= 0 || waiting ? 'disabled' : ''}><span class="hero-emblem">${this.portrait(h.id)}</span><span class="hero-copy"><span class="hero-class"><b>${h.lane === 'front' ? 'FRONT' : 'BACK'}</b> ${text.role}</span><strong>${text.name}</strong>${hud?.valid ? '<span class="hud-cast-cue" aria-hidden="true">ร่าย</span>' : ''}<span class="hero-hp"><span class="hp-amount"><span class="hp-label">HP</span> ${hero.hp} / ${h.maxHp}</span>${hero.barrier ? `<small class="barrier-info">โล่ ${hero.barrier}</small>` : ''}${hero.evading ? '<small class="barrier-info">ก้าวเงา</small>' : ''}${s.taunt?.heroId === h.id ? '<small class="barrier-info">ยั่วยุ</small>' : ''}${s.song?.heroId === h.id ? `<small class="barrier-info">${d.skills[s.song.action].name}</small>` : ''}${s.rally?.ids.includes(h.id) ? '<small class="barrier-info">ตั้งรับหมู่</small>' : ''}${s.sanctuary?.targetId === h.id ? '<small class="barrier-info">คุ้มภัย</small>' : ''}${s.counter?.heroId === h.id && s.counter.wall ? '<small class="barrier-info">กำแพงทวน</small>' : ''}${fatigueDot(h.fatigue)}${hero.hp <= 0 ? ' · ล้มแล้ว' : ''}</span><span class="hp-track"><span style="width:${healthRatio(hero.hp, h.maxHp) * 100}%;background:${healthColors[healthTone(hero.hp, h.maxHp)]}"></span></span></span><span class="hero-skills">${skills.map(action => {
         const remaining = Math.max(0, (hero.cooldowns[action] ?? 0) - s.round);
@@ -708,7 +714,7 @@ export class BattleUI {
       const position = this.scene!.actorTargets.get(t.id); if (!position) return '';
       const hero = s.heroes.find(h => h.id===t.id); const enemy = s.enemies.find(e => e.id===t.id);
       const maxHp = d.heroes.find(h => h.id===t.id)?.maxHp ?? d.enemies.find(e => e.id===t.id)?.maxHp;
-      const label = `ใช้${d.skills[this.action].name}กับ${targetKind(this.action)==='party' ? 'ทั้งทีม โดยแตะ' : targetKind(this.action)==='enemies' ? 'ศัตรูทุกตัว โดยแตะ' : ''}${actorName(t.id,d)} · เลือด ${hero?.hp ?? enemy?.hp}/${maxHp}${!t.valid ? ` · ${reasonThai(t.reason)}` : ''}`;
+      const label = `ใช้${d.skills[this.action].name}กับ${targetKind(this.action)==='party' ? 'ทั้งทีม โดยแตะ' : targetKind(this.action)==='enemies' ? 'ศัตรูทุกตัว โดยแตะ' : ''}${actorName(t.id,d)} · เลือด ${hero?.hp ?? enemy?.hp}/${maxHp}${this.saintNote(t.id, t.valid)}${!t.valid ? ` · ${reasonThai(t.reason)}` : ''}`;
       const buttonId = targetKind(this.action)==='party' ? t.id===this.heroId ? 'party' : `party-${t.id}` : targetKind(this.action)==='enemies' ? `enemies-${t.id}` : t.id;
       return `<button id="target-${buttonId}" data-ui="target" data-value="${t.id}" data-actor="${t.id}" class="field-target ${disabled || !t.valid ? '' : 'valid-target'}" style="left:${position.x}px;top:${position.y}px;width:${position.width}px;height:${position.height}px" aria-label="${escapeHtml(label)}" ${disabled || !t.valid ? 'disabled' : ''}></button>`;
     }).join(''));

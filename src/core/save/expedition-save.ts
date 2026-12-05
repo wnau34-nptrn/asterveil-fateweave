@@ -1,3 +1,4 @@
+import { SAINT_TREES } from '../../content/heroes/roster-batch1';
 import { traceMineBeam, traceMinecart } from '../world/mine-puzzles';
 import { mineCrystalDuration } from '../world/mine-light';
 import {bossPlanValid,startBossPlan} from '../world/boss-equipment';
@@ -194,7 +195,10 @@ const REWORKED_V55: readonly ActionId[] = ['disengage', 'track', 'aegis', 'dispe
 // bought); optional, so a v75 save loads with the default.
 // v77 (TOWER-1, OD-65): the profile may carry the Tower of Fate book `tower` (best floor cleared, next floor, carried HP
 // in the segment, the floor battle in progress, replayed on load). Optional, so a v76 save loads as never entered.
-export const SAVE_VERSION = 77;
+// v78 (Saint rework step 1, OD-66): communion and shared wound name an ally, saint arc spreads its healing and the c2x,
+// c2y and p3 nodes changed meaning. Every saint's tree (camp and run) is reset free once (`treeReset`), and a run battle
+// in progress with a saint command restarts from its entry HP. Tower battles restart through the encounter versions.
+export const SAVE_VERSION = 78;
 // Trees refunded by older migrations were legal under star points (at most ★5 = 4 extra).
 const LEGACY_STAR_POINTS = 4;
 const REWORKED_V58: readonly ActionId[] = ['evade'];
@@ -580,6 +584,36 @@ function bossShardsOf(v: unknown, map: MapDefinition): Partial<Record<WbBossId, 
   const b = obj(v); const keys = Object.keys(b);
   if (!keys.length || keys.some(k => !isWbBoss(k) || !isInt(b[k], 1, map.worldBoss.trio.shardCap))) throw new Error('Invalid boss shards');
   return Object.fromEntries(WB_BOSSES.filter(k => b[k] !== undefined).map(k => [k, b[k] as number]));
+}
+// v77 → v78 (OD-66): saints' trees reset free once; their run battle in progress restarts from entry.
+function migrateSaintRework(envelope: Record<string, unknown>): void {
+  const p = envelope.profile && typeof envelope.profile === 'object' ? obj(envelope.profile) : undefined;
+  const reset = (members: unknown): string[] => {
+    if (!members || typeof members !== 'object') return [];
+    const done: string[] = [];
+    for (const [id, m] of Object.entries(members as Record<string, unknown>)) {
+      if (!SAINT_TREES.includes(id) || !m || typeof m !== 'object') continue;
+      const mm = obj(m); if (mm.talents === undefined && mm.loadout === undefined) continue;
+      if (mm.talents !== undefined) done.push(id);
+      delete mm.talents; delete mm.loadout;
+    }
+    return done;
+  };
+  const camp = p ? reset(p.members) : [];
+  if (p && camp.length) p.treeReset = [...new Set([...(Array.isArray(p.treeReset) ? p.treeReset as string[] : []), ...camp])];
+  const run = envelope.run && typeof envelope.run === 'object' ? obj(envelope.run) : undefined;
+  if (run) reset(run.members);
+  restartSaintBattles(envelope, true);
+}
+// A run battle whose saint commands predate the rework restarts from its entry HP. `all`: any saint command (the
+// version step); otherwise only commands in the old shape (communion or shared wound aimed at a foe), which a game stored
+// on the server (no version) may still hold.
+function restartSaintBattles(envelope: Record<string, unknown>, all = false): void {
+  const run = envelope.run && typeof envelope.run === 'object' ? obj(envelope.run) : undefined;
+  const b = run?.battle && typeof run.battle === 'object' ? obj(run.battle) : undefined;
+  if (!b || !Array.isArray(b.commands)) return;
+  const old = (c: unknown) => { if (!c || typeof c !== 'object') return false; const cmd = c as Record<string, unknown>; return SAINT_TREES.includes(cmd.heroId as string) && (all || (['communion', 'sharewound'].includes(cmd.action as string) && /^[fb][1-3]$/.test(cmd.targetId as string))); };
+  if (b.commands.some(old)) b.commands = [];
 }
 // v64 → v65 (P11-05): each week's warden damage moves to `legacy` with the week's attempts; no trio tallies yet. The
 // attempts and paid milestones stay, so the week's allowance is not refilled by the update. No resource changes.
@@ -1144,7 +1178,10 @@ export function upgradeStoredGame<T>(game: T, maps: readonly MapDefinition[]): T
   const copy = structuredClone(g); if (seals) migrateShards(copy, maps);
   // P04-03: the tree-point switch is safe to repeat (it only resets a tree that is over the allowance).
   const trees = !!maps[0] && migrateTreePoints(copy, maps[0], maps);
-  return seals || trees ? copy as T : game;
+  // OD-66: a stored battle with communion or shared wound aimed at a foe predates the saint rework.
+  const before = JSON.stringify(obj(obj(copy.run ?? {}).battle ?? {}).commands ?? null); restartSaintBattles(copy);
+  const saints = JSON.stringify(obj(obj(copy.run ?? {}).battle ?? {}).commands ?? null) !== before;
+  return seals || trees || saints ? copy as T : game;
 }
 // v59 → v60 (P04-03): tree points leave stars. Runs before validation, and again on every stored server game. A member
 // over the new allowance gets the whole tree back; a run in progress keeps what it had spent until it returns (its
@@ -1201,8 +1238,10 @@ export function parseGame(raw: string, map: MapDefinition, lookup: EncounterLook
   else if (version < 39) migrateTrees(envelope, maps.length ? maps : [map], RECRUIT_TREES);
   if (version < 42) refundAuditTrees(envelope, maps.length ? maps : [map]);
   const legacy = version < 44 ? migrateCampLevels(envelope, map) : undefined;
+  if (version < 78) migrateSaintRework(envelope);
+  else restartSaintBattles(envelope);
   if (version < 60 && version >= 5) { const p = obj(envelope.profile ?? {}); migrateTreePoints(envelope, map, maps.length ? maps : [map], version < 28 ? legacyCleared(p.tutorialDone === true, (p.completes as number) > 0, map, maps).length : undefined); }
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, SAVE_VERSION].includes(version)) throw new Error('Unsupported save version');
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, SAVE_VERSION].includes(version)) throw new Error('Unsupported save version');
   const summary = (game: Game): Game => legacy ? { ...game, migrated: { from: version, level: campLevel(map, game.profile.campXp), campXp: game.profile.campXp, ...(legacy.best ? { best: legacy.best } : {}), ...(legacy.battle ? { battle: true } : {}) } } : game;
   const runMap = (v: unknown): MapDefinition => maps.find(m => m.id === obj(v).mapId) ?? map;
   if (version < 5) {

@@ -23,7 +23,7 @@ describe('Saint / Dancer VFX follows authoritative events without changing state
    for(const f of [`${skill}_prepare`,...plan.peaks.map(p=>p.frame),...plan.settles.map(p=>p.frame)])expect(Object.keys(atlas.frames),`${skill}: ${f}`).toContain(f);
   }
  });
- for(const skill of saintSkills){
+ for(const skill of saintSkills.filter(s=>s!=='sharewound')){
   it(`${skill}: contact only on struck foes, threads only to allies the resolver really healed`,()=>{
    const f=sdFixture(skill),plan=sdPlan(f.turn)!,copy=JSON.stringify(f.turn),hits=f.turn.events.filter(e=>e.type==='damage'),heals=f.turn.events.filter(e=>e.type==='heal'&&e.text===SAINT_HEAL);
    expect(hits.length).toBeGreaterThan(0);expect(heals.length).toBeGreaterThan(0);
@@ -49,8 +49,12 @@ describe('Saint / Dancer VFX follows authoritative events without changing state
   expect(ids(plan.peaks).sort()).toEqual(['f1','f2']);expect(plan.peaks.every(p=>p.frame==='saintarc_peak')).toBe(true);
  });
  it('sharewound: one thread per real recipient (two heals, two threads)',()=>{
-  const f=sdFixture('sharewound'),plan=sdPlan(f.turn)!;
-  expect(f.turn.events.filter(e=>e.type==='heal')).toHaveLength(2);expect(plan.settles).toHaveLength(2);expect(new Set(ids(plan.settles)).size).toBe(2);
+  // OD-66: no hit; Corin pays her own HP and one thread runs from her to the healed ally.
+  const f=sdFixture('sharewound'),plan=sdPlan(f.turn)!,gift=f.turn.events.filter(e=>e.type==='heal');
+  expect(gift).toHaveLength(1);expect(plan.peaks).toHaveLength(0);expect(plan.settles).toHaveLength(1);
+  expect(plan.settles[0]).toMatchObject({mode:'link',from:[{id:f.actor.id}],at:{id:gift[0]!.targetId}});expect(plan.events).toEqual(gift);
+  expect(f.turn.events.filter(e=>e.type==='damage')).toMatchObject([{targetId:f.actor.id}]);
+  expect(sdPlan(without(f.turn,e=>e.type==='heal'))).toBeUndefined();
  });
  it('vowstrike: the seal fragments settle on the struck foe only',()=>{
   const f=sdFixture('vowstrike'),plan=sdPlan(f.turn)!;
