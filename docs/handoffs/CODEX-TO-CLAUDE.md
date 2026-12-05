@@ -1,3 +1,9 @@
+## 2026-12-05 — ป้าย “เป้าถัดไป” ในศึก (Claude · `claude/next-target-1205`)
+
+- เจ้าของ “เห็นด้วย ทำตามที่แนะนำเลย” (ข้อเสนอ Codex #451): ป้ายส้มเหนือฮีโร่ที่ท่าศัตรูถัดไปเล็ง (ท่าหมู่ = “ทั้งทีม” ทุกคน) + กรอบส้มที่ช่องศัตรูในแถบเทิร์น จาก `state.intent` เดียวกับแผง `#intent`; ซ่อนระหว่างแสดงผล/ชาร์จ/ขัดจังหวะ ไม่แก้กฎ/เซฟ
+- เทสต์: typecheck, lint, vitest, `tests/browser/next-target.spec.ts` + battle-hud/tower; [ภาพ 390px](../validation/next-target/README_TH.md)
+- ต่อไป: เอฟเฟกต์ฝ่ายเรา (วงเทิร์น โล่แตก แบ่งแรงใจ) และจังหวะชั้น 10 ตาม [handoff](../validation/battle-art-direction/README_TH.md)
+
 ## 2026-12-05 — สเปกปรับสกิลนักบุญ (คอริน) OD-66 (Claude · `claude/saint-rework-spec-1205`)
 
 - เจ้าของ: สกิลคอรินซ้ำกันหมด → เลือกข้อเสนอแรก (“ไม่เอาละ ขอเอาตามข้อเสนอแรกของคุณแบบไม่แหวกละกัน”) บันทึก OD-66 + [SAINT_REWORK_TH](../design/SAINT_REWORK_TH.md)

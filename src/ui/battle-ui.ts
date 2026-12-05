@@ -54,6 +54,8 @@ function bannerCopy(turn: TurnStage, d: EncounterDefinition): string {
   if (turn.side === 'enemy' && turn.intent?.all) return `${intentName(turn.intent)} · โจมตีทั้งทีม`;
   return '';
 }
+// The “เป้าถัดไป” tag's crosshair (owner 2026-12-05).
+const CROSSHAIR = '<svg viewBox="0 0 24 24" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>';
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 export class BattleUI {
@@ -617,14 +619,15 @@ export class BattleUI {
   private renderTimeline(): void {
     const s = this.presentation?.revealed ? this.stage!.state : this.displayState;
     const count = Math.max(8, s.heroes.filter(h => h.hp > 0).length + s.enemies.filter(e => !e.absent && e.hp > 0).length);
-    const slots = upcomingTurns(s, this.data, count);
+    const slots = upcomingTurns(s, this.data, count); const next = this.nextTargetIds();
     this.root.querySelector('.phase-copy')!.insertAdjacentHTML('afterend', slots.length ? `<small class="queue-hint">คิว ${slots.length} · เลื่อนดู →</small>` : '');
     this.set('turn-order', slots.length ? `<ol tabindex="0" aria-label="คิว ${slots.length} เทิร์น เลื่อนซ้ายขวาหรือใช้ปุ่มลูกศรเพื่อดูทั้งหมด">${slots.map((slot, index) => {
       const blocked = slot.side === 'enemy' && (s.enemies.find(e => e.id === slot.actorId)?.interruptedRound === slot.round ||
         index === 0 && this.stage?.events.some(e => e.type === 'cancel'));
       const slotKind = slot.side === 'enemy' && !blocked ? damageKindOf(enemyIntent(s, this.data, slot.actorId, slot.round)) : undefined;
       const label = blocked ? 'หยุด' : index === 0 ? 'ตอนนี้' : slot.round > s.round ? `รอบ ${slot.round}` : index === 1 ? 'ถัดไป' : 'รอ';
-      return `<li class="turn-slot ${slot.side} ${blocked ? 'blocked-turn' : ''} ${index === 0 ? 'current-turn' : ''} ${slot.round > s.round ? 'later-round' : ''}" data-actor="${slot.actorId}" data-round="${slot.round}" ${index === 0 ? 'aria-current="step"' : ''} aria-label="${index === 0 ? 'ตอนนี้' : `ลำดับ ${index + 1}`} ${actorName(slot.actorId, this.data)} ความเร็ว ${slot.speed} รอบ ${slot.round}${blocked ? ' ถูกขัดจังหวะ' : ''}"><button data-ui="turn-info" data-value="${slot.actorId}" class="turn-icon" aria-pressed="${slot.actorId === this.fieldInspectedActorId}" title="${escapeHtml(actorName(slot.actorId, this.data))} · SPD ${slot.speed}" aria-label="${escapeHtml(actorName(slot.actorId, this.data))} · SPD ${slot.speed}${blocked ? ' · ถูกขัดจังหวะ' : ''}${slotKind ? ` · โจมตี${slotKind === 'energy' ? 'เวท' : 'กายภาพ'}` : ''}">${this.portrait(slot.actorId)}${slotKind ? kindGlyph(slotKind) : ''}</button><b class="turn-speed" aria-hidden="true">${slot.speed}</b><span class="sr-only"><b>${actorName(slot.actorId, this.data)}</b><small>${label} · ${slot.speed}</small></span></li>`;
+      const attacker = next && slot.side === 'enemy' && slot.actorId === next.sourceId && slot.round === next.round;
+      return `<li class="turn-slot ${slot.side} ${blocked ? 'blocked-turn' : ''} ${attacker ? 'next-attacker' : ''} ${index === 0 ? 'current-turn' : ''} ${slot.round > s.round ? 'later-round' : ''}" data-actor="${slot.actorId}" data-round="${slot.round}" ${index === 0 ? 'aria-current="step"' : ''} aria-label="${index === 0 ? 'ตอนนี้' : `ลำดับ ${index + 1}`} ${actorName(slot.actorId, this.data)} ความเร็ว ${slot.speed} รอบ ${slot.round}${blocked ? ' ถูกขัดจังหวะ' : ''}"><button data-ui="turn-info" data-value="${slot.actorId}" class="turn-icon" aria-pressed="${slot.actorId === this.fieldInspectedActorId}" title="${escapeHtml(actorName(slot.actorId, this.data))} · SPD ${slot.speed}" aria-label="${escapeHtml(actorName(slot.actorId, this.data))} · SPD ${slot.speed}${blocked ? ' · ถูกขัดจังหวะ' : ''}${slotKind ? ` · โจมตี${slotKind === 'energy' ? 'เวท' : 'กายภาพ'}` : ''}">${this.portrait(slot.actorId)}${slotKind ? kindGlyph(slotKind) : ''}</button><b class="turn-speed" aria-hidden="true">${slot.speed}</b><span class="sr-only"><b>${actorName(slot.actorId, this.data)}</b><small>${label} · ${slot.speed}</small></span></li>`;
     }).join('')}</ol>` : '<p>จบการต่อสู้แล้ว</p>');
   }
 
@@ -763,10 +766,25 @@ export class BattleUI {
       // The crown's bottom sits on the rendered figure's top (BattleScene.crownSpot); the layout box is the fallback.
       const crownAt = boss ? this.scene!.crownSpot(a.id) : undefined;
       const crown = boss ? `<span class="field-boss-crown" data-boss-crown="${a.id}" style="left:${(crownAt?.x ?? slot.x) - 10}px;top:${(crownAt?.y ?? slot.body.y) - 12}px">${bossCrown}</span>` : '';
-      return `${crown}<div class="field-unit-info ${rows.length ? 'has-status' : ''} ${slot.statusBand ? 'status-below' : ''} ${enemy ? 'enemy' : 'ally'}" data-field-unit="${a.id}" data-hp-tone="${tone}" style="left:${position.x}px;top:${position.y}px;width:${position.width}px;height:${position.height + slot.statusBand}px;--field-icon:${slot.iconSize}px;opacity:${actor.hp > 0 ? 1 : .4}"><span class="field-health" role="img" aria-label="${escapeHtml(actorName(a.id, d))} HP ${actor.hp}/${a.maxHp}"><span class="field-hp-value" style="font-size:${hpText.length > 9 ? 6 : hpText.length > 7 ? 6.5 : 7.5}px">${hpText}</span><svg class="field-hp-bar" viewBox="0 0 72 14" preserveAspectRatio="none" aria-hidden="true"><path class="hp-bar-track" d="${fieldHealthPath}"/><path class="hp-bar-fill" d="${fieldHealthPath}" pathLength="100" stroke-dasharray="${ratio * 100} 100" style="stroke:${healthColors[tone]};opacity:${ratio > 0 ? 1 : 0}"/></svg></span>${rows.length ? `<span class="field-statuses" data-status-actor="${a.id}" role="img" aria-label="${escapeHtml(label)}">${rows.slice(0, slot.maxIcons).map(r => `<span class="field-status ${r.kind}" data-status="${r.id}" aria-hidden="true">${icon(r.icon)}</span>`).join('')}${rows.length > slot.maxIcons ? `<span class="field-status-more" aria-hidden="true">+${rows.length - slot.maxIcons}</span>` : ''}</span>` : ''}</div>`;
+      return `${crown}${this.nextTargetMark(a.id, slot)}<div class="field-unit-info ${rows.length ? 'has-status' : ''} ${slot.statusBand ? 'status-below' : ''} ${enemy ? 'enemy' : 'ally'}" data-field-unit="${a.id}" data-hp-tone="${tone}" style="left:${position.x}px;top:${position.y}px;width:${position.width}px;height:${position.height + slot.statusBand}px;--field-icon:${slot.iconSize}px;opacity:${actor.hp > 0 ? 1 : .4}"><span class="field-health" role="img" aria-label="${escapeHtml(actorName(a.id, d))} HP ${actor.hp}/${a.maxHp}"><span class="field-hp-value" style="font-size:${hpText.length > 9 ? 6 : hpText.length > 7 ? 6.5 : 7.5}px">${hpText}</span><svg class="field-hp-bar" viewBox="0 0 72 14" preserveAspectRatio="none" aria-hidden="true"><path class="hp-bar-track" d="${fieldHealthPath}"/><path class="hp-bar-fill" d="${fieldHealthPath}" pathLength="100" stroke-dasharray="${ratio * 100} 100" style="stroke:${healthColors[tone]};opacity:${ratio > 0 ? 1 : 0}"/></svg></span>${rows.length ? `<span class="field-statuses" data-status-actor="${a.id}" role="img" aria-label="${escapeHtml(label)}">${rows.slice(0, slot.maxIcons).map(r => `<span class="field-status ${r.kind}" data-status="${r.id}" aria-hidden="true">${icon(r.icon)}</span>`).join('')}${rows.length > slot.maxIcons ? `<span class="field-status-more" aria-hidden="true">+${rows.length - slot.maxIcons}</span>` : ''}</span>` : ''}</div>`;
     }).join(''));
   }
 
+  // Owner 2026-12-05 (“เห็นด้วย ทำตามที่แนะนำเลย”, docs/validation/battle-art-direction): while the player chooses, the hero
+  // the next enemy move is aimed at wears a small “เป้าถัดไป” tag (owner: “เป็นคำว่าเป้าถัดไปแหละ แต่ขอเล็กๆเลย”; a team-wide move tags every standing hero “ทั้งทีม”). It reads the same
+  // announced intent as the #intent panel (`state.intent`), so the two never disagree, and it is gone during presentation.
+  private nextTargetIds(): { ids: string[]; all: boolean; sourceId: string; round: number } | undefined {
+    const s = this.displayState, i = s.intent;
+    if (!this.started || this.busy || this.presentation || !this.live(s) || !i) return undefined;
+    if (i.charge || i.special === 'phase' || i.raiseCrystalArmor) return undefined;
+    if (s.enemies.find(e => e.id === i.sourceId)?.interruptedRound === i.round) return undefined;
+    const ids = i.all ? s.heroes.filter(h => h.hp > 0).map(h => h.id) : s.heroes.some(h => h.id === i.targetId && h.hp > 0) ? [i.targetId] : [];
+    return ids.length ? { ids, all: !!i.all, sourceId: i.sourceId, round: i.round } : undefined;
+  }
+  private nextTargetMark(id: string, slot: { x: number; body: { y: number } }): string {
+    const next = this.nextTargetIds(); if (!next?.ids.includes(id)) return '';
+    return `<span class="next-target-mark${next.all ? ' all' : ''}" data-next-target="${id}" aria-hidden="true" style="left:${slot.x}px;top:${slot.body.y}px" >${CROSSHAIR}<b>${next.all ? 'ทั้งทีม' : 'เป้าถัดไป'}</b></span>`;
+  }
   private renderStatuses(): void {
     const s = this.displayState, d = this.data;
     const actors = [...d.heroes, ...d.enemies.filter(e => !s.enemies.find(v => v.id === e.id)?.absent)];
