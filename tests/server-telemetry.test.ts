@@ -4,6 +4,7 @@ import { ROTATE_GRACE_MS } from '../src/server/accounts';
 import { CONTENT_HEADER, handle, LIMITS } from '../src/server/api';
 import { DELETE_GRACE_MS, PURGE_MARGIN_MS, purgeDue } from '../src/server/deletion';
 import { telemetryDay } from '../src/server/telemetry';
+import type { AdminOverview } from '../src/server/admin';
 import { ROTATE_EVERY_MS, ServerClient, type ServerPort } from '../src/platform/server-client';
 import { battleTurns, grantAdmin, server, storedGame, VERSION, type Server } from './fixtures/server-fakes';
 
@@ -160,5 +161,26 @@ describe('P09-03 feedback', () => {
       { admin_id: boss.accountId, action: 'feedback_read', target: 'latest', result: 'rows:1' },
       { admin_id: boss.accountId, action: 'telemetry_read', target: 'days:7', result: 'rows:1' },
     ]);
+  });
+
+  it('GM dashboard overview: admins only, counts players by status and activity, feedback per category, audited', async () => {
+    const s = server(); const a = await guest(s), b = await guest(s), gm = await guest(s);
+    await post(s, '/v1/feedback', { category: 'bug', text: 'ปุ่มค้าง', place: 'battle' }, a.token);
+    await post(s, '/v1/feedback', { category: 'idea', text: 'อยากได้โหมดเร็ว', place: 'lobby' }, b.token);
+    expect(await (await call(s, '/v1/admin/overview', { headers: bearer(a.token) })).json()).toEqual({ error: 'forbidden' });
+    s.d1.db.prepare("UPDATE accounts SET status = 'linked' WHERE id = ?").run(b.accountId);
+    grantAdmin(s, gm.accountId);
+    const o = await (await call(s, '/v1/admin/overview', { headers: bearer(gm.token) })).json() as AdminOverview;
+    expect(o.players).toEqual({ total: 3, byStatus: { guest: 2, linked: 1, deleting: 0, suspended: 0 }, new1d: 3, new7d: 3, active2d: 3, active7d: 3, admins: 1 });
+    expect(o.feedback).toEqual({ total: 2, last7d: { bug: 1, balance: 0, idea: 1, other: 0 } });
+    expect(o.server).toMatchObject({ contentVersion: VERSION, chat: expect.any(String), friends: true });
+    expect(o.dbMs).toBeGreaterThanOrEqual(0);
+    // Ten days on, nobody has been seen: the counts of new and active players drop, the totals stay.
+    s.clock.t += 10 * 24 * 60 * 60 * 1000;
+    const later = await (await call(s, '/v1/admin/overview', { headers: bearer(gm.token) })).json() as AdminOverview;
+    expect(later.players).toMatchObject({ total: 3, new7d: 0, active7d: 0 });
+    expect(later.feedback.last7d).toEqual({ bug: 0, balance: 0, idea: 0, other: 0 });
+    expect(later.audit[0]).toMatchObject({ action: 'overview_read', target: 'dashboard', result: 'players:3' });
+    expect(JSON.stringify(later)).not.toContain(a.accountId);
   });
 });

@@ -1,0 +1,88 @@
+/* GM dashboard (gm.html): the game's navy-glass tokens on a plain scrolling page. Status colours carry an icon and a word. */
+html, body { margin: 0; background: #0a1422; color: var(--text); font: var(--weight-body) var(--type-body)/var(--leading-body) var(--font-body); }
+* { box-sizing: border-box; }
+.gm { --good: var(--hp-mint); --warning: var(--gold-light); --critical: var(--danger-coral);
+  max-width: 1200px; margin: 0 auto; padding: 16px max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left)); display: grid; gap: 16px; }
+.gm h1, .gm h2, .gm h3 { font-family: var(--font-heading); font-weight: var(--weight-heading); line-height: var(--leading-heading); margin: 0; }
+.gm h1 { font-size: var(--type-heading); color: var(--gold-light); }
+.gm h2 { font-size: 18px; color: var(--gold-light); margin-bottom: 12px; }
+.gm h3 { font-size: 14px; color: var(--text-muted); margin: 16px 0 8px; }
+.gm code { font-size: 12px; color: var(--veil-cyan); word-break: break-all; }
+.gm table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.gm th, .gm td { padding: 6px 8px; text-align: left; border-bottom: 1px solid #ffffff14; vertical-align: top; }
+.gm thead th { color: var(--text-muted); font-weight: 600; }
+.gm td:not(:first-child):not(:nth-child(2)), .gm tbody th + td { font-variant-numeric: tabular-nums; }
+
+.gm-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.gm-head p { margin: 2px 0 0; color: var(--text-muted); font-size: 13px; }
+.gm-head-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.gm-updated { color: var(--text-muted); font-size: 13px; }
+.gm-auto { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 13px; color: var(--text-muted); }
+.gm-auto input { width: 20px; height: 20px; accent-color: var(--gold-light); }
+.gm-button { min-height: 44px; padding: 0 16px; border-radius: var(--radius-sm); border: 1px solid var(--secondary-plate-edge); background: var(--secondary-plate);
+  color: var(--text); font: 600 14px var(--font-heading); cursor: pointer; box-shadow: var(--secondary-plate-shadow); }
+.gm-button:hover { filter: brightness(1.15); } .gm-button:disabled { opacity: .5; cursor: default; }
+.gm :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.gm-grid { display: grid; gap: 16px; }
+@media (min-width: 900px) { .gm-grid { grid-template-columns: 1fr 1fr; } }
+.gm-card { background: var(--panel-bg); border: 1px solid var(--hud-edge); border-radius: var(--radius-md); padding: 16px; box-shadow: var(--panel-shadow); min-width: 0; }
+.gm-note { margin: 8px 0 0; color: var(--text-muted); font-size: 12px; }
+.gm-denied p { max-width: 60ch; }
+
+/* What needs attention first. */
+.gm-alerts ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.gm-alert { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--panel-soft); border-left: 4px solid var(--lv); }
+.gm-alert i, .gm-status i { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--lv); color: var(--text-on-gold); font-style: normal; font-weight: 700; font-size: 13px; flex: none; }
+.gm-alert b { color: var(--lv); }
+[data-level="good"] { --lv: var(--good); } [data-level="warning"] { --lv: var(--warning); } [data-level="critical"] { --lv: var(--critical); }
+.gm-status { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 16px; } .gm-status b { color: var(--lv); }
+
+.gm-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 16px; margin: 12px 0 0; }
+.gm-facts div { min-width: 0; } .gm-facts dt { color: var(--text-muted); font-size: 12px; } .gm-facts dd { margin: 0; font-size: 14px; }
+.gm-switches { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
+.gm-switches li { display: flex; align-items: baseline; gap: 6px; } .gm-switches small { color: var(--text-muted); margin-left: auto; }
+.gm-switches li[data-on="true"] i { color: var(--good); } .gm-switches li[data-on="false"] i { color: var(--text-muted); }
+.gm-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.gm-bars li { display: grid; grid-template-columns: 7em 1fr; gap: 2px 8px; align-items: center; } .gm-bars small { grid-column: 2; color: var(--text-muted); }
+.gm-meter { height: 8px; border-radius: 4px; background: var(--meter-track); overflow: hidden; } .gm-meter i { display: block; height: 100%; background: var(--hp-enemy); border-radius: 4px; }
+
+/* Stat tiles. */
+.gm-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.gm-tile { background: var(--panel-soft); border-radius: var(--radius-sm); padding: 10px 12px; display: grid; }
+.gm-tile b { font: 600 26px/1.1 var(--font-heading); font-variant-numeric: tabular-nums; } .gm-tile span { font-size: 13px; } .gm-tile small { color: var(--text-muted); font-size: 11px; }
+
+/* Sessions per day: one series of bars from a shared baseline; hover or focus shows the day. */
+.gm-chart { list-style: none; margin: 0; padding: 8px 0 0; height: 200px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; align-items: end;
+  border-bottom: 1px solid #ffffff33; }
+.gm-chart li { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; outline-offset: 0; }
+.gm-chart small { position: absolute; bottom: -20px; font-size: 10px; color: var(--text-muted); white-space: nowrap; }
+.gm-chart li:nth-child(even) small { visibility: hidden; }
+@media (min-width: 700px) { .gm-chart li:nth-child(even) small { visibility: visible; } }
+.gm-bar { width: min(100%, 28px); background: var(--gold-light); border-radius: 4px 4px 0 0; }
+.gm-chart li:is(:hover, :focus-visible) .gm-bar { background: #fff0c8; }
+.gm-tip { display: none; position: absolute; bottom: calc(100% + 4px); z-index: 2; width: max-content; max-width: 220px; padding: 6px 8px; border-radius: var(--radius-xs);
+  background: #050c16f2; border: 1px solid var(--hud-edge); font-size: 12px; pointer-events: none; }
+.gm-chart li:is(:hover, :focus-visible) .gm-tip { display: block; }
+.gm-chart li:first-child .gm-tip, .gm-chart li:nth-child(2) .gm-tip { left: 0; } .gm-chart li:nth-last-child(-n+2) .gm-tip { right: 0; }
+.gm-chart li:not(:first-child):not(:nth-child(2)):not(:nth-last-child(-n+2)) .gm-tip { left: 50%; transform: translateX(-50%); }
+.gm-table-wrap { margin-top: 32px; } .gm-table-wrap summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--veil-cyan); }
+.gm-scroll { overflow-x: auto; }
+
+/* Feedback and reported chat. */
+.gm-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.gm-chip { min-height: 44px; padding: 0 14px; border-radius: var(--radius-pill); border: 1px solid var(--hud-edge); background: transparent; color: var(--text); font: 14px var(--font-body); cursor: pointer; }
+.gm-chip small { color: var(--text-muted); } .gm-chip[aria-pressed="true"] { background: var(--gold-light); color: var(--text-on-gold); border-color: var(--gold-light); }
+.gm-chip[aria-pressed="true"] small { color: var(--text-on-gold); }
+.gm-feedback { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.gm-feedback li { background: var(--panel-soft); border-radius: var(--radius-sm); padding: 10px 12px; }
+.gm-feedback li[data-hidden="true"] { opacity: .6; }
+.gm-feedback header { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: 12px; color: var(--text-muted); }
+.gm-feedback header time { margin-left: auto; }
+.gm-feedback p { margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.gm-feedback footer { font-size: 11px; color: var(--text-muted); }
+.gm-tag { padding: 1px 8px; border-radius: var(--radius-pill); border: 1px solid var(--hud-edge); color: var(--text); font-weight: 600; }
+.gm-feedback li[data-cat="bug"] .gm-tag::before { content: '✕ '; } .gm-feedback li[data-cat="idea"] .gm-tag::before { content: '✦ '; }
+.gm-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.gm-audit { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
+.gm-audit li { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; } .gm-audit time { color: var(--text-muted); } .gm-audit small { grid-column: 2; color: var(--text-muted); overflow-wrap: anywhere; }
