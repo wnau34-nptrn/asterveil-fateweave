@@ -49,10 +49,10 @@ describe('Saint / Dancer VFX follows authoritative events without changing state
   expect(ids(plan.peaks).sort()).toEqual(['f1','f2']);expect(plan.peaks.every(p=>p.frame==='saintarc_peak')).toBe(true);
  });
  it('sharewound: one thread per real recipient (two heals, two threads)',()=>{
-  // OD-66: no hit; Corin pays her own HP and one thread runs from her to the healed ally.
+  // OD-66: no hit; Corin pays her own HP (covered by the plan: no generic hit ring on her) and one thread runs to the healed ally.
   const f=sdFixture('sharewound'),plan=sdPlan(f.turn)!,gift=f.turn.events.filter(e=>e.type==='heal');
   expect(gift).toHaveLength(1);expect(plan.peaks).toHaveLength(0);expect(plan.settles).toHaveLength(1);
-  expect(plan.settles[0]).toMatchObject({mode:'link',from:[{id:f.actor.id}],at:{id:gift[0]!.targetId}});expect(plan.events).toEqual(gift);
+  expect(plan.settles[0]).toMatchObject({mode:'link',from:[{id:f.actor.id}],at:{id:gift[0]!.targetId}});expect(plan.events).toEqual([...f.turn.events.filter(e=>e.type==='damage'),...gift]);
   expect(f.turn.events.filter(e=>e.type==='damage')).toMatchObject([{targetId:f.actor.id}]);
   expect(sdPlan(without(f.turn,e=>e.type==='heal'))).toBeUndefined();
  });

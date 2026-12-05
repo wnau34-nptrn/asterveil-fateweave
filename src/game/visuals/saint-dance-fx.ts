@@ -49,7 +49,8 @@ export function sdPlan(turn:TurnStage):SdPlan|undefined{
   // the ally the resolver really healed.
   if(skill==='sharewound'){
     const gift=own.find(e=>e.type==='heal'&&e.text===SHARE_HEAL&&!!e.targetId);if(!gift)return;
-    return {skill,casterId:id,prepare,peaks:[],settles:[{frame:LINK.sharewound,mode:'link',from:[waist(id)],at:waist(gift.targetId!),outcome:'hit',event:gift}],events:[gift]};
+    const paid=own.filter(e=>e.type==='damage'&&e.targetId===id);
+    return {skill,casterId:id,prepare,peaks:[],settles:[{frame:LINK.sharewound,mode:'link',from:[waist(id)],at:waist(gift.targetId!),outcome:'hit',event:gift}],events:[...paid,gift]};
   }
   const kind=strikeKind(skill);
   if(kind){
