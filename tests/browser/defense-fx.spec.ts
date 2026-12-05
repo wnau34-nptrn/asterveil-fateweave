@@ -74,6 +74,9 @@ for(const [skill,scenario,kind]of [
   const index=turns.findIndex(t=>t.side==='enemy');expect(index).toBeGreaterThan(0);
   const turn=turns[index]!,cues=await page.evaluate(i=>window.defenseQA.preview(i),index);
   const frames=await page.evaluate(()=>window.defenseQA.frames());
+  // Shield break (owner 2026-12-05 battle art direction): shards only where a shield really took the hit.
+  const breaks=await page.evaluate(()=>window.defenseQA.shieldBreaks());
+  if(kind==='redirect'||kind==='absorb')expect(breaks).toEqual([cues.find(c=>c.kind===kind)!.targetId]);else expect(breaks).toEqual([]);
   if(kind==='none'){
     expect(cues).toEqual([]);expect(frames).toEqual([]);
     expect(turn.events.some(e=>e.type===(scenario==='dodged'?'dodge':'cancel'))).toBe(true);
