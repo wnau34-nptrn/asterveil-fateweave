@@ -14,25 +14,25 @@ Every catalog character at ★1 and the map boss level; epic map-level main-stat
 | brann | Warden | ruined-border | 3 | 12/12 | 91.5% | 2.3 | {"c1s":1,"c1":1} / taunt, slam, guardstone |
 | lio | Bard | ruined-border | 3 | 12/12 | 98.5% | 2.3 | {"b1":2} / valor, mend |
 | garran | Spear | ruined-border | 3 | 12/12 | 94.9% | 2.3 | {"a1":2} / brace, pierce |
-| metta | Saint | ruined-border | 3 | 12/12 | 97.8% | 2.3 | {"p1":1,"c1s":1} / saintstrike, communion, sharewound |
-| thiran | Saint | ruined-border | 3 | 12/12 | 97.8% | 2.3 | {"c1s":1,"c1":1} / saintstrike, communion, sharewound |
+| metta | Saint | ruined-border | 3 | 12/12 | 97.8% | 2.3 | {"a1":2} / saintstrike, communion |
+| thiran | Saint | ruined-border | 3 | 12/12 | 97.8% | 2.3 | {"a1":2} / saintstrike, communion |
 | lalin | Dancer | ruined-border | 3 | 12/12 | 100.0% | 2.3 | {"a1":2} / cadence, duet |
 | wila | Dancer | ruined-border | 3 | 12/12 | 100.0% | 2.3 | {"a1":2} / cadence, duet |
 | kael | Martial | ruined-border | 3 | 12/12 | 92.2% | 2.3 | {"b1":2} / gatherfist, releasefist |
 | wynne | Hexer | ruined-border | 3 | 12/12 | 95.4% | 2.3 | {"b1":2} / threadhex, lifetoll |
 | astrid | Seer | ruined-border | 3 | 12/12 | 93.7% | 2.3 | {"b1":2} / deflectfate, turncycle |
-| guardian | Knight | deep-forest | 6 | 12/12 | 100.0% | 3.2 | {"b1":2,"b2":1,"c1s":1,"c1":1} / bash, challenge, rally |
+| guardian | Knight | deep-forest | 6 | 12/12 | 100.0% | 3.2 | {"b1":2,"b2":1,"p1":1,"c1s":1} / bash, challenge, rally |
 | tracer | Duelist | deep-forest | 6 | 12/12 | 100.0% | 3.2 | {"b1":2,"b2":1,"a1":2} / mark, execute, finisher |
 | weaver | Mage | deep-forest | 6 | 12/12 | 100.0% | 3.2 | {"a1":2,"a2p":1,"b1":2} / bolt, ward |
 | healer | Priest | deep-forest | 6 | 12/12 | 100.0% | 3.2 | {"a1":2,"a2b":1,"b1":2} / heal, prayer |
-| mira | Archer | deep-forest | 6 | 12/12 | 97.9% | 3.2 | {"c1":2,"c1s":1,"c2c":1,"a1":1} / hinder, volley, disengage |
+| mira | Archer | deep-forest | 6 | 12/12 | 98.4% | 3.2 | {"b1":2,"b2t":1,"p1":1,"c1s":1} / hinder, volley, disengage |
 | toma | Alchemist | deep-forest | 6 | 12/12 | 99.5% | 3.2 | {"a1":2,"a2d":1,"b1":2} / acid, haste |
 | sefa | Scout | deep-forest | 6 | 12/12 | 100.0% | 3.2 | {"a1":2,"a2b":1,"b1":2} / ambush, evade |
 | brann | Warden | deep-forest | 6 | 12/12 | 99.4% | 3.2 | {"c1":2,"c1s":1,"c2k":1,"a1":1} / taunt, slam, guardstone |
 | lio | Bard | deep-forest | 6 | 12/12 | 96.5% | 3.2 | {"b1":2,"b2o":1,"a1":2} / valor, mend |
 | garran | Spear | deep-forest | 6 | 12/12 | 94.8% | 3.2 | {"b1":2,"b2d":1,"a1":2} / brace, pierce |
-| metta | Saint | deep-forest | 6 | 12/12 | 100.0% | 3.2 | {"a1":2,"a2y":1,"p1":1,"c1s":1} / saintstrike, communion, sharewound |
-| thiran | Saint | deep-forest | 6 | 12/12 | 100.0% | 3.2 | {"a1":2,"a2y":1,"p1":1,"c1s":1} / saintstrike, communion, sharewound |
+| metta | Saint | deep-forest | 6 | 12/12 | 99.8% | 3.2 | {"c1":2,"c1s":1,"c2x":1,"a1":1} / saintstrike, communion, sharewound |
+| thiran | Saint | deep-forest | 6 | 12/12 | 99.8% | 3.2 | {"c1":2,"c1s":1,"c2x":1,"a1":1} / saintstrike, communion, sharewound |
 | lalin | Dancer | deep-forest | 6 | 12/12 | 100.0% | 3.2 | {"a1":2,"a2x":1,"b1":2} / cadence, duet |
 | wila | Dancer | deep-forest | 6 | 12/12 | 100.0% | 3.2 | {"a1":2,"a2x":1,"b1":2} / cadence, duet |
 | kael | Martial | deep-forest | 6 | 12/12 | 99.9% | 3.2 | {"a1":2,"a2x":1,"b1":2} / gatherfist, releasefist |
@@ -40,16 +40,16 @@ Every catalog character at ★1 and the map boss level; epic map-level main-stat
 | astrid | Seer | deep-forest | 6 | 12/12 | 95.0% | 3.2 | {"b1":2,"b2x":1,"a1":2} / deflectfate, turncycle |
 | guardian | Knight | veil-frontier | 10 | 12/12 | 96.6% | 12.6 | {"b1":2,"b2":1,"b3f":1,"a1":2,"c1":2,"c1s":1} / guard, bash, challenge |
 | tracer | Duelist | veil-frontier | 10 | 12/12 | 98.5% | 12.6 | {"c1":2,"c1s":1,"c2m":1,"c3":1,"a1":2,"b1":2} / mark, execute, sweep |
-| weaver | Mage | veil-frontier | 10 | 12/12 | 100.0% | 12.6 | {"a1":2,"a2s":1,"a3s":1,"a3":1,"c1s":1,"c1":2,"b1":1} / bolt, ward, storm |
-| healer | Priest | veil-frontier | 10 | 12/12 | 96.6% | 12.6 | {"a1":2,"a2t":1,"a3":1,"c1":2,"b1s":1,"b1":2} / heal, prayer, revive |
+| weaver | Mage | veil-frontier | 10 | 12/12 | 99.5% | 12.6 | {"a1":2,"a2s":1,"a3s":1,"a3":1,"p1":1,"c1s":1,"c1":2} / bolt, ward, storm |
+| healer | Priest | veil-frontier | 10 | 12/12 | 96.6% | 12.6 | {"a1":2,"a2t":1,"a3":1,"p1":1,"c1":2,"b1s":1,"b1":1} / heal, prayer, revive |
 | mira | Archer | veil-frontier | 10 | 12/12 | 100.0% | 12.6 | {"a1":2,"a2h":1,"a3":1,"b1":2,"c1":2,"c1s":1} / hinder, weakshot, disengage |
 | toma | Alchemist | veil-frontier | 10 | 12/12 | 93.8% | 12.6 | {"c1":2,"c1s":1,"c2p":1,"c3":1,"a1":2,"b1":2} / haste, smoke, catalyst |
 | sefa | Scout | veil-frontier | 10 | 12/12 | 99.2% | 12.6 | {"a1":2,"a2b":1,"a3":1,"b1":2,"c1":2,"c1s":1} / ambush, backstab, knives |
-| brann | Warden | veil-frontier | 10 | 12/12 | 95.4% | 12.6 | {"c1":2,"c1s":1,"c2k":1,"c3":1,"a1":2,"b1":2} / taunt, slam, tremor |
-| lio | Bard | veil-frontier | 10 | 12/12 | 97.7% | 12.6 | {"a1":2,"a2r":1,"a3":1,"c1s":1,"c1":2,"b1":2} / valor, mend, note |
+| brann | Warden | veil-frontier | 10 | 12/12 | 97.7% | 12.6 | {"a1":2,"a2t":1,"a3":1,"p1":1,"c1s":1,"c1":2,"b1":1} / taunt, stonearmor, guardstone |
+| lio | Bard | veil-frontier | 10 | 12/12 | 97.7% | 12.6 | {"a1":2,"a2r":1,"a3":1,"p1":1,"c1s":1,"c1":2,"b1":1} / valor, mend, note |
 | garran | Spear | veil-frontier | 10 | 12/12 | 99.7% | 12.6 | {"c1":2,"c1s":1,"c2b":1,"c3":1,"a1":2,"b1":2} / pierce, hold, warcry |
-| metta | Saint | veil-frontier | 10 | 12/12 | 97.7% | 12.6 | {"a1":2,"a2x":1,"a3":1,"b1":2,"c1":2,"c1s":1} / communion, saintarc, sharewound |
-| thiran | Saint | veil-frontier | 10 | 12/12 | 97.7% | 12.6 | {"a1":2,"a2x":1,"a3":1,"b1":2,"c1":2,"c1s":1} / communion, saintarc, sharewound |
+| metta | Saint | veil-frontier | 10 | 12/12 | 96.4% | 12.6 | {"c1":2,"c1s":1,"c2x":1,"c3":1,"a1":2,"b1":2} / communion, sharewound, lastlight |
+| thiran | Saint | veil-frontier | 10 | 12/12 | 98.7% | 12.6 | {"a1":2,"a2y":1,"a3":1,"p1":1,"c1s":1,"c1":2,"b1":1} / communion, saintarc, sharewound |
 | lalin | Dancer | veil-frontier | 10 | 12/12 | 99.3% | 12.6 | {"a1":2,"a2x":1,"a3":1,"b1":2,"c1":2,"c1s":1} / cadence, rounddance, echofoot |
 | wila | Dancer | veil-frontier | 10 | 12/12 | 99.3% | 12.6 | {"a1":2,"a2x":1,"a3":1,"b1":2,"c1":2,"c1s":1} / cadence, rounddance, echofoot |
 | kael | Martial | veil-frontier | 10 | 12/12 | 98.0% | 12.6 | {"a1":2,"a2x":1,"a3":1,"b1":2,"c1":2,"c1s":1} / gatherfist, releasefist, flowfist |

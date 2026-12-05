@@ -12,8 +12,8 @@ Campaign maps 1â€“5 in order with no post-clear replays, 4 seeds per starter pai
 | advisor | explorer | lio + sefa | 4/4 | 4/4 | 4/4 | 0/4 | 0/4 |
 | advisor | explorer | toma + brann | 4/4 | 4/4 | 4/4 | 0/4 | 0/4 |
 | advisor | explorer | toma + sefa | 4/4 | 4/4 | 4/4 | 0/4 | 0/4 |
-| casual | rush | lio + brann | 4/4 | 2/4 | 2/5 | 0/5 | 0/5 |
-| casual | rush | lio + sefa | 4/4 | 2/4 | 2/6 | 0/6 | 0/6 |
+| casual | rush | lio + brann | 4/4 | 1/4 | 1/6 | 0/6 | 0/6 |
+| casual | rush | lio + sefa | 4/4 | 1/4 | 1/7 | 0/7 | 0/7 |
 | casual | rush | toma + brann | 4/4 | 4/4 | 4/5 | 0/5 | 0/5 |
 | casual | rush | toma + sefa | 4/4 | 4/4 | 4/5 | 0/5 | 0/5 |
 | casual | explorer | lio + brann | 4/4 | 4/4 | 4/5 | 0/5 | 0/5 |
@@ -33,5 +33,5 @@ One observed entry supplies the gear for its carried members. Other heroes use â
 | magic | 16 | 10/10 | 0/10 | 0/10 | 9 |
 | defensive | 13 | 9/10 | 0/10 | 0/10 | 12 |
 | defensive | 16 | 10/10 | 0/10 | 0/10 | 10 |
-| single target | 13 | 9/10 | 0/10 | 0/10 | 8 |
-| single target | 16 | 9/10 | 0/10 | 0/10 | 7 |
+| single target | 13 | 10/10 | 0/10 | 0/10 | 8 |
+| single target | 16 | 9/10 | 0/10 | 0/10 | 8 |
