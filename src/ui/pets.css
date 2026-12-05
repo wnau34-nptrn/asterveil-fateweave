@@ -298,16 +298,19 @@
 .home-avatar .home-name.owner { background: #3a2a0ee0; color: #ffe7a8; }
 .home-avatar.remote.away { opacity: .45; filter: grayscale(.6); }
 
-/* TOWER-2 (OD-65): the tower's gate in the camp, a DOM sign until ART-WORLD-TOWER-001 is painted (T10). It stands in the
-   panning world beside the NPC row; the floor list is a sheet like the other camp pages. */
-#lobby-view .tower-gate { position: absolute; z-index: 0; pointer-events: auto; left: var(--tgx, 58%); bottom: calc(var(--ground, 0px) + 36cqh); transform: translateX(-50%);
-  display: grid; justify-items: center; gap: 2px; min-width: 96px; min-height: 64px; padding: 8px 12px; border-radius: 14px; cursor: pointer;
-  background: linear-gradient(180deg, #1d2a4bf0, #121a33f0); border: 1px solid var(--gold-light, #f2d596); color: #ffe4a5; -webkit-tap-highlight-color: transparent;
-  box-shadow: 0 6px 14px #08121f99, 0 0 12px #f2d59644; }
+/* TOWER-3 (ART-WORLD-TOWER-001 R1, owner 2026-12-05): the tower landmark stands in the panning world like the tent door;
+   the lobby sets `left`/`top` (its bottom-centre anchor on the camp painting) and `--bs` (one painting pixel). 180 × 360 painting
+   px; the blank plank under its foot carries the DOM label (title + next floor). */
+#lobby-view .tower-gate { --bs: 1px; position: absolute; z-index: 0; pointer-events: auto; width: calc(180 * var(--bs)); min-width: 64px; aspect-ratio: 180 / 360;
+  transform: translate(-50%, -100%); padding: 0; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 40% 40% 8px 8px / 20% 20% 8px 8px; }
 #lobby-view .tower-gate[hidden] { display: none; }
-#lobby-view .tower-gate b { font-size: 13px; line-height: 1.15; }
-#lobby-view .tower-gate small { font-size: 11px; color: #edf0f4; line-height: 1.1; }
-#lobby-view .tower-gate[data-battle="true"] { border-color: #e8836a; box-shadow: 0 6px 14px #08121f99, 0 0 14px #e8836a88; }
+.tower-gate .tower-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; filter: drop-shadow(0 4px 6px #08121f80); }
+.tower-gate:is(:hover, :focus-visible) .tower-art { filter: drop-shadow(0 4px 6px #08121f80) drop-shadow(0 0 8px #7fe7d899) brightness(1.08); }
+.tower-gate .tower-sign { position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%); display: grid; justify-items: center; align-content: center; gap: 1px;
+  min-width: 140px; min-height: 46px; padding: 4px 16px; box-sizing: border-box; white-space: nowrap; background: center / 100% 100% no-repeat; color: #fff2cc; text-shadow: 0 1px 2px #1a0f08; }
+.tower-gate .tower-sign b { font-size: 13px; line-height: 1.15; font-weight: 700; }
+.tower-gate .tower-sign small { font-size: 12px; line-height: 1.1; color: #fff2cc; }
+#lobby-view .tower-gate[data-battle="true"] .tower-sign small { color: #ffb8a3; }
 #lobby-view .tower-gate:focus-visible { outline: 2px solid var(--gold-light, #f2d596); outline-offset: 2px; }
 .tower-page { display: grid; gap: 10px; }
 .tower-summary { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -321,14 +324,15 @@
 .tower-hp i { display: block; height: 100%; background: linear-gradient(90deg, #4fbf7a, #9be08a); }
 .tower-hero small { color: #cfd6e4; min-width: 56px; text-align: right; }
 .tower-floors { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.tower-floor { display: grid; grid-template-columns: 40px 1fr; gap: 10px; padding: 10px; border-radius: 12px; border: 1px solid var(--hud-edge, #44507a); background: #121a33cc; }
+.tower-floor { display: grid; grid-template-columns: 44px 1fr; gap: 10px; padding: 10px; border-radius: 12px; border: 1px solid var(--hud-edge, #44507a); background: #121a33cc; }
 .tower-floor[data-state="next"] { border-color: var(--gold-light, #f2d596); box-shadow: 0 0 12px #f2d59644; }
 .tower-floor[data-state="locked"] { opacity: .62; }
-.tower-floor[data-kind="boss"] .tower-num { background: #7a2a2a; }
-.tower-floor[data-kind="elite"] .tower-num { background: #5a3a7a; }
-.tower-num { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #2a3a66; font: 700 16px/1 var(--font-heading); }
+.tower-num { position: relative; width: 44px; height: 44px; }
+.tower-num img { width: 40px; height: 40px; display: block; margin: 2px; }
+.tower-num b { position: absolute; right: -4px; bottom: -4px; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; display: grid; place-items: center; background: #0b1224; border: 1px solid var(--hud-edge, #44507a); font: 700 12px/1 var(--font-heading); color: #ffe4a5; }
+.tower-rest img { width: 24px; height: 24px; display: inline-block; }
 .tower-body { display: grid; gap: 3px; min-width: 0; }
 .tower-body b em { margin-left: 6px; padding: 1px 6px; border-radius: 8px; background: #ffe4a526; color: #ffe4a5; font-style: normal; font-size: 11px; }
 .tower-body small { color: #cfd6e4; font-size: 12px; line-height: 1.35; }
 .tower-why { color: #ffd0a0; font-size: 12px; }
-.tower-rest { list-style: none; text-align: center; font-size: 12px; color: #9be08a; }
+.tower-rest { list-style: none; display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 12px; color: #9be08a; }

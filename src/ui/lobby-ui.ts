@@ -78,6 +78,10 @@ const npcSpots: Readonly<Record<NpcId, { x: number; px: number; sheet: Sheet }>>
 // with the backdrop's own scale; the nest basket lives inside the room. Art: ART-PET-HOME-006 R1 (walnut door 390×528, 130 × 176
 // painting px, bottom-centre anchor) and its blank sign plank, lossless WebP; the label stays DOM text.
 const PET_DOOR_AT = { x: 1074, y: 612 };
+// Tower of Fate (ART-WORLD-TOWER-001 R1, owner 2026-12-05 “ตามที่แนะนำ อนุมัติ”): a 3× landmark (180 × 360 painting px)
+// standing on the distant shelf behind the tents, bottom-centre anchor; its blank plank carries the DOM label.
+const TOWER_AT = { x: 1608, y: 405 };
+const towerArt = (name: string, v: string): string => `${import.meta.env.BASE_URL}assets/lobby/${name}.webp?v=${v}`;
 const tentArt = (name: string, v: string): string => `${import.meta.env.BASE_URL}assets/lobby/${name}.webp?v=${v}`;
 const PET_DOOR_FRAME = `<img class="door-frame" src="${tentArt('tent_door', 'bf97cab4')}" alt="" draggable="false">`;
 const PET_DOOR_SIGN_URL = tentArt('tent_sign', '611d2623');
@@ -414,7 +418,7 @@ export class LobbyUI {
   // The scene and the NPC tap targets pan together (portrait phones); the HUD stays put above them.
   private build(): void {
     this.root.innerHTML = `<div class="lobby-shell"><div class="lobby-backdrop" aria-hidden="true" style="background-image:url(${lobbyArt('lobby_bg')})"></div><div class="lobby-pan"><div class="lobby-world"><button id="pet-den" data-lobby="pets" class="pet-door no-pet" aria-label="ทางเข้าห้องในเต็นท์">${PET_DOOR_FRAME}<span class="door-sign" aria-hidden="true" style="background-image:url(${PET_DOOR_SIGN_URL})"><b>ทางเข้า</b></span><span class="door-pet" aria-hidden="true"></span></button><div class="lobby-scene-host"></div>
-      <div class="lobby-npcs">${NPC_IDS.map(id => `<button id="npc-${id}" data-lobby="npc" data-npc="${id}" class="npc-hit" style="--nx:${npcSpots[id].x}%;--npx:${npcSpots[id].px}%" aria-label="${npcText[id].name} ${npcText[id].role}"></button>`).join('')}<button id="tower-gate" data-lobby="tower" class="tower-gate" hidden aria-label="หอคอยแห่งชะตา"><span class="tower-gate-art" aria-hidden="true"></span><b>หอคอยแห่งชะตา</b><small></small></button></div></div></div><div class="lobby-hud"></div></div>`;
+      <div class="lobby-npcs">${NPC_IDS.map(id => `<button id="npc-${id}" data-lobby="npc" data-npc="${id}" class="npc-hit" style="--nx:${npcSpots[id].x}%;--npx:${npcSpots[id].px}%" aria-label="${npcText[id].name} ${npcText[id].role}"></button>`).join('')}<button id="tower-gate" data-lobby="tower" class="tower-gate" hidden aria-label="หอคอยแห่งชะตา"><img class="tower-art" src="${towerArt('tower_gate', '2e4f4952')}" alt="" draggable="false"><span class="tower-sign" aria-hidden="true" style="background-image:url(${towerArt('tower_sign', 'dd8e5ec0')})"><b>หอคอยแห่งชะตา</b><small></small></span></button></div></div></div><div class="lobby-hud"></div></div>`;
     const pan = this.root.querySelector<HTMLElement>('.lobby-pan')!; const shell = this.root.querySelector<HTMLElement>('.lobby-shell')!;
     const edges = () => { const max = pan.scrollWidth - pan.clientWidth; shell.classList.toggle('pan-start', pan.scrollLeft <= 4); shell.classList.toggle('pan-end', pan.scrollLeft >= max - 4); };
     // The camp painting is drawn on a screen-sized backdrop that follows the pan, not on the 3-screen-wide world:
@@ -424,6 +428,7 @@ export class LobbyUI {
       const worldW = pan.scrollWidth, h = pan.clientHeight; const scale = Math.max(worldW / 2400, h / 1000); const iw = 2400 * scale, ih = 1000 * scale;
       backdrop.style.backgroundSize = `${iw}px ${ih}px`; backdrop.style.backgroundPosition = `${(worldW - iw) / 2 - pan.scrollLeft}px ${(h - ih) * .72}px`;
       const door = this.root.querySelector<HTMLElement>('#pet-den'); if (door) { door.style.left = `${(worldW - iw) / 2 + PET_DOOR_AT.x * scale}px`; door.style.top = `${(h - ih) * .72 + PET_DOOR_AT.y * scale}px`; door.style.setProperty('--bs', `${scale}px`); }
+      const tower = this.root.querySelector<HTMLElement>('#tower-gate'); if (tower) { tower.style.left = `${(worldW - iw) / 2 + TOWER_AT.x * scale}px`; tower.style.top = `${(h - ih) * .72 + TOWER_AT.y * scale}px`; tower.style.setProperty('--bs', `${scale}px`); }
     };
     pan.addEventListener('scroll', () => { edges(); place(); }, { passive: true });
     let width = 0; new ResizeObserver(() => { if (pan.clientWidth !== width) { width = pan.clientWidth; this.centreScene(); } edges(); place(); }).observe(pan);
@@ -801,11 +806,11 @@ export class LobbyUI {
   // (the nest itself is inside the room). Unlocked after map 4.
   // TOWER-2: the game shell opens the tower sheet after a floor's battle (and for a climb in progress).
   openTower(): void { if (!this.open('tower')) return; this.sheet = 'tower'; this.draw(); this.focus('#lobby-sheet-title'); }
-  // TOWER-2: the tower's gate in the camp (a DOM sign until ART-WORLD-TOWER-001 is painted); open after map 4's first clear.
+  // TOWER-2/3: the tower's gate in the camp (ART-WORLD-TOWER-001 R1 landmark, DOM label on its plank); open after map 4's first clear.
   private drawTower(p: Profile): void {
     const gate = this.root.querySelector<HTMLElement>('#tower-gate'); if (!gate) return;
     const open = this.open('tower'); gate.hidden = !open; if (!open) return;
-    const label = towerGateLabel(p, this.maps); const small = gate.querySelector('small')!;
+    const label = towerGateLabel(p, this.maps); const small = gate.querySelector('.tower-sign small')!;
     if (small.textContent !== label) small.textContent = label;
     gate.dataset.battle = String(!!p.tower?.battle);
     gate.setAttribute('aria-label', `หอคอยแห่งชะตา · ${label}`);

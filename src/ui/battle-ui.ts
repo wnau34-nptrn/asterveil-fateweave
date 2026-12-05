@@ -27,7 +27,7 @@ import { morvaneAdvice, morvaneLesson } from './world-boss-advice';
 import { bossCrown, fieldHealthPath, healthColors, healthRatio, healthTone } from './battle-health';
 import { heroVoice } from './story-ui';
 import { trackLqip } from './lqip';
-import { battleBackdropUrl } from './screen-images';
+import { battleBackdropUrl, type BattleBackdrop } from './screen-images';
 
 const tutorialKey = 'asterveil.fateweave.tutorial.v1';
 const morvaneHintsKey = 'asterveil.fateweave.morvane-hints.v1';
@@ -36,7 +36,7 @@ const morvaneHintsKey = 'asterveil.fateweave.morvane-hints.v1';
 export interface BattleSession {
   // `auto`: the AUTO button is unlocked for this company (owner 2026-11-28: opens with map 2); still only random battles and the World Boss.
   auto?: boolean;
-  kind: BattleKind | 'worldBoss' | 'tower'; roundLimit?: number; scene?: 'ruins' | 'forest' | 'riftline' | 'lake' | 'mine'; data: EncounterDefinition; entry: BattleEntry; commands: readonly Command[];
+  kind: BattleKind | 'worldBoss' | 'tower'; roundLimit?: number; scene?: BattleBackdrop; data: EncounterDefinition; entry: BattleEntry; commands: readonly Command[];
   commit(state: BattleState): boolean;
   leaveLabel(outcome: Outcome): string;
   leave(): void;

@@ -1,4 +1,4 @@
-# Current state — updated 2026-12-04 (TOWER-2 screens, personal branches; save v77)
+# Current state — updated 2026-12-05 (TOWER-3 art, personal branches; save v77)
 
 Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` and `docs/handoffs/archive/`.
 
@@ -33,7 +33,7 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 
 - Pets (OD-63/64), hero life, pet home/rest tent and forge batch UX: done; notes moved to [archive/2026-12-04](docs/handoffs/archive/2026-12-04/CURRENT_STATE-moved.md).
 - **Personal branches (OD-29, 2026-12-04 “อนุมัติทำตามที่คุณแนะนำ”)**: all 17 trees now have p1–p4; the ten originals got theirs ([spec](docs/design/PERSONAL_BRANCHES_TH.md), [validation](docs/validation/personal-branches/README_TH.md)); no save change; numbers draft; 390px tree pages and play feel not yet checked.
-- **Tower of Fate (OD-65, 2026-12-04 “ตามที่คุณแนะนำทั้งหมด”)**: TOWER-1 done — rules `core/world/tower.ts`, floors 1–10 `content/world/tower.ts` (draft numbers), save v77, commands `towerStart`/`towerBattle`/`towerRestart`, ledger `tower:main:<floor>`; screens done in TOWER-2 (gate `#tower-gate` in the camp, `ui/tower-panel.ts`, battle `kind: 'tower'`, no AUTO, give-up = loss). [Plan](docs/design/TOWER_PLAN_TH.md) · [validation + sim](docs/validation/tower/README_TH.md). Next TOWER-3 (art: check/send ART-WORLD-TOWER-001, owner picks art).
+- **Tower of Fate (OD-65, 2026-12-04 “ตามที่คุณแนะนำทั้งหมด”)**: TOWER-1 done — rules `core/world/tower.ts`, floors 1–10 `content/world/tower.ts` (draft numbers), save v77, commands `towerStart`/`towerBattle`/`towerRestart`, ledger `tower:main:<floor>`; screens done in TOWER-2 (gate `#tower-gate` in the camp, `ui/tower-panel.ts`, battle `kind: 'tower'`, no AUTO, give-up = loss). [Plan](docs/design/TOWER_PLAN_TH.md) · [validation + sim](docs/validation/tower/README_TH.md). TOWER-3 art in game (ART-WORLD-TOWER-001 R1, owner 2026-12-05 “ตามที่แนะนำ อนุมัติ”). Next TOWER-4 (floors 11–30) waits for maps 6/8.
 - Auto battle (OD-62): random battles + World Boss, device stop-HP/skill settings; numbers draft. [Validation](docs/validation/auto-battle/README_TH.md).
 
 - Map 5 (OD-60): complete in game (save v70, giant tuned, art #357–#371, side events #366; owner approved). [Validation](docs/validation/map5-mine/README_TH.md).
@@ -44,4 +44,4 @@ Keep this file short; dated history lives in `docs/handoffs/CODEX-TO-CLAUDE.md` 
 
 ## Opening prompt for next chat
 
-Claude (Sonnet): ทำ TOWER-3 ภาพหอคอยแห่งชะตาตาม OD-65 และ `docs/design/TOWER_PLAN_TH.md` ข้อ T10 — อ่าน CLAUDE.md, CURRENT_STATE.md, skill `fateweave-codex-art-brief`, `docs/handoffs/ANIMATION_PROMPT_QUALITY_TH.md` และใบสั่ง ART-WORLD-TOWER-001 ในคิวภาพ `docs/handoffs/CODEX-ART-QUEUE-TH.md` ข้อ 12 ก่อน; ตรวจใบสั่งให้ตรงสไตล์ semi-chibi และขนาดป้าย/ประตูที่ `#tower-gate` ใช้ (ตอนนี้เป็นป้าย DOM, กฎ/เซฟห้ามแก้) แล้วเตรียมส่ง Codex; เมื่อ Codex ส่งแพ็กเกจ ใช้ skill `fateweave-art-intake` นำเข้า — เจ้าของเลือกภาพเอง ห้ามอนุมัติแทน
+The owner picks the next task (TOWER-4 floors 11–30 waits for maps 6/8; TOWER-5 class towers after it). If the owner asks to tune tower floors 1–10 after playing: Claude (Opus): ปรับตัวเลขชั้น 1–10 ของหอคอยแห่งชะตาตามที่เจ้าของเล่นแล้วบอก — อ่าน CLAUDE.md, CURRENT_STATE.md, skill `fateweave-rules-and-sim`, `docs/validation/tower/README_TH.md` ก่อน; แก้เฉพาะ `src/content/world/tower.ts` + เพิ่ม `tower.version`, รัน `npm run sim` (tower-sim) ยืนยันว่ายังชนะได้ด้วยตัวจากเนื้อเรื่อง แล้วเปิด PR

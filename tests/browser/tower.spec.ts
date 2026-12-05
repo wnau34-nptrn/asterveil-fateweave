@@ -30,8 +30,9 @@ function plainTurns(profile: Profile): Command[] {
   expect(s.outcome).toBe('victory');
   return s.commands;
 }
-function seed(mode: 'camp' | 'mid'): string {
+function seed(mode: 'camp' | 'mid' | 'top'): string {
   let p = camp();
+  if (mode === 'top') p = { ...p, tower: { best: 9, floor: 10 } };
   if (mode === 'mid') {
     const started = towerStart(p, MAPS, lookup, 1).profile; const turns = plainTurns(started);
     p = { ...started, tower: { ...started.tower!, battle: { ...started.tower!.battle!, commands: turns.slice(0, -1) } } };
@@ -55,8 +56,12 @@ const saved = async (page: Page) => parseGame(await page.evaluate(k => localStor
 test('the tower gate opens the floor list; a floor starts without AUTO and giving up counts as a loss', async ({ page }, info) => {
   const errors = await open(page, seed('camp'));
   const gate = page.locator('#tower-gate'); await expect(gate).toBeVisible({ timeout: 15_000 });
-  await page.screenshot({ path: info.outputPath('tower-camp-390.png') });
-  await gate.scrollIntoViewIfNeeded(); await gate.click();
+  // ART-WORLD-TOWER-001 R1: the landmark art is loaded and stands on the painting; its plank carries the DOM label.
+  await gate.scrollIntoViewIfNeeded(); await expect(gate.locator('.tower-sign b')).toHaveText('หอคอยแห่งชะตา'); await expect(gate.locator('.tower-sign small')).toHaveText('ชั้น 1');
+  expect(await gate.locator('img.tower-art').evaluate((i: HTMLImageElement) => i.decode().then(() => i.naturalWidth))).toBe(540);
+  const box = (await gate.boundingBox())!; expect(box.width).toBeGreaterThanOrEqual(64); expect(box.height).toBeGreaterThanOrEqual(64);
+  await page.waitForTimeout(400); await page.screenshot({ path: info.outputPath('tower-camp-390.png') });
+  await gate.click();
   await expect(page.locator('#lobby-sheet-title')).toContainText('หอคอยแห่งชะตา');
   await expect(page.locator('.tower-floor')).toHaveCount(10);
   await expect(page.locator('#tower-floor-1')).toHaveAttribute('data-state', 'next'); await expect(page.locator('#tower-floor-2')).toHaveAttribute('data-state', 'locked');
@@ -65,6 +70,7 @@ test('the tower gate opens the floor list; a floor starts without AUTO and givin
   const start = page.locator('#tower-start-1'); expect((await start.boundingBox())!.height).toBeGreaterThanOrEqual(44); await start.click();
   await page.locator('#battle-view').waitFor({ state: 'visible', timeout: 15_000 });
   expect((await saved(page)).profile.tower?.battle?.commands).toEqual([]);
+  await expect(page.locator('#battle-view')).toHaveAttribute('data-scene', 'tower');
   await expect(page.locator('#battle-auto')).toBeHidden();
   await page.locator('#start').click(); const give = page.locator('#battle-giveup'); await expect(give).toBeVisible();
   expect((await give.boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -89,5 +95,20 @@ test('a battle in progress resumes after a reload; the last turn wins floor 1 an
   await expect(page.locator('#tower-floor-2')).toHaveAttribute('data-state', 'next');
   const t = (await saved(page)).profile.tower; expect(t?.best).toBe(1); expect(t?.floor).toBe(2); expect(t?.battle).toBeUndefined();
   await page.screenshot({ path: info.outputPath('tower-after-win-390.png') });
+  expect(errors).toEqual([]);
+});
+
+test('the boss floor fights on the tower crown backdrop; the floor list shows the floor icons', async ({ page }, info) => {
+  const errors = await open(page, seed('top'));
+  const gate = page.locator('#tower-gate'); await expect(gate).toBeVisible({ timeout: 15_000 }); await expect(gate.locator('.tower-sign small')).toHaveText('ชั้น 10');
+  await gate.scrollIntoViewIfNeeded(); await gate.click();
+  await expect(page.locator('#tower-floor-1 .tower-num img')).toHaveAttribute('src', /stamp_cleared\.webp/);
+  await expect(page.locator('#tower-floor-10 .tower-num img')).toHaveAttribute('src', /floor_boss\.webp/);
+  await expect(page.locator('.tower-rest img').first()).toHaveAttribute('src', /floor_rest\.webp/);
+  await page.locator('#tower-floor-10').scrollIntoViewIfNeeded(); await page.screenshot({ path: info.outputPath('tower-list-top-390.png') });
+  await page.locator('#tower-start-10').click();
+  await page.locator('#battle-view').waitFor({ state: 'visible', timeout: 15_000 });
+  await expect(page.locator('#battle-view')).toHaveAttribute('data-scene', 'tower_top');
+  await page.waitForTimeout(800); await page.screenshot({ path: info.outputPath('tower-boss-390.png') });
   expect(errors).toEqual([]);
 });

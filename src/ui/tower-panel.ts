@@ -2,7 +2,6 @@ import { towerBook, towerEncounter, towerEntry, towerFloor, towerOpenFloors, tow
 import { partyLine } from '../core/world/tomes';
 import type { EncounterLookup } from '../core/world/world';
 import type { MapDefinition, Profile } from '../core/world/types';
-import { icon } from './icons';
 import { heroText, sweepText } from './th';
 
 // TOWER-2 (OD-65, docs/design/TOWER_PLAN_TH.md): the Tower of Fate sheet in the camp. Everything here reads the profile
@@ -15,6 +14,10 @@ export const towerReasonText: Record<string, string> = {
   team: 'ยังไม่มีทีมลงสนาม · จัดทีมที่ค่ายก่อน', downed: 'มีคนเลือดหมดในช่วงนี้ · สลับตัวหรือเริ่มช่วงใหม่', full: 'รางวัลครั้งแรกเกินเพดานคลัง · ใช้ทรัพยากรก่อน',
 };
 const kindText = { battle: '', elite: 'อีลิท', boss: 'บอส' } as const;
+// ART-WORLD-TOWER-001 R1 (owner 2026-12-05): floor-list icons (96 px lossless, shown at 40 px); the number stays DOM text.
+const ICON_V: Readonly<Record<string, string>> = { floor_normal: '6d327084', floor_elite: '6990fdbf', floor_boss: '22b129c1', floor_rest: '821af627', stamp_cleared: '4ec7dce2', floor_locked: '2fab5bd0' };
+const towerIcon = (name: string): string => `<img src="${import.meta.env.BASE_URL}assets/tower/${name}.webp?v=${ICON_V[name]}" alt="" width="40" height="40">`;
+const floorIcon = { battle: 'floor_normal', elite: 'floor_elite', boss: 'floor_boss' } as const;
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 export function towerPage(p: Profile, maps: readonly MapDefinition[], lookup: EncounterLookup): string {
@@ -37,8 +40,8 @@ export function towerPage(p: Profile, maps: readonly MapDefinition[], lookup: En
     const act = state === 'next' && !book.battle
       ? `<button id="tower-start-${n}" class="primary" data-lobby="tower-start" data-floor="${n}"${reason ? ' disabled' : ''}>${n <= book.best ? 'สู้ซ้ำ' : 'เริ่มชั้น ' + n} →</button>${reason ? `<span class="tower-why">${towerReasonText[reason] ?? reason}</span>` : ''}`
       : '';
-    const rest = n % rules.segment === 0 ? `<li class="tower-rest" aria-hidden="true">${icon('flag')} จุดพัก · เลือดเต็มหลังชั้น ${n}</li>` : '';
-    return `<li id="tower-floor-${n}" class="tower-floor" data-state="${state}" data-kind="${f.kind}"><span class="tower-num">${n}</span><div class="tower-body"><b>${esc(name)}${kindText[f.kind] ? `<em>${kindText[f.kind]}</em>` : ''}</b><small>${state === 'locked' ? 'ล็อก · ผ่านชั้นก่อนหน้าก่อน' : state === 'cleared' ? 'ผ่านแล้ว' : 'ชั้นถัดไป'} · Lv${f.level}</small><small class="tower-reward">${rewardLine}</small>${act}</div></li>${rest}`;
+    const rest = n % rules.segment === 0 ? `<li class="tower-rest" aria-hidden="true">${towerIcon('floor_rest')} จุดพัก · เลือดเต็มหลังชั้น ${n}</li>` : '';
+    return `<li id="tower-floor-${n}" class="tower-floor" data-state="${state}" data-kind="${f.kind}"><span class="tower-num" aria-hidden="true">${towerIcon(state === 'cleared' ? 'stamp_cleared' : state === 'locked' ? 'floor_locked' : floorIcon[f.kind])}<b>${n}</b></span><span class="sr-only">ชั้น ${n}</span><div class="tower-body"><b>${esc(name)}${kindText[f.kind] ? `<em>${kindText[f.kind]}</em>` : ''}</b><small>${state === 'locked' ? 'ล็อก · ผ่านชั้นก่อนหน้าก่อน' : state === 'cleared' ? 'ผ่านแล้ว' : 'ชั้นถัดไป'} · Lv${f.level}</small><small class="tower-reward">${rewardLine}</small>${act}</div></li>${rest}`;
   });
   const restart = !book.battle && hurt
     ? `<button id="tower-restart" class="secondary" data-lobby="tower-restart">เริ่มช่วงใหม่ที่ชั้น ${start} · เลือดเต็ม</button>` : '';
@@ -50,7 +53,7 @@ export function towerPage(p: Profile, maps: readonly MapDefinition[], lookup: En
     <ol class="tower-floors" aria-label="ชั้นของหอคอย">${rows.join('')}</ol>${more}</div>`;
 }
 
-// The camp's tower gate: a DOM sign until the art arrives (ART-WORLD-TOWER-001). `towerFloor` keeps the label honest.
+// The label on the camp tower's plank (the landmark is ART-WORLD-TOWER-001 R1). `towerFloor` keeps the label honest.
 export function towerGateLabel(p: Profile, maps: readonly MapDefinition[]): string {
   const map = maps[0]!; const book = towerBook(p);
   if (book.battle) return `ศึกค้างชั้น ${book.floor}`;
