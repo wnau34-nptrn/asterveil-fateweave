@@ -100,7 +100,7 @@ export function targetKind(action: ActionId): TargetKind {
   if (action === 'prayer' || action === 'aegis' || action === 'rounddance' || action === 'deepbeat') return 'party';
   if (['volley', 'bomb', 'sweep', 'storm', 'pin', 'knives', 'tremor', 'quake', 'saintarc', 'circlefist', 'wovenhex', 'tollring', 'closingstep'].includes(action)) return 'enemies';
   if (['taunt', 'valor', 'mend', 'rally', 'spearwall', 'finale', 'bulwark', 'parry', 'halo', 'dread', 'stonearmor', 'rouse'].includes(action)) return 'self';
-  if (['guard', 'ward', 'heal', 'haste', 'sanctuary', 'bless', 'revive', 'fury', 'decoy', 'guardstone', 'solo', 'cadence', 'duet'].includes(action)) return 'ally';
+  if (['guard', 'ward', 'heal', 'haste', 'sanctuary', 'bless', 'revive', 'fury', 'decoy', 'guardstone', 'solo', 'cadence', 'duet', 'communion', 'sharewound'].includes(action)) return 'ally';
   return 'enemy';
 }
 // Front-row foes screen the back row (owner 2026-10-22): while a front foe stands, a front-lane hero's single-target
@@ -304,6 +304,27 @@ export function cooldownTargets(state: BattleState, data: EncounterDefinition, h
   return def.actions.filter(a => a !== 'attack' && !DANCE_SKILLS.includes(a) && (actor.cooldowns[a] ?? 0) > state.round && quickenable(data, actor, a)
     && skillCooldown(data, heroId, a) >= 2)
     .sort((a, b) => actor.cooldowns[b]! - actor.cooldowns[a]! || def.actions.indexOf(a) - def.actions.indexOf(b));
+}
+// Saint rework (OD-66, save v78). Communion names an ally: Corin strikes the first foe in the announced plan that aims at
+// that ally (a whole-party move does not count), if she can reach it; otherwise the first foe she can reach.
+export function communionFoe(state: BattleState, data: EncounterDefinition, heroId: string, allyId: string): string | undefined {
+  const reach = (id: string) => !!state.enemies.find(e => e.id === id && e.hp > 0) && !screened(state, data, heroId, 'communion', id);
+  const living = state.enemies.filter(e => e.hp > 0).length;
+  const aimed = plannedIntents(state, data, Math.max(1, living)).find(i => !i.all && !i.special && i.targetId === allyId && reach(i.sourceId));
+  return aimed?.sourceId ?? data.enemies.find(e => reach(e.id))?.id;
+}
+// Shared wound: no hit. Corin pays a share of her max HP (at least 1) and the ally gains `gift` (1.5×, 2× with c2y),
+// never more than the ally is missing. Corin's p3 pays only what the gift needs.
+export const SHARE_COST = 15, SHARE_COST_LIGHT = 10, SHARE_COST_DEEP = 20;
+export function shareWound(state: BattleState, data: EncounterDefinition, heroId: string, allyId: string): { cost: number; gift: number } {
+  const me = data.heroes.find(h => h.id === heroId)!; const def = data.heroes.find(h => h.id === allyId);
+  const ally = state.heroes.find(h => h.id === allyId);
+  const deep = hasCap(data, heroId, 'shareDeep');
+  const percent = deep ? SHARE_COST_DEEP : hasCap(data, heroId, 'shareLight') ? SHARE_COST_LIGHT : SHARE_COST;
+  const full = Math.max(1, Math.floor(me.maxHp * percent / 100)); const times = deep ? 2 : 1.5;
+  const gift = !def || !ally || ally.hp <= 0 ? 0 : Math.min(tired(data, heroId, Math.floor(full * times)), def.maxHp - ally.hp);
+  const cost = hasCap(data, heroId, 'metta3') ? Math.max(1, Math.min(full, Math.ceil(gift / times))) : full;
+  return { cost, gift };
 }
 // Explicit spell overrides do not gain the base-only conversion cap a second time.
 export function saintRatioOf(data: EncounterDefinition, heroId: string, action: ActionId = 'attack'): number {
@@ -1282,6 +1303,13 @@ export function targetOptions(state: BattleState, data: EncounterDefinition, her
     const reason = unavailable || (!actor || actor.hp <= 0 ? 'This hero is down.' : h.id === heroId ? 'Choose another ally.' : '');
     return { id: h.id, name: h.name, valid: !reason, reason };
   });
+  if (action === 'communion' || action === 'sharewound') return data.heroes.map(h => {
+    const ally = state.heroes.find(a => a.id === h.id); const me = state.heroes.find(a => a.id === heroId);
+    const reason = unavailable || (!ally || ally.hp <= 0 ? 'This hero is down.' : h.id === heroId ? 'Choose another ally.' :
+      action === 'communion' ? (communionFoe(state, data, heroId, h.id) ? '' : 'This enemy is down.') :
+      ally.hp >= h.maxHp ? 'This ally is at full health.' : (me?.hp ?? 0) <= shareWound(state, data, heroId, h.id).cost ? 'Not enough HP to pay for it.' : '');
+    return { id: h.id, name: h.name, valid: !reason, reason };
+  });
   if (action === 'deepbeat') {
     const reason = unavailable || (state.steady?.heroId === heroId && state.steady.until >= state.round ? 'Already steadying the party.' : '');
     return [{ id: 'party', name: 'Party', valid: !reason, reason }];
@@ -1366,14 +1394,15 @@ export function validateCommand(state: BattleState, data: EncounterDefinition, c
   const target = targetOptions(state, data, command.heroId, command.action).find(t => t.id === command.targetId);
   return target?.valid ? '' : target?.reason || 'Invalid target.';
 }
-const crystalMagic: ReadonlySet<ActionId> = new Set(['bolt', 'storm', 'dispel', 'sigil', 'starneedle', 'crossing', 'readorbit', 'note', 'saintarc', 'saintstrike', 'communion', 'sharewound', 'vowstrike', 'lastlight', 'finale']);
+const crystalMagic: ReadonlySet<ActionId> = new Set(['bolt', 'storm', 'dispel', 'sigil', 'starneedle', 'crossing', 'readorbit', 'note', 'saintarc', 'saintstrike', 'communion', 'vowstrike', 'lastlight', 'finale']);
 const crystalBreakers: ReadonlySet<ActionId> = new Set(['bash', 'slam', 'quake', 'tremor', 'releasefist', 'perfectfist']);
 
 export function resolveCommand(initial: BattleState, data: EncounterDefinition, command: Command, presentation = false): Resolution {
   const invalid = validateCommand(initial, data, command); if (invalid) throw new Error(invalid);
   const state = structuredClone(initial); const events: BattleEvent[] = []; const turns: TurnStage[] = [];
   const hero = data.heroes.find(h => h.id === command.heroId)!; const actor = state.heroes.find(h => h.id === hero.id)!;
-  const base = data.skills[command.action]; const enemy = state.enemies.find(e => e.id === command.targetId);
+  const base = data.skills[command.action];
+  const enemy = state.enemies.find(e => e.id === (command.action === 'communion' ? communionFoe(state, data, command.heroId, command.targetId) : command.targetId));
   const skill = { ...base, power: skillPower(data, hero.id, command.action), cooldown: skillCooldown(data, hero.id, command.action) };
   const crystalHits = new Map<EnemyState, number>();
   let directDamage = 0;
@@ -1454,7 +1483,13 @@ export function resolveCommand(initial: BattleState, data: EncounterDefinition, 
     return h;
   };
   switch (command.action) {
-    case 'saintstrike': case 'communion': case 'vowstrike': case 'sharewound': case 'lastlight': {
+    case 'sharewound': {
+      const ally = state.heroes.find(h => h.id === command.targetId)!; const { cost, gift } = shareWound(state, data, hero.id, ally.id);
+      actor.hp -= cost; events.push({ type: 'damage', sourceId: hero.id, targetId: hero.id, amount: cost, text: 'The saint shares the wound.' });
+      if (gift > 0) { ally.hp += gift; events.push({ type: 'heal', sourceId: hero.id, targetId: ally.id, amount: gift, text: 'The wound is shared.' }); }
+      break;
+    }
+    case 'saintstrike': case 'communion': case 'vowstrike': case 'lastlight': {
       let power = skill.power;
       const hurt = (h: HeroState, percent: number) => h.id !== hero.id && h.hp > 0 && h.hp * 100 < data.heroes.find(d => d.id === h.id)!.maxHp * percent;
       if (command.action === 'saintstrike' && state.heroes.some(h => hurt(h, 50))) power += capAmount(data, hero.id, 'metta2');
@@ -2115,14 +2150,12 @@ export function resolveCommand(initial: BattleState, data: EncounterDefinition, 
     if (command.action === 'vowstrike' && injured.some(h => ratio(h) * 100 < (capAmount(data, hero.id, 'vowThreshold') || 40))) percent = 45;
     if (command.action === 'saintstrike' && livingBefore.some(id => state.enemies.find(e => e.id === id)!.hp <= 0) && hasCap(data, hero.id, 'saintFinish')) percent = capAmount(data, hero.id, 'saintFinish');
     const total = Math.floor(directDamage * percent / 100);
-    const share = command.action === 'sharewound';
-    const count = share && hasCap(data, hero.id, 'shareThree') ? 3 : share || hasCap(data, hero.id, 'thiran4') ? 2 : 1;
-    injured = injured.slice(0, count);
-    let left = total;
-    injured.forEach((h, i) => {
-      const priority = share && i === 0 && injured.length === 2 ? capAmount(data, hero.id, 'metta3') || capAmount(data, hero.id, 'sharePriority') : 0;
-      const part = i === injured.length - 1 ? left : priority ? Math.floor(total * priority / 100) : Math.floor(total / injured.length);
-      left -= part;
+    // Communion gives only to the chosen ally; Saint Arc spreads evenly over every injured ally (the odd points go to the
+    // lowest first); the rest go to the lowest (two with Odran's p4).
+    const chosen = state.heroes.find(h => h.id === command.targetId && h.id !== hero.id && h.hp > 0);
+    const given = command.action === 'communion' ? (chosen ? [chosen] : []) : command.action === 'saintarc' ? injured : injured.slice(0, hasCap(data, hero.id, 'thiran4') ? 2 : 1);
+    given.forEach((h, i) => {
+      const part = Math.floor(total / given.length) + (i < total % given.length ? 1 : 0);
       // Conversion cannot become an overflow shield; only actual missing HP is restored.
       const amount = Math.min(part, data.heroes.find(d => d.id === h.id)!.maxHp - h.hp);
       if (amount > 0) { h.hp += amount; events.push({ type: 'heal', sourceId: hero.id, targetId: h.id, amount, text: 'Damage becomes an ally’s life.' }); }

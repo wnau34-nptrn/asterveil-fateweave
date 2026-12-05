@@ -15,7 +15,7 @@ export const rosterBatch1Skills = {
   communion: { name: 'แบ่งแรงใจ', english: 'Communion', icon: '✚', power: 12, cooldown: 3 },
   saintarc: { name: 'กวาดคุ้มชีพ', english: 'Saint Arc', icon: '✦', power: 8, cooldown: 4 },
   vowstrike: { name: 'หมัดสัตย์', english: 'Vow Strike', icon: '✦', power: 22, cooldown: 3 },
-  sharewound: { name: 'แบ่งบาดแผล', english: 'Shared Wound', icon: '✚', power: 16, cooldown: 3 },
+  sharewound: { name: 'แบ่งบาดแผล', english: 'Shared Wound', icon: '✚', power: 0, cooldown: 3 },
   lastlight: { name: 'แสงสุดท้าย', english: 'Last Light', icon: '✦', power: 24, cooldown: 4 },
   cadence: { name: 'คืนจังหวะ', english: 'Cadence', icon: '♬', power: 8, cooldown: 3 },
   duet: { name: 'รำประสาน', english: 'Duet', icon: '♬', power: 40, cooldown: 4 },
@@ -42,8 +42,8 @@ const saintTree: TalentTree = [
   node('b4', 'ชัยเพื่อชีวิต', { cap: 'saintFinish', amount: 45 }, { branch: 'b', tier: 4 }),
   node('c1', 'หัวใจหนักแน่น', { stat: 'hp', percent: 5 }, { branch: 'c', tier: 1 }, 2),
   node('c1s', 'แบ่งบาดแผล', { unlock: 'sharewound' }, { branch: 'c', tier: 1 }),
-  node('c2x', 'ช่วยผู้ใกล้ล้ม', { cap: 'sharePriority', amount: 70 }, { branch: 'c', tier: 2, choice: 'saint-c2', needs: 'c1s' }),
-  node('c2y', 'แบ่งสามทาง', { cap: 'shareThree' }, { branch: 'c', tier: 2, choice: 'saint-c2', needs: 'c1s' }),
+  node('c2x', 'เจ็บน้อยลง', { cap: 'shareLight' }, { branch: 'c', tier: 2, choice: 'saint-c2', needs: 'c1s' }),
+  node('c2y', 'ให้มากขึ้น', { cap: 'shareDeep' }, { branch: 'c', tier: 2, choice: 'saint-c2', needs: 'c1s' }),
   node('c3', 'แสงสุดท้าย', { unlock: 'lastlight' }, { branch: 'c', tier: 3 }),
   node('c4', 'แสงอุทิศ', { cap: 'lastlightRatio', amount: 45 }, { branch: 'c', tier: 4 }),
 ];
@@ -66,11 +66,13 @@ const dancerTree: TalentTree = [
   node('c4', 'เหลือเพียงก้าว', { cap: 'dancerClosingQuick', amount: 1 }, { branch: 'c', tier: 4 }),
 ];
 
+// The saints sharing the reworked tree (OD-66): their trees were reset free once at save v78.
+export const SAINT_TREES: readonly string[] = ['metta', 'thiran'];
 export const rosterBatch1Trees: Readonly<Record<string, TalentTree>> = {
   metta: [...saintTree,
     node('p1', 'ใจเมตตา', { cap: 'metta1', amount: 5 }, { branch: 'p', tier: 1 }),
     node('p2', 'หมัดช่วยเพื่อน', { cap: 'metta2', amount: 3 }, { branch: 'p', tier: 2, needs: 'p1' }),
-    node('p3', 'แบ่งให้พอดี', { cap: 'metta3', amount: 60 }, { branch: 'p', tier: 3, needs: 'p2' }),
+    node('p3', 'จ่ายเท่าที่ใช้', { cap: 'metta3' }, { branch: 'p', tier: 3, needs: 'p2' }),
     node('p4', 'แสงเพื่อผู้อื่น', { cap: 'metta4', amount: 50 }, { branch: 'p', tier: 4, needs: 'p3' }),
   ],
   thiran: [...saintTree,
