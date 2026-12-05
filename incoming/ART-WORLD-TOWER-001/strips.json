@@ -1,0 +1,720 @@
+{
+  "files": {
+    "tower_gate.png": {
+      "size": [
+        540,
+        1080
+      ],
+      "mode": "RGBA",
+      "scale": 3,
+      "footprint_painting_px": [
+        180,
+        360
+      ],
+      "origin": "bottom-centre",
+      "anchor_painting_px": {
+        "x": 1608,
+        "y": 405
+      }
+    },
+    "R2/tower_gate.png": {
+      "size": [
+        702,
+        984
+      ],
+      "mode": "RGBA",
+      "scale": 3,
+      "footprint_painting_px": [
+        234,
+        328
+      ],
+      "origin": "bottom-centre",
+      "anchor_painting_px": {
+        "x": 1608,
+        "y": 405
+      }
+    },
+    "tower_sign.png": {
+      "size": [
+        540,
+        180
+      ],
+      "mode": "RGBA",
+      "scale": 3,
+      "nominal_painting_px": [
+        180,
+        60
+      ],
+      "origin": "top-centre",
+      "offset_from_gate_css_px_in_preview": [
+        0,
+        6
+      ],
+      "display_css_px": [
+        150,
+        50
+      ]
+    },
+    "bg_tower.webp": {
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "scale": 1,
+      "art_horizon_y_fraction": 0.45,
+      "field_anchor_y_fraction": 0.27,
+      "frame": "riftBackdropFrame"
+    },
+    "bg_tower_top.webp": {
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "scale": 1,
+      "art_horizon_y_fraction": 0.45,
+      "field_anchor_y_fraction": 0.27,
+      "frame": "riftBackdropFrame"
+    },
+    "floor_normal.png": {
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "display_css_px": [
+        40,
+        40
+      ],
+      "source_px_per_css_px": 3.2
+    },
+    "floor_elite.png": {
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "display_css_px": [
+        40,
+        40
+      ],
+      "source_px_per_css_px": 3.2
+    },
+    "floor_boss.png": {
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "display_css_px": [
+        40,
+        40
+      ],
+      "source_px_per_css_px": 3.2
+    },
+    "floor_rest.png": {
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "display_css_px": [
+        40,
+        40
+      ],
+      "source_px_per_css_px": 3.2
+    },
+    "stamp_cleared.png": {
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "display_css_px": [
+        40,
+        40
+      ],
+      "source_px_per_css_px": 3.2
+    },
+    "floor_locked.png": {
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "display_css_px": [
+        40,
+        40
+      ],
+      "source_px_per_css_px": 3.2
+    },
+    "preview-390/camp_R1.png": {
+      "size": [
+        390,
+        1688
+      ],
+      "mode": "RGB",
+      "scale": 1,
+      "unit": "CSS px"
+    },
+    "preview-390/camp_R2.png": {
+      "size": [
+        390,
+        1688
+      ],
+      "mode": "RGB",
+      "scale": 1,
+      "unit": "CSS px"
+    },
+    "preview-390/battle_tower.png": {
+      "size": [
+        390,
+        844
+      ],
+      "mode": "RGB",
+      "scale": 1,
+      "unit": "CSS px"
+    },
+    "preview-390/battle_tower_top.png": {
+      "size": [
+        390,
+        844
+      ],
+      "mode": "RGB",
+      "scale": 1,
+      "unit": "CSS px"
+    },
+    "preview-390/floor_list.png": {
+      "size": [
+        390,
+        420
+      ],
+      "mode": "RGB",
+      "scale": 1,
+      "unit": "CSS px"
+    },
+    "NOTES.md": {
+      "size": null,
+      "mode": null,
+      "scale": null
+    },
+    "prompts.json": {
+      "size": null,
+      "mode": null,
+      "scale": null
+    },
+    "seeds.json": {
+      "size": null,
+      "mode": null,
+      "scale": null
+    },
+    "strips.json": {
+      "size": null,
+      "mode": null,
+      "scale": null
+    },
+    "validation.json": {
+      "size": null,
+      "mode": null,
+      "scale": null
+    },
+    "build_assets.py": {
+      "size": null,
+      "mode": null,
+      "scale": null
+    }
+  },
+  "preview_geometry": {
+    "field": [
+      6,
+      152,
+      378,
+      454
+    ],
+    "hall": [
+      {
+        "id": 0,
+        "x": 43.47,
+        "y": 121.66666666666667,
+        "size": 105,
+        "compact": false,
+        "tiny": false,
+        "side": false,
+        "iconSize": 12,
+        "statusBand": 13,
+        "maxIcons": 4,
+        "body": {
+          "x": -9.030000000000001,
+          "y": 14.35666666666667,
+          "width": 105,
+          "height": 107.31
+        },
+        "panel": {
+          "x": 2.519999999999996,
+          "y": 123.66666666666667,
+          "width": 81.9,
+          "height": 12
+        }
+      },
+      {
+        "id": 8,
+        "x": 43.47,
+        "y": 270.3333333333333,
+        "size": 105,
+        "compact": false,
+        "tiny": false,
+        "side": false,
+        "iconSize": 12,
+        "statusBand": 13,
+        "maxIcons": 4,
+        "body": {
+          "x": -9.030000000000001,
+          "y": 163.0233333333333,
+          "width": 105,
+          "height": 107.31
+        },
+        "panel": {
+          "x": 2.519999999999996,
+          "y": 272.3333333333333,
+          "width": 81.9,
+          "height": 12
+        }
+      },
+      {
+        "id": 1,
+        "x": 43.47,
+        "y": 419,
+        "size": 105,
+        "compact": false,
+        "tiny": false,
+        "side": false,
+        "iconSize": 12,
+        "statusBand": 13,
+        "maxIcons": 4,
+        "body": {
+          "x": -9.030000000000001,
+          "y": 311.69,
+          "width": 105,
+          "height": 107.31
+        },
+        "panel": {
+          "x": 2.519999999999996,
+          "y": 421,
+          "width": 81.9,
+          "height": 12
+        }
+      },
+      {
+        "id": 2,
+        "x": 139.85999999999999,
+        "y": 121.66666666666667,
+        "size": 105,
+        "compact": false,
+        "tiny": false,
+        "side": false,
+        "iconSize": 12,
+        "statusBand": 13,
+        "maxIcons": 4,
+        "body": {
+          "x": 87.35999999999999,
+          "y": 14.35666666666667,
+          "width": 105,
+          "height": 107.31
+        },
+        "panel": {
+          "x": 98.90999999999998,
+          "y": 123.66666666666667,
+          "width": 81.9,
+          "height": 12
+        }
+      },
+      {
+        "id": 3,
+        "x": 139.85999999999999,
+        "y": 419,
+        "size": 105,
+        "compact": false,
+        "tiny": false,
+        "side": false,
+        "iconSize": 12,
+        "statusBand": 13,
+        "maxIcons": 4,
+        "body": {
+          "x": 87.35999999999999,
+          "y": 311.69,
+          "width": 105,
+          "height": 107.31
+        },
+        "panel": {
+          "x": 98.90999999999998,
+          "y": 421,
+          "width": 81.9,
+          "height": 12
+        }
+      },
+      {
+        "id": 4,
+        "x": 238.14000000000001,
+        "y": 121.66666666666667,
+        "size": 105,
+        "compact": false,
+        "tiny": false,
+        "side": false,
+        "iconSize": 12,
+        "statusBand": 13,
+        "maxIcons": 4,
+        "body": {
+          "x": 185.64000000000001,
+          "y": 14.35666666666667,
+          "width": 105,
+          "height": 107.31
+        },
+        "panel": {
+          "x": 197.19,
+          "y": 123.66666666666667,
+          "width": 81.9,
+          "height": 12
+        }
+      },
+      {
+        "id": 10,
+        "x": 238.14000000000001,
+        "y": 270.3333333333333,
+        "size": 105,
+        "compact": false,
+        "tiny": false,
+        "side": false,
+        "iconSize": 12,
+        "statusBand": 13,
+        "maxIcons": 4,
+        "body": {
+          "x": 185.64000000000001,
+          "y": 163.0233333333333,
+          "width": 105,
+          "height": 107.31
+        },
+        "panel": {
+          "x": 197.19,
+          "y": 272.3333333333333,
+          "width": 81.9,
+          "height": 12
+        }
+      },
+      {
+        "id": 5,
+        "x": 238.14000000000001,
+        "y": 419,
+        "size": 105,
+        "compact": false,
+        "tiny": false,
+        "side": false,
+        "iconSize": 12,
+        "statusBand": 13,
+        "maxIcons": 4,
+        "body": {
+          "x": 185.64000000000001,
+          "y": 311.69,
+          "width": 105,
+          "height": 107.31
+        },
+        "panel": {
+          "x": 197.19,
+          "y": 421,
+          "width": 81.9,
+          "height": 12
+        }
+      },
+      {
+        "id": 6,
+        "x": 334.53000000000003,
+        "y": 121.66666666666667,
+        "size": 105,
+        "compact": false,
+        "tiny": false,
+        "side": false,
+        "iconSize": 12,
+        "statusBand": 13,
+        "maxIcons": 4,
+        "body": {
+          "x": 282.03000000000003,
+          "y": 14.35666666666667,
+          "width": 105,
+          "height": 107.31
+        },
+        "panel": {
+          "x": 293.58000000000004,
+          "y": 123.66666666666667,
+          "width": 81.9,
+          "height": 12
+        }
+      },
+      {
+        "id": 7,
+        "x": 334.53000000000003,
+        "y": 419,
+        "size": 105,
+        "compact": false,
+        "tiny": false,
+        "side": false,
+        "iconSize": 12,
+        "statusBand": 13,
+        "maxIcons": 4,
+        "body": {
+          "x": 282.03000000000003,
+          "y": 311.69,
+          "width": 105,
+          "height": 107.31
+        },
+        "panel": {
+          "x": 293.58000000000004,
+          "y": 421,
+          "width": 81.9,
+          "height": 12
+        }
+      }
+    ],
+    "top": [
+      {
+        "id": 0,
+        "x": 43.47,
+        "y": 102.16633333333333,
+        "size": 91,
+        "compact": false,
+        "tiny": false,
+        "side": false,
+        "iconSize": 12,
+        "statusBand": 13,
+        "maxIcons": 4,
+        "body": {
+          "x": -2.030000000000001,
+          "y": 9.164333333333332,
+          "width": 91,
+          "height": 93.002
+        },
+        "panel": {
+          "x": 7.469999999999999,
+          "y": 104.16633333333333,
+          "width": 72,
+          "height": 12
+        }
+      },
+      {
+        "id": 8,
+        "x": 43.47,
+        "y": 288.6693333333334,
+        "size": 91,
+        "compact": false,
+        "tiny": false,
+        "side": false,
+        "iconSize": 12,
+        "statusBand": 13,
+        "maxIcons": 4,
+        "body": {
+          "x": -2.030000000000001,
+          "y": 195.66733333333337,
+          "width": 91,
+          "height": 93.002
+        },
+        "panel": {
+          "x": 7.469999999999999,
+          "y": 290.6693333333334,
+          "width": 72,
+          "height": 12
+        }
+      },
+      {
+        "id": 1,
+        "x": 43.47,
+        "y": 419,
+        "size": 91,
+        "compact": false,
+        "tiny": false,
+        "side": false,
+        "iconSize": 12,
+        "statusBand": 13,
+        "maxIcons": 4,
+        "body": {
+          "x": -2.030000000000001,
+          "y": 325.998,
+          "width": 91,
+          "height": 93.002
+        },
+        "panel": {
+          "x": 7.469999999999999,
+          "y": 421,
+          "width": 72,
+          "height": 12
+        }
+      },
+      {
+        "id": 2,
+        "x": 139.85999999999999,
+        "y": 102.16633333333333,
+        "size": 91,
+        "compact": false,
+        "tiny": false,
+        "side": false,
+        "iconSize": 12,
+        "statusBand": 13,
+        "maxIcons": 4,
+        "body": {
+          "x": 94.35999999999999,
+          "y": 9.164333333333332,
+          "width": 91,
+          "height": 93.002
+        },
+        "panel": {
+          "x": 103.85999999999999,
+          "y": 104.16633333333333,
+          "width": 72,
+          "height": 12
+        }
+      },
+      {
+        "id": 3,
+        "x": 139.85999999999999,
+        "y": 419,
+        "size": 91,
+        "compact": false,
+        "tiny": false,
+        "side": false,
+        "iconSize": 12,
+        "statusBand": 13,
+        "maxIcons": 4,
+        "body": {
+          "x": 94.35999999999999,
+          "y": 325.998,
+          "width": 91,
+          "height": 93.002
+        },
+        "panel": {
+          "x": 103.85999999999999,
+          "y": 421,
+          "width": 72,
+          "height": 12
+        }
+      },
+      {
+        "id": 4,
+        "x": 238.14000000000001,
+        "y": 102.16633333333333,
+        "size": 91,
+        "compact": false,
+        "tiny": false,
+        "side": false,
+        "iconSize": 12,
+        "statusBand": 13,
+        "maxIcons": 4,
+        "body": {
+          "x": 192.64000000000001,
+          "y": 9.164333333333332,
+          "width": 91,
+          "height": 93.002
+        },
+        "panel": {
+          "x": 202.14000000000001,
+          "y": 104.16633333333333,
+          "width": 72,
+          "height": 12
+        }
+      },
+      {
+        "id": 10,
+        "x": 268.17,
+        "y": 288.6693333333334,
+        "size": 136.5,
+        "compact": false,
+        "tiny": false,
+        "side": false,
+        "iconSize": 12,
+        "statusBand": 13,
+        "maxIcons": 4,
+        "body": {
+          "x": 199.92000000000002,
+          "y": 149.16633333333337,
+          "width": 136.5,
+          "height": 139.50300000000001
+        },
+        "panel": {
+          "x": 232.17000000000002,
+          "y": 290.6693333333334,
+          "width": 72,
+          "height": 12
+        }
+      },
+      {
+        "id": 5,
+        "x": 238.14000000000001,
+        "y": 419,
+        "size": 91,
+        "compact": false,
+        "tiny": false,
+        "side": false,
+        "iconSize": 12,
+        "statusBand": 13,
+        "maxIcons": 4,
+        "body": {
+          "x": 192.64000000000001,
+          "y": 325.998,
+          "width": 91,
+          "height": 93.002
+        },
+        "panel": {
+          "x": 202.14000000000001,
+          "y": 421,
+          "width": 72,
+          "height": 12
+        }
+      },
+      {
+        "id": 6,
+        "x": 334.53000000000003,
+        "y": 102.16633333333333,
+        "size": 91,
+        "compact": false,
+        "tiny": false,
+        "side": false,
+        "iconSize": 12,
+        "statusBand": 13,
+        "maxIcons": 4,
+        "body": {
+          "x": 289.03000000000003,
+          "y": 9.164333333333332,
+          "width": 91,
+          "height": 93.002
+        },
+        "panel": {
+          "x": 298.53000000000003,
+          "y": 104.16633333333333,
+          "width": 72,
+          "height": 12
+        }
+      },
+      {
+        "id": 7,
+        "x": 334.53000000000003,
+        "y": 419,
+        "size": 91,
+        "compact": false,
+        "tiny": false,
+        "side": false,
+        "iconSize": 12,
+        "statusBand": 13,
+        "maxIcons": 4,
+        "body": {
+          "x": 289.03000000000003,
+          "y": 325.998,
+          "width": 91,
+          "height": 93.002
+        },
+        "panel": {
+          "x": 298.53000000000003,
+          "y": 421,
+          "width": 72,
+          "height": 12
+        }
+      }
+    ]
+  }
+}

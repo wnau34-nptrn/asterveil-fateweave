@@ -1,9 +1,16 @@
 ## 2026-12-05 — ส่งต่อภาพหอคอยและเอฟเฟกต์ฝั่งเรา (Codex · `docs/battle-art-direction-handoff`)
 
-- ส่งแพ็ก ART-WORLD-TOWER-001 ใน [PR #448](https://github.com/wnau34-nptrn/asterveil-fateweave/pull/448) ยังเปิดอยู่ Codex แนะนำ R1 เจ้าของเลือกภาพเอง
+- ส่งแพ็ก ART-WORLD-TOWER-001 ใน [PR #448](https://github.com/wnau34-nptrn/asterveil-fateweave/pull/448) (เจ้าของเลือก R1 แล้ว นำเข้าเกมใน #450)
 - เจ้าของเห็นด้วยกับเครื่องหมายที่บอกว่าใครคือเป้าของศัตรูตัวถัดไป ให้เริ่มจากศึกปกติและใช้ข้อมูลเจตนาเดิม
 - [คู่มือส่งต่อและม็อกอัป 390 px](../validation/battle-art-direction/README_TH.md) รวมภาพชั้น 10 วงเทิร์น โล่รับแรง แบ่งแรงใจ และป้ายเป้าถัดไป
 - ตรวจ SHA-256 หลังดึงแพ็กหอคอยกลับและถอดรหัสภาพในแพ็กครบแล้ว ตรวจ PNG ม็อกอัปด้วย Pillow หลักฐานการเล่นจริงและการเลือกภาพยังรอ Claude กับเจ้าของ
+
+## 2026-12-05 — TOWER-3 ภาพหอคอยแห่งชะตา ART-WORLD-TOWER-001 R1 (Claude · `claude/tower-3-art-1205`)
+
+- เจ้าของเลือก R1 (2026-12-05 “ตามที่แนะนำ อนุมัติ”) จาก PR #448 ของ Codex; package ผ่าน SHA-256 21/21 + Pillow decode
+- นำเข้า: หอในค่าย `public/assets/lobby/tower_gate.webp` + ป้ายเปล่า `tower_sign.webp` (จุดยึด painting (1608, 405), 180×360 painting px, ชื่อ/ชั้นเป็น DOM), ฉากรบ `battle_tower.webp` (ชั้นทั่วไป/อีลิท) และ `battle_tower_top.webp` (ชั้นบอส) ผ่าน `data-scene` + LQIP, ไอคอนชั้น `public/assets/tower/*.webp` (96px lossless แสดง 40px); ไม่แก้กฎ/เซฟ
+- เทสต์: typecheck, lint, vitest, `tests/browser/tower.spec.ts` 3 ข้อ; ภาพ 390px `docs/validation/tower/art/`
+- เจ้าของ “ตามที่แนะนำ ทำเลย ย่อหอด้วย”: ปุ่มลัดโปร่งแสง `#lobby-tower` ใต้ปุ่มแชท (`tower_hud.webp` ย่อจาก R1) + ย่อหอในฉากเหลือ 140 painting px; ยอดหอยังเลยขึ้นไปหลังแถบด้านบนเล็กน้อย
 
 ## 2026-12-05 — แดชบอร์ด GM (Claude · `claude/sleepy-sagan-heuvad`)
 
