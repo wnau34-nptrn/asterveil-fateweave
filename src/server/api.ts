@@ -17,6 +17,7 @@ import {
   clientErrors, feedbackInput, readFeedback, readTelemetry, recordTelemetry, saveFeedback, type TelemetryItem,
 } from './telemetry';
 import type { GoogleVerifier } from './google';
+import { adminOverview } from './admin';
 import { cancelDeletion, DELETE_CONFIRM, requestDeletion } from './deletion';
 import { ipKey, RateLimiter, type RateGate } from './rate-limit';
 import { BOSS_HEADER, HITS_HEADER, SESSION_HEADER, TELEMETRY_HEADER } from './account-object';
@@ -144,14 +145,14 @@ const ROUTES: Record<string, 'GET' | 'POST'> = {
   '/v1/guest': 'POST', '/v1/session': 'POST', '/v1/state': 'GET', '/v1/gacha/history': 'GET', '/v1/command': 'POST', '/v1/worldboss': 'GET', '/v1/worldboss/board': 'GET', '/v1/verify': 'POST', '/v1/import': 'POST',
   '/v1/account': 'GET', '/v1/link': 'POST', '/v1/signin': 'POST', '/v1/recovery-code': 'POST', '/v1/recover': 'POST', '/v1/sessions/revoke': 'POST',
   '/v1/account/delete': 'POST', '/v1/account/cancel': 'POST',
-  '/v1/token/rotate': 'POST', '/v1/telemetry': 'POST', '/v1/feedback': 'POST', '/v1/admin/telemetry': 'GET', '/v1/admin/feedback': 'GET',
+  '/v1/token/rotate': 'POST', '/v1/telemetry': 'POST', '/v1/feedback': 'POST', '/v1/admin/telemetry': 'GET', '/v1/admin/feedback': 'GET', '/v1/admin/overview': 'GET',
   '/v1/chat': 'GET', '/v1/chat/send': 'POST', '/v1/chat/report': 'POST', '/v1/admin/chat': 'GET', '/v1/admin/chat/hide': 'POST', '/v1/admin/chat/mute': 'POST',
   '/v1/friends': 'GET', '/v1/friends/request': 'POST', '/v1/friends/respond': 'POST', '/v1/friends/cancel': 'POST', '/v1/friends/remove': 'POST',
   '/v1/friends/block': 'POST', '/v1/friends/unblock': 'POST', '/v1/friends/code': 'POST',
   '/v1/home/visit': 'GET', '/v1/home/guestbook': 'GET', '/v1/home/guestbook/write': 'POST', '/v1/home/guestbook/delete': 'POST', '/v1/home/room': 'GET',
 };
 const ACCOUNT_ROUTES = new Set(['/v1/account', '/v1/link', '/v1/signin', '/v1/recovery-code', '/v1/recover', '/v1/sessions/revoke', '/v1/account/delete', '/v1/account/cancel',
-  '/v1/token/rotate', '/v1/telemetry', '/v1/feedback', '/v1/admin/telemetry', '/v1/admin/feedback',
+  '/v1/token/rotate', '/v1/telemetry', '/v1/feedback', '/v1/admin/telemetry', '/v1/admin/feedback', '/v1/admin/overview',
   '/v1/chat', '/v1/chat/send', '/v1/chat/report', '/v1/admin/chat', '/v1/admin/chat/hide', '/v1/admin/chat/mute',
   '/v1/friends', '/v1/friends/request', '/v1/friends/respond', '/v1/friends/cancel', '/v1/friends/remove', '/v1/friends/block', '/v1/friends/unblock', '/v1/friends/code',
   '/v1/home/visit', '/v1/home/guestbook', '/v1/home/guestbook/write', '/v1/home/guestbook/delete', '/v1/home/room']);
@@ -456,6 +457,16 @@ async function reportRoute(request: Request, path: string, accountId: string, st
   if (!await isAdmin(deps.db, accountId)) return error('forbidden', 403);
   if (!await allowed(deps, `admin:${accountId}`, LIMITS.adminReadPerMinute, 60_000, now)) return limited(60);
   const query = new URL(request.url).searchParams;
+  // GM dashboard (owner 2026-12-05): players, server switches, feedback totals, latest admin actions.
+  if (path === '/v1/admin/overview') {
+    const overview = await adminOverview(deps.db, {
+      contentVersion: deps.contentVersion, previousVersions: deps.previousVersions ?? [], previousUntil: deps.previousUntil ?? null,
+      chat: deps.chat ? deps.chatWrite ?? 'all' : 'closed', friends: deps.friends !== false, worldBoss: deps.boss !== undefined,
+      legacyImport: deps.legacyImport !== false, google: deps.google !== undefined,
+    }, now, () => Date.now());
+    await auditAdmin(deps.db, accountId, 'overview_read', 'dashboard', `players:${overview.players.total}`, now);
+    return json(overview);
+  }
   if (path === '/v1/admin/telemetry') {
     const days = Math.min(90, Math.max(1, Number.parseInt(query.get('days') ?? '14', 10) || 14));
     const rows = await readTelemetry(deps.db, now, days);

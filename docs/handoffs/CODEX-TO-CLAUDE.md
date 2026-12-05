@@ -5,6 +5,13 @@
 - เทสต์: typecheck, lint, vitest, `tests/browser/tower.spec.ts` 3 ข้อ; ภาพ 390px `docs/validation/tower/art/`
 - เจ้าของ “ตามที่แนะนำ ทำเลย ย่อหอด้วย”: ปุ่มลัดโปร่งแสง `#lobby-tower` ใต้ปุ่มแชท (`tower_hud.webp` ย่อจาก R1) + ย่อหอในฉากเหลือ 140 painting px; ยอดหอยังเลยขึ้นไปหลังแถบด้านบนเล็กน้อย
 
+## 2026-12-05 — แดชบอร์ด GM (Claude · `claude/sleepy-sagan-heuvad`)
+
+- เจ้าของ: “วิเคราะห์และจัดทำ dashboard สำหรับให้ gm ตรวจสอบสถานะต่างๆ ในเกม … จำนวนผู้เล่น สถานะเซิฟ คอมเม้นต่างๆ ที่เสนอแนะจากผู้เล่น”
+- ใหม่: `GET /v1/admin/overview` (`src/server/admin.ts`, เฉพาะผู้ดูแล, audit `overview_read`, ไม่มี migration) + หน้า `gm.html` (`src/gm/`) รวมสถานะเซิร์ฟเวอร์ ผู้เล่น กิจกรรม 14 วัน ข้อผิดพลาด ด่านที่แพ้บ่อย ข้อเสนอแนะ แชทที่ถูกรายงาน และ audit; วิเคราะห์/วิธีให้สิทธิ์/ข้อจำกัด: [GM_DASHBOARD_TH](../design/GM_DASHBOARD_TH.md)
+- เทสต์: typecheck, lint, `npm test` ทั้งชุด, `tests/gm-dashboard.test.ts`, `tests/server-telemetry.test.ts` (overview), `tests/browser/gm-dashboard.spec.ts` (API จำลอง, ภาพ 390/1280 ใน `docs/validation/gm-dashboard/`)
+- เปิด: ยังไม่ได้เปิดกับ API จริง; ขั้นต่อไปรอเจ้าของเลือก (สถานะข้อเสนอแนะ, DAU แบบนับคน, ออนไลน์ตอนนี้, แจ้งเตือนนอกเกม)
+
 ## 2026-12-04 — เส้นทางประจำตัว (กิ่ง p) ของตัวเดิม 10 ตัว OD-29 (Claude · `claude/trusting-meitner-68zw38`)
 
 - เจ้าของ: “ทำการตรวจสอบตัวที่ยังไม่มีเส้นทางประจำตัว … คุยกันก่อน” แล้ว “อนุมัติทำตามที่คุณแนะนำ” (ร่างใหม่ทั้ง 10 ตัวพร้อมกัน, Seren p4/Mira p4 ตามที่แนะนำ)
