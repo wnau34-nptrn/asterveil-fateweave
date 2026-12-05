@@ -30,7 +30,8 @@ export function worldImages(team: readonly string[] = [], mapId?: string): Scree
   };
 }
 
-export type BattleBackdrop = 'ruins' | 'forest' | 'riftline' | 'lake' | 'mine';
+// `tower` / `tower_top` (ART-WORLD-TOWER-001 R1): the Tower of Fate hall for its floors, the crown for its boss floors.
+export type BattleBackdrop = 'ruins' | 'forest' | 'riftline' | 'lake' | 'mine' | 'tower' | 'tower_top';
 /** The battle painting behind the whole battle view (`#battle-view[data-scene]` in game-feel.css). */
 export function battleBackdropUrl(scene: BattleBackdrop): string {
   return scene === 'ruins' ? artUrl('ruins') : `${base()}assets/art/battle_${scene}.webp`;

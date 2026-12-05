@@ -1,0 +1,26 @@
+{
+  "imagegen_numeric_seed": null,
+  "references": [
+    {
+      "path": "public/assets/lobby/lobby_bg.webp",
+      "git_blob": "bb8c5d763c748859071a3d672855a54fa8d48598",
+      "use": "Camp palette and preview plate"
+    },
+    {
+      "path": "public/assets/art/ruins.webp",
+      "git_blob": "fe850c594abffccd02a16971926899ff3df9db93",
+      "use": "Battle paint and camera reference"
+    },
+    {
+      "path": "public/assets/lobby/tent_door.webp",
+      "git_blob": "29e5f86501de57df3dfffae7305d328a1b92e249",
+      "use": "Accepted 3× sprite scale, anchor and camp composite neighbor"
+    }
+  ],
+  "generation_outputs": {
+    "R1": "exec-cc498407-7262-43cc-8a1b-260d7dfce260.png",
+    "R2": "exec-c9ef5912-8221-473a-aaef-7a37a55b9972.png",
+    "bg_tower": "exec-46e7987e-8781-4539-abae-ac85b3f57a4f.png",
+    "bg_tower_top": "exec-48728f52-8e92-4472-974f-15845ef15ee0.png"
+  }
+}

@@ -54,11 +54,6 @@ const SAVED_BATTLE_PREFETCH_DELAY_MS = 2500;
 
 // Owns the authoritative game (lobby profile + current run) and switches between the
 // title, lobby, world and battle views. Every commit is saved before anything animates.
-// The painting each floor fights in: the map its encounter came from (docs/validation/tower/README_TH.md).
-const towerScene: Readonly<Record<string, BattleBackdrop>> = {
-  'beetle-wall': 'forest', 'crawler-pack': 'riftline', 'lake-mist': 'lake', 'rift-legion': 'riftline', 'elite-shadow-serpent': 'lake',
-  'mine-yard-patrol': 'mine', 'thorn-host': 'forest', 'isle-host': 'lake', 'mine-tunnel-patrol': 'mine', 'rift-warden': 'riftline',
-};
 export class GameShell {
   private pendingRewards: BattleRewards | undefined;
   private game: Game | undefined;
@@ -754,11 +749,12 @@ export class GameShell {
     const data = book.battle && towerEncounter(g.profile, map, this.lookup, book.floor); if (!data) return;
     const entry = towerEntry(g.profile, data); const commands = book.battle!.commands;
     this.towerRun ??= { message: '' }; this.music.play('ruins');
-    this.afterImages(this.battleMain(towerScene[map.tower.floors[book.floor - 1]!.encounterId] ?? 'ruins'), () => {
+    const scene: BattleBackdrop = map.tower.floors[book.floor - 1]!.kind === 'boss' ? 'tower_top' : 'tower';
+    this.afterImages(this.battleMain(scene), () => {
       if (!this.towerRun) return;
       this.show('battle');
       this.battle.open({
-        kind: 'tower', auto: false, scene: towerScene[map.tower.floors[book.floor - 1]!.encounterId] ?? 'ruins', data, entry, commands,
+        kind: 'tower', auto: false, scene, data, entry, commands,
         commit: state => this.commitTower(state),
         leaveLabel: outcome => outcome === 'victory' ? 'กลับหอคอย →' : 'กลับหอคอย · ตั้งหลัก →', leave: () => this.leaveTower(),
         giveUp: () => this.giveUpTower(),

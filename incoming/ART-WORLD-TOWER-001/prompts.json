@@ -1,0 +1,33 @@
+{
+  "generator": "OpenAI ImageGen",
+  "images": {
+    "R1": {
+      "prompt": "Original Asterveil Fateweave 2D game scenery only, painterly fantasy cel rendering with clean silhouettes and saturated soft lighting. Use the reference only for palette, lighting, and finish. Absolutely no writing, letters, numbers, people, figures, UI or recognizable assets from other games. A single isolated slender pale sandstone-and-antique-gold tower, front three-quarter elevation, tall tapered spire and layered buttresses above a compact two-step base and dark arched doorway. Gold and teal magic threads wrap diagonally up the entire tower to a luminous faceted teal crystal suspended in a golden open loom at the summit. Warm sunset edges and cool lavender cast shadows. Heroic inviting trial. Shape width about 55% of height. Transparent true alpha, all tips inside frame with margin, no landscape, no external cast shadow, no distant silhouettes, no loose particles. Portrait canvas.",
+      "transparent_background": true,
+      "reference": "public/assets/lobby/lobby_bg.webp",
+      "refinement": "Trim alpha below 10, crop transparent margins, size the silhouette to the 3× sprite canvas with eight pixels of clearance. Snap near-opaque pixels at 252 and above to full alpha."
+    },
+    "R2": {
+      "prompt": "Original Asterveil Fateweave 2D game scenery only, painterly fantasy cel rendering with clean silhouettes and saturated soft lighting. Use the reference only for palette, lighting, and finish. Absolutely no writing, letters, numbers, people, figures, UI or recognizable assets from other games. A single isolated stout pale sandstone-and-antique-gold tower with a broad tiered keep base, two integrated low angular shoulder turrets, large dark inviting doorway, and a lofty central crown. Gold and teal magic threads spiral up the walls to a clear suspended teal crystal in a golden horizontal open loom crowning the keep. Warm sunset edges and cool violet cast shadows. Front three-quarter elevation with entire foundation visible. Silhouette width 68% of height. Transparent true alpha, all tips inside frame with margin, no landscape, no external cast shadow, no loose particles. Portrait canvas.",
+      "transparent_background": true,
+      "reference": "public/assets/lobby/lobby_bg.webp",
+      "refinement": "Same cutout normalization on the wider keep canvas. Snap near-opaque pixels at 252 and above to full alpha."
+    },
+    "bg_tower": {
+      "prompt": "Original Asterveil Fateweave 2D game scenery only, painterly fantasy cel rendering with clean silhouettes and saturated soft lighting. Use the reference only for palette, lighting, and finish. Absolutely no writing, letters, numbers, people, figures, UI or recognizable assets from other games. Landscape 3:2 1536x1024 battle backdrop, one continuous scene with fixed geometry. The back wall meets the flat stage exactly 45 percent down the frame and everything below it is uninterrupted walkable large-slab muted mid-dark slate-blue floor, ample calm negative space and faint low-contrast seams, no foreground objects, steps, ornamental lines or patterns in that entire lower 55 percent. Upper 45 percent features an enclosed vaulted pale sandstone hall lit softly in deep indigo and teal with antique gold rail details on the rear architecture, symmetrical thread pillars, and a distant golden crystal loom centered horizontally, visible in the middle quarter of the image (portrait crop). Quiet moderate values where the field overlaps the horizon; light stays off the floor. Fixed straight-on theatrical environment perspective.",
+      "transparent_background": false,
+      "reference": "public/assets/art/ruins.webp",
+      "refinement": "Convert to opaque RGB WebP at 1536 × 1024, quality 92."
+    },
+    "bg_tower_top": {
+      "prompt": "Original Asterveil Fateweave 2D game scenery only, painterly fantasy cel rendering with clean silhouettes and saturated soft lighting. Use the reference only for palette, lighting, and finish. Absolutely no writing, letters, numbers, people, figures, UI or recognizable assets from other games. Landscape 3:2 1536x1024 battle backdrop, one continuous scene. Open rooftop crown of a pale sandstone and antique gold tower above violet-blue dusk clouds. Frame center upper area has a large luminous floating teal crystal held between curving antique gold loom arms, delicate radial teal/gold threads confined to the sky, visible in middle quarter of image (portrait crop). Dark cobalt side rim terraces and golden-edged open arches. Horizon at exactly 45 percent down, and everything below is one uninterrupted walkable mid-dark slate-blue stone deck, restrained low contrast large slab seams, no stairs, inlays, reflections, props, raised structures or lighting streaks anywhere on bottom 55 percent. Exciting upward spectacle and dark rim behind; calm fighting stage below. Fixed straight-on theatrical environment perspective.",
+      "transparent_background": false,
+      "reference": "public/assets/art/ruins.webp",
+      "refinement": "Convert to opaque RGB WebP at 1536 × 1024, quality 92. Soften local seam contrast under row 490 with a four-pixel blur blended to 61 percent over 34 rows."
+    }
+  },
+  "pillow_art": {
+    "tower_sign": "Blank dark walnut plank, bevelled antique-gold edge and small corner pins. Keep the middle dark and quiet for cream labels.",
+    "icons": "Hexagonal antique-gold medallions on jewel tones. Normal: stone gate. Elite: amethyst diamond. Boss: crown. Rest: lit tent. Cleared: mint check in wax seal. Locked: cool grey padlock. No numerals or labels."
+  }
+}

@@ -307,6 +307,9 @@ button:active:not(:disabled) { transform: scale(.97); }
 #battle-view[data-scene="riftline"] { --bd-img: url('/assets/art/battle_riftline.webp'); }
 #battle-view[data-scene="lake"] { --bd-img: url('/assets/art/battle_lake.webp'); }
 #battle-view[data-scene="mine"] { --bd-img: url('/assets/art/battle_mine.webp'); }
+/* Tower of Fate (ART-WORLD-TOWER-001 R1, owner 2026-12-05): the hall for ordinary and elite floors, the crown for boss floors. */
+#battle-view[data-scene="tower"] { --bd-img: url('/assets/art/battle_tower.webp'); }
+#battle-view[data-scene="tower_top"] { --bd-img: url('/assets/art/battle_tower_top.webp'); }
 #battle-view .battle-layout { border: 0; border-radius: 0; background: transparent; box-shadow: none; overflow: visible; }
 #battle-view .arena, #battle-view .battle-board { background: transparent; }
 #battle-view .masthead { background: transparent; }

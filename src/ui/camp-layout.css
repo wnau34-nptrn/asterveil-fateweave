@@ -164,3 +164,12 @@
 #lobby-view .wb-rank-hero { position:relative; display:inline-grid; }
 #lobby-view .wb-rank-hero .portrait { width:30px; height:30px; }
 #lobby-view .wb-rank-hero i { position:absolute; right:-2px; bottom:-3px; font:700 10px var(--font-heading, Kanit), sans-serif; font-style:normal; color:#ffd27a; text-shadow:0 1px 2px #000; }
+
+/* TOWER-3 (owner 2026-12-05): translucent tower shortcut under the chat button (below the chat-feed toggle when online). */
+#lobby-view .lobby-tower { position:absolute; z-index:24; top:calc(max(12px,var(--safe-top,0px)) + 230px); right:max(14px,env(safe-area-inset-right)); min-width:56px; min-height:64px; padding:4px 6px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; border-radius:14px; font-size:11px; background:#0a192b8a; border:1px solid #e1eaf035; box-shadow:none; pointer-events:auto; color:#edf0f4; }
+#lobby-view .lobby-hud:has(.lobby-chat-feed) .lobby-tower { top:calc(max(12px,var(--safe-top,0px)) + 286px); }
+#lobby-view .lobby-tower img { width:30px; height:30px; filter:drop-shadow(0 1px 2px #08121f); }
+#lobby-view .lobby-tower small { font-size:10px; color:#ffe4a5; white-space:nowrap; line-height:1.1; }
+#lobby-view .lobby-tower[data-battle="true"] { border-color:#e8836a99; }
+#lobby-view .lobby-tower[data-battle="true"] small { color:#ffb8a3; }
+#lobby-view .lobby-hud:has(.lobby-sheet) .lobby-tower { display:none; }
