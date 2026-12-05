@@ -5,7 +5,7 @@ import { TOME_LINES, TOME_SIZES, type BoardKind, type ContractKind, type SweepRe
 import type { EquipmentRules, ExpGain, ExpeditionState, Gear, GearSlot, GearStat, Item, PotionId, PotionRules, ResourceId, Resources, SetDefinition, SetId, TalentNodeDef, MapEventKind, EventChoice, EventRules, QuestObjective, SideQuestDefinition, SideQuestKind, ShopItemId, MapEventDefinition, Profile } from '../core/world/types';
 import type { GearSpecial, HeroDefinition } from '../core/battle/types';
 import { setCounts, statLines } from '../core/world/equipment';
-import { BEAT_MAX, braceStrikePower, CHARGE_EXPOSED, PIERCE_BEHIND, PIN_PERCENT, SHOVE_LOCK, SPEARWALL_MAX, SPEARWALL_STEP, DEEP_BEAT_LOW, ROUND_PAIR_BONUS, HEX_MAX, hexTickPower, PET_SOURCE, petPlan, CHI_MAX, RELEASE_PER_CHI, releasePower, saintRatioOf, SHARE_COST, SHARE_COST_LIGHT, SHARE_COST_DEEP, CATALYST_PER_ROUND, CATALYST_SPLASH, HASTE_BATON, SLAM_GRUDGE, SLAM_GRUDGE_MAX, AEGIS_SHARD, ARCANE_MAX, DISPEL_PER_CHARGE, EIRA_STEADY_CUT, CIRCLE_HP_PERCENT, SOLO_NOTE, FINALE_PER_ROUND, NOTE_MAX_ROUNDS, CHALLENGE_GRUDGE_MAX, ROUSE_CUT, SANCTUARY_HEAL, BLADE_HITS, COAT_HITS, VENOM_MAX, VENOM_TICK, VENOM_ROUNDS, VENOM_BURST, DREAD_FINALE, FURY_EXPOSED, GUARD_STONE_HEAL, SOLO_TIMES, PARRY_REDUCTION, levelBarrier, rallyReductionOf, skillCooldown, skillLevel, ambushBonusOf, capAmount, corrodeBonusOf, finaleHealPower, guardReductionOf, hasCap, skillPower, songPower, talentRule, tauntReductionOf } from '../core/battle/engine';
+import { BEAT_MAX, braceStrikePower, CHARGE_EXPOSED, PIERCE_BEHIND, PIN_PERCENT, SHOVE_LOCK, SPEARWALL_MAX, SPEARWALL_STEP, DEEP_BEAT_LOW, ROUND_PAIR_BONUS, HEX_MAX, hexTickPower, PET_SOURCE, petPlan, CHI_MAX, RELEASE_PER_CHI, releasePower, saintRatioOf, vowThresholdOf, VOW_PERCENT, VOW_SHIELD, LAST_LIGHT_P4, SHARE_COST, SHARE_COST_LIGHT, SHARE_COST_DEEP, CATALYST_PER_ROUND, CATALYST_SPLASH, HASTE_BATON, SLAM_GRUDGE, SLAM_GRUDGE_MAX, AEGIS_SHARD, ARCANE_MAX, DISPEL_PER_CHARGE, EIRA_STEADY_CUT, CIRCLE_HP_PERCENT, SOLO_NOTE, FINALE_PER_ROUND, NOTE_MAX_ROUNDS, CHALLENGE_GRUDGE_MAX, ROUSE_CUT, SANCTUARY_HEAL, BLADE_HITS, COAT_HITS, VENOM_MAX, VENOM_TICK, VENOM_ROUNDS, VENOM_BURST, DREAD_FINALE, FURY_EXPOSED, GUARD_STONE_HEAL, SOLO_TIMES, PARRY_REDUCTION, levelBarrier, rallyReductionOf, skillCooldown, skillLevel, ambushBonusOf, capAmount, corrodeBonusOf, finaleHealPower, guardReductionOf, hasCap, skillPower, songPower, talentRule, tauntReductionOf } from '../core/battle/engine';
 import type { IconName } from './icons';
 export const thaiFont = '"Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif';
 export const heroText: Record<string, { name: string; role: string; help: string; icon: string }> = {
@@ -141,9 +141,9 @@ export function skillDescription(action: ActionId, heroId: string, data: Encount
     saintstrike: `กายภาพ ${skill.power} เป้าเดียว แล้วแบ่งเลือดให้เพื่อนจากดาเมจที่ศัตรูเสียจริง`,
     communion: `เลือกเพื่อน 1 คน: ตีกายภาพ ${skill.power} ใส่ศัตรูตัวแรกในแผนที่เล็งเพื่อนคนนั้น (ถ้าไม่มีหรือตีไม่ถึง ตีศัตรูตัวแรกที่ตีถึง) แปลงดาเมจที่ศัตรูเสียจริง ${saintRatioOf(data, heroId, action)}% เป็นเลือดให้เพื่อนที่เลือกเท่านั้น`,
     saintarc: `กายภาพ ${skill.power} ใส่ศัตรูแถวหน้า ถ้าหน้าว่างโดนหลังแทน รวมดาเมจจริงแล้วแปลง ${saintRatioOf(data, heroId, action)}% กระจายเท่ากันให้เพื่อนบาดเจ็บทุกคน`,
-    vowstrike: `กายภาพ ${skill.power} เป้าเดียว ถ้ามีเพื่อนเลือดต่ำกว่า ${hasCap(data, heroId, 'vowThreshold') ? capAmount(data, heroId, 'vowThreshold') : 40}% แปลงดาเมจเป็นเลือด 45% แทน ${saintRatioOf(data, heroId, action)}%`,
+    vowstrike: `กายภาพ ${skill.power} เป้าเดียว ถ้ามีเพื่อนเลือดต่ำกว่า ${vowThresholdOf(data, heroId)}% แปลงดาเมจ ${VOW_PERCENT}% ให้คนนั้น (แทน ${saintRatioOf(data, heroId, action)}%) ส่วนที่เกินหลอดเป็นโล่ ไม่เกิน ${VOW_SHIELD}% ของเลือดสูงสุดของเขา (ไม่ซ้อน)`,
     sharewound: `ไม่โจมตี เลือกเพื่อนบาดเจ็บ 1 คน: ผู้ใช้เสียเลือด ${hasCap(data, heroId, 'shareDeep') ? SHARE_COST_DEEP : hasCap(data, heroId, 'shareLight') ? SHARE_COST_LIGHT : SHARE_COST}% ของเลือดสูงสุดตัวเอง (อย่างน้อย 1) เพื่อนได้ ${hasCap(data, heroId, 'shareDeep') ? '2' : '1.5'} เท่าของที่เสีย ไม่เกินเลือดที่ขาด ใช้ได้แม้ตีศัตรูไม่ถึง ต้องเหลือเลือดมากกว่าที่จ่าย`,
-    lastlight: `กายภาพ ${skill.power} เป้าเดียว แบ่งเลือดให้เพื่อนที่บาดเจ็บ ไม่ชุบชีวิต`,
+    lastlight: `กายภาพ ${skill.power} เป้าเดียว แบ่งเลือดให้เพื่อนเลือดต่ำสุด แล้ว${hasCap(data, heroId, 'lastlightTwo') ? 'เพื่อน 2 คน' : 'เพื่อน'}ที่สัดส่วนเลือดต่ำสุดหลังตีได้แสงคุ้มจนถึงเทิร์นถัดไปของผู้ใช้: ครั้งแรกที่จะล้ม${hasCap(data, heroId, 'metta4') ? ` เหลือเลือด ${LAST_LIGHT_P4}% ของเลือดสูงสุด` : 'เหลือเลือด 1'} ไม่ชุบชีวิต`,
     cadence: `เลือกเพื่อนที่ยังยืนอยู่คนอื่น ให้โล่ ${skill.power} (ไม่ซ้อน ใช้ค่าที่มากกว่า) และสกิลที่คูลดาวน์เหลือมากสุดพร้อมเร็วขึ้น 1 รอบ (สกิลหนึ่งถูกเร่งได้ครั้งเดียวต่อการใช้ ต้องรออย่างน้อย 1 รอบเสมอ สกิลคูลดาวน์ 4 ขึ้นไปและชุบชีวิตเร่งได้ครั้งเดียวต่อศึก)`,
     duet: `ผูกเพื่อนที่ยังยืนอยู่คนอื่น 1 คน ถึงจบรอบถัดไป: ครั้งแรกที่เพื่อนใช้สกิล เซริสตามซ้ำ ${skill.power}% ของดาเมจที่เพื่อนทำ (ลงเป้าเดิม) และ ${skill.power}% ของเลือดและโล่ที่เพื่อนให้ (รักษาเพื่อนเลือดน้อยสุด) ไม่ลดคูลดาวน์`,
     rounddance: `เพื่อนที่ยังยืนอยู่ทุกคน ยกเว้นผู้ใช้ ได้โล่ ${skill.power} (ไม่ซ้อน) และผู้ใช้ได้จังหวะ 1 ต่อเพื่อนที่ร่วมวง (สูงสุด ${BEAT_MAX})`,
@@ -206,7 +206,7 @@ const capText: Record<TalentCap, { actions: readonly ActionId[]; help: (n: numbe
   saintFinish: { actions: ['saintstrike'], help: n => `หมัดที่ล้มศัตรูได้แปลงดาเมจเป็นเลือด ${n}%` },
   shareLight: { actions: ['sharewound'], help: () => `แบ่งบาดแผลเสียเลือด ${SHARE_COST_LIGHT}% แทน ${SHARE_COST}%` },
   shareDeep: { actions: ['sharewound'], help: () => `แบ่งบาดแผลให้ 2 เท่าแต่เสียเลือด ${SHARE_COST_DEEP}%` },
-  lastlightRatio: { actions: ['lastlight'], help: n => `แสงสุดท้ายแปลงดาเมจเป็นเลือด ${n}% แต่คูลดาวน์เพิ่ม 1 รอบ` },
+  lastlightTwo: { actions: ['lastlight'], help: () => 'แสงคุ้มให้เพื่อน 2 คนที่เลือดต่ำสุด แต่คูลดาวน์เพิ่ม 1 รอบ' },
   dancerCadenceQuick: { actions: ['cadence'], help: n => `คืนจังหวะพร้อมเร็วขึ้น ${n} รอบ` },
   dancerCadenceShort: { actions: ['cadence'], help: () => 'คืนจังหวะเลือกสกิลที่คูลดาวน์เหลือน้อยสุดที่ยังไม่พร้อม' },
   dancerRoundPair: { actions: ['rounddance'], help: () => `รำวงให้โล่เฉพาะเพื่อนสองคนที่เลือดน้อยสุด แต่หนาขึ้น +${ROUND_PAIR_BONUS}` },
@@ -218,7 +218,7 @@ const capText: Record<TalentCap, { actions: readonly ActionId[]; help: (n: numbe
   metta1: { actions: ['communion'], help: n => `แบ่งแรงใจแปลงเพิ่ม ${n} จุดเปอร์เซ็นต์` },
   metta2: { actions: ['saintstrike'], help: n => `หมัดเมตตาเพิ่ม ${n} เมื่อเพื่อนมีเลือดต่ำกว่าครึ่ง` },
   metta3: { actions: ['sharewound'], help: () => 'แบ่งบาดแผลเสียเลือดเท่าที่เพื่อนได้จริงเท่านั้น (ไม่เกินค่าเต็ม อย่างน้อย 1)' },
-  metta4: { actions: ['lastlight'], help: n => `แสงสุดท้ายแปลง ${n}% แต่พลังลดลง 4` },
+  metta4: { actions: ['lastlight'], help: () => `แสงคุ้มที่ช่วยไว้คืนเลือดถึง ${LAST_LIGHT_P4}% ของเลือดสูงสุด (แทน 1)` },
   thiran2: { actions: ['attack', 'saintstrike', 'vowstrike', 'lastlight'], help: () => 'แบ่งเลือดให้เพื่อนบาดเจ็บแนวหน้าก่อน' },
   thiran3: { actions: ['vowstrike'], help: n => `คำสัตย์เพิ่ม ${n} เมื่อแนวหน้าเจ็บสองคน` },
   thiran4: { actions: ['attack', 'saintstrike', 'vowstrike', 'lastlight'], help: () => 'แบ่งเลือดพื้นฐานให้สองคนแทนหนึ่ง ยอดรวมเดิม' },

@@ -54,7 +54,7 @@ export function skillCooldown(data: EncounterDefinition, heroId: string | undefi
   if (action === 'cadence') cooldown -= capAmount(data, heroId, 'dancerCadenceQuick');
   if (action === 'duet') cooldown -= capAmount(data, heroId, 'dancerDuetQuick');
   if (action === 'deepbeat' && hasCap(data, heroId, 'dancerDeep')) cooldown++;
-  if (action === 'lastlight' && hasCap(data, heroId, 'lastlightRatio')) cooldown++;
+  if (action === 'lastlight' && hasCap(data, heroId, 'lastlightTwo')) cooldown++;
   if (action === 'perfectfist' && hasCap(data, heroId, 'martialPerfectHeavy')) cooldown++;
   if (action === 'longthread') cooldown -= capAmount(data, heroId, 'wynne2');
   if (action === 'deflectfate') cooldown -= capAmount(data, heroId, 'seerDeflectQuick');
@@ -194,7 +194,7 @@ export function skillPower(data: EncounterDefinition, heroId: string, action: Ac
   if (PERCENT_SKILLS.includes(action)) return data.skills[action].power + (hero?.talents?.power?.[action] ?? 0) + levelPoints(data, heroId, action);
   const bonus = (usesMagicPower(action) ? hero?.skillBonus : hero?.damageBonus) ?? 0;
   const level = skillLevelKind(data, action) === 'power' ? skillLevelSteps(data, heroId, action).steps * data.rules.skillLevel.powerPercent : 0;
-  return Math.max(0, Math.round(data.skills[action].power * (100 + bonus + level) / 100) + (hero?.talents?.power?.[action] ?? 0) - (action === 'lastlight' && hasCap(data, heroId, 'metta4') ? 4 : 0));
+  return Math.max(0, Math.round(data.skills[action].power * (100 + bonus + level) / 100) + (hero?.talents?.power?.[action] ?? 0));
 }
 // Spear brace (save v50): the strike at once scales like the brace's own power (Attack bonus and skill level), without
 // the counter-only node.
@@ -326,11 +326,17 @@ export function shareWound(state: BattleState, data: EncounterDefinition, heroId
   const cost = hasCap(data, heroId, 'metta3') ? Math.max(1, Math.min(full, Math.ceil(gift / times))) : full;
   return { cost, gift };
 }
+// Vow strike (OD-66): with an ally under the threshold, 45% goes to them and what overflows becomes a barrier up to this
+// share of their max HP. Last light: Corin's p4 leaves the saved ally at this share of max HP.
+export const VOW_SHIELD = 20, VOW_PERCENT = 45, LAST_LIGHT_P4 = 15;
+export const vowThresholdOf = (data: EncounterDefinition, heroId: string): number => capAmount(data, heroId, 'vowThreshold') || 40;
+// A last light lapses when its saint acts again (cleared then) or once the round after its cast has passed.
+export function lastLightOf(state: BattleState, h: HeroState): HeroState['lastlight'] {
+  return h.lastlight && h.lastlight.round + 1 >= state.round ? h.lastlight : undefined;
+}
 // Explicit spell overrides do not gain the base-only conversion cap a second time.
 export function saintRatioOf(data: EncounterDefinition, heroId: string, action: ActionId = 'attack'): number {
   if (action === 'communion') return 50 + capAmount(data, heroId, 'communionRatio') + capAmount(data, heroId, 'metta1');
-  if (action === 'lastlight' && hasCap(data, heroId, 'metta4')) return capAmount(data, heroId, 'metta4');
-  if (action === 'lastlight' && hasCap(data, heroId, 'lastlightRatio')) return capAmount(data, heroId, 'lastlightRatio');
   return 30 + capAmount(data, heroId, 'saintRatio');
 }
 // ---- P03 Martial (docs/design/ROSTER_30_TH.md §3, draft numbers) ----
@@ -951,9 +957,14 @@ function hit(state: BattleState, data: EncounterDefinition, enemy: EnemyState, i
   // A crystal aegis shard (save v55) strikes back at the foe whose hit breaks the barrier.
   const shard = absorbed && !recipient.barrier ? recipient.shard : undefined; if (!recipient.barrier) delete recipient.shard;
   let amount = Math.min(recipient.hp, incoming - absorbed);
+  let light: string | undefined;
   if (amount && amount >= recipient.hp) {
-    const sanctum = recipient.sanctum;
-    if (sanctum) {
+    const sanctum = recipient.sanctum; const ward = lastLightOf(state, recipient);
+    if (ward) {
+      // A saint's last light is spent first (it is short); a sanctuary stays for later.
+      amount = recipient.hp - 1; light = ward.heroId; delete recipient.lastlight;
+      events.push({ type: 'stand', sourceId: ward.heroId, targetId: recipient.id, text: 'Last light keeps the ally standing.' });
+    } else if (sanctum) {
       amount = recipient.hp - 1; saved = sanctum.heroId; delete recipient.sanctum; events.push({ type: 'sanctuary', sourceId: sanctum.heroId, targetId: recipient.id, text: 'Sanctuary keeps the ally standing.' });
     } else if (protector && !state.standUsed && hasPassive(data, protector, 'stand') && living(state, protector)) {
       amount = recipient.hp - 1; state.standUsed = true; events.push({ type: 'stand', sourceId: protector, targetId: recipient.id, text: 'The knight’s stand keeps the ally at 1 HP.' });
@@ -971,6 +982,11 @@ function hit(state: BattleState, data: EncounterDefinition, enemy: EnemyState, i
   // A knight's challenge (save v53) remembers what its foe dealt him.
   if (recipient.grudge?.enemyId === actorId) recipient.grudge.amount += amount + absorbed;
   events.push({ type: 'damage', sourceId: actorId, targetId: recipient.id, amount, absorbed, text: 'Enemy attacks on its own turn.' });
+  // Corin's p4: a spent last light lifts the ally to a share of max HP.
+  if (light && hasCap(data, light, 'metta4')) {
+    const max = data.heroes.find(h => h.id === recipient.id)!.maxHp; const lift = Math.max(0, Math.floor(max * LAST_LIGHT_P4 / 100) - recipient.hp);
+    if (lift) { recipient.hp += lift; events.push({ type: 'heal', sourceId: light, targetId: recipient.id, amount: lift, text: 'Last light.' }); }
+  }
   // A spent sanctuary heals at once (save v53).
   if (saved) { const mend = Math.min(SANCTUARY_HEAL, data.heroes.find(h => h.id === recipient.id)!.maxHp - recipient.hp); recipient.hp += mend; events.push({ type: 'heal', sourceId: saved, targetId: recipient.id, amount: mend, text: 'Sanctuary.' }); }
   if (!recipient.hp) {
@@ -1401,6 +1417,7 @@ export function resolveCommand(initial: BattleState, data: EncounterDefinition, 
   const invalid = validateCommand(initial, data, command); if (invalid) throw new Error(invalid);
   const state = structuredClone(initial); const events: BattleEvent[] = []; const turns: TurnStage[] = [];
   const hero = data.heroes.find(h => h.id === command.heroId)!; const actor = state.heroes.find(h => h.id === hero.id)!;
+  for (const h of state.heroes) if (h.lastlight && (h.lastlight.heroId === hero.id || !lastLightOf(state, h))) delete h.lastlight;
   const base = data.skills[command.action];
   const enemy = state.enemies.find(e => e.id === (command.action === 'communion' ? communionFoe(state, data, command.heroId, command.targetId) : command.targetId));
   const skill = { ...base, power: skillPower(data, hero.id, command.action), cooldown: skillCooldown(data, hero.id, command.action) };
@@ -2147,7 +2164,8 @@ export function resolveCommand(initial: BattleState, data: EncounterDefinition, 
     let injured = state.heroes.filter(h => h.id !== hero.id && h.hp > 0 && ratio(h) < 1).sort((a, b) => ratio(a) - ratio(b));
     if (hasCap(data, hero.id, 'thiran2')) injured = [...injured.filter(h => data.heroes.find(d => d.id === h.id)!.lane === 'front'), ...injured.filter(h => data.heroes.find(d => d.id === h.id)!.lane !== 'front')];
     let percent = saintRatioOf(data, hero.id, command.action);
-    if (command.action === 'vowstrike' && injured.some(h => ratio(h) * 100 < (capAmount(data, hero.id, 'vowThreshold') || 40))) percent = 45;
+    const vowing = command.action === 'vowstrike' ? injured.find(h => ratio(h) * 100 < vowThresholdOf(data, hero.id)) : undefined;
+    if (vowing) { percent = VOW_PERCENT; injured = [vowing, ...injured.filter(h => h !== vowing)]; }
     if (command.action === 'saintstrike' && livingBefore.some(id => state.enemies.find(e => e.id === id)!.hp <= 0) && hasCap(data, hero.id, 'saintFinish')) percent = capAmount(data, hero.id, 'saintFinish');
     const total = Math.floor(directDamage * percent / 100);
     // Communion gives only to the chosen ally; Saint Arc spreads evenly over every injured ally (the odd points go to the
@@ -2157,9 +2175,19 @@ export function resolveCommand(initial: BattleState, data: EncounterDefinition, 
     given.forEach((h, i) => {
       const part = Math.floor(total / given.length) + (i < total % given.length ? 1 : 0);
       // Conversion cannot become an overflow shield; only actual missing HP is restored.
-      const amount = Math.min(part, data.heroes.find(d => d.id === h.id)!.maxHp - h.hp);
+      const max = data.heroes.find(d => d.id === h.id)!.maxHp; const amount = Math.min(part, max - h.hp);
       if (amount > 0) { h.hp += amount; events.push({ type: 'heal', sourceId: hero.id, targetId: h.id, amount, text: 'Damage becomes an ally’s life.' }); }
+      // The one exception (OD-66): a vow strike's overflow on the ally under the threshold becomes a barrier (no stacking).
+      const shield = h === vowing ? Math.min(part - amount, Math.floor(max * VOW_SHIELD / 100)) - h.barrier : 0;
+      if (shield > 0) { h.barrier += shield; events.push({ type: 'barrier', sourceId: hero.id, targetId: h.id, amount: shield, text: 'The vow becomes a shield.' }); }
     });
+  }
+  // Last light (OD-66): after the strike and its healing, the lowest-ratio other ally (two with c4) is kept from falling
+  // once until the saint's next turn.
+  if (command.action === 'lastlight' && actor.hp > 0) {
+    const ratio = (h: HeroState) => h.hp / data.heroes.find(d => d.id === h.id)!.maxHp;
+    const lowest = state.heroes.filter(h => h.id !== hero.id && h.hp > 0).sort((a, b) => ratio(a) - ratio(b)).slice(0, hasCap(data, hero.id, 'lastlightTwo') ? 2 : 1);
+    for (const h of lowest) { h.lastlight = { heroId: hero.id, round: state.round }; events.push({ type: 'buff', sourceId: hero.id, targetId: h.id, text: 'Last light.' }); }
   }
   // Martial chi: spenders pay first, then a command that removed HP builds chi (never a spender; a stored fist only with
   // its build node). Kael's perfect fist locks his next command's gain.

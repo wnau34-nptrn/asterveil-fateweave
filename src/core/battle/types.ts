@@ -36,7 +36,7 @@ export type TalentCap = 'retribution' | 'guardcounter' | 'deepmark' | 'relentles
   | 'twinknives' | 'quickknives' | 'silentend' | 'opportunist'
   | 'runequake' | 'twinstone' | 'thickstone' | 'skyhammer'
   | 'songnote' | 'twinnote' | 'encore' | 'liferhythm'
-  | 'communionRatio' | 'saintRatio' | 'vowThreshold' | 'saintFinish' | 'shareLight' | 'shareDeep' | 'lastlightRatio'
+  | 'communionRatio' | 'saintRatio' | 'vowThreshold' | 'saintFinish' | 'shareLight' | 'shareDeep' | 'lastlightTwo'
   | 'dancerCadenceQuick' | 'dancerCadenceShort' | 'dancerRoundPair' | 'dancerDuetFocus' | 'dancerDuetQuick' | 'dancerDeep' | 'dancerEchoChoose' | 'dancerClosingQuick'
   | 'metta1' | 'metta2' | 'metta3' | 'metta4' | 'thiran2' | 'thiran3' | 'thiran4'
   | 'lalin1' | 'lalin2' | 'lalin3' | 'lalin4' | 'wila1' | 'wila3' | 'wila4'
@@ -181,6 +181,9 @@ export interface HeroState { id: string; hp: number; barrier: number; cooldowns:
   grudge?: { enemyId: string; amount: number };
   // Priest sanctuary (save v53): lasting for the battle; the first downing hit leaves 1 HP and heals, then it is spent.
   sanctum?: { heroId: string };
+  // Saint last light (OD-66, save v79): the first downing hit before the saint's next turn leaves this ally at 1 HP (Corin's
+  // p4: at 15% of max HP). `round`: the round it was cast; it lapses when the saint acts again or after the next round.
+  lastlight?: { heroId: string; round: number };
   // Mage (save v55): `shard` = a crystal aegis barrier that strikes back `amount` at the foe that breaks it; `arcane` =
   // Eira's arcane charges (0–ARCANE_MAX) from bolts that landed, spent by the arcane release.
   shard?: { heroId: string; amount: number }; arcane?: number;

@@ -5,7 +5,7 @@ import { rosterBatch1 } from '../src/content/heroes/roster-batch1';
 import { chapterOne as map } from '../src/content/world/chapter1';
 import { MAPS } from '../src/content/world/maps';
 import { autoCommand, autoScore } from '../src/core/battle/auto';
-import { beginBattle, communionFoe, previewCommand, replay, resolveCommand, shareWound, targetOptions, validateCommand } from '../src/core/battle/engine';
+import { beginBattle, currentHeroId, lastLightOf, communionFoe, previewCommand, replay, resolveCommand, shareWound, targetOptions, validateCommand } from '../src/core/battle/engine';
 import type { ActionId, BattleState, Command, EncounterDefinition, TalentCap, TurnStage } from '../src/core/battle/types';
 import { parseGame, upgradeStoredGame } from '../src/core/save/expedition-save';
 import { newProfile } from '../src/core/world/profile';
@@ -16,7 +16,7 @@ import { capXp } from '../src/core/world/world';
 // Corin's own HP. Spec: docs/design/SAINT_REWORK_TH.md.
 type Caps = Partial<Record<TalentCap, number>>;
 // Corin first (slot 0), then guardian/tracer/weaver (slots 1–3) at 100 max HP. `aims`: the hero slot each foe's move names.
-function fixture(actions: ActionId[], caps: Caps = {}, aims: Record<string, number> = { f1: 3, f2: 1 }, back = false): EncounterDefinition {
+function fixture(actions: ActionId[], caps: Caps = {}, aims: Record<string, number> = { f1: 3, f2: 1 }, back = false, damage = 5): EncounterDefinition {
   const corin = rosterBatch1.find(h => h.id === 'metta')!;
   const ids = Object.keys(aims).map((id, i) => back && i === 1 ? 'b1' : id) as ('f1' | 'f2' | 'b1')[];
   return {
@@ -24,7 +24,7 @@ function fixture(actions: ActionId[], caps: Caps = {}, aims: Record<string, numb
     heroes: [{ ...corin, speed: 1000, actions: ['attack', ...actions], talents: { caps } },
       ...veilSiege.heroes.filter(h => h.id !== 'healer').map((h, i) => ({ ...h, speed: 500 - i, maxHp: 100, actions: ['attack'] as ActionId[] }))],
     enemies: ids.map(id => ({ id, row: id.startsWith('f') ? 'front' as const : 'back' as const, name: id, maxHp: 1000, speed: 1, color: 0 })),
-    intents: ids.map((id, i) => ({ sourceId: id, targetSlot: Object.values(aims)[i]!, name: 'Hit', damage: 5, kind: 'physical' as const })),
+    intents: ids.map((id, i) => ({ sourceId: id, targetSlot: Object.values(aims)[i]!, name: 'Hit', damage, kind: 'physical' as const })),
   };
 }
 const entry = (d: EncounterDefinition, hp: Record<string, number> = {}) => ({ hp: Object.fromEntries(d.heroes.map(h => [h.id, hp[h.id] ?? (h.id === 'metta' ? h.maxHp : 40)])) });
@@ -130,8 +130,74 @@ describe('OD-66 auto battle and old saves', () => {
     expect(loaded.members.metta!.talents).toBeUndefined(); expect(loaded.members.metta!.loadout).toBeUndefined();
     expect(loaded.treeReset).toEqual(['metta']);
     expect(parseGame(JSON.stringify({ version: 78, profile: p, run: null }), map, lookup, MAPS).profile.members.metta!.talents).toEqual({ c1: 1, c1s: 1 });
+    // v78 → v79 (step 2): only a tree holding c4 or p4 is reset again.
+    const capstone = structuredClone(p); capstone.members.metta!.talents = { c1: 1, c1s: 1, c3: 1, c4: 1 }; delete capstone.members.metta!.loadout;
+    const v79 = parseGame(JSON.stringify({ version: 78, profile: capstone, run: null }), map, lookup, MAPS).profile;
+    expect(v79.members.metta!.talents).toBeUndefined(); expect(v79.treeReset).toEqual(['metta']);
     const stored = (targetId: string) => ({ profile: {}, run: { battle: { commands: [{ heroId: 'metta', action: 'communion', targetId, beat: 1 }] } } });
     expect(upgradeStoredGame(stored('f1'), MAPS).run.battle.commands).toEqual([]);
     const fresh = stored('guardian'); expect(upgradeStoredGame(fresh, MAPS)).toBe(fresh);
+  });
+});
+
+const after = (d: EncounterDefinition, s: BattleState, action: ActionId, targetId: string) => { cast(d, s, action, targetId); return resolveCommand(s, d, { heroId: 'metta', action, targetId, beat: s.beat }).state; };
+// Plays basic attacks for the other heroes until Corin's turn comes again (or the battle ends).
+function untilCorin(d: EncounterDefinition, s: BattleState): BattleState {
+  while (s.outcome === 'active' && currentHeroId(s, d) !== 'metta') {
+    const id = currentHeroId(s, d)!; s = resolveCommand(s, d, { heroId: id, action: 'attack', targetId: s.enemies.find(e => e.hp > 0)!.id, beat: s.beat }).state;
+  }
+  return s;
+}
+
+describe('OD-66 step 2: Vow Strike turns overflow into a shield', () => {
+  it('gives 45% to the ally under 40% and caps the overflow barrier at 20% of their max HP', () => {
+    const d = fixture(['vowstrike']); d.skills = { ...d.skills, vowstrike: { ...d.skills.vowstrike, power: 100 } };
+    const s = beginBattle(d, entry(d, { guardian: 30, tracer: 100, weaver: 100 })).state;
+    const t = cast(d, s, 'vowstrike', 'f1');
+    // 100 × 45% = 45 fills 30 → 75; nothing overflows.
+    expect(heals(t)).toEqual([['guardian', 45]]); expect(t.events.filter(e => e.type === 'barrier')).toEqual([]);
+    const big = fixture(['vowstrike'], { vowThreshold: 50 }); big.skills = { ...big.skills, vowstrike: { ...big.skills.vowstrike, power: 200 } };
+    const bs = beginBattle(big, entry(big, { guardian: 45, tracer: 100, weaver: 100 })).state;
+    const b = cast(big, bs, 'vowstrike', 'f1');
+    // 200 × 45% = 90: 55 heals, 35 overflows → capped at 20.
+    expect(heals(b)).toEqual([['guardian', 55]]);
+    expect(b.events.filter(e => e.type === 'barrier').map(e => [e.targetId, e.amount])).toEqual([['guardian', 20]]);
+  });
+  it('without an ally under the threshold converts 30% and never shields', () => {
+    const d = fixture(['vowstrike']); d.skills = { ...d.skills, vowstrike: { ...d.skills.vowstrike, power: 100 } };
+    const t = cast(d, beginBattle(d, entry(d, { guardian: 95, tracer: 100, weaver: 100 })).state, 'vowstrike', 'f1');
+    expect(heals(t)).toEqual([['guardian', 5]]); expect(t.events.some(e => e.type === 'barrier')).toBe(false);
+  });
+});
+
+describe('OD-66 step 2: Last Light keeps the lowest ally up until Corin acts again', () => {
+  it('leaves the warded ally at 1 HP from a lethal hit, without healing, and replays the same', () => {
+    const d = fixture(['lastlight'], {}, { f1: 1, f2: 2 }, false, 80);
+    let s = beginBattle(d, entry(d, { guardian: 10, tracer: 100, weaver: 100 })).state;
+    const t = cast(d, s, 'lastlight', 'f1');
+    expect(t.events.filter(e => e.type === 'buff').map(e => e.targetId)).toEqual(['guardian']);
+    s = untilCorin(d, after(d, s, 'lastlight', 'f1'));
+    const g = s.heroes.find(h => h.id === 'guardian')!;
+    expect(g.hp).toBe(1); expect(g.lastlight).toBeUndefined();
+    expect(replay(d, s.commands, entry(d, { guardian: 10, tracer: 100, weaver: 100 }))).toEqual(s);
+  });
+  it('lapses at Corin\'s next turn; c4 wards the two lowest; p4 lifts to 15%; it is spent before a sanctuary', () => {
+    const quiet = fixture(['lastlight'], {}, { f1: 1, f2: 1 }, false, 0);
+    const s = untilCorin(quiet, after(quiet, beginBattle(quiet, entry(quiet, { guardian: 10 })).state, 'lastlight', 'f1'));
+    const g = s.heroes.find(h => h.id === 'guardian')!; expect(lastLightOf(s, g)).toBeDefined();
+    const next = resolveCommand(s, quiet, { heroId: 'metta', action: 'attack', targetId: 'f1', beat: s.beat }).state;
+    expect(next.heroes.find(h => h.id === 'guardian')!.lastlight).toBeUndefined();
+    const two = fixture(['lastlight'], { lastlightTwo: 0 });
+    const tt = cast(two, beginBattle(two, entry(two, { guardian: 10, tracer: 20, weaver: 90 })).state, 'lastlight', 'f1');
+    expect(tt.events.filter(e => e.type === 'buff').map(e => e.targetId)).toEqual(['guardian', 'tracer']);
+    const lift = fixture(['lastlight'], { metta4: 0 }, { f1: 1, f2: 2 }, false, 80);
+    const ls = untilCorin(lift, after(lift, beginBattle(lift, entry(lift, { guardian: 10, tracer: 100, weaver: 100 })).state, 'lastlight', 'f1'));
+    expect(ls.heroes.find(h => h.id === 'guardian')!.hp).toBe(15);
+    const both = fixture(['lastlight'], {}, { f1: 1, f2: 1 }, false, 80);
+    const bs = beginBattle(both, entry(both, { guardian: 10, tracer: 100, weaver: 100 })).state;
+    bs.heroes.find(h => h.id === 'guardian')!.sanctum = { heroId: 'healer' };
+    const kept = untilCorin(both, resolveCommand(bs, both, { heroId: 'metta', action: 'lastlight', targetId: 'f1', beat: bs.beat }).state).heroes.find(h => h.id === 'guardian')!;
+    // f1 is spent on the last light; f2's hit then uses the sanctuary.
+    expect(kept.hp).toBeGreaterThan(0); expect(kept.lastlight).toBeUndefined(); expect(kept.sanctum).toBeUndefined();
   });
 });

@@ -198,7 +198,10 @@ const REWORKED_V55: readonly ActionId[] = ['disengage', 'track', 'aegis', 'dispe
 // v78 (Saint rework step 1, OD-66): communion and shared wound name an ally, saint arc spreads its healing and the c2x,
 // c2y and p3 nodes changed meaning. Every saint's tree (camp and run) is reset free once (`treeReset`), and a run battle
 // in progress with a saint command restarts from its entry HP. Tower battles restart through the encounter versions.
-export const SAVE_VERSION = 78;
+// v79 (Saint rework step 2, OD-66): vow strike shields from its overflow and last light keeps the lowest ally up until the
+// saint's next turn; c4 and p4 changed meaning. A saint holding c4 or p4 gets the tree back free once, and a run battle in
+// progress with a saint's vow strike or last light restarts from its entry HP.
+export const SAVE_VERSION = 79;
 // Trees refunded by older migrations were legal under star points (at most ★5 = 4 extra).
 const LEGACY_STAR_POINTS = 4;
 const REWORKED_V58: readonly ActionId[] = ['evade'];
@@ -586,7 +589,8 @@ function bossShardsOf(v: unknown, map: MapDefinition): Partial<Record<WbBossId, 
   return Object.fromEntries(WB_BOSSES.filter(k => b[k] !== undefined).map(k => [k, b[k] as number]));
 }
 // v77 → v78 (OD-66): saints' trees reset free once; their run battle in progress restarts from entry.
-function migrateSaintRework(envelope: Record<string, unknown>): void {
+// `nodes`: only a tree holding one of them is reset; `actions`: only battles with them restart (step 2, v79).
+function migrateSaintRework(envelope: Record<string, unknown>, nodes?: readonly string[], actions?: readonly string[]): void {
   const p = envelope.profile && typeof envelope.profile === 'object' ? obj(envelope.profile) : undefined;
   const reset = (members: unknown): string[] => {
     if (!members || typeof members !== 'object') return [];
@@ -594,6 +598,7 @@ function migrateSaintRework(envelope: Record<string, unknown>): void {
     for (const [id, m] of Object.entries(members as Record<string, unknown>)) {
       if (!SAINT_TREES.includes(id) || !m || typeof m !== 'object') continue;
       const mm = obj(m); if (mm.talents === undefined && mm.loadout === undefined) continue;
+      if (nodes && !(mm.talents && typeof mm.talents === 'object' && nodes.some(n => n in (mm.talents as object)))) continue;
       if (mm.talents !== undefined) done.push(id);
       delete mm.talents; delete mm.loadout;
     }
@@ -603,16 +608,16 @@ function migrateSaintRework(envelope: Record<string, unknown>): void {
   if (p && camp.length) p.treeReset = [...new Set([...(Array.isArray(p.treeReset) ? p.treeReset as string[] : []), ...camp])];
   const run = envelope.run && typeof envelope.run === 'object' ? obj(envelope.run) : undefined;
   if (run) reset(run.members);
-  restartSaintBattles(envelope, true);
+  restartSaintBattles(envelope, true, actions);
 }
 // A run battle whose saint commands predate the rework restarts from its entry HP. `all`: any saint command (the
 // version step); otherwise only commands in the old shape (communion or shared wound aimed at a foe), which a game stored
 // on the server (no version) may still hold.
-function restartSaintBattles(envelope: Record<string, unknown>, all = false): void {
+function restartSaintBattles(envelope: Record<string, unknown>, all = false, actions?: readonly string[]): void {
   const run = envelope.run && typeof envelope.run === 'object' ? obj(envelope.run) : undefined;
   const b = run?.battle && typeof run.battle === 'object' ? obj(run.battle) : undefined;
   if (!b || !Array.isArray(b.commands)) return;
-  const old = (c: unknown) => { if (!c || typeof c !== 'object') return false; const cmd = c as Record<string, unknown>; return SAINT_TREES.includes(cmd.heroId as string) && (all || (['communion', 'sharewound'].includes(cmd.action as string) && /^[fb][1-3]$/.test(cmd.targetId as string))); };
+  const old = (c: unknown) => { if (!c || typeof c !== 'object') return false; const cmd = c as Record<string, unknown>; return SAINT_TREES.includes(cmd.heroId as string) && (all && (!actions || actions.includes(cmd.action as string)) || (['communion', 'sharewound'].includes(cmd.action as string) && /^[fb][1-3]$/.test(cmd.targetId as string))); };
   if (b.commands.some(old)) b.commands = [];
 }
 // v64 → v65 (P11-05): each week's warden damage moves to `legacy` with the week's attempts; no trio tallies yet. The
@@ -1239,9 +1244,10 @@ export function parseGame(raw: string, map: MapDefinition, lookup: EncounterLook
   if (version < 42) refundAuditTrees(envelope, maps.length ? maps : [map]);
   const legacy = version < 44 ? migrateCampLevels(envelope, map) : undefined;
   if (version < 78) migrateSaintRework(envelope);
+  else if (version < 79) migrateSaintRework(envelope, ['c4', 'p4'], ['vowstrike', 'lastlight']);
   else restartSaintBattles(envelope);
   if (version < 60 && version >= 5) { const p = obj(envelope.profile ?? {}); migrateTreePoints(envelope, map, maps.length ? maps : [map], version < 28 ? legacyCleared(p.tutorialDone === true, (p.completes as number) > 0, map, maps).length : undefined); }
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, SAVE_VERSION].includes(version)) throw new Error('Unsupported save version');
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, SAVE_VERSION].includes(version)) throw new Error('Unsupported save version');
   const summary = (game: Game): Game => legacy ? { ...game, migrated: { from: version, level: campLevel(map, game.profile.campXp), campXp: game.profile.campXp, ...(legacy.best ? { best: legacy.best } : {}), ...(legacy.battle ? { battle: true } : {}) } } : game;
   const runMap = (v: unknown): MapDefinition => maps.find(m => m.id === obj(v).mapId) ?? map;
   if (version < 5) {
