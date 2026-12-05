@@ -88,7 +88,7 @@ describe('map 5: save v70', () => {
     let s: ExpeditionState = { ...start.run, position: at('ore-merchant'), resources: { ...start.run.resources, ore: 99 } };
     s = choose(s, 'sell-ore').state; s = choose({ ...s, position: at('cart') }, 'rummage').state; s = choose({ ...s, position: at('trapped') }, 'free').state;
     const game = { profile: start.profile, run: s };
-    expect(SAVE_VERSION).toBe(77);
+    expect(SAVE_VERSION).toBe(78);
     expect(parseGame(currentSave(game), home, lookup, MAPS)).toEqual(game);
     // A stale or forged counter is refused (the run is settled home safely rather than loaded).
     expect(() => parseGame(currentSave({ ...game, run: { ...s, sold: r.oreTrade.limit + 1 } }), home, lookup, MAPS)).toThrow();

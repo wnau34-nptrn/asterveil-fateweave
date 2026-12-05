@@ -189,7 +189,7 @@ describe('TOWER-1 rules', () => {
 describe('TOWER-1 save v77', () => {
   const ctxMaps = maps; const save = (g: Game, version = SAVE_VERSION) => JSON.stringify({ version, profile: g.profile, run: g.run });
   it('round-trips the book and a battle in progress (replayed); refuses forged turns and a run beside a battle', () => {
-    expect(SAVE_VERSION).toBe(77);
+    expect(SAVE_VERSION).toBe(78);
     const started = ok(towerStart(climb(camp()).profile, maps, lookup, 2)); const list = play(started);
     const mid = towerBattle(started, maps, lookup, list.slice(0, 2)).profile;
     const g: Game = { profile: mid, run: null };
