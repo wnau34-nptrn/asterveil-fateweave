@@ -20,6 +20,7 @@ import { boltCast, boltImpact, type FxContext } from '../visuals/bolt-fx';
 import { PET_FX_ATLAS, petAssistPlay, petCues, petFxAtlasUrls } from '../visuals/pet-assist-fx';
 import { executeCast, executeImpact, wardCast, wardSettle } from '../visuals/exec-ward-fx';
 import { bladeCast, bladeImpact, bladeStance, bladeCues, bladePalettes, isBladeSkill } from '../visuals/blade-fx';
+import { saintBeamContact, saintBeamCues } from '../visuals/saint-heal-beam';
 import { DEFENSE_ATLAS, defenseCast, defenseContact, defenseCues, isDefenseSkill } from '../visuals/defense-fx';
 import { HEALING_ATLAS, healingPrepare, healingContact, healingCues, isHealingSkill, type HealingContext } from '../visuals/healing-fx';
 import { PROJECTILE_ATLAS, projectileCues, projectilePrepare, projectileContact, isProjectileSkill } from '../visuals/projectile-fx';
@@ -260,6 +261,8 @@ export class BattleScene extends Phaser.Scene {
   }
   // The actor whose shown stage has passed contact (its `after` state is on screen).
   private resolvedActor: string | undefined;
+  /** QA: Saint heal lights drawn, `from>to` in order. */
+  readonly saintBeams: string[] = [];
   // AV07: persistent charge telegraphs, one per boss holding a charged release. Derived from the state shown, so a
   // repaint, reload or resize restores it; release, interruption, down, phase replacement or leaving the field clear it.
   private holds = new Map<string, Phaser.GameObjects.GameObject>();
@@ -1150,6 +1153,8 @@ export class BattleScene extends Phaser.Scene {
       }
     }
     for (const cue of paintedHealing) healingContact(this.healingFx(cue.targetId), cue, id => this.healingAnchor(id), life);
+    // Saint heal light (owner 2026-12-05 battle art direction): from the foe the Saint struck to each ally it really healed.
+    for (const cue of saintBeamCues(turn, this.encounter)) { this.saintBeams.push(`${cue.fromId}>${cue.targetId}`); saintBeamContact(this.fx(cue.targetId), this.anchor(cue.fromId), this.anchor(cue.targetId), life); }
     for (const cue of paintedDefense) defenseContact(this.fx(cue.targetId),cue,this.defensePoint,life);
     for (const event of events) {
       // A charge names a nominal hero but happens on the boss: caption and cue stay on the gathering foe.
