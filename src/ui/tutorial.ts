@@ -175,14 +175,16 @@ export function battleLesson(state:BattleState,data:EncounterDefinition):Lesson|
     // this round; a duet is worth its share of the bound ally's strongest ready skill, a deep beat its cut of the hits
     // announced at the ally, and each beat gained a little of the closing step it feeds.
     const incoming=(id:string)=>plannedIntents(state,data,state.order.length).filter(i=>i.round===state.round&&(i.all||i.targetId===id)).reduce((n,i)=>n+i.damage,0);
-    const saved=turn.events.filter(e=>e.type==='barrier'&&e.sourceId===heroId).filter(e=>{const a=state.heroes.find(h=>h.id===e.targetId)!,hit=incoming(a.id);return a.hp+a.barrier<=hit&&a.hp+a.barrier+(e.amount??0)>hit;}).length;
+    // Saint rework (OD-66): a saint's heal that keeps an ally standing counts the same way; her own HP paid counts against.
+    const saved=turn.events.filter(e=>(e.type==='barrier'||(role==='Saint'&&e.type==='heal'))&&e.sourceId===heroId).filter(e=>{const a=state.heroes.find(h=>h.id===e.targetId)!,hit=incoming(a.id);return a.hp+a.barrier<=hit&&a.hp+a.barrier+(e.amount??0)>hit;}).length;
     const ready=(id:string)=>Math.max(0,...data.heroes.find(h=>h.id===id)!.actions.filter(a=>a!=='attack'&&!actionReason(state,data,id,a).startsWith('Cooldown')).map(a=>skillPower(data,id,a)));
     const echo=action==='duet'?ready(target.id)*skillPower(data,heroId,'duet')/100:0;
     const cover=action==='rounddance'?turn.events.filter(e=>e.type==='barrier'&&e.sourceId===heroId).reduce((n,e)=>n+Math.min(e.amount??0,incoming(e.targetId!)),0)*.6:0;
     // Deep beat covers every hit on the party this round: worth its cut of the damage announced this round, plus the counter step.
     const steady=action==='deepbeat'?plannedIntents(state,data,state.order.length).filter(i=>i.round===state.round).reduce((n,i)=>n+i.damage*(i.all?2:1),0)*skillPower(data,heroId,'deepbeat')/100*.8:0;
     const beats=turn.events.filter(e=>e.type==='beat'&&e.sourceId===heroId&&(e.amount??0)>0).reduce((n,e)=>n+(e.amount??0),0);
-    candidates.push({command,score:damage+healed*1.5+saved*12+echo+steady+cover+beats*3+recovered*5+readied*6+kills*8,damage,healed,recovered});
+    const paid=turn.events.filter(e=>e.type==='damage'&&e.sourceId===heroId&&e.targetId===heroId).reduce((n,e)=>n+(e.amount??0),0);
+    candidates.push({command,score:damage+healed*1.5-paid+saved*12+echo+steady+cover+beats*3+recovered*5+readied*6+kills*8,damage,healed,recovered});
    }
   }
   const best=candidates.sort((a,b)=>b.score-a.score)[0];

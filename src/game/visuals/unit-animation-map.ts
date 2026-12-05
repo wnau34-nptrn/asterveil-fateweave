@@ -57,6 +57,8 @@ export function unitReactions(turn: TurnStage, data?: EncounterDefinition): Map<
     if (id && (!result.has(id) || rank[pose] > rank[result.get(id)!.pose])) result.set(id, { pose, sourceId });
   };
   for (const e of turn.events) {
+    // A cost the acting hero pays from her own HP (OD-66 shared wound, Kael's blood circle) is not a hit: her cast plays.
+    if (e.type === 'damage' && e.sourceId === turn.actorId && e.targetId === turn.actorId && (e.amount ?? 0) > 0 && turn.after?.heroes?.find(h => h.id === e.targetId)?.hp !== 0) continue;
     if (e.type === 'damage' || e.type === 'counter') {
       add(e.targetId, (e.amount ?? 0) > 0 ? 'hit' : 'block', e.sourceId);
       if (e.type === 'counter' && e.sourceId !== turn.actorId && e.sourceId !== PET_SOURCE) add(e.sourceId, 'counter', e.targetId);

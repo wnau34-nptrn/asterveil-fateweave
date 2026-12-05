@@ -83,24 +83,11 @@ describe('C12 Saint: actual damage becomes allied healing', () => {
     expect(heals(frame).reduce((n, e) => n + e.amount!, 0)).toBe(3);
   });
 
-  it('keeps the fixed healing budget when split in two or three, and gives a lone recipient the entire budget', () => {
-    for (const [caps, count] of [[{}, 2], [{ shareThree: 0 }, 3]] as [Caps, number][]) {
-      const d = fixture('metta', 'sharewound', caps);
-      d.skills = { ...d.skills, sharewound: { ...d.skills.sharewound, power: 17 } };
-      const s = beginBattle(d, entry(d)).state;
-      const frame = cast(d, s, 'metta', 'sharewound');
-      expect(heals(frame)).toHaveLength(count);
-      expect(heals(frame).reduce((n, e) => n + e.amount!, 0)).toBe(5);
-      const one = beginBattle(d, entry(d, { guardian: 10, tracer: 100, weaver: 100 })).state;
-      expect(heals(cast(d, one, 'metta', 'sharewound'))).toMatchObject([{ targetId: 'guardian', amount: 5 }]);
-    }
-  });
-
   it('applies class ratios, threshold choice, finishing condition and long-cooldown tradeoff', () => {
     const d = fixture('metta', 'communion', { communionRatio: 10, metta1: 5, saintRatio: 5 });
     expect(saintRatioOf(d, 'metta', 'communion')).toBe(65); // Fixed override, no base-only +5.
     expect(saintRatioOf(d, 'metta', 'attack')).toBe(35);
-    const frame = cast(d, beginBattle(d, entry(d)).state, 'metta', 'communion');
+    const frame = cast(d, beginBattle(d, entry(d)).state, 'metta', 'communion', 'guardian');
     expect(heals(frame).reduce((n, e) => n + e.amount!, 0)).toBe(7);
     const vow = fixture('metta', 'vowstrike', { vowThreshold: 50 });
     const v = cast(vow, beginBattle(vow, entry(vow, { guardian: 45, tracer: 100, weaver: 100 })).state, 'metta', 'vowstrike');
@@ -113,12 +100,9 @@ describe('C12 Saint: actual damage becomes allied healing', () => {
     expect(saintRatioOf(last, 'metta', 'lastlight')).toBe(45);
   });
 
-  it('respects Metta personal damage, 60:40 split and lastlight conversion tradeoff', () => {
+  it('respects Metta personal damage and lastlight conversion tradeoff', () => {
     const strike = fixture('metta', 'saintstrike', { metta2: 3 });
     expect(damage(cast(strike, beginBattle(strike, entry(strike)).state, 'metta', 'saintstrike'))).toBe(23);
-    const split = fixture('metta', 'sharewound', { metta3: 60 });
-    split.skills = { ...split.skills, sharewound: { ...split.skills.sharewound, power: 100 } };
-    expect(heals(cast(split, beginBattle(split, entry(split)).state, 'metta', 'sharewound'))).toMatchObject([{ targetId: 'guardian', amount: 18 }, { targetId: 'tracer', amount: 12 }]);
     const last = fixture('metta', 'lastlight', { metta4: 50 });
     const frame = cast(last, beginBattle(last, entry(last)).state, 'metta', 'lastlight');
     expect(damage(frame)).toBe(20); expect(heals(frame)).toMatchObject([{ amount: 10 }]);

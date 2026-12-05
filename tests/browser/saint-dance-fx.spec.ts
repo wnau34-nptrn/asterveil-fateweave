@@ -7,7 +7,7 @@ const skills=['saintstrike','communion','saintarc','vowstrike','sharewound','las
 // Painted layers expected at the contact window, derived from the real resolver events of each fixture (see tests/saint-dance-fx.test.ts).
 const expected:Record<typeof skills[number],Record<string,number>>={
  saintstrike:{saintstrike_peak:1,saintstrike_settle:1},communion:{saintstrike_peak:1,communion_settle:1},saintarc:{saintarc_peak:2,saintstrike_settle:1},
- vowstrike:{vowstrike_peak:1,vowstrike_settle:1,saintstrike_settle:1},sharewound:{saintstrike_peak:1,communion_settle:2},lastlight:{lastlight_peak:1,saintstrike_settle:1},
+ vowstrike:{vowstrike_peak:1,vowstrike_settle:1,saintstrike_settle:1},sharewound:{communion_settle:1},lastlight:{lastlight_peak:1,saintstrike_settle:1},
  cadence:{cadence_peak:1,cadence_settle:1},duet:{duet_peak:1,duet_settle:1},rounddance:{rounddance_settle:1},
  deepbeat:{deepbeat_peak:1,deepbeat_settle:1},echofoot:{echofoot_peak:1,echofoot_settle:1},closingstep:{closingstep_peak:1,closingstep_settle:1}};
 const open=async(page:Page,query:string)=>{
@@ -31,7 +31,8 @@ for(const skill of skills)test(`saint/dance ${skill}: prepare on the caster, pai
   expect(at.some(f=>f.endsWith('_prepare'))).toBe(false);
   // Rounddance: one ring per ally the resolver really shielded; closing step a peak and settle per foe it really hit.
   const foes=new Set(turn.events.filter(e=>e.type==='damage'&&e.sourceId===turn.actorId).map(e=>e.targetId)).size;
-  const want=skill==='rounddance'?{rounddance_settle:new Set(turn.events.filter(e=>e.type==='barrier'&&e.sourceId===turn.actorId).map(e=>e.targetId)).size}
+  // OD-66: saint arc threads to every ally it really healed.
+  const want=skill==='saintarc'?{saintarc_peak:foes,saintstrike_settle:turn.events.filter(e=>e.type==='heal'&&e.sourceId===turn.actorId).length}:skill==='rounddance'?{rounddance_settle:new Set(turn.events.filter(e=>e.type==='barrier'&&e.sourceId===turn.actorId).map(e=>e.targetId)).size}
     :skill==='closingstep'?{closingstep_peak:foes,closingstep_settle:foes}:expected[skill];
   expect(tally(at)).toEqual(want);
   // The generic ring/slash must not be drawn on events the painted layers cover.

@@ -36,7 +36,7 @@ export type TalentCap = 'retribution' | 'guardcounter' | 'deepmark' | 'relentles
   | 'twinknives' | 'quickknives' | 'silentend' | 'opportunist'
   | 'runequake' | 'twinstone' | 'thickstone' | 'skyhammer'
   | 'songnote' | 'twinnote' | 'encore' | 'liferhythm'
-  | 'communionRatio' | 'saintRatio' | 'vowThreshold' | 'saintFinish' | 'sharePriority' | 'shareThree' | 'lastlightRatio'
+  | 'communionRatio' | 'saintRatio' | 'vowThreshold' | 'saintFinish' | 'shareLight' | 'shareDeep' | 'lastlightRatio'
   | 'dancerCadenceQuick' | 'dancerCadenceShort' | 'dancerRoundPair' | 'dancerDuetFocus' | 'dancerDuetQuick' | 'dancerDeep' | 'dancerEchoChoose' | 'dancerClosingQuick'
   | 'metta1' | 'metta2' | 'metta3' | 'metta4' | 'thiran2' | 'thiran3' | 'thiran4'
   | 'lalin1' | 'lalin2' | 'lalin3' | 'lalin4' | 'wila1' | 'wila3' | 'wila4'
