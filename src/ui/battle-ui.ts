@@ -228,7 +228,7 @@ export class BattleUI {
     this.render();
   }
 
-  attach(scene: BattleScene): void { this.scene = scene; this.render(); }
+  attach(scene: BattleScene): void { this.scene = scene; scene.setRiftStage(this.root.dataset.scene === 'tower_top'); this.render(); }
   /** Map prefetch of battle artwork (lazy scene); false until the scene is up, so the caller tries again later. */
   prefetch(actions: readonly string[], art: readonly string[]): boolean { if (!this.scene?.isReady) return false; this.scene.prefetch(actions, art); return true; }
   // Starts or resumes a battle from the expedition's recorded entry and commands.
@@ -236,7 +236,7 @@ export class BattleUI {
     this.playback.cancel(); this.scene?.stopEffects(); this.presentation = undefined; this.busy = false;
     // Looping idles (the A4 bat hover) follow the saved effect level and OS preference from the first frame, not only once a turn plays.
     this.scene?.configureEffects(this.combatPrefs, window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    this.closeSkill(); this.session = session; this.root.dataset.scene = session.scene ?? 'ruins'; trackLqip(this.root, battleBackdropUrl(session.scene ?? 'ruins')); this.action = 'attack'; this.targeting = true;
+    this.closeSkill(); this.session = session; this.root.dataset.scene = session.scene ?? 'ruins'; this.scene?.setRiftStage(this.root.dataset.scene === 'tower_top'); trackLqip(this.root, battleBackdropUrl(session.scene ?? 'ruins')); this.action = 'attack'; this.targeting = true;
     this.canvasInputAfterInfo = performance.now() + 250;
     if (this.data !== session.data) { this.scene?.setEncounter(session.data); this.data = session.data; }
     this.state = replay(session.data, session.commands, session.entry);

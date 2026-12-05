@@ -20,6 +20,7 @@ import { boltCast, boltImpact, type FxContext } from '../visuals/bolt-fx';
 import { PET_FX_ATLAS, petAssistPlay, petCues, petFxAtlasUrls } from '../visuals/pet-assist-fx';
 import { executeCast, executeImpact, wardCast, wardSettle } from '../visuals/exec-ward-fx';
 import { bladeCast, bladeImpact, bladeStance, bladeCues, bladePalettes, isBladeSkill } from '../visuals/blade-fx';
+import { cataclysmContact, cataclysmCues, riftHold, riftVeil } from '../visuals/tower-rift-fx';
 import { DEFENSE_ATLAS, defenseCast, defenseContact, defenseCues, isDefenseSkill } from '../visuals/defense-fx';
 import { HEALING_ATLAS, healingPrepare, healingContact, healingCues, isHealingSkill, type HealingContext } from '../visuals/healing-fx';
 import { PROJECTILE_ATLAS, projectileCues, projectilePrepare, projectileContact, isProjectileSkill } from '../visuals/projectile-fx';
@@ -349,6 +350,24 @@ export class BattleScene extends Phaser.Scene {
       if (hold.kind !== 'unstoppable' && !this.quiet && !this.reducedMotion) this.idle.push(this.tweens.add({ targets: item, alpha: { from: 1, to: .85 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.InOut' }));
     }
     this.paintAuras(view.state, wanted);
+    this.paintRiftVeil(wanted.values());
+  }
+  // Tower floor 10 (owner 2026-12-05 battle art direction): `tower_top` only, from the warden's real Rift Gathering hold.
+  private riftStage = false;
+  private veil: { enemyId: string; veil: Phaser.GameObjects.Container; tweens: Phaser.Tweens.Tween[] } | undefined;
+  /** QA: Cataclysm strikes drawn (struck hero ids, in order). */
+  readonly cataclysms: string[] = [];
+  setRiftStage(on: boolean): void { if (this.riftStage === on) return; this.riftStage = on; if (this.ready && this.view) this.paintHolds(); }
+  riftProbe(): { veil?: string; alpha: number } { return { veil: this.veil?.veil.active ? this.veil.enemyId : undefined, alpha: this.veil?.veil.alpha ?? 0 }; }
+  private dropVeil(): void { if (!this.veil) return; for (const t of this.veil.tweens) t.remove(); this.veil.veil.destroy(); this.veil = undefined; }
+  private paintRiftVeil(holds: Iterable<ChargeHold>): void {
+    const hold = this.riftStage ? riftHold(holds) : undefined, at = hold && this.anchor(hold.enemyId);
+    if (!hold || !at || !this.layer) { this.dropVeil(); return; }
+    if (this.veil?.veil.active && this.veil.enemyId === hold.enemyId && this.veil.veil.parentContainer === this.layer) return;
+    this.dropVeil();
+    const made = riftVeil(this, this.viewW, this.viewH, at, this.quiet || this.reducedMotion);
+    made.veil.setDepth(-1); this.layer.addAt(made.veil, 0);
+    this.veil = { enemyId: hold.enemyId, ...made };
   }
   private reworkEmblems = new Set<Phaser.GameObjects.Image>();
   private paintReworkMarks(state: BattleState): void {
@@ -1151,6 +1170,7 @@ export class BattleScene extends Phaser.Scene {
     }
     for (const cue of paintedHealing) healingContact(this.healingFx(cue.targetId), cue, id => this.healingAnchor(id), life);
     for (const cue of paintedDefense) defenseContact(this.fx(cue.targetId),cue,this.defensePoint,life);
+    if (this.riftStage) for (const cue of cataclysmCues(turn)) { this.cataclysms.push(cue.targetId); cataclysmContact(this.fx(cue.targetId), this.anchor(cue.targetId), this.actorPanels.get(cue.targetId)?.y, life); }
     for (const event of events) {
       // A charge names a nominal hero but happens on the boss: caption and cue stay on the gathering foe.
       const id = event.type === 'charge' ? event.sourceId : event.targetId ?? event.sourceId, p = this.anchor(id);
